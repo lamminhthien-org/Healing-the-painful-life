@@ -24,14 +24,22 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 | :---: | :---: |
 | ![Desert at sunset with wind and short story card](docs/screenshots/desert-sunset.png) | ![Snow at night with drifting mist](docs/screenshots/snow-night.png) |
 
-| Autumn · Sunset · Windy |
+| Autumn · Sunset · Windy | Forest · Dawn · Clear |
+| :---: | :---: |
+| ![Autumn at sunset with wind ribbons and falling leaves](docs/screenshots/autumn-sunset.png) | ![Deep forest at dawn with pine canopy and mist wisps](docs/screenshots/forest-dawn.png) |
+
+| Coast · Sunset · Clear | Zen Garden (Asia) · Dawn · Clear |
+| :---: | :---: |
+| ![Peaceful coast at sunset with sailboat and lighthouse beam](docs/screenshots/coast-sunset.png) | ![East Asian zen garden at dawn with misty peak and sakura petals](docs/screenshots/asia-dawn.png) |
+
+| Zen Garden (Asia) · Night · Clear |
 | :---: |
-| ![Autumn at sunset with wind ribbons and falling leaves](docs/screenshots/autumn-sunset.png) |
+| ![East Asian zen garden at night with floating paper lanterns](docs/screenshots/asia-night.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Autumn biome at sunset with rain" width="280" />
+  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Coast biome at dawn with 7-biome dock" width="280" />
   <br />
-  <sub><em>Mobile view (390×844) with touch controls, weather dock, and gentle rain</em></sub>
+  <sub><em>Mobile view (390×844) with touch controls and compact 7-biome + weather dock</em></sub>
 </p>
 
 ---
@@ -39,7 +47,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 ## Features
 
 - **Original Cozy Sprites & 5 Emotional States** — Keeps the charming original CC0 traveler and companion NPC sprites paired with a full **Emotion Engine** and subtle animated FX overlays (**Calm / Bình yên**, **Happy / Vui** sparkles, **Sad / Buồn** sigh drop, **Angry / Giận** cross-pop & steam, **Crying / Khóc** falling teardrops). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
-- **4 Peaceful Biomes** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, and **Autumn**, each with its own horizon backdrop, flora, terrain tiles, ambient particles, level layout, and contextual dialogue.
+- **7 Peaceful Biomes with Living Landmarks** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, and **Zen Garden (Asia)** — each with its own palette, carved signpost icons, contextual dialogue/stories, and subtle animated background landmarks (spinning windmill, hopping rabbits, camel caravan, snow spindrift & aurora, leaping forest deer, ocean waves & sailboat & rotating lighthouse beam, Mt. Fuji peak with curling mist, sakura petals & floating night paper lanterns).
 - **4 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, and **Mist**. Trees, bushes, and flowers sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and subtle ground ripples; wind sweeps translucent gust ribbons and speeds up drifting clouds/leaves; mist drifts soft fog wisps across the horizon; distant sky birds glide quietly during clear and windy daylight.
 - **Contextual Quotes & Short Stories (Biome × Time × Weather)** — Ambient whispers rotate intelligently across the active **weather**, **time of day**, and **biome**. Open the **Stories / Chuyện ngắn** card in the top HUD to read a calming 2–3 sentence short story tailored to the exact mood you are in, with instant **VI ↔ EN** switching.
 - **Curved Mountain & Hill Terrain, Ledges & Gentle Thorns** — The walking path itself curves smoothly up and down like rolling hills, dunes, and mountain ridges (rendered via seamless SVG terrain with each biome's real tile texture), paired with floating one-way ledges and biome-themed thorn patches (*brambles, cacti, frost crystals, autumn thorns*). Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
@@ -47,7 +55,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 - **3 Times of Day** — Shift the mood between **Dawn**, **Sunset**, and **Night** with smooth sky gradients, celestial lighting, fireflies/pollen motes, and an optional **Eye-Comfort (Soft)** warm overlay.
 - **Layered Parallax & Atmospheric Lighting** — Multi-depth scrolling hills, clouds, distant silhouettes, volumetric sunbeams/moonbeams, mist bands, ambient occlusion shadows, and soft horizon bounce light.
 - **Peaceful Critters** — Snails, bees, and frogs wander the world purely for gentle company and encouragement — no enemies, no score.
-- **Auto-Walk Mode with Smart Lookahead & Biome Transitions** — Toggle **Auto-Walk** to let your character stroll smoothly up and down the hills, automatically jump over thorns, and crossfade gently into the next biome every 30 seconds.
+- **Weather, Wildlife & Interaction Audio** — Dedicated layered loops for **Rain**, **Windy**, and **Mist**, 9 new stereo ambient beds and footstep pairs for **Forest**, **Coast**, and **Zen Garden**, plus soft transition breeze, rest chime, and subtle periodic wildlife cues (shoreline waves, bamboo clack, distant night owl).
 - **Pentatonic Star Chimes** — Brush past or tap floating stars along the path to hear soft synthesized wind chimes.
 - **Web Audio Ambient Mixer** — Built-in real-time procedural mixer for **Wind**, **Rain**, **Distant Waves**, and **Warm Pad**, plus a quick mute toggle.
 - **Guided Breathing Orb** — Expandable visual breathing guide with selectable **4-4-6** and **4-6** rhythms.
