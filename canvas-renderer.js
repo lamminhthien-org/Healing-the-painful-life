@@ -510,8 +510,12 @@
       const drawY = bottomY - tileH;
       let startX = -mod(-offsetX, tileW);
       if (startX > 0) startX -= tileW;
-      for (let x = startX; x < vw + tileW; x += tileW) {
-        ctx.drawImage(img, Math.floor(x), drawY, tileW + 0.5, tileH);
+      let x = startX;
+      while (x < vw + tileW) {
+        const x0 = Math.round(x);
+        const x1 = Math.round(x + tileW);
+        ctx.drawImage(img, x0, drawY, x1 - x0, tileH);
+        x += tileW;
       }
       ctx.restore();
     }
@@ -765,7 +769,7 @@
           baseGroundY + 10,
           520,
           520,
-          310,
+          410,
           0.92
         );
       } else if (biome === 'desert') {

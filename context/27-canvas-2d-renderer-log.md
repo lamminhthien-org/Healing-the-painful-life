@@ -32,3 +32,14 @@ Migrate the 2D side-scrolling world renderer from dozens of DOM + CSS-filter com
   - `use-canvas active: True`
   - **Zero JS/console errors**
   - Visual screenshot inspection (`canvas-meadow-dawn-final.png`): sky, sunbeams, birds, clouds, pine forest, hills, curved dirt ground, trees, signposts, critters, stars, tinted NPCs, glowing hero, and minimal HUD all render crisply on a single Canvas 2D layer.
+
+## 2026-12-31 14:23
+
+### Visual Bugfix: Boxy Horizon Edge & Tile Seam on `bg-forest.png`
+- **Root cause 1 (sharp horizontal edge):** `PARALLAX_ASSETS.forest` (`bg-forest.png`, opaque solid background above clouds) was rendered with `fadeTopRatio = 0.52` (transparent only for `0%–33.8%` of height), but `drawTiledStrip` clipped it at `clipHeight = 310` of `tileH = 520` (`40.4%` from top) where alpha was already ~36%, creating a hard rectangular fog edge across the mountains and clouds.
+- **Fix 1:** Raised `clipHeight` from `310` to `410` (matching CSS `.bg-forest { height: 410px }`), moving the clip boundary to `21.15%` — well inside the fully transparent `0%–33.8%` zone.
+- **Root cause 2 (faint vertical seam):** `drawTiledStrip` used `Math.floor(x)` with width `tileW + 0.5`, causing ~0.5–1.5px overlap that double-blended on translucent strips.
+- **Fix 2:** Switched to shared integer boundaries (`x0 = Math.round(x)`, `x1 = Math.round(x + tileW)`, width `x1 - x0`) so adjacent tiles meet cleanly with zero gap and zero overlap.
+- **Check:**
+  - `node --check canvas-renderer.js` → **PASS**.
+  - Headless Google Chrome (`1280×720`, `http://127.0.0.1:8787/index.html`, `meadow` / `dawn` / `clear`) → **PASS**: screenshot visually confirmed both the sharp horizontal horizon edge across mountains/clouds and the faint vertical tile overlap seam are completely gone; mountains, clouds, and pine trees now blend smoothly into the mist.
