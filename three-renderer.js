@@ -943,11 +943,23 @@
     scene.add(ridgeFar, ridgeMid, ridgeNear);
 
     // The distant landscape uses actual meshes at several depths.
-    const sceneryPalmBark = new THREE.MeshStandardMaterial({ map: barkSets.Bark003.color, normalMap: barkSets.Bark003.normal, color: '#b8a288', roughness: 0.9 });
+    const scenicTreeModels = {
+      meadow: ['tree_common_1', 'tree_birch_1'], forest: ['tree_pine_1', 'tree_common_2'],
+      snow: ['tree_pine_snow_1', 'birch_snow'], autumn: ['tree_autumn_1', 'tree_birch_autumn'],
+      asia: ['bamboo_1', 'tree_willow_1'], storm: ['tree_dead_1', 'tree_pine_1'],
+      ruins: ['tree_dead_2', 'tree_common_1'], gale: ['tree_dead_1', 'willow_dead_1'],
+    };
+    function scenicModel(name, size) {
+      const group = new THREE.Group();
+      loadTemplate(name + '.glb').then((template) => {
+        if (template) group.add(instantiateModel(template, size));
+      });
+      return group;
+    }
     const scenicWorld = typeof window.createScenicWorld === 'function'
       ? window.createScenicWorld(scene,
-        (i, biome) => { const trees = makeTreeVariantsForBiome(biome); return trees.length ? spawnEzTreeInstance(trees[i % trees.length]) : null; },
-        (i) => buildSmoothPalmTree(sceneryPalmBark, leafTextures.palm, i * 17 + 3, 4.0, 9))
+        (i, biome) => { const trees = scenicTreeModels[biome] || scenicTreeModels.meadow; return scenicModel(trees[i % trees.length], 4.5); },
+        (i) => scenicModel(i % 2 ? 'tree_palm_1' : 'tree_palm_2', 4.0))
       : null;
 
     // Soft Painterly Dreamy Clouds (NO faceted clay lumps!)
@@ -1182,7 +1194,7 @@
 
     // Preload smooth textured EZ-Tree rock/flower GLBs + ruins architecture GLBs
     const sharedModels = {};
-    const preloadFiles = ['ez_rock1.glb', 'ez_rock2.glb', 'ez_rock3.glb', 'ez_flower_blue.glb', 'ez_flower_white.glb', 'ez_flower_yellow.glb', 'arch.glb', 'column.glb', 'column_broken2.glb', 'bonfire.glb', 'torch.glb'];
+    const preloadFiles = ['ez_rock1.glb', 'ez_rock2.glb', 'ez_rock3.glb', 'ez_flower_blue.glb', 'ez_flower_white.glb', 'ez_flower_yellow.glb', 'arch.glb', 'column.glb', 'column_broken2.glb', 'bonfire.glb', 'torch.glb', 'tree_common_1.glb', 'tree_common_2.glb', 'tree_birch_1.glb', 'tree_pine_1.glb', 'tree_pine_2.glb', 'tree_autumn_1.glb', 'tree_autumn_2.glb', 'tree_birch_autumn.glb', 'tree_pine_snow_1.glb', 'tree_pine_snow_2.glb', 'tree_palm_1.glb', 'tree_palm_2.glb', 'tree_dead_1.glb', 'tree_dead_2.glb', 'bamboo_1.glb', 'bamboo_2.glb', 'cactus_1.glb', 'cactus_2.glb', 'bush_1.glb', 'bush_2.glb', 'bush_snow_1.glb'];
     const preloadPromise = Promise.all(preloadFiles.map((f) => loadTemplate(f).then((tpl) => { if (tpl) sharedModels[f] = tpl; })));
 
     let builtPropsBiome = null;
@@ -1255,37 +1267,34 @@
       builtPropsBiome = biome;
       const token = ++builtPropsToken;
 
-      const palmBarkMat = new THREE.MeshStandardMaterial({
-        map: barkSets.Bark003.color, normalMap: barkSets.Bark003.normal,
-        color: '#b8a288', roughness: 0.9, metalness: 0.0,
-      });
-
-      const treeVars = makeTreeVariantsForBiome(biome);
-      const bushVar = makeBushVariant(biome);
-      const seenMats = new Set();
-      const registerLeafMat = (obj) => {
-        const m = obj && obj.userData && obj.userData.leafMat;
-        if (m && !seenMats.has(m)) { seenMats.add(m); activeLeafMaterials.push(m); }
+      // Downloaded CC0 Quaternius models provide the visible vegetation in each habitat.
+      const treesByBiome = {
+        meadow: ['tree_common_1.glb', 'tree_common_2.glb', 'tree_birch_1.glb'],
+        forest: ['tree_pine_1.glb', 'tree_pine_2.glb', 'tree_common_1.glb'],
+        autumn: ['tree_autumn_1.glb', 'tree_autumn_2.glb', 'tree_birch_autumn.glb'],
+        snow: ['tree_pine_snow_1.glb', 'tree_pine_snow_2.glb'],
+        desert: ['tree_palm_1.glb', 'tree_palm_2.glb'],
+        coast: ['tree_palm_1.glb', 'tree_palm_2.glb'],
+        asia: ['tree_birch_1.glb', 'bamboo_1.glb', 'bamboo_2.glb'],
+        storm: ['tree_dead_1.glb', 'tree_dead_2.glb'],
+        gale: ['tree_dead_1.glb', 'tree_autumn_1.glb'],
+        ruins: ['tree_common_1.glb', 'tree_dead_1.glb'],
       };
 
       preloadPromise.then(() => {
         if (token !== builtPropsToken) return;
         const addHeroTree = (i, x, z, phase, scaleMult = 1.0, rotY = 0) => {
           let obj = null;
-          if (biome === 'desert' || biome === 'coast') {
-            obj = buildSmoothPalmTree(palmBarkMat, leafTextures.palm, i * 17 + (biome === 'coast' ? 3 : 9), (biome === 'coast' ? 4.35 : 4.0) * scaleMult, biome === 'coast' ? 14 : 11);
-          } else if (biome === 'asia' && i % 3 === 1) {
-            obj = buildSmoothBambooGrove(leafTextures.ash, i * 29 + 5);
-            obj.scale.setScalar(scaleMult);
-          } else if (biome === 'ruins' && i % 4 !== 3) {
+          if (biome === 'ruins' && i % 4 !== 3) {
             const rf = i % 3 === 0 ? 'arch.glb' : i % 3 === 1 ? 'column.glb' : 'column_broken2.glb';
             if (sharedModels[rf]) {
-              const s = rf === 'arch.glb' ? 3.5 : rf === 'column.glb' ? 3.0 : 2.15;
-              obj = instantiateModel(sharedModels[rf], { s: s * scaleMult, byMax: rf === 'column_broken2.glb' }, { smoothStone: true, liftAlbedo: 0.14 });
+              const size = rf === 'arch.glb' ? 3.5 : rf === 'column.glb' ? 3.0 : 2.15;
+              obj = instantiateModel(sharedModels[rf], { s: size * scaleMult, byMax: rf === 'column_broken2.glb' }, { liftAlbedo: 0.14 });
             }
-          } else if (treeVars.length > 0) {
-            obj = spawnEzTreeInstance(treeVars[i % treeVars.length]);
-            if (obj) { obj.scale.setScalar(scaleMult); registerLeafMat(obj); }
+          } else {
+            const choices = treesByBiome[biome] || treesByBiome.meadow;
+            const file = choices[i % choices.length];
+            if (sharedModels[file]) obj = instantiateModel(sharedModels[file], { s: 4.0 * scaleMult });
           }
           if (!obj) return;
           obj.rotation.y = rotY;
@@ -1301,17 +1310,17 @@
         const addBushOrRock = (i, x, z, phase, scaleMult = 1.0, rotY = 0) => {
           let obj = null;
           if (biome === 'desert' && i % 2 === 0) {
-            obj = buildSmoothCactus(i + 1, i % 4 === 0);
-            obj.scale.setScalar(scaleMult * 0.9);
+            const file = i % 4 === 0 ? 'cactus_1.glb' : 'cactus_2.glb';
+            if (sharedModels[file]) obj = instantiateModel(sharedModels[file], { s: 1.8 * scaleMult });
           } else if (i % 3 === 1 || biome === 'storm' || biome === 'gale' || biome === 'coast') {
             const rf = `ez_rock${(i % 3) + 1}.glb`;
             if (sharedModels[rf]) {
               const rockTint = biome === 'snow' ? '#e8f2fc' : biome === 'desert' ? '#e0bf96' : biome === 'autumn' ? '#d4b29c' : biome === 'storm' ? '#8c99a6' : biome === 'ruins' ? '#b0bcb4' : '#ffffff';
               obj = instantiateModel(sharedModels[rf], { s: 1.05 * scaleMult, byMax: true }, { tint: rockTint, roughness: 0.92 });
             }
-          } else if (bushVar) {
-            obj = spawnEzTreeInstance(bushVar);
-            if (obj) { obj.scale.setScalar(scaleMult); registerLeafMat(obj); }
+          } else {
+            const file = biome === 'snow' ? 'bush_snow_1.glb' : (i % 2 ? 'bush_1.glb' : 'bush_2.glb');
+            if (sharedModels[file]) obj = instantiateModel(sharedModels[file], { s: 1.3 * scaleMult });
           }
           if (!obj) return;
           obj.rotation.y = rotY;
@@ -1361,7 +1370,7 @@
           else addFlower(i + 100, x, -0.86 - (i % 3) * 0.2, i * 1.35, 0.88, i * 1.0);
         }
 
-        window.__THREE_STATS__ = { biome, heroTrisCached: totalHeroTris, propCount: builtPropEntries.length, treeVariants: treeVars.length };
+        window.__THREE_STATS__ = { biome, heroTrisCached: totalHeroTris, propCount: builtPropEntries.length, treeVariants: (treesByBiome[biome] || treesByBiome.meadow).length };
       });
     }
 
@@ -1632,6 +1641,44 @@
       cliffGeo.attributes.position.needsUpdate = true; cliffGeo.attributes.uv.needsUpdate = true; cliffGeo.computeVertexNormals();
     }
 
+    // Allocate the multi-pass effect only when explicitly enabled.
+    let ssaoPass = null;
+    function setAmbientOcclusion(enabled) {
+      if (!enabled) {
+        if (ssaoPass) {
+          ssaoPass.ssaoMaterial.dispose();
+          ssaoPass.noiseTexture.dispose();
+          ssaoPass.dispose();
+        }
+        ssaoPass = null;
+        return false;
+      }
+      if (!THREE.SSAOPass || (!renderer.capabilities.isWebGL2 && !renderer.extensions.has('WEBGL_depth_texture'))) return false;
+      if (!ssaoPass) {
+        try {
+          const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+          ssaoPass = new THREE.SSAOPass(scene, camera, size.x, size.y);
+          // Transparent cards (clouds, mist and glows) must not become solid
+          // rectangles in the normal/depth pass used to calculate occlusion.
+          const overrideVisibility = ssaoPass.overrideVisibility.bind(ssaoPass);
+          ssaoPass.overrideVisibility = () => {
+            overrideVisibility();
+            scene.traverse((object) => {
+              const materials = object.material ? (Array.isArray(object.material) ? object.material : [object.material]) : [];
+              if (object.isSprite || materials.some((material) => material.transparent || material.alphaTest > 0)) object.visible = false;
+            });
+          };
+          ssaoPass.renderToScreen = true;
+          ssaoPass.kernelRadius = 8;
+        } catch (error) {
+          console.warn('Ambient occlusion unavailable:', error);
+          ssaoPass = null;
+          return false;
+        }
+      }
+      return true;
+    }
+
     const camState = { x: 2.2, y: 1.5, z: 16.5, lookX: 3.0, lookY: 0.9, tiltRad: 0, initialized: false };
 
     function resize(w, h) {
@@ -1644,6 +1691,10 @@
       camera.aspect = aspect;
       camera.fov = aspect < 0.85 ? 52 : aspect < 1.2 ? 44 : 40;
       camera.updateProjectionMatrix();
+      if (ssaoPass) {
+        const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+        ssaoPass.setSize(size.x, size.y);
+      }
     }
 
     function render(frame) {
@@ -2005,11 +2056,12 @@
 
       if (veilAlpha > 0) veilAlpha = Math.max(0, veilAlpha - dt * 1.6);
       window.__THREE_PENDING_GLBS__ = pendingLoads;
-      renderer.render(scene, camera);
+      if (ssaoPass) ssaoPass.render(renderer, null);
+      else renderer.render(scene, camera);
     }
 
     return {
-      resize, render,
+      resize, render, setAmbientOcclusion,
       spawnStarBurst: () => spawnBurst(0, worldToY(60), '#ffe57f', 16, 4.2),
       spawnReleaseMotes: () => spawnBurst(0, worldToY(80), '#d8f6ff', 14, 3.0),
       triggerBiomeVeil: () => { veilAlpha = 0.65; },

@@ -123,6 +123,8 @@
       textBoxesTitle: 'Bật hoặc tắt các ô chữ nổi trên đường',
       textBoxesOn: 'Bật',
       textBoxesOff: 'Tắt',
+      aoLabel: 'Bóng tiếp xúc 3D',
+      aoTitle: 'Bóng tiếp xúc 3D (tốn hiệu năng)',
       supportAria: 'Thông tin hỗ trợ',
       supportShort: 'Hỗ trợ',
       menuAria: 'Tiện ích khác',
@@ -648,6 +650,8 @@
       textBoxesTitle: 'Show or hide floating text boxes along the trail',
       textBoxesOn: 'On',
       textBoxesOff: 'Off',
+      aoLabel: '3D ambient occlusion',
+      aoTitle: '3D ambient occlusion (performance intensive)',
       supportAria: 'Support resources',
       supportShort: 'Support',
       menuAria: 'More tools',
@@ -4382,6 +4386,26 @@
     btnSoft.setAttribute('aria-pressed', String(next));
   });
 
+  const btnAmbientOcclusion = document.getElementById('btn-ambient-occlusion');
+  const ambientOcclusionState = document.getElementById('ambient-occlusion-state');
+  let ambientOcclusionEnabled = false;
+  try { ambientOcclusionEnabled = localStorage.getItem('peacefulWalkAmbientOcclusion') === 'true'; } catch (_) {}
+  if (threeRenderer) ambientOcclusionEnabled = threeRenderer.setAmbientOcclusion(ambientOcclusionEnabled);
+  else ambientOcclusionEnabled = false;
+
+  function syncAmbientOcclusionToggle() {
+    if (!btnAmbientOcclusion) return;
+    btnAmbientOcclusion.disabled = !threeRenderer;
+    btnAmbientOcclusion.setAttribute('aria-pressed', String(ambientOcclusionEnabled));
+    ambientOcclusionState.textContent = t(ambientOcclusionEnabled ? 'textBoxesOn' : 'textBoxesOff');
+  }
+  if (btnAmbientOcclusion) btnAmbientOcclusion.addEventListener('click', () => {
+    ambientOcclusionEnabled = threeRenderer.setAmbientOcclusion(!ambientOcclusionEnabled);
+    try { localStorage.setItem('peacefulWalkAmbientOcclusion', String(ambientOcclusionEnabled)); } catch (_) {}
+    syncAmbientOcclusionToggle();
+  });
+  syncAmbientOcclusionToggle();
+
   function syncTextBoxesToggle() {
     if (!btnTextBoxes) return;
     btnTextBoxes.setAttribute('aria-pressed', String(state.textBoxesEnabled));
@@ -4762,6 +4786,7 @@
 
     refreshActiveBubbleLanguage();
     syncTextBoxesToggle();
+    syncAmbientOcclusionToggle();
     renderCurrentStory();
     syncDockTriggers();
     syncEmotionState(true);

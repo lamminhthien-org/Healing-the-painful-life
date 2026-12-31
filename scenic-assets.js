@@ -9,26 +9,11 @@
     const root = new THREE.Group();
     scene.add(root);
     const cache = new Map();
-    // Convert the existing photographic ground assets to a neutral albedo so
-    // biome colours remain authoritative while the surface keeps real detail.
+    // Use the downloaded ground photographs directly as terrain textures.
     function surfaceTexture(source) {
-      const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512;
-      const ctx = canvas.getContext('2d'); ctx.fillStyle = '#d2d2d2'; ctx.fillRect(0, 0, 512, 512);
-      const tex = new THREE.CanvasTexture(canvas);
+      const tex = new THREE.TextureLoader().load(source);
       tex.encoding = THREE.sRGBEncoding; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(8, 6); tex.anisotropy = 4;
-      const img = new Image();
-      img.onload = () => {
-        ctx.drawImage(img, 0, 0, 512, 512);
-        const pixels = ctx.getImageData(0, 0, 512, 512);
-        for (let i = 0; i < pixels.data.length; i += 4) {
-          const luminance = pixels.data[i] * .3 + pixels.data[i + 1] * .59 + pixels.data[i + 2] * .11;
-          const value = Math.min(255, 135 + luminance * .7);
-          pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
-        }
-        ctx.putImageData(pixels, 0, 0); tex.needsUpdate = true;
-      };
-      img.src = source;
       return tex;
     }
     const grassSurface = surfaceTexture('assets/textures/bark/ground_grass.jpg');

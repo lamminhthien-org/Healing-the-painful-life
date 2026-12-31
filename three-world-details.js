@@ -14,6 +14,19 @@
     ruins: { small: ['mushroom_red', 'grass', 'flower_yellow'], medium: ['rock_moss_2', 'column_broken'], landmarks: ['arch', 'bench'] },
     gale: { small: ['rock_2', 'wheat'], medium: ['wood_log', 'rock_1'], landmarks: ['tent', 'column_broken'] },
   };
+  // Background accents use the same downloaded model library as the main scenery.
+  const ACCENTS = {
+    meadow: ['tree_common_1', 'tree_birch_1', 'bush_1'],
+    forest: ['tree_pine_1', 'tree_common_2', 'tree_willow_1'],
+    desert: ['tree_dead_1', 'cactus_2', 'rock_2'],
+    snow: ['tree_pine_snow_1', 'tree_pine_snow_2', 'birch_snow'],
+    autumn: ['tree_autumn_1', 'tree_birch_autumn', 'willow_autumn'],
+    coast: ['tree_palm_1', 'tree_palm_2', 'rock_2'],
+    asia: ['bamboo_1', 'bamboo_2', 'tree_willow_1'],
+    storm: ['tree_dead_1', 'tree_dead_2', 'rock_2'],
+    ruins: ['column_broken2', 'tree_willow_1', 'rock_moss_2'],
+    gale: ['tree_dead_2', 'rock_2', 'wheat'],
+  };
   const mod = (n, m) => ((n % m) + m) % m;
   const random = (n) => mod(Math.sin(n * 127.1 + 31.7) * 43758.5453, 1);
 
@@ -21,15 +34,6 @@
     const root = new THREE.Group();
     scene.add(root);
     const shadowGeo = new THREE.PlaneGeometry(1, 1);
-    const pebbleGeo = new THREE.IcosahedronGeometry(1, 1);
-    const pebbleMat = new THREE.MeshStandardMaterial({ color: '#a19c88', roughness: .96 });
-    const pebbleCount = 140;
-    const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
-    pebbles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    pebbles.frustumCulled = false;
-    pebbles.receiveShadow = true;
-    scene.add(pebbles);
-    const dummy = new THREE.Object3D();
     let activeBiome = null, generation = 0, entries = [];
 
     function clear() {
@@ -47,7 +51,9 @@
       const token = ++generation;
       clear();
       const habitat = HABITATS[biome] || HABITATS.meadow;
-      const files = [...new Set([...habitat.small, ...habitat.medium, ...habitat.landmarks])];
+      const accents = ACCENTS[biome] || ACCENTS.meadow;
+      const stone = biome === 'snow' ? 'rock_snow_1' : ['forest', 'ruins', 'asia'].includes(biome) ? 'rock_moss_1' : 'rock_1';
+      const files = [...new Set([...habitat.small, ...habitat.medium, ...habitat.landmarks, ...accents, stone])];
       window.__THREE_DETAILS__ = { biome, loading: true, modelCount: 0 };
       Promise.all(files.map(async (name) => [name, await loadTemplate(name + '.glb')])).then((loaded) => {
         if (generation !== token) return;
@@ -77,6 +83,21 @@
               ['grass', 'wheat', 'flowers', 'flower_purple', 'flower_red', 'flower_yellow'].includes(name));
           }
         }
+        // Small downloaded stones trace the edges of the path.
+        for (let i = 0; i < 45; i++) {
+          const seed = i + 300;
+          add(stone, i * worldWidth / 45 + random(seed) * 35,
+            i % 2 ? .42 + random(seed + 1) * .3 : -.85 - random(seed + 1) * .35,
+            .07 + random(seed + 2) * .09, random(seed + 3) * 6.28);
+        }
+        // A second, deeper layer gives each landscape a distinctive silhouette.
+        for (let i = 0; i < 18; i++) {
+          const name = accents[i % accents.length];
+          const x = 80 + i * worldWidth / 18 + random(i + 190) * 65;
+          add(name, x, -3.4 - random(i + 210) * 1.3,
+            name.startsWith('tree_') || name.startsWith('willow_') || name.startsWith('birch_') ? 2.2 + random(i + 220) * 1.25 : 1.05 + random(i + 220) * .7,
+            random(i + 230) * 6.28);
+        }
         // Rest stops are spaced far enough apart to retain open views of the landscape.
         for (let i = 0; i < 5; i++) {
           const x = 315 + i * worldWidth / 5;
@@ -90,9 +111,6 @@
 
     function update({ biome, camX, elapsed, reducedMotion, weather }) {
       if (biome !== activeBiome) rebuild(biome);
-      const wet = weather === 'rain' || weather === 'storm';
-      pebbleMat.roughness = wet ? .48 : .96;
-      pebbleMat.color.set(biome === 'snow' ? '#bdcedc' : biome === 'desert' ? '#b89a70' : biome === 'autumn' ? '#97724c' : '#8d9181');
       for (const entry of entries) {
         let dx = mod(entry.x - camX + worldWidth / 2, worldWidth) - worldWidth / 2;
         entry.obj.visible = entry.shadow.visible = Math.abs(dx * unitScale) < 25;
@@ -102,24 +120,6 @@
         entry.shadow.position.set(dx * unitScale, y + .025, entry.z);
         entry.obj.rotation.z = reducedMotion || !entry.sway ? 0 : Math.sin(elapsed * 1.4 + entry.phase) * (weather === 'windy' ? .075 : .025);
       }
-      const spacing = worldWidth / 100;
-      const first = Math.floor((camX - 1250) / spacing);
-      const compact = window.innerWidth < 700;
-      const count = compact ? 80 : pebbleCount;
-      pebbles.count = count;
-      for (let i = 0; i < count; i++) {
-        const slot = first + Math.floor(i / 2) * (compact ? 2 : 1);
-        const seed = random(mod(slot, 100) * 2 + i % 2);
-        const wx = slot * spacing + seed * 8;
-        dummy.position.set((wx - camX) * unitScale, groundBase + getBlockHeightAt(mod(wx, worldWidth), biome) * unitScale + .014,
-          i % 2 ? .42 + seed * .3 : -.95 - seed * 1.1);
-        dummy.rotation.set(seed, seed * 6.28, seed * 2);
-        const scale = .025 + seed * .055;
-        dummy.scale.set(scale * 1.6, scale * .45, scale);
-        dummy.updateMatrix();
-        pebbles.setMatrixAt(i, dummy.matrix);
-      }
-      pebbles.instanceMatrix.needsUpdate = true;
     }
     return { update };
   };

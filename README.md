@@ -48,7 +48,8 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Features
 
-- **Detailed 3D World** — Use the `2D / 3D` toggle to explore 10 landscapes with botanical trees, clustered mushrooms, flowers, mossy rocks, fallen branches, tents and benches. The player and companion travelers have rounded 3D models, backpacks, scarves, walking and breathing motion, blinking, and seated rest poses. Trail details respond to terrain and weather; nearby objects are culled and small stones use GPU instancing. All models load from local files.
+- **Detailed 3D World** — Use the `2D / 3D` toggle to explore 10 landscapes with downloaded trees, clustered mushrooms, flowers, rocks, fallen branches, tents and benches. The player and companion travelers have animated 3D figures. Trail details respond to terrain and weather, and nearby objects are culled. Downloaded models are bundled locally; some scenery, terrain, effects and characters are still created procedurally.
+- **Optional 3D ambient occlusion** — The menu offers a performance-intensive screen-space ambient occlusion effect. It is off by default and the choice is saved on the device.
 - **Original Cozy Sprites & 5 Emotional States** — Keeps the charming original CC0 traveler and companion NPC sprites paired with a full **Emotion Engine** and subtle animated FX overlays (**Calm / Bình yên**, **Happy / Vui** sparkles, **Sad / Buồn** sigh drop, **Angry / Giận** cross-pop & steam, **Crying / Khóc** falling teardrops). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
 - **7 Peaceful Biomes with Living Landmarks** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, and **Zen Garden (Asia)** — each with its own palette, carved signpost icons, contextual dialogue/stories, and subtle animated background landmarks (spinning windmill, hopping rabbits, camel caravan, snow spindrift & aurora, leaping forest deer, ocean waves & sailboat & rotating lighthouse beam, Mt. Fuji peak with curling mist, sakura petals & floating night paper lanterns).
 - **4 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, and **Mist**. Trees, bushes, and flowers sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and subtle ground ripples; wind sweeps translucent gust ribbons and speeds up drifting clouds/leaves; mist drifts soft fog wisps across the horizon; distant sky birds glide quietly during clear and windy daylight.
@@ -92,7 +93,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Credits
 
-- **Visual Assets** — [Kenney.nl](https://kenney.nl/) (CC0 1.0 Universal public domain assets). See [`context/02-assets-log.md`](context/02-assets-log.md) for source details, dimensions, and licensing notes.
+- **Visual Assets** — [Kenney.nl](https://kenney.nl/) and [Quaternius](https://github.com/trebeljahr/quaternius-showcase/blob/main/LICENSES.md) (CC0). See [`context/02-assets-log.md`](context/02-assets-log.md) and [`context/42-threejs-real-glb-assets-log.md`](context/42-threejs-real-glb-assets-log.md) for source details and licensing notes.
 - **Design, Plans & QA Logs** — Full development notes, refined plans, biome integration logs, and visual QA reports live in [`context/`](context/README.md).
 
 ---
