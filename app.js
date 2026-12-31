@@ -2358,8 +2358,8 @@
     updateAutoProgress();
   }
 
-  /* ---------- Scene Audio Player (12 Real Free Tracks, No Code-Generated Audio) ---------- */
-  const AUDIO_VER = '20261231a';
+  /* ---------- Scene Audio Player (21 Real Free Tracks, No Code-Generated Audio) ---------- */
+  const AUDIO_VER = '20261231b';
   const AUDIO_FADE_MS = 1400;
   const AUDIO_TRACKS = {
     'meadow-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
@@ -2374,15 +2374,15 @@
     'autumn-dawn': { title: 'Autumn Day', artist: 'Kevin MacLeod', src: `assets/audio/autumn-dawn.mp3?v=${AUDIO_VER}` },
     'autumn-sunset': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
     'autumn-night': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
-    'forest-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
-    'forest-sunset': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
-    'forest-night': { title: 'At Rest', artist: 'Kevin MacLeod', src: `assets/audio/meadow-night.mp3?v=${AUDIO_VER}` },
-    'coast-dawn': { title: 'Almost Bliss', artist: 'Kevin MacLeod', src: `assets/audio/meadow-sunset.mp3?v=${AUDIO_VER}` },
-    'coast-sunset': { title: 'Floating Cities', artist: 'Kevin MacLeod', src: `assets/audio/snow-sunset.mp3?v=${AUDIO_VER}` },
-    'coast-night': { title: 'Night Vigil', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
-    'asia-dawn': { title: 'Canon in D for Two Harps', artist: 'Kevin MacLeod', src: `assets/audio/snow-dawn.mp3?v=${AUDIO_VER}` },
-    'asia-sunset': { title: 'Eastern Thought', artist: 'Kevin MacLeod', src: `assets/audio/desert-sunset.mp3?v=${AUDIO_VER}` },
-    'asia-night': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
+    'forest-dawn': { title: 'Enchanted Journey', artist: 'Kevin MacLeod', src: `assets/audio/forest-dawn.mp3?v=${AUDIO_VER}` },
+    'forest-sunset': { title: 'Ascending the Vale', artist: 'Kevin MacLeod', src: `assets/audio/forest-sunset.mp3?v=${AUDIO_VER}` },
+    'forest-night': { title: 'Willow and the Light', artist: 'Kevin MacLeod', src: `assets/audio/forest-night.mp3?v=${AUDIO_VER}` },
+    'coast-dawn': { title: 'Water Droplets on the River', artist: 'Kevin MacLeod', src: `assets/audio/coast-dawn.mp3?v=${AUDIO_VER}` },
+    'coast-sunset': { title: 'Water Lily', artist: 'Kevin MacLeod', src: `assets/audio/coast-sunset.mp3?v=${AUDIO_VER}` },
+    'coast-night': { title: 'With the Sea', artist: 'Kevin MacLeod', src: `assets/audio/coast-night.mp3?v=${AUDIO_VER}` },
+    'asia-dawn': { title: 'Finding Movement', artist: 'Kevin MacLeod', src: `assets/audio/asia-dawn.mp3?v=${AUDIO_VER}` },
+    'asia-sunset': { title: 'Ishikari Lore', artist: 'Kevin MacLeod', src: `assets/audio/asia-sunset.mp3?v=${AUDIO_VER}` },
+    'asia-night': { title: 'Ripples', artist: 'Kevin MacLeod', src: `assets/audio/asia-night.mp3?v=${AUDIO_VER}` },
   };
 
   const audioSceneLabelEl = document.getElementById('audio-scene-label');
