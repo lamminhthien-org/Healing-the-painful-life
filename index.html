@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261231p" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261231p" />
   <link rel="manifest" href="manifest.webmanifest?v=20261231p" />
-  <link rel="stylesheet" href="styles.css?v=20261231r" />
+  <link rel="stylesheet" href="styles.css?v=20261231u" />
 </head>
 <body data-biome="meadow">
   <div class="game-root" id="game-root">
@@ -501,6 +501,7 @@
             <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 20V11"/><path d="M12 13c0-4.2 3.1-7.2 7.2-7.2 0 4.2-3.1 7.2-7.2 7.2Z"/><path d="M12 15c0-3.3-2.5-5.7-5.7-5.7 0 3.3 2.5 5.7 5.7 5.7Z"/></svg>
           </span>
           <span class="dock-trigger-label" id="dock-biome-label" data-i18n="biomeMeadow">Thảo nguyên</span>
+          <span class="storm-dot dock-trigger-dot" id="dock-biome-dot" aria-hidden="true" hidden></span>
           <svg class="ui-icon dock-trigger-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
         </button>
 
@@ -522,6 +523,7 @@
             <svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
           </span>
           <span class="dock-trigger-label" id="dock-weather-label" data-i18n="weatherClear">Quang</span>
+          <span class="storm-dot dock-trigger-dot" id="dock-weather-dot" aria-hidden="true" hidden></span>
           <svg class="ui-icon dock-trigger-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
         </button>
       </div>
@@ -565,7 +567,26 @@
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c4 1.2 12 1.2 16 0"/><path d="M6 10.5h12"/><path d="M8 7v13"/><path d="M16 7v13"/></svg>
           <span class="dock-tile-label" data-i18n="biomeAsia">Vườn Á Đông</span>
         </button>
+        <button type="button" class="biome-btn dock-tile is-storm-biome" data-biome-btn="storm" data-storm="true" data-i18n-aria="biomeStorm" data-i18n-title="biomeStorm" aria-label="Đèo Giông Bão" title="Đèo Giông Bão" aria-pressed="false">
+          <span class="storm-dot dock-tile-dot" aria-hidden="true"></span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-11h-6l1-9Z"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeStorm">Đèo Giông Bão</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile is-storm-biome" data-biome-btn="ruins" data-storm="true" data-i18n-aria="biomeRuins" data-i18n-title="biomeRuins" aria-label="Lối Mưa Lặng" title="Lối Mưa Lặng" aria-pressed="false">
+          <span class="storm-dot dock-tile-dot" aria-hidden="true"></span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10a7 7 0 0 1 11-5.7"/><path d="M19 20v-7"/><path d="M3 20h18"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeRuins">Lối Mưa Lặng</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile is-storm-biome" data-biome-btn="gale" data-storm="true" data-i18n-aria="biomeGale" data-i18n-title="biomeGale" aria-label="Vách Ngược Gió" title="Vách Ngược Gió" aria-pressed="false">
+          <span class="storm-dot dock-tile-dot" aria-hidden="true"></span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 5c4-1.5 8 1.5 12 0v7c-4 1.5-8-1.5-12 0"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeGale">Vách Ngược Gió</span>
+        </button>
       </nav>
+      <p class="dock-storm-legend" id="dock-storm-legend">
+        <span class="storm-dot" aria-hidden="true"></span>
+        <span data-i18n="stormLegend">Chấm đỏ: màn sóng gió cuộc sống</span>
+      </p>
     </section>
 
     <!-- Weather Selector Grid Popover -->
@@ -594,6 +615,11 @@
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h14"/><path d="M6.5 12.5h13.5"/><path d="M4.5 16.5h11.5"/></svg>
           <span class="dock-tile-label" data-i18n="weatherMist">Sương mù</span>
         </button>
+        <button type="button" class="weather-btn dock-tile is-storm-weather" data-weather-btn="storm" data-storm="true" data-i18n-aria="weatherStorm" data-i18n-title="weatherStorm" aria-label="Giông bão" title="Giông bão" aria-pressed="false">
+          <span class="storm-dot dock-tile-dot" aria-hidden="true"></span>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 13.5h10.8a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 8.5 6a3.8 3.8 0 0 0-2 7.5Z"/><path d="m12.8 14-2.3 3.5h2.4l-1.4 3.5 3.6-4.5h-2.5l1.2-2.5Z"/></svg>
+          <span class="dock-tile-label" data-i18n="weatherStorm">Giông bão</span>
+        </button>
       </nav>
     </section>
 
@@ -610,7 +636,7 @@
     </div>
   </div>
 
-  <script src="canvas-renderer.js?v=20261231q" defer></script>
-  <script src="app.js?v=20261231s" defer></script>
+  <script src="canvas-renderer.js?v=20261231u" defer></script>
+  <script src="app.js?v=20261231u" defer></script>
 </body>
 </html>

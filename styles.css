@@ -284,9 +284,10 @@ body {
 }
 
 .game-root {
-  position: relative;
-  width: 100vw;
-  height: 100dvh;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -1678,7 +1679,7 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   position: fixed;
   left: 0;
   bottom: 0;
-  max-width: min(270px, 72vw);
+  max-width: min(270px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 28px));
   padding: 9px 14px;
   border-radius: 16px;
   background: var(--hud-bg-strong);
@@ -1812,6 +1813,29 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   gap: 8px;
   flex-wrap: nowrap;
   pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+/* ---------- Auto-Hide Navigation Controls (2s Idle) ---------- */
+html.is-hud-idle .hud-top,
+html.is-hud-idle .dock-stack,
+html.is-hud-idle .touch-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.is-hud-idle .hud-top .hud-group,
+html.is-hud-idle .dock-stack .unified-dock,
+html.is-hud-idle .touch-controls .touch-group {
+  pointer-events: none;
+}
+
+html.is-hud-idle .hud-top-ao {
+  opacity: 0;
+}
+
+.hud-top-ao {
+  transition: opacity 0.4s ease;
 }
 
 .hud-group {
@@ -2448,7 +2472,7 @@ input[type="range"] {
   align-items: center;
   justify-content: center;
   max-width: calc(100vw - 20px);
-  transition: bottom 0.3s ease, top 0.3s ease;
+  transition: bottom 0.3s ease, top 0.3s ease, opacity 0.4s ease;
 }
 
 .unified-dock {
@@ -2565,6 +2589,11 @@ html[data-time="night"] .dock-divider {
 
 @keyframes dockPopoverIn {
   from { opacity: 0; transform: translate(-50%, 8px) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes dockPopoverDown {
+  from { opacity: 0; transform: translate(-50%, -6px) scale(0.97); }
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
@@ -3214,6 +3243,7 @@ html[data-weather="windy"] .ambient-mote {
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
+  transition: opacity 0.4s ease;
 }
 
 .touch-group {
@@ -3365,10 +3395,10 @@ html[data-weather="windy"] .ambient-mote {
     padding: 0;
   }
 
-  /* Compact fixed 2-pill trigger bar sitting neatly above touch controls */
+  /* Compact 2-pill biome & weather trigger bar at top under HUD on mobile */
   .dock-stack {
-    top: auto;
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 42px);
+    bottom: auto;
     width: auto;
     max-width: calc(100vw - 20px);
   }
@@ -3386,12 +3416,24 @@ html[data-weather="windy"] .ambient-mote {
     max-width: calc(50vw - 24px);
   }
 
+  .dock-trigger-chevron {
+    transform: rotate(180deg);
+  }
+
+  .dock-trigger[aria-expanded="true"] .dock-trigger-chevron {
+    transform: rotate(0deg);
+  }
+
   .dock-popover {
-    top: auto;
+    top: calc(max(10px, env(safe-area-inset-top)) + 92px);
     left: 50%;
     right: auto;
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 114px);
+    bottom: auto;
     width: min(352px, calc(100vw - 20px));
+    max-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - 116px);
+    overflow-y: auto;
+    transform-origin: top center;
+    animation-name: dockPopoverDown;
   }
 
   .panel-weather {
@@ -3410,7 +3452,8 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .scene-toast {
-    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 114px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 92px);
+    bottom: auto;
   }
 
   .touch-controls {
@@ -3420,8 +3463,9 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .touch-btn {
-    width: 50px;
-    height: 50px;
+    width: 48px;
+    height: 48px;
+    font-size: 1.15rem;
   }
 
   body[data-biome="desert"] .biome-prop--desert.world-prop--tree-far {
@@ -3488,7 +3532,7 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .speech-bubble {
-    max-width: min(230px, 78vw);
+    max-width: min(236px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px));
     font-size: 0.78rem;
     padding: 8px 12px;
   }
@@ -3499,7 +3543,7 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .sign-banner {
-    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 94px);
     max-width: 92vw;
     padding: 9px 14px;
   }
@@ -3516,7 +3560,8 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .hud-panel.dock-popover {
-    top: auto;
+    top: calc(max(10px, env(safe-area-inset-top)) + 92px);
+    bottom: auto;
     left: 50%;
     right: auto;
     width: min(352px, calc(100vw - 20px));
@@ -3578,6 +3623,235 @@ html[data-weather="windy"] .ambient-mote {
     width: 32px;
     height: 32px;
     flex: 0 0 32px;
+  }
+
+  .touch-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.05rem;
+  }
+}
+
+/* ---------- Short / Mobile Landscape Viewports (iPhone landscape, etc.) ---------- */
+@media (max-height: 520px) {
+  :root {
+    --ground-height: 68px;
+    --grass-tile-size: 68px;
+  }
+
+  .hud-top {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+
+  .hud-group {
+    gap: 5px;
+  }
+
+  .brand-pill {
+    height: 32px;
+    padding: 0 10px 0 5px;
+    font-size: 0.75rem;
+  }
+
+  .brand-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  .time-pills {
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .time-pills .pill-btn {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+
+  .hud-right > .pill-btn,
+  .hud-right > .icon-only-btn,
+  .pill-auto,
+  .pill-mood {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    padding: 0;
+  }
+
+  .ui-icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .touch-controls {
+    display: flex;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .touch-group {
+    gap: 8px;
+  }
+
+  .touch-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 1rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+
+  .dock-stack {
+    top: calc(max(8px, env(safe-area-inset-top)) + 38px);
+    bottom: auto;
+    max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px);
+  }
+
+  .unified-dock {
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .dock-trigger {
+    height: 32px;
+    padding: 0 9px 0 10px;
+    font-size: 0.74rem;
+    gap: 4px;
+    max-width: 148px;
+  }
+
+  .dock-trigger-chevron {
+    transform: rotate(180deg);
+  }
+
+  .dock-trigger[aria-expanded="true"] .dock-trigger-chevron {
+    transform: rotate(0deg);
+  }
+
+  .dock-popover {
+    top: calc(max(8px, env(safe-area-inset-top)) + 78px);
+    bottom: auto;
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - 96px);
+    overflow-y: auto;
+    transform-origin: top center;
+    animation-name: dockPopoverDown;
+    width: min(440px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px));
+  }
+
+  .hud-panel {
+    top: calc(max(8px, env(safe-area-inset-top)) + 40px);
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - 100px);
+    overflow-y: auto;
+  }
+
+  .panel-breath {
+    top: 50%;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+
+  .scene-toast {
+    top: calc(max(8px, env(safe-area-inset-top)) + 78px);
+    bottom: auto;
+    font-size: 0.72rem;
+    padding: 4px 11px;
+  }
+
+  .key-hint {
+    display: none;
+  }
+
+  .player-wrap {
+    width: 78px;
+    height: 156px;
+  }
+
+  .npc-wrap {
+    width: 70px;
+    height: 140px;
+  }
+
+  .speech-bubble {
+    max-width: min(290px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 160px));
+    padding: 6px 12px;
+    border-radius: 13px;
+    font-size: 0.76rem;
+    line-height: 1.32;
+  }
+
+  .speech-bubble__speaker {
+    font-size: 0.62rem;
+    margin-bottom: 1px;
+  }
+
+  .sign-banner {
+    top: calc(max(8px, env(safe-area-inset-top)) + 40px);
+    padding: 7px 14px;
+    max-width: min(76vw, 420px);
+  }
+
+  .sign-banner-text {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-height: 360px) {
+  :root {
+    --ground-height: 58px;
+    --grass-tile-size: 58px;
+  }
+
+  .brand-name {
+    display: none;
+  }
+
+  .brand-pill {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .time-pills .pill-btn {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+  }
+
+  .hud-right > .pill-btn,
+  .hud-right > .icon-only-btn,
+  .pill-auto,
+  .pill-mood {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .touch-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 0.92rem;
+  }
+
+  .dock-stack {
+    max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px);
+  }
+
+  .dock-trigger {
+    height: 30px;
+    font-size: 0.71rem;
+    padding: 0 7px 0 8px;
+  }
+
+  .speech-bubble {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    max-width: min(260px, 60vw);
   }
 }
 
@@ -3659,5 +3933,98 @@ html[data-weather="windy"] .ambient-mote {
   .hc-fx,
   .ambient-mote {
     transition: none;
+  }
+}
+
+/* ---------- Life Storm Markers & Red Map Indicators ---------- */
+.storm-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.24), 0 0 8px rgba(239, 68, 68, 0.55);
+  flex-shrink: 0;
+}
+
+.storm-dot[hidden] {
+  display: none !important;
+}
+
+.panel-biome {
+  width: min(420px, calc(100vw - 24px));
+}
+
+.dock-tile.is-storm-biome,
+.dock-tile.is-storm-weather {
+  position: relative;
+  border-color: rgba(220, 38, 38, 0.30);
+  background: rgba(220, 38, 38, 0.08);
+  color: #5c1a22;
+}
+
+.dock-tile.is-storm-biome:hover,
+.dock-tile.is-storm-weather:hover {
+  border-color: rgba(220, 38, 38, 0.54);
+  background: rgba(220, 38, 38, 0.14);
+}
+
+.dock-tile.is-storm-biome.is-active,
+.dock-tile.is-storm-weather.is-active {
+  border-color: #b91c1c;
+  background: #b91c1c;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(153, 27, 27, 0.28);
+}
+
+.dock-tile.is-storm-biome.is-active .dock-tile-dot,
+.dock-tile.is-storm-weather.is-active .dock-tile-dot {
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
+}
+
+.dock-tile-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6.5px;
+  height: 6.5px;
+}
+
+.dock-trigger.is-storm-active {
+  border-color: rgba(220, 38, 38, 0.45);
+}
+
+.dock-trigger-dot {
+  width: 6.5px;
+  height: 6.5px;
+  margin-left: 1px;
+}
+
+.dock-storm-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 2px 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(120, 28, 36, 0.14);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(98, 28, 36, 0.86);
+}
+
+.dock-popover-grid--biome .dock-tile-label {
+  white-space: normal;
+  line-height: 1.18;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .dock-tile-dot {
+    top: 5px;
+    right: 5px;
+    width: 6px;
+    height: 6px;
   }
 }

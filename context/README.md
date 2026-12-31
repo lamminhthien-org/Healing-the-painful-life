@@ -41,9 +41,13 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [31-audio-weather-and-new-biomes-sfx-log.md](./31-audio-weather-and-new-biomes-sfx-log.md) — Provenance and `ffprobe`/`volumedetect` verification for 23 new weather, wildlife, transition, and new-biome MP3 audio assets (`1.50 MB`).
 - [32-living-world-and-new-biomes-verification-log.md](./32-living-world-and-new-biomes-verification-log.md) — Integration summary, headless Chrome visual QA results across 7 biomes & mobile (`0` JS errors), and `.scene-toast` overlap fix.
 - [34-unique-biome-soundtracks-log.md](./34-unique-biome-soundtracks-log.md) — Audited shared tracks across `forest`/`coast`/`asia`, downloaded and transcoded 9 unique Incompetech (Kevin MacLeod, CC BY 4.0) tracks, stripped cover art, and verified 21/21 unique scene soundtracks.
+- [34-life-storms-and-hardship-biomes-plan.md](./34-life-storms-and-hardship-biomes-plan.md) — Plan for 3 hardship biomes (`storm`, `ruins`, `gale`), thunderstorm weather FX, red map markers, moody audio, and empathetic advice.
+- [35-storm-audio-assets-log.md](./35-storm-audio-assets-log.md) — Provenance and `ffprobe`/`volumedetect` verification for 14 generated storm/thunder/hardship-biome MP3 assets (`1.11 MB`).
+- [36-life-storms-verification-log.md](./36-life-storms-verification-log.md) — Integration summary and verification results for the Life Storms update.
 
 ### Biome Asset Logs
 
+- [37-iphone-responsive-fix-log.md](./37-iphone-responsive-fix-log.md) — iPhone landscape safe-area, speech bubble overlap, and 10-viewport responsive verification log.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).

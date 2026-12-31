@@ -463,6 +463,201 @@
         heroGlow: 'rgba(255,202,152,0.46)',
       },
     },
+    storm: {
+      dawn: {
+        stops: ['#1e2736', '#334155', '#4c5c72', '#708096'],
+        mistFar: 'rgba(130,148,172,0.34)',
+        mistMid: 'rgba(104,122,148,0.28)',
+        mistNear: 'rgba(84,102,126,0.24)',
+        ray: 'rgba(186,210,238,0.10)',
+        cap: '#475569',
+        capShadow: '#2b3544',
+        rim: 'rgba(176,204,232,0.44)',
+        ao: 'rgba(12,18,28,0.46)',
+        vignette: 'rgba(10,14,24,0.44)',
+        starsAlpha: 0,
+        mote: 'rgba(186,214,244,0.72)',
+        moteGlow: 'rgba(148,186,226,0.32)',
+        moteSize: 2.2,
+        cloudAlpha: 0.9,
+        veil: 'rgba(34,46,66,0.22)',
+        tintAlpha: 0.24,
+        tintColor: '#1f2b3d',
+        heroGlow: 'rgba(255,216,148,0.26)',
+      },
+      sunset: {
+        stops: ['#1c182c', '#3c2a42', '#643848', '#8a4c44'],
+        mistFar: 'rgba(148,96,104,0.30)',
+        mistMid: 'rgba(104,72,88,0.26)',
+        mistNear: 'rgba(78,56,74,0.22)',
+        ray: 'rgba(232,148,118,0.12)',
+        cap: '#42424a',
+        capShadow: '#292930',
+        rim: 'rgba(226,158,136,0.38)',
+        ao: 'rgba(18,12,22,0.50)',
+        vignette: 'rgba(14,8,18,0.46)',
+        starsAlpha: 0.14,
+        mote: 'rgba(242,178,136,0.68)',
+        moteGlow: 'rgba(218,122,92,0.32)',
+        moteSize: 2.4,
+        cloudAlpha: 0.88,
+        veil: 'rgba(42,24,38,0.26)',
+        tintAlpha: 0.26,
+        tintColor: '#2c1e2e',
+        heroGlow: 'rgba(248,164,122,0.28)',
+      },
+      night: {
+        stops: ['#080c16', '#10182b', '#1b2640', '#273552'],
+        mistFar: 'rgba(72,96,132,0.26)',
+        mistMid: 'rgba(54,74,108,0.22)',
+        mistNear: 'rgba(42,58,86,0.18)',
+        ray: 'rgba(162,194,236,0.08)',
+        cap: '#2e3a48',
+        capShadow: '#1b232e',
+        rim: 'rgba(136,174,218,0.32)',
+        ao: 'rgba(4,8,16,0.58)',
+        vignette: 'rgba(4,6,14,0.56)',
+        starsAlpha: 0.35,
+        mote: 'rgba(164,202,242,0.74)',
+        moteGlow: 'rgba(116,162,216,0.34)',
+        moteSize: 2.2,
+        cloudAlpha: 0.72,
+        veil: 'rgba(12,18,34,0.38)',
+        tintAlpha: 0.38,
+        tintColor: '#101828',
+        heroGlow: 'rgba(255,222,162,0.22)',
+      },
+    },
+    ruins: {
+      dawn: {
+        stops: ['#5c6878', '#7e8a99', '#a2abb5', '#c0c6cc'],
+        mistFar: 'rgba(208,214,222,0.46)',
+        mistMid: 'rgba(182,190,200,0.38)',
+        mistNear: 'rgba(162,170,182,0.30)',
+        ray: 'rgba(232,238,244,0.14)',
+        cap: '#5e6b64',
+        capShadow: '#3f4944',
+        rim: 'rgba(218,224,230,0.48)',
+        ao: 'rgba(28,34,40,0.34)',
+        vignette: 'rgba(22,26,34,0.30)',
+        starsAlpha: 0,
+        mote: 'rgba(222,226,232,0.72)',
+        moteGlow: 'rgba(198,208,218,0.32)',
+        moteSize: 2.6,
+        cloudAlpha: 0.84,
+        veil: 'rgba(110,120,134,0.14)',
+        tintAlpha: 0.14,
+        tintColor: '#566270',
+        heroGlow: 'rgba(255,218,162,0.34)',
+      },
+      sunset: {
+        stops: ['#3a3c4a', '#5f5c6c', '#887a82', '#ac9792'],
+        mistFar: 'rgba(182,162,164,0.40)',
+        mistMid: 'rgba(148,132,138,0.34)',
+        mistNear: 'rgba(124,112,120,0.28)',
+        ray: 'rgba(232,198,176,0.14)',
+        cap: '#555b56',
+        capShadow: '#393e3a',
+        rim: 'rgba(216,192,182,0.42)',
+        ao: 'rgba(24,22,28,0.40)',
+        vignette: 'rgba(18,16,24,0.36)',
+        starsAlpha: 0.18,
+        mote: 'rgba(238,202,172,0.72)',
+        moteGlow: 'rgba(218,168,128,0.38)',
+        moteSize: 2.8,
+        cloudAlpha: 0.78,
+        veil: 'rgba(64,58,68,0.20)',
+        tintAlpha: 0.22,
+        tintColor: '#3e3a46',
+        heroGlow: 'rgba(255,204,142,0.40)',
+      },
+      night: {
+        stops: ['#141822', '#222836', '#333b4c', '#464f60'],
+        mistFar: 'rgba(118,132,152,0.28)',
+        mistMid: 'rgba(92,106,126,0.22)',
+        mistNear: 'rgba(72,84,102,0.18)',
+        ray: 'rgba(198,214,234,0.08)',
+        cap: '#3a4242',
+        capShadow: '#252b2c',
+        rim: 'rgba(176,192,212,0.32)',
+        ao: 'rgba(10,12,18,0.48)',
+        vignette: 'rgba(8,10,18,0.44)',
+        starsAlpha: 0.42,
+        mote: 'rgba(255,214,148,0.86)',
+        moteGlow: 'rgba(255,176,98,0.48)',
+        moteSize: 2.8,
+        cloudAlpha: 0.56,
+        veil: 'rgba(20,24,36,0.34)',
+        tintAlpha: 0.34,
+        tintColor: '#1a202c',
+        heroGlow: 'rgba(255,206,138,0.36)',
+      },
+    },
+    gale: {
+      dawn: {
+        stops: ['#2a2c38', '#4d414a', '#7c554c', '#ad7258'],
+        mistFar: 'rgba(182,132,118,0.34)',
+        mistMid: 'rgba(138,102,98,0.28)',
+        mistNear: 'rgba(104,78,80,0.24)',
+        ray: 'rgba(244,178,128,0.14)',
+        cap: '#5e5046',
+        capShadow: '#3c322c',
+        rim: 'rgba(232,174,136,0.46)',
+        ao: 'rgba(24,18,20,0.44)',
+        vignette: 'rgba(18,12,18,0.42)',
+        starsAlpha: 0,
+        mote: 'rgba(248,186,128,0.82)',
+        moteGlow: 'rgba(232,126,72,0.42)',
+        moteSize: 2.5,
+        cloudAlpha: 0.86,
+        veil: 'rgba(56,40,42,0.18)',
+        tintAlpha: 0.22,
+        tintColor: '#3a2c2e',
+        heroGlow: 'rgba(255,178,118,0.42)',
+      },
+      sunset: {
+        stops: ['#1a1420', '#3d2028', '#78342e', '#b6543a'],
+        mistFar: 'rgba(196,102,78,0.32)',
+        mistMid: 'rgba(136,68,58,0.28)',
+        mistNear: 'rgba(92,48,46,0.22)',
+        ray: 'rgba(255,148,96,0.16)',
+        cap: '#4e3e38',
+        capShadow: '#302420',
+        rim: 'rgba(242,148,106,0.44)',
+        ao: 'rgba(22,12,14,0.48)',
+        vignette: 'rgba(16,8,12,0.46)',
+        starsAlpha: 0.16,
+        mote: 'rgba(255,158,92,0.92)',
+        moteGlow: 'rgba(244,98,52,0.50)',
+        moteSize: 2.6,
+        cloudAlpha: 0.88,
+        veil: 'rgba(56,24,26,0.24)',
+        tintAlpha: 0.24,
+        tintColor: '#361c1e',
+        heroGlow: 'rgba(255,148,92,0.44)',
+      },
+      night: {
+        stops: ['#0d0e16', '#1c1b26', '#2e2430', '#422c34'],
+        mistFar: 'rgba(128,88,92,0.24)',
+        mistMid: 'rgba(92,64,72,0.20)',
+        mistNear: 'rgba(68,48,54,0.18)',
+        ray: 'rgba(218,136,108,0.08)',
+        cap: '#362c2c',
+        capShadow: '#201a1a',
+        rim: 'rgba(208,136,112,0.34)',
+        ao: 'rgba(10,6,10,0.56)',
+        vignette: 'rgba(8,4,8,0.54)',
+        starsAlpha: 0.45,
+        mote: 'rgba(255,172,102,0.94)',
+        moteGlow: 'rgba(242,108,58,0.56)',
+        moteSize: 2.5,
+        cloudAlpha: 0.68,
+        veil: 'rgba(24,16,22,0.36)',
+        tintAlpha: 0.36,
+        tintColor: '#20161c',
+        heroGlow: 'rgba(255,156,96,0.40)',
+      },
+    },
   };
 
   const PARALLAX_ASSETS = {
@@ -679,6 +874,35 @@
         ctx.lineTo(x + 1.5, y + 0.5);
         ctx.lineTo(x + 3.5, y - 2.5);
         ctx.lineTo(x + 8, y + 4.5);
+        ctx.stroke();
+      } else if (biome === 'storm') {
+        // Tiny lightning bolt
+        ctx.beginPath();
+        ctx.moveTo(x + 1.5, y - 7);
+        ctx.lineTo(x - 4.5, y + 0.5);
+        ctx.lineTo(x + 0.5, y + 0.5);
+        ctx.lineTo(x - 1.5, y + 7);
+        ctx.lineTo(x + 4.5, y - 0.5);
+        ctx.lineTo(x - 0.5, y - 0.5);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (biome === 'ruins') {
+        // Tiny broken archway
+        ctx.beginPath();
+        ctx.moveTo(x - 6.5, y + 5.5);
+        ctx.lineTo(x - 6.5, y - 1);
+        ctx.arc(x, y - 1, 6.5, Math.PI, Math.PI * 1.62);
+        ctx.moveTo(x + 6.5, y + 5.5);
+        ctx.lineTo(x + 6.5, y + 1);
+        ctx.stroke();
+      } else if (biome === 'gale') {
+        // Tiny gale wind / cliff flag
+        ctx.beginPath();
+        ctx.moveTo(x - 5.5, y + 6.5);
+        ctx.lineTo(x - 5.5, y - 6.5);
+        ctx.moveTo(x - 5.5, y - 5.5);
+        ctx.quadraticCurveTo(x, y - 7.5, x + 6.5, y - 3.5);
+        ctx.quadraticCurveTo(x + 1, y - 1, x - 5.5, y - 1);
         ctx.stroke();
       } else {
         // Fallback star
@@ -1491,6 +1715,270 @@
       ctx.quadraticCurveTo(0, -10 - cWing * 0.4, -10, -12 - cWing);
       ctx.stroke();
       ctx.restore();
+    } else if (biome === 'storm') {
+      // Storm Pass: jagged dark slate cliffs, windswept bare pines, distant lighthouse beacon
+      const farPeak = isNight ? '#101828' : isSunset ? '#261e2e' : '#2c394a';
+      const midPeak = isNight ? '#162034' : isSunset ? '#342636' : '#3a4a5c';
+      const nearRidge = isNight ? '#1d293e' : isSunset ? '#402f3c' : '#46586b';
+
+      ctx.fillStyle = farPeak;
+      ctx.beginPath();
+      ctx.moveTo(-40, baseGroundY + 40);
+      for (let x = -40; x <= vw + 80; x += 68) {
+        const idx = Math.floor((x + camX * 0.08) / 68);
+        const h = 110 + Math.abs(Math.sin(idx * 1.9 + 0.7)) * 120 + (idx % 3 === 0 ? 40 : 0);
+        ctx.lineTo(x - ((camX * 0.08) % 68), baseGroundY - h);
+      }
+      ctx.lineTo(vw + 80, baseGroundY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = midPeak;
+      ctx.beginPath();
+      ctx.moveTo(-40, baseGroundY + 40);
+      for (let x = -40; x <= vw + 80; x += 84) {
+        const idx = Math.floor((x + camX * 0.16) / 84);
+        const h = 68 + Math.abs(Math.cos(idx * 1.5 + 1.2)) * 88;
+        ctx.lineTo(x - ((camX * 0.16) % 84), baseGroundY - h);
+      }
+      ctx.lineTo(vw + 80, baseGroundY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      // Distant hopeful cliffside lighthouse with soft rotating golden beam
+      const lhX = mod(940 - camX * 0.18, 1500) - 180;
+      if (lhX > -180 && lhX < vw + 180) {
+        const lhTopY = baseGroundY - 128;
+        ctx.save();
+        const beamAngle = Math.sin(elapsed * 0.55) * 0.18;
+        ctx.translate(lhX, lhTopY + 12);
+        ctx.rotate(beamAngle);
+        const beamG = ctx.createLinearGradient(0, 0, 290, 0);
+        beamG.addColorStop(0, 'rgba(255,228,156,0.44)');
+        beamG.addColorStop(0.5, 'rgba(255,220,140,0.14)');
+        beamG.addColorStop(1, 'rgba(255,220,140,0)');
+        ctx.fillStyle = beamG;
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.lineTo(290, -48);
+        ctx.lineTo(290, 48);
+        ctx.lineTo(0, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = isNight ? '#1b2434' : '#303c4d';
+        ctx.beginPath();
+        ctx.moveTo(lhX - 9, baseGroundY - 58);
+        ctx.lineTo(lhX - 5, lhTopY + 12);
+        ctx.lineTo(lhX + 5, lhTopY + 12);
+        ctx.lineTo(lhX + 9, baseGroundY - 58);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(lhX - 6, lhTopY + 4, 12, 8);
+        const bGlow = ctx.createRadialGradient(lhX, lhTopY + 11, 2, lhX, lhTopY + 11, 34);
+        bGlow.addColorStop(0, 'rgba(255,238,176,0.92)');
+        bGlow.addColorStop(0.4, 'rgba(255,204,118,0.34)');
+        bGlow.addColorStop(1, 'rgba(255,204,118,0)');
+        ctx.fillStyle = bGlow;
+        ctx.beginPath();
+        ctx.arc(lhX, lhTopY + 11, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = nearRidge;
+      ctx.beginPath();
+      ctx.moveTo(-40, baseGroundY + 40);
+      for (let x = -40; x <= vw + 80; x += 60) {
+        const idx = Math.floor((x + camX * 0.28) / 60);
+        const h = 24 + Math.abs(Math.sin(idx * 1.1)) * 32;
+        ctx.lineTo(x - ((camX * 0.28) % 60), baseGroundY - h);
+      }
+      ctx.lineTo(vw + 80, baseGroundY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = isNight ? 'rgba(18,24,36,0.82)' : 'rgba(32,42,56,0.72)';
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const tx = mod(i * 240 + 80 - camX * 0.34, 1440) - 160;
+        if (tx < -80 || tx > vw + 80) continue;
+        const th = 72 + (i % 3) * 24;
+        const lean = 14 + Math.sin(elapsed * 2.6 + i * 1.3) * 8;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(tx, baseGroundY + 2);
+        ctx.quadraticCurveTo(tx + lean * 0.4, baseGroundY - th * 0.5, tx + lean, baseGroundY - th);
+        ctx.stroke();
+        ctx.lineWidth = 1.6;
+        for (let b = 0; b < 3; b++) {
+          const by = baseGroundY - th * (0.45 + b * 0.18);
+          const bx = tx + lean * (0.35 + b * 0.2);
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx + 18 + b * 3, by - 5 + Math.sin(elapsed * 3.8 + i + b) * 3);
+          ctx.stroke();
+        }
+      }
+    } else if (biome === 'ruins') {
+      // Quiet Ruins: misty rolling hills, weathered broken stone arches, solitary warm streetlamp
+      const hillFar = isNight ? '#1b202c' : isSunset ? '#4c4654' : '#6c7684';
+      const hillNear = isNight ? '#242b3a' : isSunset ? '#5e5662' : '#58626e';
+      const stoneCol = isNight ? '#2c3444' : isSunset ? '#4c4450' : '#4a525e';
+
+      ctx.fillStyle = hillFar;
+      ctx.beginPath();
+      ctx.moveTo(-40, baseGroundY + 40);
+      for (let x = -40; x <= vw + 80; x += 48) {
+        const w = (x + camX * 0.12) * 0.0045;
+        ctx.lineTo(x, baseGroundY - 64 - Math.sin(w) * 34 - Math.cos(w * 2.1) * 18);
+      }
+      ctx.lineTo(vw + 80, baseGroundY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = hillNear;
+      ctx.beginPath();
+      ctx.moveTo(-40, baseGroundY + 40);
+      for (let x = -40; x <= vw + 80; x += 48) {
+        const w = (x + camX * 0.22) * 0.0062;
+        ctx.lineTo(x, baseGroundY - 26 - Math.sin(w + 1.4) * 20 - Math.cos(w * 1.7) * 10);
+      }
+      ctx.lineTo(vw + 80, baseGroundY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.fillStyle = stoneCol;
+      for (let i = 0; i < 4; i++) {
+        const ax = mod(i * 360 + 160 - camX * 0.28, 1440) - 180;
+        if (ax < -140 || ax > vw + 140) continue;
+        const pillarH = 92 + (i % 2) * 26;
+        ctx.fillRect(ax - 38, baseGroundY - pillarH, 16, pillarH + 6);
+        ctx.fillRect(ax - 42, baseGroundY - pillarH - 6, 24, 8);
+        const rightH = pillarH * (0.58 + (i % 2) * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(ax + 22, baseGroundY + 6);
+        ctx.lineTo(ax + 22, baseGroundY - rightH);
+        ctx.lineTo(ax + 30, baseGroundY - rightH - 8);
+        ctx.lineTo(ax + 38, baseGroundY - rightH + 4);
+        ctx.lineTo(ax + 38, baseGroundY + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = stoneCol;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(ax, baseGroundY - pillarH, 30, Math.PI, Math.PI * 1.56);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const lampX = mod(560 - camX * 0.36, 1360) - 140;
+      if (lampX > -120 && lampX < vw + 120) {
+        const lampTop = baseGroundY - 108;
+        ctx.strokeStyle = isNight ? '#1c222e' : '#2e343e';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(lampX, baseGroundY + 4);
+        ctx.lineTo(lampX, lampTop);
+        ctx.quadraticCurveTo(lampX, lampTop - 10, lampX + 12, lampTop - 10);
+        ctx.stroke();
+        const pulse = 0.88 + 0.12 * Math.sin(elapsed * 2.1);
+        const lg = ctx.createRadialGradient(lampX + 12, lampTop - 5, 2, lampX + 12, lampTop - 5, 64 * pulse);
+        lg.addColorStop(0, 'rgba(255,226,158,0.88)');
+        lg.addColorStop(0.35, 'rgba(255,194,108,0.28)');
+        lg.addColorStop(1, 'rgba(255,194,108,0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lampX + 12, lampTop - 5, 64 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff3c4';
+        ctx.beginPath();
+        ctx.arc(lampX + 12, lampTop - 5, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (biome === 'gale') {
+      // Headwind Ridge: steep layered cliffs, whipping prayer flags, sheltered campfire
+      const farRidge = isNight ? '#1e1822' : isSunset ? '#422228' : '#4a3a3c';
+      const midRidge = isNight ? '#281e28' : isSunset ? '#542a2c' : '#5a4440';
+
+      ctx.fillStyle = farRidge;
+      ctx.beginPath();
+      ctx.moveTo(-40, baseGroundY + 40);
+      for (let x = -40; x <= vw + 80; x += 64) {
+        const idx = Math.floor((x + camX * 0.1) / 64);
+        const h = 88 + Math.abs(Math.sin(idx * 1.4 + 0.3)) * 106;
+        ctx.lineTo(x - ((camX * 0.1) % 64), baseGroundY - h);
+      }
+      ctx.lineTo(vw + 80, baseGroundY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = midRidge;
+      ctx.beginPath();
+      ctx.moveTo(-40, baseGroundY + 40);
+      for (let x = -40; x <= vw + 80; x += 72) {
+        const idx = Math.floor((x + camX * 0.22) / 72);
+        const h = 42 + Math.abs(Math.cos(idx * 1.2 + 0.8)) * 58;
+        ctx.lineTo(x - ((camX * 0.22) % 72), baseGroundY - h);
+      }
+      ctx.lineTo(vw + 80, baseGroundY + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      const flagColors = ['#d9534f', '#e8a848', '#e6e1d6', '#5b8ea8', '#689e6c'];
+      for (let i = 0; i < 3; i++) {
+        const px = mod(i * 440 + 180 - camX * 0.32, 1320) - 160;
+        if (px < -160 || px > vw + 160) continue;
+        const postTop = baseGroundY - 78;
+        ctx.strokeStyle = isNight ? '#1e161a' : '#2e2220';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(px, baseGroundY + 4);
+        ctx.lineTo(px, postTop);
+        ctx.moveTo(px + 132, baseGroundY + 4);
+        ctx.lineTo(px + 132, postTop + 12);
+        ctx.stroke();
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px, postTop + 4);
+        ctx.quadraticCurveTo(px + 66, postTop + 20, px + 132, postTop + 14);
+        ctx.stroke();
+        for (let f = 0; f < 5; f++) {
+          const fx = px + 14 + f * 24;
+          const fy = postTop + 8 + Math.sin((f / 4) * Math.PI) * 8;
+          const whip = 8 + Math.sin(elapsed * 7.5 + f * 1.1 + i) * 5;
+          ctx.fillStyle = flagColors[(f + i) % flagColors.length];
+          ctx.globalAlpha = isNight ? 0.62 : 0.85;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + 14, fy + 2);
+          ctx.lineTo(fx + 16 + whip * 0.5, fy + 16 + Math.sin(elapsed * 9 + f) * 3);
+          ctx.lineTo(fx + whip * 0.35, fy + 14);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      const fireX = mod(760 - camX * 0.38, 1400) - 140;
+      if (fireX > -120 && fireX < vw + 120) {
+        const flicker = 0.85 + 0.15 * Math.sin(elapsed * 9.5) + 0.08 * Math.sin(elapsed * 15.2);
+        const fg = ctx.createRadialGradient(fireX, baseGroundY - 6, 2, fireX, baseGroundY - 6, 56 * flicker);
+        fg.addColorStop(0, 'rgba(255,196,102,0.88)');
+        fg.addColorStop(0.38, 'rgba(244,116,58,0.34)');
+        fg.addColorStop(1, 'rgba(244,116,58,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(fireX, baseGroundY - 6, 56 * flicker, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffbc5a';
+        ctx.beginPath();
+        ctx.moveTo(fireX - 6, baseGroundY + 2);
+        ctx.quadraticCurveTo(fireX + Math.sin(elapsed * 11) * 4, baseGroundY - 18 * flicker, fireX + 6, baseGroundY + 2);
+        ctx.closePath();
+        ctx.fill();
+      }
     }
   }
 
@@ -1631,6 +2119,48 @@
           ctx.lineTo(nx + 4, ny);
           ctx.stroke();
         }
+      }
+      ctx.restore();
+    } else if (biome === 'storm') {
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const p = (elapsed * (0.28 + i * 0.05) + i * 0.25) % 1;
+        const wx = vw + 220 - p * (vw + 440);
+        const wy = baseGroundY - 20 - (i % 3) * 28;
+        const wg = ctx.createLinearGradient(wx - 160, wy, wx, wy);
+        wg.addColorStop(0, 'rgba(182,208,236,0)');
+        wg.addColorStop(0.5, 'rgba(182,208,236,0.22)');
+        wg.addColorStop(1, 'rgba(182,208,236,0)');
+        ctx.strokeStyle = wg;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(wx - 160, wy + 10);
+        ctx.lineTo(wx, wy - 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (biome === 'ruins') {
+      ctx.save();
+      for (let i = 0; i < 5; i++) {
+        const px = mod(i * 220 + 90 - camX * 0.65 + Math.sin(elapsed * 0.8 + i) * 18, vw + 120) - 60;
+        const py = ((elapsed * 18 + i * 95) % (baseGroundY + 20));
+        ctx.fillStyle = isNight ? 'rgba(202,212,226,0.48)' : 'rgba(232,226,230,0.68)';
+        ctx.beginPath();
+        ctx.ellipse(px, py, 3.2, 1.8, Math.sin(elapsed * 1.6 + i) * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (biome === 'gale') {
+      ctx.save();
+      for (let i = 0; i < 10; i++) {
+        const p = (elapsed * (0.22 + (i % 4) * 0.06) + i * 0.13) % 1;
+        const ex = vw + 40 - p * (vw + 80);
+        const ey = baseGroundY - 14 - ((i * 37) % 140) - Math.sin(p * Math.PI * 3 + i) * 18;
+        ctx.globalAlpha = (1 - Math.abs(p - 0.5) * 1.8) * 0.86;
+        ctx.fillStyle = i % 2 === 0 ? '#ffb35c' : '#ff7b4a';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 1.6 + (i % 2) * 1.0, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
     }
@@ -1788,6 +2318,76 @@
       speed: 0.014 + i * 0.004,
       phase: i * 1.4,
     }));
+
+    const stormDrops = Array.from({ length: 96 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      len: 20 + Math.random() * 18,
+      speed: 1.75 + Math.random() * 0.65,
+      alpha: 0.32 + Math.random() * 0.42,
+    }));
+
+    const stormRipples = Array.from({ length: 16 }, (_, i) => ({
+      x: 0.03 + i * 0.062 + (Math.random() - 0.5) * 0.03,
+      yOff: 6 + Math.random() * 32,
+      phase: Math.random() * Math.PI * 2,
+      speed: 1.4 + Math.random() * 0.7,
+    }));
+
+    const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const lightning = {
+      cooldown: 3.2,
+      flashAlpha: 0,
+      boltTimer: 0,
+      boltDuration: 0.28,
+      segments: [],
+      branches: [],
+    };
+
+    function buildLightningBolt(w, baseGY) {
+      const startX = w * (0.16 + Math.random() * 0.68);
+      const startY = -10;
+      const targetY = baseGY * (0.58 + Math.random() * 0.34);
+      const segs = [{ x: startX, y: startY }];
+      const branches = [];
+      const steps = 11;
+      let cx = startX;
+      let cy = startY;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        cx += (Math.random() - 0.5) * 58;
+        cy = startY + (targetY - startY) * t;
+        segs.push({ x: cx, y: cy });
+        if (i >= 2 && i <= steps - 2 && Math.random() < 0.45) {
+          const branch = [{ x: cx, y: cy }];
+          let bx = cx;
+          let by = cy;
+          const bDir = Math.random() < 0.5 ? -1 : 1;
+          for (let j = 0; j < 4; j++) {
+            bx += bDir * (14 + Math.random() * 24);
+            by += 18 + Math.random() * 26;
+            branch.push({ x: bx, y: by });
+          }
+          branches.push(branch);
+        }
+      }
+      return { segs, branches };
+    }
+
+    function triggerLightning(vwHint, groundYHint, silent = false) {
+      const w = vwHint || vw || 1280;
+      const gy = groundYHint || Math.round((vh || 720) * 0.78);
+      const bolt = buildLightningBolt(w, gy);
+      lightning.segments = bolt.segs;
+      lightning.branches = bolt.branches;
+      lightning.boltDuration = 0.30;
+      lightning.boltTimer = lightning.boltDuration;
+      lightning.flashAlpha = reducedMotion ? 0.08 : 0.24;
+      lightning.cooldown = 4.8 + Math.random() * 4.8;
+      if (!silent && typeof config.onLightning === 'function') {
+        config.onLightning();
+      }
+    }
 
     // Transient canvas particle effects (star bursts, release orbs)
     const particles = [];
@@ -2010,7 +2610,7 @@
       // 4. Volumetric God-Rays (smooth feathered gradients, zero blur filter)
       const rayPulse = 0.56 + 0.32 * Math.sin(elapsed * 0.7);
       ctx.save();
-      ctx.globalAlpha = rayPulse * (weather === 'rain' ? 0.35 : 1);
+      ctx.globalAlpha = rayPulse * (weather === 'storm' ? 0.14 : weather === 'rain' ? 0.35 : 1);
       for (let i = 0; i < 4; i++) {
         ctx.save();
         ctx.translate(vw * (0.92 - i * 0.11), -20);
@@ -2029,10 +2629,10 @@
 
       // 5. Drifting Fluffy PNG Clouds
       const cloudSpeedMult =
-        weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
+        weather === 'storm' ? 2.65 : weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
       const cloudSpan = Math.max(vw + 420, 1800);
       ctx.save();
-      ctx.globalAlpha = theme.cloudAlpha * (weather === 'rain' ? 0.78 : 1);
+      ctx.globalAlpha = theme.cloudAlpha * (weather === 'storm' ? 0.70 : weather === 'rain' ? 0.78 : 1);
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i];
         const img = getImage(c.src);
@@ -2066,6 +2666,7 @@
       }
 
       // 7. Distant Parallax Backdrop Strips
+      const isStormyMood = biome === 'storm' || biome === 'ruins' || biome === 'gale' || weather === 'storm';
       const ridgeDrift = elapsed * 4.5 * cloudSpeedMult;
       drawTiledStrip(
         getImage(PARALLAX_ASSETS.cloudRidge),
@@ -2074,7 +2675,7 @@
         614,
         240,
         240,
-        isNight ? 0.34 : 0.84
+        isNight ? 0.22 : isStormyMood ? 0.24 : 0.84
       );
 
       if (biome === 'meadow') {
@@ -2157,9 +2758,9 @@
 
       // Wind sway multiplier so trees, bushes & flowers breathe gently in every weather
       const windSwayMult =
-        weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0;
+        weather === 'storm' ? 3.5 : weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0;
       const windFreq =
-        weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
+        weather === 'storm' ? 3.2 : weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
 
       // 8. Far Trees (0.64x depth parallax) with gentle canopy sway
       const farCam = mod(camX * 0.64, worldWidth);
@@ -2685,6 +3286,104 @@
           ctx.fill();
         }
         ctx.restore();
+      } else if (weather === 'storm') {
+        ctx.save();
+        ctx.fillStyle = isNight ? 'rgba(8,14,26,0.32)' : 'rgba(20,30,48,0.28)';
+        ctx.fillRect(0, 0, vw, vh);
+
+        lightning.cooldown -= dt;
+        if (lightning.cooldown <= 0) {
+          triggerLightning(vw, baseGroundY, false);
+        }
+
+        if (lightning.boltTimer > 0 && lightning.segments.length > 1) {
+          const boltAlpha = Math.max(0, lightning.boltTimer / lightning.boltDuration);
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.strokeStyle = `rgba(176,214,255,${(boltAlpha * 0.55).toFixed(3)})`;
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.moveTo(lightning.segments[0].x, lightning.segments[0].y);
+          for (let i = 1; i < lightning.segments.length; i++) {
+            ctx.lineTo(lightning.segments[i].x, lightning.segments[i].y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(244,250,255,${(boltAlpha * 0.96).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          for (let b = 0; b < lightning.branches.length; b++) {
+            const br = lightning.branches[b];
+            ctx.strokeStyle = `rgba(216,236,255,${(boltAlpha * 0.72).toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(br[0].x, br[0].y);
+            for (let j = 1; j < br.length; j++) {
+              ctx.lineTo(br[j].x, br[j].y);
+            }
+            ctx.stroke();
+          }
+          lightning.boltTimer = Math.max(0, lightning.boltTimer - dt);
+        }
+
+        ctx.strokeStyle = isNight ? 'rgba(182,212,255,0.56)' : 'rgba(220,236,255,0.68)';
+        ctx.lineWidth = 1.5;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < stormDrops.length; i++) {
+          const r = stormDrops[i];
+          r.y += r.speed * dt;
+          r.x -= r.speed * 0.34 * dt;
+          if (r.y > 1.06) {
+            r.y = -0.06;
+            r.x = Math.random() * 1.18;
+          }
+          if (r.x < -0.08) r.x = 1.08;
+          const rx = r.x * vw;
+          const ry = r.y * vh;
+          ctx.globalAlpha = r.alpha;
+          ctx.beginPath();
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - r.len * 0.36, ry + r.len);
+          ctx.stroke();
+        }
+
+        ctx.lineCap = 'round';
+        for (let i = 0; i < windRibbons.length; i++) {
+          const w = windRibbons[i];
+          const p = (elapsed * w.speed * 1.85 + w.phase) % 1;
+          const wx = vw + 220 - p * (vw + 460);
+          const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 14;
+          const a = Math.sin(p * Math.PI) * (w.alpha * 0.85);
+          const wg = ctx.createLinearGradient(wx - w.w, wy, wx, wy);
+          wg.addColorStop(0, 'rgba(216,232,255,0)');
+          wg.addColorStop(0.5, 'rgba(216,232,255,0.65)');
+          wg.addColorStop(1, 'rgba(216,232,255,0)');
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = wg;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(wx - w.w, wy + 8);
+          ctx.quadraticCurveTo(wx - w.w * 0.5, wy - 4, wx, wy - 2);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(206,228,255,0.58)';
+        ctx.lineWidth = 1.3;
+        for (let i = 0; i < stormRipples.length; i++) {
+          const rp = stormRipples[i];
+          const p = (elapsed * rp.speed + rp.phase) % 1;
+          ctx.globalAlpha = (1 - p) * 0.65;
+          ctx.beginPath();
+          ctx.ellipse(rp.x * vw, baseGroundY + rp.yOff, 5 + p * 20, 1.8 + p * 4.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        if (lightning.flashAlpha > 0.005) {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = `rgba(220,238,255,${lightning.flashAlpha.toFixed(3)})`;
+          ctx.fillRect(0, 0, vw, vh);
+          lightning.flashAlpha = Math.max(0, lightning.flashAlpha - dt * 0.95);
+        }
+        ctx.restore();
       }
 
       // 20. Star Burst & Release Light Particles
@@ -2748,6 +3447,7 @@
       spawnStarBurst,
       spawnReleaseMotes,
       triggerBiomeVeil,
+      triggerLightning,
     };
   }
 

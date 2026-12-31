@@ -30,9 +30,15 @@
     frog: ['assets/world/critter-frog-1.png', 'assets/world/critter-frog-2.png'],
   };
 
-  const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn', 'forest', 'coast', 'asia'];
+  const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn', 'forest', 'coast', 'asia', 'storm', 'ruins', 'gale'];
+  const STORM_BIOMES = new Set(['storm', 'ruins', 'gale']);
+  const BIOME_SIGNATURE_WEATHER = {
+    storm: 'storm',
+    ruins: 'rain',
+    gale: 'storm',
+  };
   const TIME_KEYS = ['dawn', 'sunset', 'night'];
-  const WEATHER_KEYS = ['clear', 'rain', 'windy', 'mist'];
+  const WEATHER_KEYS = ['clear', 'rain', 'windy', 'mist', 'storm'];
   const EMOTION_KEYS = ['calm', 'happy', 'sad', 'angry', 'crying'];
   const EMOTION_ICONS = {
     calm: '😌',
@@ -85,6 +91,10 @@
         sceneDawnHappy: 'Nắng sớm trong lành mang lại niềm vui nhẹ nhàng.',
         sceneSunsetHappy: 'Hoàng hôn ấm áp trên thảo nguyên khiến lòng mỉm cười.',
         sceneCalm: 'Khung cảnh yên ả giúp hơi thở chậm và dịu lại.',
+        sceneStorm: 'Dành cho những lúc mọi thứ ập đến cùng một lúc.',
+        sceneRuins: 'Dành cho nỗi thất vọng lặng lẽ và những điều không thành.',
+        sceneGale: 'Dành cho những ngày kiệt sức vì phải bước đi ngược gió.',
+        sceneThunder: 'Để bạn đứng yên lắng nghe cơn giông cho tới khi nó dịu lại.',
         star: 'Chạm vào một ngôi sao nhỏ làm lòng thấy vui hơn.',
         thornAngry: 'Vấp phải gai nhói lên một chút, hơi giật mình bực bội.',
         thornCry: 'Đau nhẹ rồi rưng rưng một chút — cứ thở ra cho qua nhé.',
@@ -100,6 +110,9 @@
       weatherRain: 'Mưa nhẹ',
       weatherWindy: 'Gió lá',
       weatherMist: 'Sương mù',
+      weatherStorm: 'Giông bão',
+      stormLegend: 'Chấm đỏ: màn sóng gió cuộc sống',
+      stormBadge: 'Sóng gió',
       letGo: 'Buông bỏ',
       dim: 'Dịu mắt',
       dimTitle: 'Chế độ dịu mắt',
@@ -148,6 +161,9 @@
       biomeForest: 'Rừng sâu',
       biomeCoast: 'Bờ biển',
       biomeAsia: 'Vườn Á Đông',
+      biomeStorm: 'Đèo Giông Bão',
+      biomeRuins: 'Lối Mưa Lặng',
+      biomeGale: 'Vách Ngược Gió',
       touchNavAria: 'Điều khiển chạm',
       touchLeftAria: 'Đi sang trái',
       touchRightAria: 'Đi sang phải',
@@ -217,6 +233,30 @@
           'Thả lòng vai một chút, như chiếc đèn lồng đang nhẹ bay giữa đêm.',
           'Sự bình yên không nằm ở nơi thật xa, mà ở ngay nhịp thở này.',
           'Chậm lại một nhịp để ngắm trời, ngắm hoa, và thương chính mình.',
+        ],
+        storm: [
+          'Không phải lúc nào bạn cũng cần gỡ rối hết ngay hôm nay.',
+          'Khi mọi thứ dồn lại quá nhiều, đứng vững thôi đã là đủ.',
+          'Cơn bão này ồn ào thật, nhưng bạn vẫn còn chỗ để trú.',
+          'Đừng trách mình vì thấy choáng ngợp giữa một ngày quá nặng.',
+          'Hãy chọn đúng một việc nhỏ nhất thôi, phần còn lại để sau.',
+          'Ngay cả ngọn đèo tối nhất cũng không giữ mây đen mãi mãi.',
+        ],
+        ruins: [
+          'Buồn vì một điều không thành chẳng có gì là yếu đuối cả.',
+          'Những viên gạch vỡ cũng từng là một nơi bạn rất trân trọng.',
+          'Hôm nay chưa cần bước nhanh, chỉ cần đừng quay lưng với lòng mình.',
+          'Có những mất mát không cần lấp đầy ngay bằng một hy vọng mới.',
+          'Mưa rơi trên lối cũ là để nhắc bạn rằng đau buồn cần thời gian.',
+          'Bạn được phép ở lại trong khoảng lặng này cho đến khi thấy nhẹ hơn.',
+        ],
+        gale: [
+          'Gió ngược thế này, đi chậm một chút là điều hoàn toàn hợp lý.',
+          'Bạn đã gồng mình quá lâu rồi; nghỉ một nhịp không phải là bỏ cuộc.',
+          'Sức lực của hôm nay có hạn, và điều đó không làm bạn kém đi.',
+          'Nghiêng người tránh gió cũng là một cách khôn ngoan để đi tiếp.',
+          'Nếu vai bạn đang mỏi, cứ đặt bớt vài kỳ vọng xuống vệ đường.',
+          'Chỉ cần giữ lại một hơi thở đều, bạn chưa hề bị cuốn trôi.',
         ],
       },
       dialogue: {
@@ -312,6 +352,13 @@
           'Chưa rõ đường cũng không sao, cứ đi khẽ thôi rồi sương sẽ tan.',
           'Đôi khi mọi thứ mờ đi một chút để bạn nghe rõ lòng mình hơn.',
         ],
+        storm: [
+          'Sấm rền to thật, nhưng bạn đang ở dưới mái che an toàn hơn bạn nghĩ.',
+          'Bầu trời có thể tối sầm đột ngột, và tâm trạng bạn cũng vậy.',
+          'Không cần bước vội trong mưa bão; đứng lại nhìn chớp tắt cũng là nghỉ ngơi.',
+          'Cơn giông nào rồi cũng sẽ cạn mây, chỉ là không phải theo đồng hồ mình muốn.',
+          'Giữ ấm hai bàn tay và nghe tiếng mưa, chừng đó thôi là đủ cho lúc này.',
+        ],
       },
       timeQuotes: {
         dawn: [
@@ -378,6 +425,23 @@
               title: 'Khoảng nghỉ giữa mây',
               emotion: 'sad',
               body: 'Sương mù làm mọi âm thanh trở nên êm ái lạ thường. Giữa làn mây mỏng ấy, bạn có thể tạm gác lại những câu hỏi chưa có lời đáp và chỉ đơn giản là thở thật đều.',
+            },
+          ],
+          storm: [
+            {
+              title: 'Đứng yên trong tiếng sấm',
+              emotion: 'calm',
+              body: 'Tiếng sấm rền vang và ánh chớp xé ngang bầu trời dễ khiến trái tim đập nhanh hơn bình thường. Cảm giác bất an khi mọi thứ đột ngột tối sầm là phản ứng rất tự nhiên của cơ thể. Hãy tìm một chỗ đứng vững, cảm nhận mặt đất dưới chân và nhắc mình rằng cơn giông đang ở ngoài kia, không phải bên trong bạn.',
+            },
+            {
+              title: 'Những ngày bầu trời nổi giận',
+              emotion: 'angry',
+              body: 'Đôi khi tâm trạng của chúng ta cũng giống hệt một cơn giông bão: nặng nề, khó đoán và dễ bùng lên vì những điều rất nhỏ. Đừng tự trách mình vì đã không thể giữ được vẻ dịu dàng mọi lúc. Chỉ cần cho cơn bão ấy một khoảng không để xả hết nước mưa rồi từ từ dịu lại.',
+            },
+            {
+              title: 'Trú mưa cùng chính mình',
+              emotion: 'sad',
+              body: 'Mưa lớn xối xả có thể khiến bạn thấy cô đơn và lạc lõng hơn giữa con đường rộng. Nếu nước mắt muốn rơi theo tiếng mưa, cứ để chúng rơi tự do một lúc. Giữ lại một chút hơi ấm trong lòng bàn tay, và nhớ rằng bạn vẫn đang ở yên trong một nơi an toàn cho đến khi trời quang.',
             },
           ],
         },
@@ -454,6 +518,57 @@
               body: 'Khi màn sương phủ quanh mái chùa xa, một chiếc đèn lồng nhỏ vẫn tỏa ánh sáng dịu dàng. Không cần phải rực rỡ, chỉ cần đủ ấm cho chính mình đêm nay.',
             },
           ],
+          storm: [
+            {
+              title: 'Khi mọi thứ ập đến cùng lúc',
+              emotion: 'angry',
+              body: 'Có những tuần lễ mà tin xấu, áp lực và nỗi mệt dường như hẹn nhau đổ xuống đúng một ngày, khiến bạn không biết nên đỡ lấy điều gì trước. Bạn hoàn toàn có quyền thấy bế tắc và giận dữ trước sự dồn dập đó. Lúc này, đừng cố giải quyết cả tương lai; chỉ cần giữ một hơi thở chậm và làm xong một việc thật nhỏ thôi.',
+            },
+            {
+              title: 'Chiếc đèn nhỏ giữa đèo tối',
+              emotion: 'sad',
+              body: 'Khi đứng giữa Đèo Giông Bão, tầm mắt chẳng thể nhìn xa hơn vài bước chân, và nỗi sợ dễ dàng len vào mọi khoảng trống. Nếu lòng bạn đang chông chênh, hãy cho phép mình dừng lại bên lề đường thay vì gượng đi tiếp. Chỉ cần giữ một ngọn đèn nhỏ ngay trước ngực để biết mình vẫn đang hiện diện ở đây.',
+            },
+            {
+              title: 'Tạm gác lại cơn bão ngoài kia',
+              emotion: 'calm',
+              body: 'Bạn không cần phải kiểm soát hết những biến cố đang xảy ra xung quanh mình. Có những cơn giông chỉ cần được đứng nhìn cho qua chứ không cần phải chiến thắng. Hít vào thật chậm, thở ra thật nhẹ, và cho phép bản thân được trú mưa trong một khoảnh khắc yên bình hiếm hoi này.',
+            },
+          ],
+          ruins: [
+            {
+              title: 'Những điều đã không thành',
+              emotion: 'crying',
+              body: 'Thật đau khi bạn đã đặt rất nhiều thời gian, hy vọng và cả lòng chân thành vào một điều gì đó, rồi cuối cùng vẫn phải nhìn nó vỡ vụn. Nỗi thất vọng này là có thật và không hề nhỏ bé như người ngoài vẫn nghĩ. Hãy ngồi lại giữa cơn mưa lặng, để nỗi buồn được gọi đúng tên mà không phải vội vàng giấu đi.',
+            },
+            {
+              title: 'Khoảng lặng sau đổ vỡ',
+              emotion: 'sad',
+              body: 'Khi mọi dự định sụp xuống, điều khiến ta hụt hẫng nhất thường là sự im lặng kỳ lạ ngay sau đó. Bạn không cần phải ép mình tìm ngay một bài học hay một lối rẽ mới trong khi lòng còn đang đau. Cứ để thời gian làm công việc của nó, còn bạn chỉ cần dịu dàng với chính mình thêm một ngày nữa.',
+            },
+            {
+              title: 'Giữ lại sự tử tế cho mình',
+              emotion: 'calm',
+              body: 'Dưới làn mưa đều trên lối cũ, những phiến đá rêu phong nhắc ta rằng không phải mọi thứ tan vỡ đều do mình đã làm sai. Bạn đã cố gắng bằng tất cả những gì mình có ở thời điểm ấy. Hôm nay, hãy đặt tay lên ngực, hít một hơi sâu và tha thứ cho những giới hạn rất con người của mình.',
+            },
+          ],
+          gale: [
+            {
+              title: 'Mỏi chân vì đi ngược gió',
+              emotion: 'angry',
+              body: 'Cảm giác lúc nào cũng phải gồng lên trước áp lực của người khác và của chính mình thật sự rút cạn từng chút năng lượng cuối cùng. Nếu hôm nay bạn thấy bực bội và chẳng muốn cố gắng nữa, điều đó hoàn toàn dễ hiểu. Bạn được phép dừng lại, thả lỏng quai hàm và nghỉ ngơi mà không cần cảm thấy có lỗi.',
+            },
+            {
+              title: 'Khi sức lực chạm đáy',
+              emotion: 'crying',
+              body: 'Có những đoạn dốc ngược gió khiến ngay cả việc bước thêm một bước thôi cũng nặng nề đến mức muốn bật khóc. Bạn không yếu đuối đâu; bạn chỉ đang quá mệt sau một chặng đường dài không được nghỉ. Hãy ngồi xuống một lát, uống một ngụm nước ấm và để gió thổi qua trên đầu thay vì tạt thẳng vào mặt.',
+            },
+            {
+              title: 'Một nhịp nghỉ bên vách đá',
+              emotion: 'calm',
+              body: 'Không ai có thể giữ tốc độ cũ khi phải đi ngược một cơn gió lớn. Chậm lại, thu gọn những gánh nặng không thật sự cần thiết và chăm lo cho hơi thở của mình là cách bền bỉ nhất để đi qua vách núi này. Khi gió lắng hơn một chút, đôi chân bạn sẽ tự biết lúc nào nên bước tiếp.',
+            },
+          ],
         },
       },
     },
@@ -496,6 +611,10 @@
         sceneDawnHappy: 'Fresh dawn light brings a quiet smile.',
         sceneSunsetHappy: 'Warm sunset over the meadow lifts the heart.',
         sceneCalm: 'Peaceful scenery keeps the breath slow and calm.',
+        sceneStorm: 'For moments when everything hits all at once.',
+        sceneRuins: 'For quiet disappointment and the things that fell through.',
+        sceneGale: 'For days of exhaustion from walking straight into the wind.',
+        sceneThunder: 'So you can stand still and listen until the storm softens.',
         star: 'Touching a drifting star sparked a warm smile.',
         thornAngry: 'A sudden thorn brush felt startling and sharp.',
         thornCry: 'It stung for a second — letting a tear out helps it pass.',
@@ -511,6 +630,9 @@
       weatherRain: 'Rain',
       weatherWindy: 'Windy',
       weatherMist: 'Mist',
+      weatherStorm: 'Thunderstorm',
+      stormLegend: 'Red dots: life storm scenes',
+      stormBadge: 'Life Storm',
       letGo: 'Let go',
       dim: 'Dim',
       dimTitle: 'Warm eye-comfort tint',
@@ -559,6 +681,9 @@
       biomeForest: 'Forest',
       biomeCoast: 'Coast',
       biomeAsia: 'Zen Garden',
+      biomeStorm: 'Storm Pass',
+      biomeRuins: 'Quiet Ruins',
+      biomeGale: 'Headwind Ridge',
       touchNavAria: 'Touch controls',
       touchLeftAria: 'Walk left',
       touchRightAria: 'Walk right',
@@ -628,6 +753,30 @@
           'Unclench your shoulders, like a lantern floating gently into dusk.',
           'Peace does not live far away — it lives inside this quiet breath.',
           'Slow down just enough to notice the petals, the mountain, and yourself.',
+        ],
+        storm: [
+          'You do not have to untangle everything before the day ends.',
+          'When too much arrives at once, staying upright is enough.',
+          'This storm is loud, yet there is still shelter for you here.',
+          'Please do not blame yourself for feeling overwhelmed today.',
+          'Pick just one small thing for now; the rest can wait.',
+          'Even the darkest mountain pass cannot hold the clouds forever.',
+        ],
+        ruins: [
+          'Grieving something that did not work out is not weakness.',
+          'Even broken stones once held something you cared about deeply.',
+          'You do not need to hurry forward; just stay honest with your heart.',
+          'Some losses do not need to be rushed into a new silver lining.',
+          'Rain falls on the old path to remind you sorrow takes time.',
+          'You are allowed to linger in this quiet until it feels lighter.',
+        ],
+        gale: [
+          'In a headwind this strong, moving slowly makes complete sense.',
+          'You have been bracing yourself for too long; resting is not quitting.',
+          'Your energy is limited today, and that does not make you less.',
+          'Leaning out of the wind is still a wise way to keep going.',
+          'If your shoulders ache, set a few expectations down by the path.',
+          'As long as you keep one steady breath, you are not swept away.',
         ],
       },
       dialogue: {
@@ -723,6 +872,13 @@
           'It is okay if things feel unclear right now; the mist will thin in time.',
           'Sometimes the horizon blurs just so you can hear yourself clearly.',
         ],
+        storm: [
+          'The thunder is loud, yet you are more sheltered than you feel.',
+          'The sky can darken without warning, and so can your mood.',
+          'There is no need to rush through the downpour; watching the flashes is rest too.',
+          'Every storm eventually runs out of clouds, just rarely on our schedule.',
+          'Warm your hands and listen to the rain; that is enough for this moment.',
+        ],
       },
       timeQuotes: {
         dawn: [
@@ -789,6 +945,23 @@
               title: 'Hushed Between Clouds',
               emotion: 'sad',
               body: 'Fog wraps every sound in cotton. Inside that quiet silver layer, you are allowed to set down unanswered questions and simply breathe slowly.',
+            },
+          ],
+          storm: [
+            {
+              title: 'Standing Still in Thunder',
+              emotion: 'calm',
+              body: 'Rolling thunder and sudden flashes easily make the heart beat faster than usual. Feeling uneasy when the sky turns dark is your body doing its best to keep you safe. Find steady footing, notice the ground beneath you, and remind yourself the storm is outside—not inside you.',
+            },
+            {
+              title: 'Days When the Sky Is Angry',
+              emotion: 'angry',
+              body: 'Sometimes our inner weather mirrors a thunderstorm: heavy, unpredictable, and quick to spark over small things. Please do not scold yourself for failing to stay soft every single hour. Give the storm room to pour itself out until it gradually begins to soften.',
+            },
+            {
+              title: 'Waiting Out the Rain With Yourself',
+              emotion: 'sad',
+              body: 'Heavy rain can make an open road feel lonelier than it really is. If tears want to fall alongside the downpour, let them come without apology. Keep a little warmth in your palms and know you are safe to wait here until the sky clears.',
             },
           ],
         },
@@ -863,6 +1036,57 @@
               title: 'Lantern in the Mist',
               emotion: 'calm',
               body: 'When evening mist gathers around the distant peak, a single paper lantern still holds a gentle glow. You do not need to shine brightly — being softly warm is enough.',
+            },
+          ],
+          storm: [
+            {
+              title: 'When Everything Hits at Once',
+              emotion: 'angry',
+              body: 'There are weeks when bad news, pressure, and fatigue seem to arrive on the very same day, leaving you unsure what to brace for first. Feeling trapped or angry beneath that weight is completely human. For now, stop trying to solve the whole future; take one slow breath and handle only the smallest thing in front of you.',
+            },
+            {
+              title: 'A Small Light on the Pass',
+              emotion: 'sad',
+              body: 'Standing on Storm Pass, you can barely see a few steps ahead, and fear rushes easily into the fog. If your chest feels unsteady, give yourself permission to pause at the edge of the trail instead of forcing another mile. Keep just one small warm light near you to remember that you are still here.',
+            },
+            {
+              title: 'Setting the Outer Storm Down',
+              emotion: 'calm',
+              body: 'You do not have to control every sudden turn unfolding around you. Some storms are meant to be waited out rather than wrestled down. Breathe in slowly, let your breath fall out softly, and allow yourself one quiet pause beneath the heavy sky.',
+            },
+          ],
+          ruins: [
+            {
+              title: 'What Did Not Work Out',
+              emotion: 'crying',
+              body: 'It genuinely hurts when you pour time, hope, and honest care into something only to watch it come apart. That disappointment is real and deserves more respect than a quick shrug. Sit with the quiet rain for a while and let the grief be named without hiding it.',
+            },
+            {
+              title: 'The Quiet After Collapse',
+              emotion: 'sad',
+              body: 'When plans fall through, the hardest part is often the strange stillness that follows. You do not need to force a lesson or chase a brand-new hope while the bruise is still fresh. Let time do its slow work while you simply stay kind to yourself for one more day.',
+            },
+            {
+              title: 'Keeping Kindness for Yourself',
+              emotion: 'calm',
+              body: 'Under steady rain along the old stones, the moss reminds us that not everything broken means we failed. You did the best you could with what you knew and carried at the time. Place a hand over your chest, take a steady breath, and forgive your very human limits.',
+            },
+          ],
+          gale: [
+            {
+              title: 'Weary of the Headwind',
+              emotion: 'angry',
+              body: 'Constantly bracing against outside expectations and your own inner demands drains energy down to the bone. If today leaves you irritable and tired of trying so hard, that makes complete sense. You are allowed to stop, unclench your jaw, and rest without guilt.',
+            },
+            {
+              title: 'When Energy Runs Dry',
+              emotion: 'crying',
+              body: 'Some stretches of headwind make even a single step feel heavy enough to bring tears. You are not weak; you are simply worn out after walking too far without real shelter. Sit down for a moment, take a warm sip of water, and let the wind pass overhead instead of straight into your face.',
+            },
+            {
+              title: 'A Shelter Along the Ridge',
+              emotion: 'calm',
+              body: 'Nobody can keep their usual pace when walking straight into a fierce wind. Slowing down, lightening what you do not truly have to carry, and tending to your breath is the steadiest way across this ridge. When the gusts ease a little, your feet will know when it is time to move again.',
             },
           ],
         },
@@ -962,6 +1186,9 @@
       forest: 'assets/world/prop-tree.png',
       coast: 'assets/biomes/desert/prop-big-1.png',
       asia: 'assets/biomes/autumn/prop-big-2.png',
+      storm: 'assets/biomes/snow/prop-big-2.png',
+      ruins: 'assets/biomes/autumn/prop-big-2.png',
+      gale: 'assets/biomes/snow/prop-big-2.png',
     },
     tree: {
       meadow: 'assets/world/prop-tree.png',
@@ -971,6 +1198,9 @@
       forest: 'assets/world/prop-tree.png',
       coast: 'assets/biomes/desert/prop-big-1.png',
       asia: 'assets/biomes/autumn/prop-big-1.png',
+      storm: 'assets/biomes/snow/prop-big-1.png',
+      ruins: 'assets/biomes/autumn/prop-big-1.png',
+      gale: 'assets/biomes/snow/prop-big-1.png',
     },
     bush: {
       meadow: 'assets/world/prop-bush.png',
@@ -980,6 +1210,9 @@
       forest: 'assets/world/prop-bush.png',
       coast: 'assets/biomes/desert/prop-bush.png',
       asia: 'assets/world/prop-bush.png',
+      storm: 'assets/biomes/snow/prop-bush.png',
+      ruins: 'assets/biomes/autumn/prop-bush.png',
+      gale: 'assets/biomes/snow/prop-bush.png',
     },
     flower: {
       meadow: 'assets/world/prop-flower.png',
@@ -989,6 +1222,9 @@
       forest: 'assets/world/prop-flower.png',
       coast: 'assets/biomes/desert/prop-small.png',
       asia: 'assets/world/prop-flower.png',
+      storm: 'assets/biomes/snow/prop-small.png',
+      ruins: 'assets/biomes/autumn/prop-small.png',
+      gale: 'assets/biomes/snow/prop-small.png',
     },
   };
 
@@ -1045,6 +1281,9 @@
     forest: 'assets/world/tile-dirt.png',
     coast: 'assets/biomes/desert/tile-fill.png',
     asia: 'assets/biomes/snow/tile-fill.png',
+    storm: 'assets/biomes/snow/tile-fill.png',
+    ruins: 'assets/biomes/autumn/tile-fill.png',
+    gale: 'assets/biomes/desert/tile-fill.png',
   };
 
   // Per-biome curved mountain/hill terrain + floating ledges, gentle thorns & contextual NPCs
@@ -1160,6 +1399,54 @@
         { id: 'asia-rest', type: 'rest', x: 740, facing: -1 },
         { id: 'asia-guide', type: 'guide', x: 1140, facing: 1 },
         { id: 'asia-outlook', type: 'outlook', x: 2260, facing: 1 },
+      ],
+    },
+    storm: {
+      blocks: [],
+      ledges: [
+        { x: 1380, w: 142, offsetY: 78 },
+        { x: 1620, w: 138, offsetY: 132 },
+        { x: 2880, w: 152, offsetY: 82 },
+      ],
+      thorns: [
+        { x: 2320, w: 48 },
+      ],
+      npcs: [
+        { id: 'storm-guide', type: 'guide', x: 960, facing: 1 },
+        { id: 'storm-rest', type: 'rest', x: 1980, facing: -1 },
+        { id: 'storm-outlook', type: 'outlook', x: 2660, facing: 1 },
+      ],
+    },
+    ruins: {
+      blocks: [],
+      ledges: [
+        { x: 1340, w: 140, offsetY: 72 },
+        { x: 1580, w: 146, offsetY: 120 },
+        { x: 2820, w: 150, offsetY: 74 },
+      ],
+      thorns: [
+        { x: 2480, w: 44 },
+      ],
+      npcs: [
+        { id: 'ruins-rest', type: 'rest', x: 760, facing: -1 },
+        { id: 'ruins-outlook', type: 'outlook', x: 1460, facing: 1 },
+        { id: 'ruins-guide', type: 'guide', x: 2320, facing: 1 },
+      ],
+    },
+    gale: {
+      blocks: [],
+      ledges: [
+        { x: 1400, w: 136, offsetY: 80 },
+        { x: 1640, w: 138, offsetY: 134 },
+        { x: 2920, w: 148, offsetY: 78 },
+      ],
+      thorns: [
+        { x: 2240, w: 48 },
+      ],
+      npcs: [
+        { id: 'gale-guide', type: 'guide', x: 1020, facing: 1 },
+        { id: 'gale-rest', type: 'rest', x: 1920, facing: -1 },
+        { id: 'gale-outlook', type: 'outlook', x: 2740, facing: 1 },
       ],
     },
   };
@@ -1870,8 +2157,40 @@
     return list[count % list.length];
   }
 
+  function isCompactLandscape() {
+    const h = state.viewportH || window.innerHeight;
+    return h <= 520;
+  }
+
+  function isCompactBubbleViewport() {
+    const w = state.viewportW || window.innerWidth;
+    const h = state.viewportH || window.innerHeight;
+    return w <= 900 || h <= 520;
+  }
+
+  function getSafeAreaInsets() {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    const insets = {
+      top: parseFloat(cs.paddingTop) || 0,
+      right: parseFloat(cs.paddingRight) || 0,
+      bottom: parseFloat(cs.paddingBottom) || 0,
+      left: parseFloat(cs.paddingLeft) || 0,
+    };
+    probe.remove();
+    return insets;
+  }
+
+  let cachedSafeInsets = { top: 0, right: 0, bottom: 0, left: 0 };
+
   function getGroundOffsetPx() {
-    return window.innerWidth <= 760 ? 92 : 112;
+    const h = state.viewportH || window.innerHeight;
+    const w = state.viewportW || window.innerWidth;
+    if (h <= 360) return 58;
+    if (h <= 520) return 68;
+    return w <= 760 ? 92 : 112;
   }
 
   function removeBubbleAt(idx) {
@@ -1914,8 +2233,10 @@
       if (now < until) return false;
     }
 
-    // Keep max 2 gentle bubbles on screen, and never overlap two bubbles horizontally
-    if (!force && activeBubbles.length >= 2) {
+    // Compact mobile & short landscape viewports: show at most 1 gentle bubble so text never crowds or overlaps
+    const maxBubbles = isCompactBubbleViewport() ? 1 : 2;
+    const minWorldGap = isCompactBubbleViewport() ? 360 : 320;
+    if (!force && activeBubbles.length >= maxBubbles) {
       return false;
     }
     if (!force && activeBubbles.length > 0) {
@@ -1923,7 +2244,7 @@
       for (let i = 0; i < activeBubbles.length; i++) {
         const existing = activeBubbles[i];
         const exX = existing.followPlayer ? state.worldX : existing.worldX;
-        if (Math.abs(wrappedDelta(refX, exX)) < 290) {
+        if (Math.abs(wrappedDelta(refX, exX)) < minWorldGap) {
           return false;
         }
       }
@@ -1933,7 +2254,7 @@
       for (let i = activeBubbles.length - 1; i >= 0; i--) {
         const existing = activeBubbles[i];
         const exX = existing.followPlayer ? state.worldX : existing.worldX;
-        if (Math.abs(wrappedDelta(refX, exX)) < 290 || activeBubbles.length >= 2) {
+        if (Math.abs(wrappedDelta(refX, exX)) < minWorldGap || activeBubbles.length >= maxBubbles) {
           removeBubbleAt(i);
         }
       }
@@ -2003,8 +2324,13 @@
 
   function updateBubbles(now, camX) {
     const groundPx = getGroundOffsetPx();
-    const minX = 116;
-    const maxX = Math.max(minX + 40, state.viewportW - 116);
+    const vh = state.viewportH || window.innerHeight;
+    const vw = state.viewportW || window.innerWidth;
+    const compactLand = isCompactLandscape();
+    const safeLeft = cachedSafeInsets.left || 0;
+    const safeRight = cachedSafeInsets.right || 0;
+    const safeTop = cachedSafeInsets.top || 0;
+    const topHudReserve = (compactLand ? 54 : (vw <= 760 ? 64 : 78)) + safeTop;
 
     for (let i = activeBubbles.length - 1; i >= 0; i--) {
       const b = activeBubbles[i];
@@ -2017,17 +2343,25 @@
       let bottomPx;
       if (b.followPlayer) {
         targetX = state.playerAnchorX;
-        bottomPx = groundPx + state.playerY + (window.innerWidth <= 760 ? 158 : 194);
+        const playerBubbleOffset = compactLand ? (vh <= 360 ? 116 : 132) : (vw <= 760 ? 158 : 194);
+        bottomPx = groundPx + state.playerY + playerBubbleOffset;
       } else {
         const dx = wrappedDelta(b.worldX, camX);
         targetX = state.playerAnchorX + dx;
-        bottomPx = groundPx + b.worldY;
+        const rawWorldY = compactLand ? Math.min(b.worldY, vh <= 360 ? 118 : 136) : b.worldY;
+        bottomPx = groundPx + rawWorldY;
       }
 
+      const halfW = (b.el.offsetWidth || (compactLand ? 240 : 260)) * 0.5;
+      const bubbleH = b.el.offsetHeight || 58;
+      const minX = safeLeft + halfW + 12;
+      const maxX = Math.max(minX, vw - safeRight - halfW - 12);
       const clampedX = Math.max(minX, Math.min(maxX, targetX));
-      const tailOffsetPct = Math.max(18, Math.min(82, 50 + (targetX - clampedX) * 0.45));
+      const maxBottom = Math.max(groundPx + 48, vh - topHudReserve - bubbleH);
+      const clampedBottom = Math.min(bottomPx, maxBottom);
+      const tailOffsetPct = Math.max(16, Math.min(84, 50 + ((targetX - clampedX) / Math.max(1, halfW * 2)) * 100));
       b.el.style.left = `${clampedX}px`;
-      b.el.style.bottom = `${Math.min(bottomPx, window.innerHeight - 155)}px`;
+      b.el.style.bottom = `${clampedBottom}px`;
       b.el.style.setProperty('--tail-x', `${tailOffsetPct}%`);
     }
   }
@@ -2101,10 +2435,24 @@
   let canvasRenderer = null;
 
   function updateViewportMetrics() {
-    state.viewportW = window.innerWidth;
-    state.viewportH = window.innerHeight;
+    cachedSafeInsets = getSafeAreaInsets();
+    const stageRect = worldCanvasEl && worldCanvasEl.parentElement
+      ? worldCanvasEl.parentElement.getBoundingClientRect()
+      : null;
+    const w = Math.max(
+      Math.round(stageRect ? stageRect.width : 0),
+      window.innerWidth || 0,
+      document.documentElement.clientWidth || 0
+    );
+    const h = Math.max(
+      Math.round(stageRect ? stageRect.height : 0),
+      window.innerHeight || 0,
+      document.documentElement.clientHeight || 0
+    );
+    state.viewportW = Math.max(1, w);
+    state.viewportH = Math.max(1, h);
     state.playerAnchorX = Math.round(
-      Math.max(72, Math.min(state.viewportW * 0.34, 460))
+      Math.max(72 + (cachedSafeInsets.left || 0), Math.min(state.viewportW * 0.34, 460))
     );
     state.playerWidth = playerWrap.offsetWidth || 104;
     if (canvasRenderer) {
@@ -2113,6 +2461,13 @@
   }
   updateViewportMetrics();
   window.addEventListener('resize', updateViewportMetrics);
+  window.addEventListener('orientationchange', () => {
+    setTimeout(updateViewportMetrics, 60);
+    setTimeout(updateViewportMetrics, 260);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateViewportMetrics);
+  }
 
   if (typeof window.createWorldCanvasRenderer === 'function' && worldCanvasEl) {
     canvasRenderer = window.createWorldCanvasRenderer(worldCanvasEl, {
@@ -2132,6 +2487,7 @@
       },
       starAsset: 'assets/world/prop-star.png',
       signAsset: PROP_ASSETS.sign,
+      onLightning: () => playThunderSfx(),
     });
     if (canvasRenderer) {
       canvasRenderer.resize(state.viewportW, state.viewportH);
@@ -2176,6 +2532,18 @@
     const time = getActiveTime();
     const weather = state.activeWeather;
     const biome = state.activeBiome;
+    if (weather === 'storm') {
+      return { emotion: time === 'night' ? 'crying' : 'sad', reason: 'sceneThunder' };
+    }
+    if (biome === 'storm') {
+      return { emotion: time === 'dawn' ? 'sad' : 'crying', reason: 'sceneStorm' };
+    }
+    if (biome === 'ruins') {
+      return { emotion: time === 'night' ? 'crying' : 'sad', reason: 'sceneRuins' };
+    }
+    if (biome === 'gale') {
+      return { emotion: time === 'sunset' ? 'angry' : 'sad', reason: 'sceneGale' };
+    }
     if (weather === 'rain' && time === 'night') {
       return { emotion: 'crying', reason: 'sceneRainNight' };
     }
@@ -2383,6 +2751,15 @@
     'asia-dawn': { title: 'Finding Movement', artist: 'Kevin MacLeod', src: `assets/audio/asia-dawn.mp3?v=${AUDIO_VER}` },
     'asia-sunset': { title: 'Ishikari Lore', artist: 'Kevin MacLeod', src: `assets/audio/asia-sunset.mp3?v=${AUDIO_VER}` },
     'asia-night': { title: 'Ripples', artist: 'Kevin MacLeod', src: `assets/audio/asia-night.mp3?v=${AUDIO_VER}` },
+    'storm-dawn': { title: 'Thunderbird', artist: 'Kevin MacLeod', src: `assets/audio/desert-night.mp3?v=${AUDIO_VER}` },
+    'storm-sunset': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
+    'storm-night': { title: 'Night Vigil', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
+    'ruins-dawn': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
+    'ruins-sunset': { title: 'Eastern Thought', artist: 'Kevin MacLeod', src: `assets/audio/desert-sunset.mp3?v=${AUDIO_VER}` },
+    'ruins-night': { title: 'At Rest', artist: 'Kevin MacLeod', src: `assets/audio/meadow-night.mp3?v=${AUDIO_VER}` },
+    'gale-dawn': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
+    'gale-sunset': { title: 'Thunderbird', artist: 'Kevin MacLeod', src: `assets/audio/desert-night.mp3?v=${AUDIO_VER}` },
+    'gale-night': { title: 'Night Vigil', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
   };
 
   const audioSceneLabelEl = document.getElementById('audio-scene-label');
@@ -2407,12 +2784,20 @@
     forest: [`assets/sfx/step-forest-1.mp3?v=${SFX_VER}`, `assets/sfx/step-forest-2.mp3?v=${SFX_VER}`],
     coast: [`assets/sfx/step-coast-1.mp3?v=${SFX_VER}`, `assets/sfx/step-coast-2.mp3?v=${SFX_VER}`],
     asia: [`assets/sfx/step-asia-1.mp3?v=${SFX_VER}`, `assets/sfx/step-asia-2.mp3?v=${SFX_VER}`],
+    storm: [`assets/sfx/step-storm-1.mp3?v=${SFX_VER}`, `assets/sfx/step-storm-2.mp3?v=${SFX_VER}`],
+    ruins: [`assets/sfx/step-storm-1.mp3?v=${SFX_VER}`, `assets/sfx/step-storm-2.mp3?v=${SFX_VER}`],
+    gale: [`assets/sfx/step-desert-1.mp3?v=${SFX_VER}`, `assets/sfx/step-desert-2.mp3?v=${SFX_VER}`],
   };
   const WEATHER_AUDIO_FILES = {
     rain: `assets/sfx/weather/rain.mp3?v=${SFX_VER}`,
     windy: `assets/sfx/weather/wind.mp3?v=${SFX_VER}`,
     mist: `assets/sfx/weather/mist.mp3?v=${SFX_VER}`,
+    storm: `assets/sfx/weather/storm.mp3?v=${SFX_VER}`,
   };
+  const THUNDER_FILES = [
+    `assets/sfx/thunder-1.mp3?v=${SFX_VER}`,
+    `assets/sfx/thunder-2.mp3?v=${SFX_VER}`,
+  ];
   const TRANSITION_BREEZE_FILE = `assets/sfx/transition-breeze.mp3?v=${SFX_VER}`;
   const REST_CHIME_FILE = `assets/sfx/rest-chime.mp3?v=${SFX_VER}`;
   const WILDLIFE_FILES = {
@@ -2532,6 +2917,14 @@
     playOneShot(CHIME_BY_TIME[time] || CHIME_BY_TIME.dawn, prof.chimeVol, prof.rate);
   }
 
+  let thunderIdx = 0;
+  function playThunderSfx() {
+    const src = THUNDER_FILES[thunderIdx % THUNDER_FILES.length];
+    thunderIdx += 1;
+    const rate = 0.94 + Math.random() * 0.12;
+    playOneShot(src, 0.56, rate);
+  }
+
   function getSceneTrackKey(biome = state.activeBiome, time = getActiveTime()) {
     const candidate = `${biome}-${time}`;
     return AUDIO_TRACKS[candidate] ? candidate : 'meadow-dawn';
@@ -2546,6 +2939,9 @@
       forest: 'biomeForest',
       coast: 'biomeCoast',
       asia: 'biomeAsia',
+      storm: 'biomeStorm',
+      ruins: 'biomeRuins',
+      gale: 'biomeGale',
     };
     return t(keyMap[biome] || 'biomeMeadow');
   }
@@ -2565,6 +2961,7 @@
       rain: 'weatherRain',
       windy: 'weatherWindy',
       mist: 'weatherMist',
+      storm: 'weatherStorm',
     };
     return t(keyMap[weather] || 'weatherClear');
   }
@@ -2698,7 +3095,7 @@
   function targetWeatherVolume() {
     if (audio.muted) return 0;
     const w = state.activeWeather;
-    const base = w === 'rain' ? 0.56 : w === 'windy' ? 0.48 : w === 'mist' ? 0.34 : 0;
+    const base = w === 'storm' ? 0.68 : w === 'rain' ? 0.56 : w === 'windy' ? 0.48 : w === 'mist' ? 0.34 : 0;
     return Math.max(0, Math.min(1, base * audio.sfxVolume));
   }
 
@@ -3595,6 +3992,16 @@
     syncDockTriggerIcon(dockWeatherIcon, activeWeatherBtn);
     if (dockBiomeLabel) dockBiomeLabel.textContent = getBiomeLabel(state.activeBiome);
     if (dockWeatherLabel) dockWeatherLabel.textContent = getWeatherLabel(state.activeWeather);
+    const isStormBiome = STORM_BIOMES.has(state.activeBiome);
+    const isStormWeather = state.activeWeather === 'storm';
+    const dockBiomeDot = document.getElementById('dock-biome-dot');
+    const dockWeatherDot = document.getElementById('dock-weather-dot');
+    const dockBiomeBtn = document.getElementById('btn-biome');
+    const dockWeatherBtn = document.getElementById('btn-weather');
+    if (dockBiomeDot) dockBiomeDot.hidden = !isStormBiome;
+    if (dockWeatherDot) dockWeatherDot.hidden = !isStormWeather;
+    if (dockBiomeBtn) dockBiomeBtn.classList.toggle('is-storm-active', isStormBiome);
+    if (dockWeatherBtn) dockWeatherBtn.classList.toggle('is-storm-active', isStormWeather);
   }
   const storyContextPill = document.getElementById('story-context-pill');
   const storyHeadingEl = document.getElementById('story-heading');
@@ -3701,6 +4108,18 @@
     }
     syncAudioTrack();
     playTransitionBreezeSfx();
+    const sigWeather = BIOME_SIGNATURE_WEATHER[biome];
+    if (sigWeather) {
+      setActiveWeather(sigWeather, { announce: false });
+      if (sigWeather === 'storm' && canvasRenderer && typeof canvasRenderer.triggerLightning === 'function') {
+        window.setTimeout(() => {
+          if (state.activeWeather === 'storm') {
+            canvasRenderer.triggerLightning(state.viewportW, Math.round(state.viewportH * 0.78), false);
+          }
+        }, 700);
+      }
+    }
+    if (typeof syncEmotionState === 'function') syncEmotionState();
   }
 
   const GRADIENT_CROSSFADE_SELECTORS = [
@@ -3884,6 +4303,7 @@
       btn.setAttribute('aria-expanded', 'false');
     });
     stopBreath();
+    scheduleHudIdle();
   }
 
   function togglePanel(targetBtn, targetPanel) {
@@ -3892,6 +4312,7 @@
     if (willOpen) {
       targetPanel.hidden = false;
       targetBtn.setAttribute('aria-expanded', 'true');
+      wakeHud();
       if (targetPanel === panelAudio) ensureAudio();
       if (targetPanel === panelStory) renderCurrentStory({ applyEmotion: true });
       if (targetPanel === panelMood) syncEmotionState(true);
@@ -3900,6 +4321,65 @@
       }
     }
   }
+
+  /* ---------- Auto-Hide Navigation Controls After 2s Idle ---------- */
+  const HUD_IDLE_MS = 2000;
+  let hudIdleTimer = null;
+  let activePointersCount = 0;
+
+  function isAnyPanelOpen() {
+    return panels.some(({ panel }) => !panel.hidden);
+  }
+
+  function scheduleHudIdle() {
+    clearTimeout(hudIdleTimer);
+    if (isAnyPanelOpen() || activePointersCount > 0) return;
+    hudIdleTimer = setTimeout(() => {
+      if (!isAnyPanelOpen() && activePointersCount === 0) {
+        htmlEl.classList.add('is-hud-idle');
+      }
+    }, HUD_IDLE_MS);
+  }
+
+  function wakeHud() {
+    htmlEl.classList.remove('is-hud-idle');
+    scheduleHudIdle();
+  }
+
+  window.addEventListener('pointerdown', () => {
+    activePointersCount += 1;
+    wakeHud();
+  }, { passive: true });
+
+  window.addEventListener('pointerup', () => {
+    activePointersCount = Math.max(0, activePointersCount - 1);
+    scheduleHudIdle();
+  }, { passive: true });
+
+  window.addEventListener('pointercancel', () => {
+    activePointersCount = 0;
+    scheduleHudIdle();
+  }, { passive: true });
+
+  window.addEventListener('blur', () => {
+    activePointersCount = 0;
+    scheduleHudIdle();
+  });
+
+  window.addEventListener('touchstart', wakeHud, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      wakeHud();
+    }
+  }, { passive: true });
+  window.addEventListener('keydown', wakeHud);
+  document.addEventListener('focusin', (e) => {
+    if (e.target.closest && (e.target.closest('.hud-top') || e.target.closest('.dock-stack') || e.target.closest('.touch-controls') || e.target.closest('.hud-panel'))) {
+      wakeHud();
+    }
+  });
+
+  scheduleHudIdle();
 
   panels.forEach(({ btn, panel }) => {
     btn.addEventListener('click', (e) => {
