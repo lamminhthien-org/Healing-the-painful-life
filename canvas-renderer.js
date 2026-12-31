@@ -2838,7 +2838,8 @@
         const sx = anchorX + dx - p.w * 0.5;
         if (sx + p.w < -60 || sx > vw + 60) continue;
         const py = getBlockHeightAt(p.x, biome);
-        const bottomY = baseGroundY - py - (is25D ? 30 : -3);
+        // In 2.5D, root midProps 22px behind the front plane (well inside DECK_BACK_OFFSET = 42)
+        const bottomY = baseGroundY - py - (is25D ? 22 : -3);
         drawShadowEllipse(sx + p.w * 0.5, bottomY - 1, p.w * 0.34, 6, theme.ao, 0.8);
         const propMap = biomePropAssets[p.kind];
         const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));

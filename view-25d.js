@@ -90,7 +90,10 @@
       ctx.translate(-pivotX, -pivotY);
     }
 
-    // Back Z-lane of the exact same midProps, smaller + atmospheric depth haze
+    const DECK_BACK_OFFSET = 42;
+    const DECK_FRONT_OFFSET = 12;
+
+    // Back Z-lane of the exact same midProps, strictly grounded to the deck shoulder underneath sx
     function drawMidPropsBackLayer(ctx, opts) {
       const {
         midProps,
@@ -112,14 +115,11 @@
       } = opts;
 
       const backParallax = 0.88;
-      // 9. Mid-Ground Props sit further back on the upper deck edge so trunks stay grounded
-      const backDepthY = 44; // higher on screen = deeper Z behind the solid track deck
-      const backScale = 0.76;
+      const backScale = 0.74;
 
       ctx.save();
       for (let i = 0; i < midProps.length; i++) {
         const p = midProps[i];
-        // Sample only every 2nd prop offset slightly so the back lane looks organic, not cloned
         const shiftedX = p.x + 170;
         const dx = wrappedDelta(shiftedX, camX * backParallax, worldWidth);
         const sx = anchorX + dx;
@@ -127,10 +127,14 @@
         const h = p.h * backScale;
         if (sx + w * 0.5 < -80 || sx - w * 0.5 > vw + 80) continue;
 
-        const py = getBlockHeightAt(shiftedX, biome);
-        const bottomY = baseGroundY - py - backDepthY;
+        // CRITICAL: sample terrain height at the ACTUAL screen X beneath the trunk so props NEVER float
+        const terrainX = camX + (sx - anchorX);
+        const groundYHere = baseGroundY - getBlockHeightAt(terrainX, biome);
+        // Tuck trunk base 8px below the rear deck rim so every tree/palm roots solidly behind the track
+        const bottomY = groundYHere - DECK_BACK_OFFSET + 8;
+
         const propMap = biomePropAssets[p.kind];
-        const src = propMap && (propMap[biome] || (biome === 'meadow' ? propMap.meadow : propMap.meadow));
+        const src = propMap && (propMap[biome] || propMap.meadow);
         const img = getImage(src);
         if (!img) continue;
 
@@ -143,7 +147,7 @@
           windSwayMult;
 
         ctx.save();
-        ctx.globalAlpha = 0.68;
+        ctx.globalAlpha = 0.72;
         ctx.translate(sx, bottomY);
         ctx.transform(1, 0, sway, 1, 0, 0);
         drawSpriteContain(img, -w * 0.5, 0, w, h);
@@ -168,9 +172,9 @@
       } = opts;
 
       const palette = RIBBON_PALETTES[biome] || RIBBON_PALETTES.meadow;
-      const step = 28;
-      const deckBackOffset = 38; // depth of the top walking plane receding into Z
-      const deckFrontOffset = 10; // slight forward skirt
+      const step = 24;
+      const deckBackOffset = DECK_BACK_OFFSET; // depth of the top walking plane receding into Z
+      const deckFrontOffset = DECK_FRONT_OFFSET; // chunky forward skirt
       const pts = [];
       for (let sx = -step * 2; sx <= vw + step * 3; sx += step) {
         const wx = camX + (sx - anchorX);
@@ -285,21 +289,48 @@
       ctx.fillStyle = cliffGrad;
       ctx.fill();
 
-      // Front beveled overhang lip
+      // Subtle cast drop shadow directly beneath the 3D overhanging lip onto the cliff wall
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y + deckFrontOffset + 6);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + deckFrontOffset + 6);
-      ctx.strokeStyle = theme.capShadow;
-      ctx.lineWidth = 14;
+      ctx.moveTo(pts[0].x, pts[0].y + deckFrontOffset + 10);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + deckFrontOffset + 10);
+      ctx.strokeStyle = 'rgba(0,0,0,0.34)';
+      ctx.lineWidth = 18;
       ctx.stroke();
+
+      // Front beveled overhang lip
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y + deckFrontOffset + 5);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + deckFrontOffset + 5);
+      ctx.strokeStyle = theme.capShadow;
+      ctx.lineWidth = 13;
+      ctx.stroke();
+
+      // Iconic Sonic-style subtle alternating 3D bevel blocks along the front edge
+      const curbStep = 56;
+      const curbShift = mod(camX - anchorX, curbStep * 2);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 7;
+      ctx.lineCap = 'butt';
+      for (let sx = -curbShift - curbStep * 2; sx <= vw + curbStep * 2; sx += curbStep * 2) {
+        const wx0 = camX + (sx - anchorX);
+        const wx1 = camX + (sx + curbStep - anchorX);
+        const y0 = baseGroundY - getBlockHeightAt(wx0, biome) + deckFrontOffset + 1;
+        const y1 = baseGroundY - getBlockHeightAt(wx1, biome) + deckFrontOffset + 1;
+        ctx.beginPath();
+        ctx.moveTo(sx, y0);
+        ctx.lineTo(sx + curbStep, y1);
+        ctx.stroke();
+      }
+      ctx.restore();
 
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y + deckFrontOffset);
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + deckFrontOffset);
       ctx.strokeStyle = palette.lip;
-      ctx.lineWidth = 6;
+      ctx.lineWidth = 5.5;
       ctx.stroke();
       ctx.restore();
     }

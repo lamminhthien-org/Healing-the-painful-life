@@ -42,3 +42,15 @@ Preserve the existing 2D side-scrolling view unchanged while adding a toggleable
 - Desktop (`desert`, `night`, `2.5D`, auto-walk): **0** console errors; solid opaque ribbon deck, grounded palm trees behind the ridge, crisp perspective lines, foreground silhouettes, `2.5D` pill active and persisted across reload (`localStorage`).
 - Mobile (`390×844`): **0** console errors; `overflowX: false`, `#btn-view-mode` width `44px` (`right: 224`) with clean `5px` gap before `#btn-autowalk` (`left: 229`).
 - Bumped cache-bust versions in `index.html`: `view-25d.js?v=20261231b`, `canvas-renderer.js?v=20261231y`, `app.js?v=20261231y`.
+
+## 2026-12-31 16:59 — Floating Palm Tree Fix & Sonic Rivals Reference Notes
+
+### Root Cause of Floating Trees / Palm Trees
+- `drawMidPropsBackLayer()` in `view-25d.js` scrolled the back Z-lane at `backParallax = 0.88`, placing each prop at screen `sx`, but sampled `getBlockHeightAt(shiftedX, biome)` instead of the actual terrain height underneath `sx` — causing palm trees above valleys to float in mid-air.
+- **Fix**: Sample terrain at `const terrainX = camX + (sx - anchorX)` and tuck the base `8px` below the rear lip (`groundYHere - DECK_BACK_OFFSET + 8`). Also aligned `DECK_BACK_OFFSET = 42` / `DECK_FRONT_OFFSET = 12` and anchored `midProps` at `-22px` in `canvas-renderer.js`.
+
+### Sonic Rivals Visual Upgrade (Canvas 2D)
+- Researched *Sonic Rivals* (PSP) 2.5D visual anatomy:
+  - True *Sonic Rivals* uses **fully 3D polygonal geometry** and a **3D spline track** that twists around corners while locking player movement to a 2D plane.
+  - Within our zero-build Canvas 2D layer, added a deeper **cast drop shadow** under the overhanging front lip and subtle **Sonic-style alternating 3D bevel blocks** along the front rim.
+- **Verified in Orca Browser**: Checked both `Lối Mưa Lặng · Hoàng hôn` and `Sa mạc · Quang` (`desert` palm trees) — **0** console errors and **0** floating trees/palms.
