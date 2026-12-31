@@ -17,6 +17,7 @@ Thư mục này lưu toàn bộ ghi chú quá trình làm việc, kế hoạch �
 - [10-biomes-integration-log.md](./10-biomes-integration-log.md) — Nhật ký tích hợp 4 vùng đất (`meadow`, `desert`, `snow`, `autumn`), biome switcher dock, lời nhắn biển gỗ và hiệu ứng hạt theo vùng.
 - [11-qa-round-1.md](./11-qa-round-1.md) — Báo cáo QA & đánh giá trực quan vòng 1 trên trình duyệt (`1280×720`, `1024×768`, `390×844`), điểm số và danh sách lỗi ưu tiên (`NEEDS_POLISH`).
 - [12-polish-round-1-log.md](./12-polish-round-1-log.md) — Nhật ký sửa lỗi và tinh chỉnh mỹ thuật vòng 1 (P0 mobile dock, P1 khe núi tuyết, P2 tỉ lệ landmark & ánh sáng).
+- [13-qa-round-2.md](./13-qa-round-2.md) — Báo cáo QA & đánh giá trực quan vòng 2 sau đợt polish (`PASS`, **9.0 / 10**).
 
 ## Quy ước
 
