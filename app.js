@@ -2141,15 +2141,9 @@
     ao.className = 'npc-ao';
     wrap.appendChild(ao);
 
-    const img = document.createElement('img');
-    img.src = npc.type === 'rest' ? 'assets/world/player-rest.png' : 'assets/world/player-idle.png';
-    img.className = 'npc-sprite';
-    img.alt = '';
-    img.loading = 'eager';
-    img.decoding = 'async';
-    img.draggable = false;
-    img.style.transform = `scaleX(${npc.facing || 1})`;
-    wrap.appendChild(img);
+    wrap.insertAdjacentHTML('beforeend', buildNpcHumanSvg(npc.type));
+    const human = wrap.querySelector('.npc-human');
+    if (human && npc.facing === -1) human.style.transform = 'scaleX(-1)';
 
     npcsLayer.appendChild(wrap);
     const baseY = getBlockHeightAt(npc.x, biome);
@@ -2846,6 +2840,33 @@
   const valMusicOutput = document.getElementById('val-music');
   const volSfxInput = document.getElementById('vol-sfx');
   const valSfxOutput = document.getElementById('val-sfx');
+  const AUDIO_VOLUME_STORAGE_KEY = 'peacefulWalkAudioVolumes';
+
+  function readSavedAudioVolumes() {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(AUDIO_VOLUME_STORAGE_KEY) || 'null');
+      const normalize = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.min(100, value)) / 100 : fallback;
+      return {
+        music: normalize(saved?.music, 0.45),
+        sfx: normalize(saved?.sfx, 0.50),
+      };
+    } catch (_) {
+      return { music: 0.45, sfx: 0.50 };
+    }
+  }
+
+  function saveAudioVolumes() {
+    try {
+      window.localStorage.setItem(AUDIO_VOLUME_STORAGE_KEY, JSON.stringify({
+        music: Math.round(audio.volume * 100),
+        sfx: Math.round(audio.sfxVolume * 100),
+      }));
+    } catch (_) {
+      // Audio controls remain usable when storage is unavailable.
+    }
+  }
+
+  const savedAudioVolumes = readSavedAudioVolumes();
 
   const SFX_VER = '20261231b';
   const TIME_SFX_PROFILE = {
@@ -2902,8 +2923,8 @@
   const audio = {
     unlocked: false,
     muted: false,
-    volume: 0.45,
-    sfxVolume: 0.50,
+    volume: savedAudioVolumes.music,
+    sfxVolume: savedAudioVolumes.sfx,
     currentKey: null,
     currentWeatherKey: null,
     activeDeck: null,
@@ -3507,7 +3528,9 @@
     } else if (state.resting) {
       setSprite('rest');
     } else if (Math.abs(state.vx) > 18) {
-      const cyclePeriod = Math.abs(state.vx) > 250 ? 0.12 : 0.19;
+      // Advance each alternating foot pose in proportion to world speed so the
+      // feet cover roughly the same ground distance at walking and jogging pace.
+      const cyclePeriod = Math.max(0.085, Math.min(0.24, 34 / Math.abs(state.vx)));
       state.walkTimer += dt;
       if (state.walkTimer >= cyclePeriod) {
         state.walkTimer = 0;
@@ -4545,11 +4568,21 @@
 
   /* ---------- Audio UI Bindings ---------- */
   if (volMusicInput && valMusicOutput) {
+    volMusicInput.value = String(Math.round(audio.volume * 100));
+    valMusicOutput.textContent = `${volMusicInput.value}%`;
+  }
+  if (volSfxInput && valSfxOutput) {
+    volSfxInput.value = String(Math.round(audio.sfxVolume * 100));
+    valSfxOutput.textContent = `${volSfxInput.value}%`;
+  }
+
+  if (volMusicInput && valMusicOutput) {
     volMusicInput.addEventListener('input', () => {
       ensureAudio();
       const val = Number(volMusicInput.value);
       valMusicOutput.textContent = `${val}%`;
       audio.volume = val / 100;
+      saveAudioVolumes();
       if (val > 0 && audio.muted) {
         audio.muted = false;
         btnMute.setAttribute('aria-pressed', 'false');
@@ -4568,6 +4601,7 @@
       const val = Number(volSfxInput.value);
       valSfxOutput.textContent = `${val}%`;
       audio.sfxVolume = val / 100;
+      saveAudioVolumes();
       if (val > 0 && audio.muted) {
         audio.muted = false;
         btnMute.setAttribute('aria-pressed', 'false');

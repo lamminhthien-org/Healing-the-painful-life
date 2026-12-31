@@ -116,7 +116,7 @@
       // Existing scene models are Quaternius CC0-1.0 (see context/42-threejs-real-glb-assets-log.md).
       // sailboat_kenney.glb is Kenney's Marine Sailboat, CC0-1.0, from
       // https://www.getcarve.app/assets/watercraft-sailboat (download endpoint: /assets/watercraft-sailboat.glb).
-      const modelNames = ['tree_common_1', 'tree_pine_1', 'tree_autumn_1', 'tree_pine_snow_1', 'tree_palm_1', 'cactus_1', 'rock_platform', 'rock_1', 'tent', 'windmill_lamp', 'column', 'sailboat_kenney'];
+      const modelNames = ['cactus_1', 'rock_platform', 'tent', 'windmill_lamp', 'column', 'sailboat_kenney'];
       const loaded = await Promise.all(modelNames.map(loadModel));
       const models = Object.fromEntries(modelNames.map((name, i) => [name, loaded[i]]));
       const group = new THREE.Group(); root.add(group);

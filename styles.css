@@ -1081,6 +1081,16 @@ body[data-biome="autumn"] .ambient-mote:nth-child(3n) {
   position: relative;
   width: 100%;
   height: 100%;
+  transform-origin: bottom center;
+}
+
+.player-sprite-wrap[data-pose="idle"] {
+  animation: travelerBreath 2.8s ease-in-out infinite;
+}
+
+@keyframes travelerBreath {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1px) scaleY(1.008); }
 }
 
 /* ---------- Original Kenney Sprites + Expressive Emotion FX Overlay ---------- */
@@ -1601,6 +1611,12 @@ body[data-biome="autumn"] .terrain-thorn__spike:nth-child(even) {
   pointer-events: none;
 }
 
+.npc-human__body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: travelerBreath 3.2s ease-in-out infinite;
+}
+
 .npc-wrap--rest {
   --npc-coat: #8fa68e;
   --npc-scarf: #e8b878;
@@ -1609,7 +1625,12 @@ body[data-biome="autumn"] .terrain-thorn__spike:nth-child(even) {
 }
 
 .npc-wrap--rest .npc-human {
-  transform: translateY(24px);
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-sprite-wrap[data-pose="idle"],
+  .npc-human__body { animation: none; }
 }
 
 .npc-wrap--outlook {
