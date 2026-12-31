@@ -19,8 +19,10 @@
   const MAX_DT = 0.05;
   const PLAYER_HALF_W = 18;
   const BUBBLE_DURATION_MS = 4600;
-  const AMBIENT_WHISPER_MIN = 15;
-  const AMBIENT_WHISPER_MAX = 23;
+  const GLOBAL_BUBBLE_COOLDOWN_MS = 14000;
+  const GLOBAL_BUBBLE_MIN_DIST = 560;
+  const AMBIENT_WHISPER_MIN = 38;
+  const AMBIENT_WHISPER_MAX = 55;
 
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -116,6 +118,10 @@
       letGo: 'Buông bỏ',
       dim: 'Dịu mắt',
       dimTitle: 'Chế độ dịu mắt',
+      textBoxes: 'Ô chữ',
+      textBoxesTitle: 'Bật hoặc tắt các ô chữ nổi trên đường',
+      textBoxesOn: 'Bật',
+      textBoxesOff: 'Tắt',
       supportAria: 'Thông tin hỗ trợ',
       supportShort: 'Hỗ trợ',
       menuAria: 'Tiện ích khác',
@@ -636,6 +642,10 @@
       letGo: 'Let go',
       dim: 'Dim',
       dimTitle: 'Warm eye-comfort tint',
+      textBoxes: 'Text boxes',
+      textBoxesTitle: 'Show or hide floating text boxes along the trail',
+      textBoxesOn: 'On',
+      textBoxesOff: 'Off',
       supportAria: 'Support resources',
       supportShort: 'Support',
       menuAria: 'More tools',
@@ -1494,6 +1504,8 @@
 
   const btnAutowalk = document.getElementById('btn-autowalk');
   const btnSoft = document.getElementById('btn-soft');
+  const btnTextBoxes = document.getElementById('btn-text-boxes');
+  const textBoxesStateEl = document.getElementById('text-boxes-state');
   const btnAudio = document.getElementById('btn-audio');
   const btnBreath = document.getElementById('btn-breath');
   const btnStory = document.getElementById('btn-story');
@@ -1848,6 +1860,8 @@
   const speakerCooldowns = new Map();
   const speakerLineCounters = new Map();
   const activeBubbles = [];
+  let lastBubbleAt = 0;
+  let lastBubbleWorldX = null;
 
   // Smooth, periodic rolling mountain height (f(0) === f(WORLD_WIDTH) and matching slope)
   function getBlockHeightAt(worldX, biome = state.activeBiome) {
@@ -2227,20 +2241,36 @@
     sourceEl = null,
     force = false,
   }) {
+    if (!state.textBoxesEnabled) return false;
+
     const now = performance.now();
     if (!force && id) {
       const until = speakerCooldowns.get(id) || 0;
       if (now < until) return false;
     }
 
-    // Compact mobile & short landscape viewports: show at most 1 gentle bubble so text never crowds or overlaps
-    const maxBubbles = isCompactBubbleViewport() ? 1 : 2;
-    const minWorldGap = isCompactBubbleViewport() ? 360 : 320;
+    if (!force && now - lastBubbleAt < GLOBAL_BUBBLE_COOLDOWN_MS) {
+      return false;
+    }
+
+    const refX = followPlayer ? state.worldX : worldX;
+    if (
+      !force &&
+      variant !== 'ambient' &&
+      lastBubbleWorldX !== null &&
+      typeof refX === 'number' &&
+      Math.abs(wrappedDelta(refX, lastBubbleWorldX)) < GLOBAL_BUBBLE_MIN_DIST
+    ) {
+      return false;
+    }
+
+    // Keep text sparse: show at most 1 gentle bubble at a time across viewports
+    const maxBubbles = 1;
+    const minWorldGap = isCompactBubbleViewport() ? 560 : 520;
     if (!force && activeBubbles.length >= maxBubbles) {
       return false;
     }
     if (!force && activeBubbles.length > 0) {
-      const refX = followPlayer ? state.worldX : worldX;
       for (let i = 0; i < activeBubbles.length; i++) {
         const existing = activeBubbles[i];
         const exX = existing.followPlayer ? state.worldX : existing.worldX;
@@ -2292,6 +2322,10 @@
 
     if (sourceEl) sourceEl.classList.add('is-speaking');
     if (id) speakerCooldowns.set(id, now + cooldownMs);
+    lastBubbleAt = now;
+    if (typeof refX === 'number') {
+      lastBubbleWorldX = refX;
+    }
 
     const entry = {
       id,
@@ -2404,7 +2438,8 @@
     squashTimer: 0,
     stumbleTimer: 0,
     thornCooldown: 0,
-    ambientWhisperTimer: 9.5,
+    textBoxesEnabled: false,
+    ambientWhisperTimer: 22,
     whisperTurn: 0,
     elapsed: 0,
     activeBiome: 'meadow',
@@ -3560,7 +3595,7 @@
             variant: 'thorn',
             followPlayer: true,
             durationMs: 4200,
-            cooldownMs: 7000,
+            cooldownMs: 12000,
             force: true,
           });
         }
@@ -3583,7 +3618,7 @@
           worldX: npc.x,
           worldY: npc.baseY + (npc.type === 'rest' ? 124 : 186),
           durationMs: 5200,
-          cooldownMs: 18000,
+          cooldownMs: 42000,
           sourceEl: npc.el,
         });
         if (showedNpc) triggerNpcHappyEmotion();
@@ -3624,7 +3659,7 @@
           worldX: signX,
           worldY: signBaseY + 190,
           durationMs: 5000,
-          cooldownMs: 14000,
+          cooldownMs: 36000,
           sourceEl: signEls[closestIdx].el,
         });
       }
@@ -3667,7 +3702,7 @@
           worldX: s.x,
           worldY: baseY + 56,
           durationMs: 4600,
-          cooldownMs: 18000,
+          cooldownMs: 45000,
           sourceEl: s.wrap,
         });
         if (showedSnail) triggerNpcHappyEmotion();
@@ -3706,7 +3741,7 @@
           worldX: b.x,
           worldY: totalY + 42,
           durationMs: 4400,
-          cooldownMs: 19000,
+          cooldownMs: 45000,
           sourceEl: b.wrap,
         });
         if (showedBee) triggerNpcHappyEmotion();
@@ -3758,7 +3793,7 @@
           worldX: f.x,
           worldY: baseY + f.y + 56,
           durationMs: 4600,
-          cooldownMs: 18000,
+          cooldownMs: 45000,
           sourceEl: f.wrap,
         });
         if (showedFrog) triggerNpcHappyEmotion();
@@ -4284,6 +4319,28 @@
     btnSoft.setAttribute('aria-pressed', String(next));
   });
 
+  function syncTextBoxesToggle() {
+    if (!btnTextBoxes) return;
+    btnTextBoxes.setAttribute('aria-pressed', String(state.textBoxesEnabled));
+    if (textBoxesStateEl) {
+      textBoxesStateEl.textContent = t(state.textBoxesEnabled ? 'textBoxesOn' : 'textBoxesOff');
+    }
+  }
+
+  if (btnTextBoxes) {
+    btnTextBoxes.addEventListener('click', () => {
+      state.textBoxesEnabled = !state.textBoxesEnabled;
+      syncTextBoxesToggle();
+      if (!state.textBoxesEnabled) {
+        clearAllBubbles();
+        signBanner.hidden = true;
+        signBanner.classList.remove('is-visible');
+      } else {
+        state.ambientWhisperTimer = 14;
+      }
+    });
+  }
+
   /* ---------- Popover / Panel Manager ---------- */
   const panels = [
     { btn: btnAudio, panel: panelAudio },
@@ -4641,6 +4698,7 @@
     }
 
     refreshActiveBubbleLanguage();
+    syncTextBoxesToggle();
     renderCurrentStory();
     syncDockTriggers();
     syncEmotionState(true);

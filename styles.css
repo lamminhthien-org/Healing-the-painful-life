@@ -281,6 +281,8 @@ body {
   color: var(--hud-text);
   background: #17274e;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .game-root {
@@ -2042,6 +2044,34 @@ input[type="range"]:focus-visible {
   transform: scale(0.95);
 }
 
+.menu-tile--wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+
+.menu-tile-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-tile-state {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.16);
+  color: inherit;
+  opacity: 0.85;
+}
+
+.menu-tile[aria-pressed="true"] .menu-tile-state {
+  background: rgba(255, 255, 255, 0.24);
+  opacity: 1;
+}
+
 .menu-footer {
   display: flex;
   align-items: center;
@@ -3777,26 +3807,31 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .speech-bubble {
-    max-width: min(290px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 160px));
-    padding: 6px 12px;
-    border-radius: 13px;
-    font-size: 0.76rem;
-    line-height: 1.32;
+    max-width: min(260px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 180px));
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 0.68rem;
+    line-height: 1.28;
+  }
+
+  .speech-bubble.is-ambient {
+    padding: 5px 12px;
+    max-width: min(280px, 68vw);
   }
 
   .speech-bubble__speaker {
-    font-size: 0.62rem;
+    font-size: 0.56rem;
     margin-bottom: 1px;
   }
 
   .sign-banner {
     top: calc(max(8px, env(safe-area-inset-top)) + 40px);
-    padding: 7px 14px;
-    max-width: min(76vw, 420px);
+    padding: 6px 12px;
+    max-width: min(72vw, 380px);
   }
 
   .sign-banner-text {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
   }
 }
 
@@ -3849,9 +3884,13 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .speech-bubble {
-    padding: 5px 10px;
-    font-size: 0.72rem;
-    max-width: min(260px, 60vw);
+    padding: 4px 9px;
+    font-size: 0.64rem;
+    max-width: min(240px, 58vw);
+  }
+
+  .speech-bubble.is-ambient {
+    padding: 4px 10px;
   }
 }
 
