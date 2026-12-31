@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261231p" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261231p" />
   <link rel="manifest" href="manifest.webmanifest?v=20261231p" />
-  <link rel="stylesheet" href="styles.css?v=20261231q" />
+  <link rel="stylesheet" href="styles.css?v=20261231r" />
 </head>
 <body data-biome="meadow">
   <div class="game-root" id="game-root">
@@ -482,51 +482,120 @@
     <!-- Subtle Scene/Weather Feedback Toast -->
     <div class="scene-toast" id="scene-toast" role="status" aria-live="polite" hidden></div>
 
-    <!-- Bottom-Center Unified Icon Dock (Biome · Weather) -->
-    <div class="dock-stack">
+    <!-- Bottom-Center Compact Scene & Weather Triggers -->
+    <div class="dock-stack" id="dock-stack">
       <div class="unified-dock" role="toolbar" aria-label="Chọn vùng đất và thời tiết">
-        <nav class="biome-dock" aria-label="Chọn vùng đất" data-i18n-aria="biomeNavAria">
-          <button type="button" class="biome-btn icon-only-btn is-active" data-biome-btn="meadow" data-i18n-aria="biomeMeadow" data-i18n-title="biomeMeadow" aria-label="Thảo nguyên" title="Thảo nguyên" aria-pressed="true">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V11"/><path d="M12 13c0-4.2 3.1-7.2 7.2-7.2 0 4.2-3.1 7.2-7.2 7.2Z"/><path d="M12 15c0-3.3-2.5-5.7-5.7-5.7 0 3.3 2.5 5.7 5.7 5.7Z"/></svg>
-          </button>
-          <button type="button" class="biome-btn icon-only-btn" data-biome-btn="desert" data-i18n-aria="biomeDesert" data-i18n-title="biomeDesert" aria-label="Sa mạc" title="Sa mạc" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V6.5a2 2 0 0 1 4 0"/><path d="M12 20V6.5a2 2 0 0 0-4 0"/><path d="M8 13H6.5a2 2 0 0 1-2-2V9.5"/><path d="M16 11h1.5a2 2 0 0 0 2-2V7.5"/><path d="M5 20h14"/></svg>
-          </button>
-          <button type="button" class="biome-btn icon-only-btn" data-biome-btn="snow" data-i18n-aria="biomeSnow" data-i18n-title="biomeSnow" aria-label="Núi tuyết" title="Núi tuyết" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 6.2-10.5L13 15l2.8-4.5L21 19H3Z"/><path d="M7.2 11.9 9.2 13l1.7-1.6 1.2 1.2"/></svg>
-          </button>
-          <button type="button" class="biome-btn icon-only-btn" data-biome-btn="autumn" data-i18n-aria="biomeAutumn" data-i18n-title="biomeAutumn" aria-label="Rừng thu" title="Rừng thu" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-4"/><path d="M12 3.5 14.2 8l4-.8-1.8 3.6 3.1 2-4.1 1.4.6 3.2L12 15.2 8 17.4l.6-3.2-4.1-1.4 3.1-2L5.8 7.2l4 .8L12 3.5Z"/></svg>
-          </button>
-          <button type="button" class="biome-btn icon-only-btn" data-biome-btn="forest" data-i18n-aria="biomeForest" data-i18n-title="biomeForest" aria-label="Rừng sâu" title="Rừng sâu" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-3"/><path d="M12 4 7 11h3l-3.5 6h11L14 11h3L12 4Z"/></svg>
-          </button>
-          <button type="button" class="biome-btn icon-only-btn" data-biome-btn="coast" data-i18n-aria="biomeCoast" data-i18n-title="biomeCoast" aria-label="Bờ biển" title="Bờ biển" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 15.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
-          </button>
-          <button type="button" class="biome-btn icon-only-btn" data-biome-btn="asia" data-i18n-aria="biomeAsia" data-i18n-title="biomeAsia" aria-label="Vườn Á Đông" title="Vườn Á Đông" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c4 1.2 12 1.2 16 0"/><path d="M6 10.5h12"/><path d="M8 7v13"/><path d="M16 7v13"/></svg>
-          </button>
-        </nav>
+        <button
+          type="button"
+          class="dock-trigger"
+          id="btn-biome"
+          aria-expanded="false"
+          aria-controls="panel-biome"
+          aria-haspopup="dialog"
+          data-i18n-aria="biomeNavAria"
+          data-i18n-title="biomeNavAria"
+          aria-label="Chọn vùng đất"
+          title="Chọn vùng đất"
+        >
+          <span class="dock-trigger-icon" id="dock-biome-icon" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 20V11"/><path d="M12 13c0-4.2 3.1-7.2 7.2-7.2 0 4.2-3.1 7.2-7.2 7.2Z"/><path d="M12 15c0-3.3-2.5-5.7-5.7-5.7 0 3.3 2.5 5.7 5.7 5.7Z"/></svg>
+          </span>
+          <span class="dock-trigger-label" id="dock-biome-label" data-i18n="biomeMeadow">Thảo nguyên</span>
+          <svg class="ui-icon dock-trigger-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
+        </button>
 
         <span class="dock-divider" aria-hidden="true"></span>
 
-        <nav class="weather-dock" aria-label="Chọn thời tiết" data-i18n-aria="weatherNavAria">
-          <button type="button" class="weather-btn icon-only-btn is-active" data-weather-btn="clear" data-i18n-aria="weatherClear" data-i18n-title="weatherClear" aria-label="Quang" title="Quang" aria-pressed="true">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          </button>
-          <button type="button" class="weather-btn icon-only-btn" data-weather-btn="rain" data-i18n-aria="weatherRain" data-i18n-title="weatherRain" aria-label="Mưa nhẹ" title="Mưa nhẹ" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5h10.8a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 8.5 7a3.8 3.8 0 0 0-2 7.5Z"/><path d="M8.5 17.5 7.5 20M12.5 17.5 11.5 20M16.5 17.5 15.5 20"/></svg>
-          </button>
-          <button type="button" class="weather-btn icon-only-btn" data-weather-btn="windy" data-i18n-aria="weatherWindy" data-i18n-title="weatherWindy" aria-label="Gió lá" title="Gió lá" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11.5a2.2 2.2 0 1 0-2-3.1"/><path d="M3 13.5h15a2.5 2.5 0 1 1-2.2 3.6"/><path d="M3 18h6.5"/></svg>
-          </button>
-          <button type="button" class="weather-btn icon-only-btn" data-weather-btn="mist" data-i18n-aria="weatherMist" data-i18n-title="weatherMist" aria-label="Sương mù" title="Sương mù" aria-pressed="false">
-            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h14"/><path d="M6.5 12.5h13.5"/><path d="M4.5 16.5h11.5"/></svg>
-          </button>
-        </nav>
+        <button
+          type="button"
+          class="dock-trigger"
+          id="btn-weather"
+          aria-expanded="false"
+          aria-controls="panel-weather"
+          aria-haspopup="dialog"
+          data-i18n-aria="weatherNavAria"
+          data-i18n-title="weatherNavAria"
+          aria-label="Chọn thời tiết"
+          title="Chọn thời tiết"
+        >
+          <span class="dock-trigger-icon" id="dock-weather-icon" aria-hidden="true">
+            <svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </span>
+          <span class="dock-trigger-label" id="dock-weather-label" data-i18n="weatherClear">Quang</span>
+          <svg class="ui-icon dock-trigger-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
+        </button>
       </div>
     </div>
+
+    <!-- Biome Selector Grid Popover -->
+    <section class="hud-panel dock-popover panel-biome" id="panel-biome" role="dialog" aria-label="Chọn vùng đất" data-i18n-aria="biomeNavAria" hidden>
+      <div class="panel-header dock-popover-header">
+        <div class="dock-popover-heading">
+          <h2 data-i18n="biomeNavAria">Chọn vùng đất</h2>
+          <span class="dock-count-badge" id="biome-count-badge" aria-hidden="true">7</span>
+        </div>
+        <button type="button" class="panel-close" data-close-panel="panel-biome" aria-label="Đóng" data-i18n-aria="closeAria">×</button>
+      </div>
+      <nav class="biome-dock dock-popover-grid dock-popover-grid--biome" aria-label="Chọn vùng đất" data-i18n-aria="biomeNavAria">
+        <button type="button" class="biome-btn dock-tile is-active" data-biome-btn="meadow" data-i18n-aria="biomeMeadow" data-i18n-title="biomeMeadow" aria-label="Thảo nguyên" title="Thảo nguyên" aria-pressed="true">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V11"/><path d="M12 13c0-4.2 3.1-7.2 7.2-7.2 0 4.2-3.1 7.2-7.2 7.2Z"/><path d="M12 15c0-3.3-2.5-5.7-5.7-5.7 0 3.3 2.5 5.7 5.7 5.7Z"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeMeadow">Thảo nguyên</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile" data-biome-btn="desert" data-i18n-aria="biomeDesert" data-i18n-title="biomeDesert" aria-label="Sa mạc" title="Sa mạc" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V6.5a2 2 0 0 1 4 0"/><path d="M12 20V6.5a2 2 0 0 0-4 0"/><path d="M8 13H6.5a2 2 0 0 1-2-2V9.5"/><path d="M16 11h1.5a2 2 0 0 0 2-2V7.5"/><path d="M5 20h14"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeDesert">Sa mạc</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile" data-biome-btn="snow" data-i18n-aria="biomeSnow" data-i18n-title="biomeSnow" aria-label="Núi tuyết" title="Núi tuyết" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 19 6.2-10.5L13 15l2.8-4.5L21 19H3Z"/><path d="M7.2 11.9 9.2 13l1.7-1.6 1.2 1.2"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeSnow">Núi tuyết</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile" data-biome-btn="autumn" data-i18n-aria="biomeAutumn" data-i18n-title="biomeAutumn" aria-label="Rừng thu" title="Rừng thu" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-4"/><path d="M12 3.5 14.2 8l4-.8-1.8 3.6 3.1 2-4.1 1.4.6 3.2L12 15.2 8 17.4l.6-3.2-4.1-1.4 3.1-2L5.8 7.2l4 .8L12 3.5Z"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeAutumn">Rừng thu</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile" data-biome-btn="forest" data-i18n-aria="biomeForest" data-i18n-title="biomeForest" aria-label="Rừng sâu" title="Rừng sâu" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v-3"/><path d="M12 4 7 11h3l-3.5 6h11L14 11h3L12 4Z"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeForest">Rừng sâu</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile" data-biome-btn="coast" data-i18n-aria="biomeCoast" data-i18n-title="biomeCoast" aria-label="Bờ biển" title="Bờ biển" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M3 15.5c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeCoast">Bờ biển</span>
+        </button>
+        <button type="button" class="biome-btn dock-tile" data-biome-btn="asia" data-i18n-aria="biomeAsia" data-i18n-title="biomeAsia" aria-label="Vườn Á Đông" title="Vườn Á Đông" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7c4 1.2 12 1.2 16 0"/><path d="M6 10.5h12"/><path d="M8 7v13"/><path d="M16 7v13"/></svg>
+          <span class="dock-tile-label" data-i18n="biomeAsia">Vườn Á Đông</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Weather Selector Grid Popover -->
+    <section class="hud-panel dock-popover panel-weather" id="panel-weather" role="dialog" aria-label="Chọn thời tiết" data-i18n-aria="weatherNavAria" hidden>
+      <div class="panel-header dock-popover-header">
+        <div class="dock-popover-heading">
+          <h2 data-i18n="weatherNavAria">Chọn thời tiết</h2>
+          <span class="dock-count-badge" id="weather-count-badge" aria-hidden="true">4</span>
+        </div>
+        <button type="button" class="panel-close" data-close-panel="panel-weather" aria-label="Đóng" data-i18n-aria="closeAria">×</button>
+      </div>
+      <nav class="weather-dock dock-popover-grid dock-popover-grid--weather" aria-label="Chọn thời tiết" data-i18n-aria="weatherNavAria">
+        <button type="button" class="weather-btn dock-tile is-active" data-weather-btn="clear" data-i18n-aria="weatherClear" data-i18n-title="weatherClear" aria-label="Quang" title="Quang" aria-pressed="true">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span class="dock-tile-label" data-i18n="weatherClear">Quang</span>
+        </button>
+        <button type="button" class="weather-btn dock-tile" data-weather-btn="rain" data-i18n-aria="weatherRain" data-i18n-title="weatherRain" aria-label="Mưa nhẹ" title="Mưa nhẹ" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 14.5h10.8a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 8.5 7a3.8 3.8 0 0 0-2 7.5Z"/><path d="M8.5 17.5 7.5 20M12.5 17.5 11.5 20M16.5 17.5 15.5 20"/></svg>
+          <span class="dock-tile-label" data-i18n="weatherRain">Mưa nhẹ</span>
+        </button>
+        <button type="button" class="weather-btn dock-tile" data-weather-btn="windy" data-i18n-aria="weatherWindy" data-i18n-title="weatherWindy" aria-label="Gió lá" title="Gió lá" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11.5a2.2 2.2 0 1 0-2-3.1"/><path d="M3 13.5h15a2.5 2.5 0 1 1-2.2 3.6"/><path d="M3 18h6.5"/></svg>
+          <span class="dock-tile-label" data-i18n="weatherWindy">Gió lá</span>
+        </button>
+        <button type="button" class="weather-btn dock-tile" data-weather-btn="mist" data-i18n-aria="weatherMist" data-i18n-title="weatherMist" aria-label="Sương mù" title="Sương mù" aria-pressed="false">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h14"/><path d="M6.5 12.5h13.5"/><path d="M4.5 16.5h11.5"/></svg>
+          <span class="dock-tile-label" data-i18n="weatherMist">Sương mù</span>
+        </button>
+      </nav>
+    </section>
 
     <!-- Mobile / Touch Controls -->
     <div class="touch-controls" aria-label="Điều khiển chạm" data-i18n-aria="touchNavAria">
@@ -542,6 +611,6 @@
   </div>
 
   <script src="canvas-renderer.js?v=20261231q" defer></script>
-  <script src="app.js?v=20261231q" defer></script>
+  <script src="app.js?v=20261231r" defer></script>
 </body>
 </html>

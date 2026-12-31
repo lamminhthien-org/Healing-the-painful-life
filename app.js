@@ -1249,6 +1249,16 @@
   const panelMood = document.getElementById('panel-mood');
   const panelRelease = document.getElementById('panel-release');
   const panelSupport = document.getElementById('panel-support');
+  const btnBiome = document.getElementById('btn-biome');
+  const btnWeather = document.getElementById('btn-weather');
+  const panelBiome = document.getElementById('panel-biome');
+  const panelWeather = document.getElementById('panel-weather');
+  const dockBiomeIcon = document.getElementById('dock-biome-icon');
+  const dockBiomeLabel = document.getElementById('dock-biome-label');
+  const dockWeatherIcon = document.getElementById('dock-weather-icon');
+  const dockWeatherLabel = document.getElementById('dock-weather-label');
+  const biomeCountBadge = document.getElementById('biome-count-badge');
+  const weatherCountBadge = document.getElementById('weather-count-badge');
 
   /* ---------- Build World Elements ---------- */
   const cloudEls = CLOUDS_DATA.map((c) => {
@@ -3567,6 +3577,25 @@
   /* ---------- Biome Switcher ---------- */
   const biomeButtons = document.querySelectorAll('[data-biome-btn]');
   const weatherButtons = document.querySelectorAll('[data-weather-btn]');
+  if (biomeCountBadge) biomeCountBadge.textContent = String(biomeButtons.length);
+  if (weatherCountBadge) weatherCountBadge.textContent = String(weatherButtons.length);
+
+  function syncDockTriggerIcon(targetEl, activeBtn) {
+    if (!targetEl || !activeBtn) return;
+    const svg = activeBtn.querySelector('svg');
+    if (svg) {
+      targetEl.innerHTML = svg.outerHTML;
+    }
+  }
+
+  function syncDockTriggers() {
+    const activeBiomeBtn = Array.from(biomeButtons).find((b) => b.dataset.biomeBtn === state.activeBiome);
+    const activeWeatherBtn = Array.from(weatherButtons).find((b) => b.dataset.weatherBtn === state.activeWeather);
+    syncDockTriggerIcon(dockBiomeIcon, activeBiomeBtn);
+    syncDockTriggerIcon(dockWeatherIcon, activeWeatherBtn);
+    if (dockBiomeLabel) dockBiomeLabel.textContent = getBiomeLabel(state.activeBiome);
+    if (dockWeatherLabel) dockWeatherLabel.textContent = getWeatherLabel(state.activeWeather);
+  }
   const storyContextPill = document.getElementById('story-context-pill');
   const storyHeadingEl = document.getElementById('story-heading');
   const storyBodyEl = document.getElementById('story-body');
@@ -3619,6 +3648,7 @@
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    syncDockTriggers();
     storyIndex = 0;
     if (panelStory && !panelStory.hidden) renderCurrentStory();
     syncWeatherAudio();
@@ -3632,6 +3662,7 @@
     btn.addEventListener('click', () => {
       const weather = btn.dataset.weatherBtn;
       setActiveWeather(weather, { announce: true });
+      if (panelWeather && !panelWeather.hidden) closeAllPanels();
       showSceneToast(`${getBiomeLabel(state.activeBiome)} · ${getWeatherLabel(weather)}`);
     });
   });
@@ -3662,6 +3693,7 @@
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    syncDockTriggers();
     if (state.activeSignIdx >= 0) {
       const signMap = I18N[currentLang].signposts;
       const messages = signMap[biome] || signMap.meadow;
@@ -3777,6 +3809,7 @@
     btn.addEventListener('click', () => {
       const biome = btn.dataset.biomeBtn;
       setActiveBiome(biome);
+      if (panelBiome && !panelBiome.hidden) closeAllPanels();
       showSceneToast(`${getBiomeLabel(biome)} · ${getWeatherLabel(state.activeWeather)}`);
     });
   });
@@ -3841,6 +3874,8 @@
     { btn: btnMood, panel: panelMood },
     { btn: btnRelease, panel: panelRelease },
     { btn: btnSupport, panel: panelSupport },
+    { btn: btnBiome, panel: panelBiome },
+    { btn: btnWeather, panel: panelWeather },
   ].filter((item) => item.btn && item.panel);
 
   function closeAllPanels() {
@@ -3879,7 +3914,7 @@
   });
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.hud-panel') && !e.target.closest('.hud-top')) {
+    if (!e.target.closest('.hud-panel') && !e.target.closest('.hud-top') && !e.target.closest('.dock-stack')) {
       closeAllPanels();
     }
   });
@@ -4127,6 +4162,7 @@
 
     refreshActiveBubbleLanguage();
     renderCurrentStory();
+    syncDockTriggers();
     syncEmotionState(true);
 
     if (persist) {

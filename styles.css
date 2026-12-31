@@ -2437,13 +2437,13 @@ input[type="range"] {
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 
-/* ---------- Bottom-Center Unified Icon Dock ---------- */
+/* ---------- Bottom-Center Compact Scene & Weather Triggers ---------- */
 .dock-stack {
   position: fixed;
   left: 50%;
   bottom: max(14px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
-  z-index: 28;
+  z-index: 32;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2454,14 +2454,85 @@ input[type="range"] {
 .unified-dock {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 5px;
+  gap: 4px;
+  padding: 4px;
   max-width: calc(100vw - 20px);
   border-radius: 999px;
   background: var(--hud-bg-strong);
   border: 1px solid var(--hud-border);
   box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition: background var(--time-transition), border-color var(--time-transition);
+}
+
+.dock-trigger {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.79rem;
+  font-weight: 600;
+  height: 36px;
+  padding: 0 10px 0 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 170px;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.dock-trigger:hover {
+  background: rgba(127, 127, 127, 0.14);
+}
+
+.dock-trigger:active {
+  transform: scale(0.96);
+}
+
+.dock-trigger:focus-visible {
+  outline: 2px solid var(--hud-active-bg);
+  outline-offset: 2px;
+}
+
+.dock-trigger[aria-expanded="true"] {
+  background: var(--hud-active-bg);
+  color: var(--hud-active-text);
+}
+
+.dock-trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.dock-trigger-icon .ui-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.dock-trigger-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-trigger-chevron {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  opacity: 0.7;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.dock-trigger[aria-expanded="true"] .dock-trigger-chevron {
+  transform: rotate(180deg);
+  opacity: 1;
 }
 
 .dock-divider {
@@ -2475,48 +2546,123 @@ html[data-time="night"] .dock-divider {
   background: rgba(190, 212, 255, 0.26);
 }
 
-.biome-dock,
-.weather-dock {
+/* ---------- Dock Selector Grid Popovers ---------- */
+.dock-popover {
+  top: auto;
+  left: 50%;
+  right: auto;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 56px);
+  width: min(344px, calc(100vw - 24px));
+  padding: 13px 14px 14px;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  animation: dockPopoverIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel-weather {
+  width: min(264px, calc(100vw - 24px));
+}
+
+@keyframes dockPopoverIn {
+  from { opacity: 0; transform: translate(-50%, 8px) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.dock-popover-header {
+  margin-bottom: 10px;
+}
+
+.dock-popover-heading {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 7px;
+}
+
+.dock-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.16);
+  color: var(--hud-text);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.biome-dock,
+.weather-dock {
+  display: grid;
+  gap: 7px;
   padding: 0;
   border: none;
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  max-height: min(46vh, 320px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.dock-popover-grid--biome {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.dock-popover-grid--weather {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .biome-btn,
 .weather-btn {
   appearance: none;
-  border: none;
-  background: transparent;
+  border: 1px solid var(--hud-border);
+  background: rgba(127, 127, 127, 0.08);
   color: var(--hud-text);
   font-family: inherit;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  padding: 0;
-  border-radius: 50%;
+  min-height: 60px;
+  padding: 9px 6px;
+  border-radius: 14px;
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: background 0.22s ease, color 0.22s ease, opacity 0.2s ease, transform 0.15s ease;
-  opacity: 0.82;
+  gap: 5px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+  opacity: 0.88;
+}
+
+.biome-btn .ui-icon,
+.weather-btn .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.dock-tile-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .biome-btn:hover,
 .weather-btn:hover {
-  background: var(--hud-bg-strong);
+  background: rgba(127, 127, 127, 0.16);
   opacity: 1;
 }
 
 .biome-btn:active,
 .weather-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.95);
 }
 
 .biome-btn:focus-visible,
@@ -2530,6 +2676,7 @@ html[data-time="night"] .dock-divider {
 .weather-btn.is-active,
 .weather-btn[aria-pressed="true"] {
   background: var(--hud-active-bg);
+  border-color: transparent;
   color: var(--hud-active-text);
   opacity: 1;
 }
@@ -3148,8 +3295,12 @@ html[data-weather="windy"] .ambient-mote {
     bottom: max(20px, env(safe-area-inset-bottom));
   }
 
+  .dock-popover {
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 56px);
+  }
+
   .scene-toast {
-    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 52px);
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 58px);
   }
 
   .key-hint {
@@ -3214,41 +3365,48 @@ html[data-weather="windy"] .ambient-mote {
     padding: 0;
   }
 
-  /* Kiểu A: 1 single compact row of 8 icons sitting neatly above touch controls */
+  /* Compact fixed 2-pill trigger bar sitting neatly above touch controls */
   .dock-stack {
     top: auto;
     bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px);
     width: auto;
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - 20px);
   }
 
   .unified-dock {
     gap: 3px;
-    padding: 3px 4px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    padding: 3px;
   }
 
-  .unified-dock::-webkit-scrollbar {
-    display: none;
+  .dock-trigger {
+    height: 36px;
+    padding: 0 9px 0 11px;
+    font-size: 0.78rem;
+    gap: 5px;
+    max-width: calc(50vw - 24px);
+  }
+
+  .dock-popover {
+    top: auto;
+    left: 50%;
+    right: auto;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 114px);
+    width: min(352px, calc(100vw - 20px));
+  }
+
+  .panel-weather {
+    width: min(272px, calc(100vw - 20px));
   }
 
   .biome-dock,
   .weather-dock {
-    gap: 1px;
+    gap: 6px;
   }
 
   .biome-btn,
   .weather-btn {
-    width: 30px;
-    height: 30px;
-    flex: 0 0 30px;
-  }
-
-  .biome-btn .ui-icon,
-  .weather-btn .ui-icon {
-    width: 16px;
-    height: 16px;
+    min-height: 58px;
+    padding: 8px 5px;
   }
 
   .scene-toast {
@@ -3357,6 +3515,17 @@ html[data-weather="windy"] .ambient-mote {
     width: auto;
   }
 
+  .hud-panel.dock-popover {
+    top: auto;
+    left: 50%;
+    right: auto;
+    width: min(352px, calc(100vw - 20px));
+  }
+
+  .hud-panel.panel-weather {
+    width: min(272px, calc(100vw - 20px));
+  }
+
   .panel-menu {
     left: auto;
     right: 10px;
@@ -3385,15 +3554,19 @@ html[data-weather="windy"] .ambient-mote {
 }
 
 @media (max-width: 380px) {
-  .biome-btn,
-  .weather-btn {
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
+  .dock-trigger {
+    height: 34px;
+    padding: 0 8px 0 9px;
+    font-size: 0.74rem;
+    gap: 4px;
+  }
+
+  .dock-popover-grid--biome {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .unified-dock {
-    gap: 3px;
+    gap: 2px;
     padding: 3px;
   }
 
