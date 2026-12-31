@@ -30,7 +30,7 @@
     frog: ['assets/world/critter-frog-1.png', 'assets/world/critter-frog-2.png'],
   };
 
-  const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn'];
+  const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn', 'forest', 'coast', 'asia'];
   const TIME_KEYS = ['dawn', 'sunset', 'night'];
   const WEATHER_KEYS = ['clear', 'rain', 'windy', 'mist'];
   const EMOTION_KEYS = ['calm', 'happy', 'sad', 'angry', 'crying'];
@@ -145,6 +145,9 @@
       biomeDesert: 'Sa mạc',
       biomeSnow: 'Núi tuyết',
       biomeAutumn: 'Rừng thu',
+      biomeForest: 'Rừng sâu',
+      biomeCoast: 'Bờ biển',
+      biomeAsia: 'Vườn Á Đông',
       touchNavAria: 'Điều khiển chạm',
       touchLeftAria: 'Đi sang trái',
       touchRightAria: 'Đi sang phải',
@@ -190,6 +193,30 @@
           'Chiều thu vẫn ấm ngay cả khi trời bắt đầu se lạnh.',
           'Thở ra một hơi dài, cho phép mình tha thứ cho hôm qua.',
           'Chẳng sao đâu nếu hôm nay bạn chỉ muốn buông bớt một chút.',
+        ],
+        forest: [
+          'Dưới tán cây xanh mát, mọi tiếng ồn ngoài kia đều dịu lại.',
+          'Một bước chân chậm trên thảm rêu cũng đủ khiến lòng yên hơn.',
+          'Ánh nắng vẫn len qua từng kẽ lá dù khu rừng thật sâu.',
+          'Bạn không cần phải biết hết con đường, chỉ cần thấy bước tiếp theo.',
+          'Nghe tiếng lá xào xạc đi, hôm nay bạn an toàn ở đây.',
+          'Đôi khi im lặng giữa rừng cây lại chữa lành hơn ngàn lời khuyên.',
+        ],
+        coast: [
+          'Hãy để từng con sóng mang bớt nỗi mệt mỏi trôi ra xa.',
+          'Biển không bao giờ vội vã, nhưng vẫn ôm trọn cả đường chân trời.',
+          'Mỗi nhịp sóng vỗ là một lời nhắc: hít vào sâu, thở ra chậm.',
+          'Chân trời ngoài kia rộng lắm, lòng bạn cũng có thể nhẹ như thế.',
+          'Gió biển mặn mà đang hong khô những chuyện đã qua.',
+          'Ngồi lại bên bờ cát chút nhé, chẳng có điều gì phải vội đâu.',
+        ],
+        asia: [
+          'Trong khoảnh khắc tĩnh lặng, một cánh hoa rơi cũng đủ làm lòng dịu lại.',
+          'Sương vờn quanh đỉnh núi xa rồi sẽ tan theo nhịp gió sớm.',
+          'Nước vẫn chảy khẽ qua khe đá, không tranh mà vẫn tới đích.',
+          'Thả lòng vai một chút, như chiếc đèn lồng đang nhẹ bay giữa đêm.',
+          'Sự bình yên không nằm ở nơi thật xa, mà ở ngay nhịp thở này.',
+          'Chậm lại một nhịp để ngắm trời, ngắm hoa, và thương chính mình.',
         ],
       },
       dialogue: {
@@ -406,6 +433,27 @@
               body: 'Cây không tiếc khi thả những chiếc lá vàng rơi xuống, vì nó hiểu có buông bớt thì mùa xuân sau mới có chỗ cho chồi non. Buông đi một chút cũng là cách thương lấy mình.',
             },
           ],
+          forest: [
+            {
+              title: 'Ánh sáng qua tán thông',
+              emotion: 'calm',
+              body: 'Trong khu rừng rậm, ánh nắng chẳng cần chiếu sáng cả lối đi cùng một lúc. Chỉ cần vài vệt sáng rơi nhẹ lên thảm rêu trước mắt cũng đủ ấm áp để bước tiếp.',
+            },
+          ],
+          coast: [
+            {
+              title: 'Nhịp thở của biển',
+              emotion: 'happy',
+              body: 'Mỗi con sóng chạm bờ rồi lại lùi ra xa, không giữ chặt điều gì mãi mãi. Hôm nay bạn cũng có thể thả lỏng như thế — giữ lại bình yên, để lo âu trôi theo nước.',
+            },
+          ],
+          asia: [
+            {
+              title: 'Ngọn đèn dưới sương',
+              emotion: 'calm',
+              body: 'Khi màn sương phủ quanh mái chùa xa, một chiếc đèn lồng nhỏ vẫn tỏa ánh sáng dịu dàng. Không cần phải rực rỡ, chỉ cần đủ ấm cho chính mình đêm nay.',
+            },
+          ],
         },
       },
     },
@@ -508,6 +556,9 @@
       biomeDesert: 'Desert',
       biomeSnow: 'Snow',
       biomeAutumn: 'Autumn',
+      biomeForest: 'Forest',
+      biomeCoast: 'Coast',
+      biomeAsia: 'Zen Garden',
       touchNavAria: 'Touch controls',
       touchLeftAria: 'Walk left',
       touchRightAria: 'Walk right',
@@ -553,6 +604,30 @@
           'An autumn afternoon still holds warmth even when the air turns cool.',
           'Exhale slowly and give yourself permission to leave yesterday behind.',
           'It is alright if today is just about carrying a little less.',
+        ],
+        forest: [
+          'Beneath the deep canopy, the noise of the world softens.',
+          'Even a slow step on mossy ground can quiet a restless mind.',
+          'Sunlight still slips through the branches, no matter how dense the woods.',
+          'You do not need to see the whole trail — just the next calm step.',
+          'Listen to the pines breathing around you. You are safe here.',
+          'Sometimes quiet company with the trees says more than words.',
+        ],
+        coast: [
+          'Let each rolling wave carry a little weariness back out to sea.',
+          'The ocean never rushes, yet it holds the whole horizon.',
+          'Every tide is a quiet reminder: breathe in slowly, breathe out gently.',
+          'The sky over the water is wide — your heart has room to soften too.',
+          'Salt breeze and open air can lighten what felt heavy yesterday.',
+          'Pause by the shoreline for a moment. Nothing is chasing you here.',
+        ],
+        asia: [
+          'In stillness, even a single drifting petal can soften the afternoon.',
+          'Mist curls softly around the distant peak before clearing in its own time.',
+          'Water flows quietly around the stone without forcing its way.',
+          'Unclench your shoulders, like a lantern floating gently into dusk.',
+          'Peace does not live far away — it lives inside this quiet breath.',
+          'Slow down just enough to notice the petals, the mountain, and yourself.',
         ],
       },
       dialogue: {
@@ -769,6 +844,27 @@
               body: 'A tree does not grieve the leaves it releases, because it trusts that letting go makes room for spring. Setting down a little weight today is how you care for yourself.',
             },
           ],
+          forest: [
+            {
+              title: 'Light Through the Pines',
+              emotion: 'calm',
+              body: 'In the deep forest, sunlight never tries to reveal the whole trail at once. A few warm patches resting on the moss ahead are enough to guide one quiet step.',
+            },
+          ],
+          coast: [
+            {
+              title: 'Breathing With the Tide',
+              emotion: 'happy',
+              body: 'Each wave reaches the shore and gently lets go, never holding on too tightly. Today you can move the same way — keep the calm, let the rest drift outward.',
+            },
+          ],
+          asia: [
+            {
+              title: 'Lantern in the Mist',
+              emotion: 'calm',
+              body: 'When evening mist gathers around the distant peak, a single paper lantern still holds a gentle glow. You do not need to shine brightly — being softly warm is enough.',
+            },
+          ],
         },
       },
     },
@@ -863,24 +959,36 @@
       desert: 'assets/biomes/desert/prop-big-2.png',
       snow: 'assets/biomes/snow/prop-big-2.png',
       autumn: 'assets/biomes/autumn/prop-big-2.png',
+      forest: 'assets/world/prop-tree.png',
+      coast: 'assets/biomes/desert/prop-big-1.png',
+      asia: 'assets/biomes/autumn/prop-big-2.png',
     },
     tree: {
       meadow: 'assets/world/prop-tree.png',
       desert: 'assets/biomes/desert/prop-big-1.png',
       snow: 'assets/biomes/snow/prop-big-1.png',
       autumn: 'assets/biomes/autumn/prop-big-1.png',
+      forest: 'assets/world/prop-tree.png',
+      coast: 'assets/biomes/desert/prop-big-1.png',
+      asia: 'assets/biomes/autumn/prop-big-1.png',
     },
     bush: {
       meadow: 'assets/world/prop-bush.png',
       desert: 'assets/biomes/desert/prop-bush.png',
       snow: 'assets/biomes/snow/prop-bush.png',
       autumn: 'assets/biomes/autumn/prop-bush.png',
+      forest: 'assets/world/prop-bush.png',
+      coast: 'assets/biomes/desert/prop-bush.png',
+      asia: 'assets/world/prop-bush.png',
     },
     flower: {
       meadow: 'assets/world/prop-flower.png',
       desert: 'assets/biomes/desert/prop-small.png',
       snow: 'assets/biomes/snow/prop-small.png',
       autumn: 'assets/biomes/autumn/prop-small.png',
+      forest: 'assets/world/prop-flower.png',
+      coast: 'assets/biomes/desert/prop-small.png',
+      asia: 'assets/world/prop-flower.png',
     },
   };
 
@@ -934,6 +1042,9 @@
     desert: 'assets/biomes/desert/tile-fill.png',
     snow: 'assets/biomes/snow/tile-fill.png',
     autumn: 'assets/biomes/autumn/tile-fill.png',
+    forest: 'assets/world/tile-dirt.png',
+    coast: 'assets/biomes/desert/tile-fill.png',
+    asia: 'assets/biomes/snow/tile-fill.png',
   };
 
   // Per-biome curved mountain/hill terrain + floating ledges, gentle thorns & contextual NPCs
@@ -1001,6 +1112,54 @@
         { id: 'autumn-rest', type: 'rest', x: 700, facing: -1 },
         { id: 'autumn-guide', type: 'guide', x: 1065, facing: 1 },
         { id: 'autumn-outlook', type: 'outlook', x: 2170, facing: 1 },
+      ],
+    },
+    forest: {
+      blocks: [],
+      ledges: [
+        { x: 1340, w: 138, offsetY: 76 },
+        { x: 1560, w: 148, offsetY: 130 },
+        { x: 2840, w: 148, offsetY: 76 },
+      ],
+      thorns: [
+        { x: 2440, w: 44 },
+      ],
+      npcs: [
+        { id: 'forest-rest', type: 'rest', x: 760, facing: -1 },
+        { id: 'forest-guide', type: 'guide', x: 1120, facing: 1 },
+        { id: 'forest-outlook', type: 'outlook', x: 2220, facing: 1 },
+      ],
+    },
+    coast: {
+      blocks: [],
+      ledges: [
+        { x: 1420, w: 150, offsetY: 70 },
+        { x: 1660, w: 144, offsetY: 118 },
+        { x: 2920, w: 150, offsetY: 72 },
+      ],
+      thorns: [
+        { x: 2560, w: 44 },
+      ],
+      npcs: [
+        { id: 'coast-rest', type: 'rest', x: 720, facing: -1 },
+        { id: 'coast-outlook', type: 'outlook', x: 1180, facing: 1 },
+        { id: 'coast-guide', type: 'guide', x: 2290, facing: 1 },
+      ],
+    },
+    asia: {
+      blocks: [],
+      ledges: [
+        { x: 1360, w: 140, offsetY: 74 },
+        { x: 1580, w: 150, offsetY: 126 },
+        { x: 2860, w: 146, offsetY: 76 },
+      ],
+      thorns: [
+        { x: 2490, w: 44 },
+      ],
+      npcs: [
+        { id: 'asia-rest', type: 'rest', x: 740, facing: -1 },
+        { id: 'asia-guide', type: 'guide', x: 1140, facing: 1 },
+        { id: 'asia-outlook', type: 'outlook', x: 2260, facing: 1 },
       ],
     },
   };
@@ -2019,10 +2178,10 @@
     if (weather === 'windy' && biome === 'desert') {
       return { emotion: 'angry', reason: 'sceneWindyDesert' };
     }
-    if (weather === 'clear' && time === 'dawn' && (biome === 'meadow' || biome === 'autumn')) {
+    if (weather === 'clear' && time === 'dawn' && (biome === 'meadow' || biome === 'autumn' || biome === 'coast' || biome === 'asia')) {
       return { emotion: 'happy', reason: 'sceneDawnHappy' };
     }
-    if (weather === 'clear' && time === 'sunset' && biome === 'meadow') {
+    if (weather === 'clear' && time === 'sunset' && (biome === 'meadow' || biome === 'coast')) {
       return { emotion: 'happy', reason: 'sceneSunsetHappy' };
     }
     return { emotion: 'calm', reason: 'sceneCalm' };
@@ -2148,6 +2307,7 @@
     if (next) {
       state.vx = 0;
       setSprite('rest');
+      playRestChimeSfx();
     }
   }
 
@@ -2204,6 +2364,15 @@
     'autumn-dawn': { title: 'Autumn Day', artist: 'Kevin MacLeod', src: `assets/audio/autumn-dawn.mp3?v=${AUDIO_VER}` },
     'autumn-sunset': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
     'autumn-night': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
+    'forest-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
+    'forest-sunset': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
+    'forest-night': { title: 'At Rest', artist: 'Kevin MacLeod', src: `assets/audio/meadow-night.mp3?v=${AUDIO_VER}` },
+    'coast-dawn': { title: 'Almost Bliss', artist: 'Kevin MacLeod', src: `assets/audio/meadow-sunset.mp3?v=${AUDIO_VER}` },
+    'coast-sunset': { title: 'Floating Cities', artist: 'Kevin MacLeod', src: `assets/audio/snow-sunset.mp3?v=${AUDIO_VER}` },
+    'coast-night': { title: 'Night Vigil', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
+    'asia-dawn': { title: 'Canon in D for Two Harps', artist: 'Kevin MacLeod', src: `assets/audio/snow-dawn.mp3?v=${AUDIO_VER}` },
+    'asia-sunset': { title: 'Eastern Thought', artist: 'Kevin MacLeod', src: `assets/audio/desert-sunset.mp3?v=${AUDIO_VER}` },
+    'asia-night': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
   };
 
   const audioSceneLabelEl = document.getElementById('audio-scene-label');
@@ -2214,7 +2383,7 @@
   const volSfxInput = document.getElementById('vol-sfx');
   const valSfxOutput = document.getElementById('val-sfx');
 
-  const SFX_VER = '20261231a';
+  const SFX_VER = '20261231b';
   const TIME_SFX_PROFILE = {
     dawn: { rate: 1.04, ambVol: 0.38, stepVol: 0.30, voiceVol: 0.24, chimeVol: 0.28 },
     sunset: { rate: 0.98, ambVol: 0.44, stepVol: 0.28, voiceVol: 0.22, chimeVol: 0.25 },
@@ -2225,6 +2394,21 @@
     desert: [`assets/sfx/step-desert-1.mp3?v=${SFX_VER}`, `assets/sfx/step-desert-2.mp3?v=${SFX_VER}`],
     snow: [`assets/sfx/step-snow-1.mp3?v=${SFX_VER}`, `assets/sfx/step-snow-2.mp3?v=${SFX_VER}`],
     autumn: [`assets/sfx/step-autumn-1.mp3?v=${SFX_VER}`, `assets/sfx/step-autumn-2.mp3?v=${SFX_VER}`],
+    forest: [`assets/sfx/step-forest-1.mp3?v=${SFX_VER}`, `assets/sfx/step-forest-2.mp3?v=${SFX_VER}`],
+    coast: [`assets/sfx/step-coast-1.mp3?v=${SFX_VER}`, `assets/sfx/step-coast-2.mp3?v=${SFX_VER}`],
+    asia: [`assets/sfx/step-asia-1.mp3?v=${SFX_VER}`, `assets/sfx/step-asia-2.mp3?v=${SFX_VER}`],
+  };
+  const WEATHER_AUDIO_FILES = {
+    rain: `assets/sfx/weather/rain.mp3?v=${SFX_VER}`,
+    windy: `assets/sfx/weather/wind.mp3?v=${SFX_VER}`,
+    mist: `assets/sfx/weather/mist.mp3?v=${SFX_VER}`,
+  };
+  const TRANSITION_BREEZE_FILE = `assets/sfx/transition-breeze.mp3?v=${SFX_VER}`;
+  const REST_CHIME_FILE = `assets/sfx/rest-chime.mp3?v=${SFX_VER}`;
+  const WILDLIFE_FILES = {
+    owl: `assets/sfx/wildlife-owl.mp3?v=${SFX_VER}`,
+    bamboo: `assets/sfx/wildlife-bamboo.mp3?v=${SFX_VER}`,
+    wave: `assets/sfx/wildlife-wave.mp3?v=${SFX_VER}`,
   };
   const JUMP_FILES = [
     `assets/sfx/jump-1.mp3?v=${SFX_VER}`,
@@ -2249,9 +2433,12 @@
     volume: 0.45,
     sfxVolume: 0.50,
     currentKey: null,
+    currentWeatherKey: null,
     activeDeck: null,
     activeAmbDeck: null,
+    activeWeatherDeck: null,
     fadeRaf: null,
+    wildlifeTimer: 16,
     stepIdx: 0,
     lastStepMs: 0,
     lastVoiceMs: 0,
@@ -2346,6 +2533,9 @@
       desert: 'biomeDesert',
       snow: 'biomeSnow',
       autumn: 'biomeAutumn',
+      forest: 'biomeForest',
+      coast: 'biomeCoast',
+      asia: 'biomeAsia',
     };
     return t(keyMap[biome] || 'biomeMeadow');
   }
@@ -2495,6 +2685,64 @@
     return Math.max(0, Math.min(1, prof.ambVol * audio.sfxVolume));
   }
 
+  function targetWeatherVolume() {
+    if (audio.muted) return 0;
+    const w = state.activeWeather;
+    const base = w === 'rain' ? 0.56 : w === 'windy' ? 0.48 : w === 'mist' ? 0.34 : 0;
+    return Math.max(0, Math.min(1, base * audio.sfxVolume));
+  }
+
+  function syncWeatherAudio() {
+    const w = state.activeWeather;
+    const src = WEATHER_AUDIO_FILES[w] || null;
+    if (audio.currentWeatherKey === (src ? w : null)) {
+      if (audio.activeWeatherDeck) {
+        audio.activeWeatherDeck.volume = targetWeatherVolume();
+        if (audio.unlocked && !audio.muted && audio.activeWeatherDeck.paused) {
+          audio.activeWeatherDeck.play().catch(() => {});
+        }
+      }
+      return;
+    }
+    if (audio.activeWeatherDeck) {
+      audio.activeWeatherDeck.pause();
+      audio.activeWeatherDeck.src = '';
+      audio.activeWeatherDeck = null;
+    }
+    audio.currentWeatherKey = src ? w : null;
+    if (!src) return;
+    const deck = createAudioDeck(src);
+    deck.volume = targetWeatherVolume();
+    audio.activeWeatherDeck = deck;
+    if (audio.unlocked && !audio.muted) {
+      deck.play().catch(() => {});
+    }
+  }
+
+  function playTransitionBreezeSfx() {
+    playOneShot(TRANSITION_BREEZE_FILE, 0.24, 1.0);
+  }
+
+  function playRestChimeSfx() {
+    playOneShot(REST_CHIME_FILE, 0.22, getTimeProfile().rate);
+  }
+
+  function maybePlayWildlifeCue(dt) {
+    if (!audio.unlocked || audio.muted || audio.sfxVolume <= 0) return;
+    audio.wildlifeTimer -= dt;
+    if (audio.wildlifeTimer > 0) return;
+    audio.wildlifeTimer = 18 + Math.random() * 14;
+    const biome = state.activeBiome;
+    const time = getActiveTime();
+    if (biome === 'coast') {
+      playOneShot(WILDLIFE_FILES.wave, 0.26, 0.96 + Math.random() * 0.08);
+    } else if (biome === 'asia') {
+      playOneShot(WILDLIFE_FILES.bamboo, 0.22, 0.97 + Math.random() * 0.06);
+    } else if (time === 'night' && (biome === 'forest' || biome === 'snow' || biome === 'autumn')) {
+      playOneShot(WILDLIFE_FILES.owl, 0.20, 0.96 + Math.random() * 0.08);
+    }
+  }
+
   function applyAudioVolume() {
     cancelAudioFade();
     if (audio.activeDeck) {
@@ -2502,6 +2750,9 @@
     }
     if (audio.activeAmbDeck) {
       audio.activeAmbDeck.volume = targetAmbVolume();
+    }
+    if (audio.activeWeatherDeck) {
+      audio.activeWeatherDeck.volume = targetWeatherVolume();
     }
   }
 
@@ -2594,6 +2845,7 @@
           audio.activeAmbDeck.play().catch(() => {});
         }
       }
+      syncWeatherAudio();
     }
   }
 
@@ -3136,6 +3388,7 @@
     }
 
     // 10b. Occasional calm contextual whisper (weather × time × biome) while wandering
+    maybePlayWildlifeCue(dt);
     state.ambientWhisperTimer -= dt;
     if (state.ambientWhisperTimer <= 0) {
       if (activeBubbles.length === 0) {
@@ -3191,6 +3444,7 @@
           y: state.playerY,
           facing: state.facing,
           sprite: state.currentSprite || 'idle',
+          emotion: state.currentEmotion || 'calm',
           resting: state.resting,
           slopeDeg: playerSlopeDeg,
           scaleX,
@@ -3367,6 +3621,7 @@
     });
     storyIndex = 0;
     if (panelStory && !panelStory.hidden) renderCurrentStory();
+    syncWeatherAudio();
     if (announce) {
       state.ambientWhisperTimer = AMBIENT_WHISPER_MIN;
       showContextualWhisper('weather', true);
@@ -3413,6 +3668,7 @@
       signBannerText.textContent = messages[state.activeSignIdx % messages.length];
     }
     syncAudioTrack();
+    playTransitionBreezeSfx();
   }
 
   const GRADIENT_CROSSFADE_SELECTORS = [

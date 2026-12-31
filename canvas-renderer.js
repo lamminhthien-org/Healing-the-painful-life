@@ -268,6 +268,201 @@
         heroGlow: 'rgba(202,202,255,0.46)',
       },
     },
+    forest: {
+      dawn: {
+        stops: ['#5b9b8e', '#8ec4ad', '#cbe2bf', '#eef2c9'],
+        mistFar: 'rgba(218,242,214,0.42)',
+        mistMid: 'rgba(196,232,198,0.34)',
+        mistNear: 'rgba(222,244,200,0.26)',
+        ray: 'rgba(255,244,186,0.24)',
+        cap: '#538e4d',
+        capShadow: '#376736',
+        rim: 'rgba(214,246,184,0.52)',
+        ao: 'rgba(22,46,24,0.34)',
+        vignette: 'rgba(18,40,30,0.18)',
+        starsAlpha: 0,
+        mote: 'rgba(246,252,200,0.88)',
+        moteGlow: 'rgba(188,238,158,0.56)',
+        moteSize: 2.9,
+        cloudAlpha: 0.78,
+        veil: 'rgba(196,234,202,0.05)',
+        tintAlpha: 0.04,
+        tintColor: '#22523e',
+        heroGlow: 'rgba(232,248,186,0.46)',
+      },
+      sunset: {
+        stops: ['#3a3f68', '#7a5a7a', '#c98862', '#f1be7c'],
+        mistFar: 'rgba(216,162,138,0.38)',
+        mistMid: 'rgba(176,126,118,0.32)',
+        mistNear: 'rgba(228,176,122,0.24)',
+        ray: 'rgba(255,198,128,0.24)',
+        cap: '#476d3f',
+        capShadow: '#2f4c2a',
+        rim: 'rgba(248,198,136,0.48)',
+        ao: 'rgba(26,22,18,0.38)',
+        vignette: 'rgba(28,18,34,0.28)',
+        starsAlpha: 0.3,
+        mote: 'rgba(255,216,138,0.9)',
+        moteGlow: 'rgba(255,174,98,0.58)',
+        moteSize: 3.1,
+        cloudAlpha: 0.72,
+        veil: 'rgba(168,96,72,0.14)',
+        tintAlpha: 0.16,
+        tintColor: '#4e2e46',
+        heroGlow: 'rgba(255,194,126,0.50)',
+      },
+      night: {
+        stops: ['#081322', '#102438', '#1a384c', '#244b54'],
+        mistFar: 'rgba(92,152,168,0.24)',
+        mistMid: 'rgba(72,126,138,0.20)',
+        mistNear: 'rgba(96,158,154,0.16)',
+        ray: 'rgba(176,224,228,0.12)',
+        cap: '#284a3c',
+        capShadow: '#1a332a',
+        rim: 'rgba(156,216,204,0.30)',
+        ao: 'rgba(4,12,18,0.46)',
+        vignette: 'rgba(4,10,18,0.42)',
+        starsAlpha: 0.88,
+        mote: 'rgba(218,252,138,0.96)',
+        moteGlow: 'rgba(156,238,108,0.68)',
+        moteSize: 3.3,
+        cloudAlpha: 0.36,
+        veil: 'rgba(10,28,38,0.42)',
+        tintAlpha: 0.38,
+        tintColor: '#0e2836',
+        heroGlow: 'rgba(168,236,206,0.44)',
+      },
+    },
+    coast: {
+      dawn: {
+        stops: ['#5fb2e6', '#9ed9f7', '#d8f1fa', '#ffe8cf'],
+        mistFar: 'rgba(214,242,255,0.38)',
+        mistMid: 'rgba(226,246,255,0.28)',
+        mistNear: 'rgba(255,244,222,0.22)',
+        ray: 'rgba(255,246,206,0.22)',
+        cap: '#f0d8a8',
+        capShadow: '#d4b27c',
+        rim: 'rgba(255,250,224,0.68)',
+        ao: 'rgba(84,66,46,0.24)',
+        vignette: 'rgba(26,64,88,0.12)',
+        starsAlpha: 0,
+        mote: 'rgba(255,252,232,0.88)',
+        moteGlow: 'rgba(186,236,255,0.52)',
+        moteSize: 2.6,
+        cloudAlpha: 0.9,
+        veil: 'rgba(210,242,255,0.03)',
+        tintAlpha: 0,
+        tintColor: '#000000',
+        heroGlow: 'rgba(255,244,198,0.46)',
+      },
+      sunset: {
+        stops: ['#5a62a8', '#d2818f', '#f7a57c', '#ffd6a6'],
+        mistFar: 'rgba(255,192,162,0.40)',
+        mistMid: 'rgba(255,178,146,0.30)',
+        mistNear: 'rgba(255,202,158,0.24)',
+        ray: 'rgba(255,208,154,0.24)',
+        cap: '#e2ba8e',
+        capShadow: '#bc9066',
+        rim: 'rgba(255,222,178,0.60)',
+        ao: 'rgba(72,40,36,0.28)',
+        vignette: 'rgba(48,24,42,0.20)',
+        starsAlpha: 0.24,
+        mote: 'rgba(255,224,186,0.88)',
+        moteGlow: 'rgba(255,176,132,0.56)',
+        moteSize: 2.8,
+        cloudAlpha: 0.84,
+        veil: 'rgba(255,152,118,0.14)',
+        tintAlpha: 0.13,
+        tintColor: '#de785c',
+        heroGlow: 'rgba(255,204,152,0.50)',
+      },
+      night: {
+        stops: ['#0b1c36', '#143154', '#1f496e', '#2f6582'],
+        mistFar: 'rgba(122,184,218,0.22)',
+        mistMid: 'rgba(104,166,204,0.18)',
+        mistNear: 'rgba(136,192,218,0.14)',
+        ray: 'rgba(196,232,255,0.12)',
+        cap: '#7e8490',
+        capShadow: '#58606d',
+        rim: 'rgba(196,226,246,0.38)',
+        ao: 'rgba(8,18,34,0.38)',
+        vignette: 'rgba(6,14,28,0.36)',
+        starsAlpha: 0.96,
+        mote: 'rgba(214,242,255,0.9)',
+        moteGlow: 'rgba(148,214,255,0.6)',
+        moteSize: 2.9,
+        cloudAlpha: 0.42,
+        veil: 'rgba(14,34,64,0.36)',
+        tintAlpha: 0.34,
+        tintColor: '#123052',
+        heroGlow: 'rgba(182,226,255,0.46)',
+      },
+    },
+    asia: {
+      dawn: {
+        stops: ['#8fc6ea', '#cfe0f5', '#f7dce5', '#ffe7db'],
+        mistFar: 'rgba(255,228,236,0.40)',
+        mistMid: 'rgba(252,222,228,0.30)',
+        mistNear: 'rgba(255,236,226,0.24)',
+        ray: 'rgba(255,236,222,0.20)',
+        cap: '#8db870',
+        capShadow: '#648d50',
+        rim: 'rgba(255,236,238,0.62)',
+        ao: 'rgba(54,48,46,0.26)',
+        vignette: 'rgba(42,36,54,0.13)',
+        starsAlpha: 0,
+        mote: '#ffb8cc',
+        moteGlow: 'rgba(255,192,212,0.52)',
+        moteSize: 4.2,
+        cloudAlpha: 0.88,
+        veil: 'rgba(255,226,234,0.04)',
+        tintAlpha: 0,
+        tintColor: '#000000',
+        heroGlow: 'rgba(255,228,224,0.48)',
+      },
+      sunset: {
+        stops: ['#4a3f7a', '#b35c6e', '#ea7e56', '#ffc27e'],
+        mistFar: 'rgba(255,176,138,0.38)',
+        mistMid: 'rgba(244,148,118,0.30)',
+        mistNear: 'rgba(255,186,128,0.24)',
+        ray: 'rgba(255,196,128,0.24)',
+        cap: '#7b9454',
+        capShadow: '#546b39',
+        rim: 'rgba(255,204,148,0.56)',
+        ao: 'rgba(58,28,26,0.32)',
+        vignette: 'rgba(44,18,32,0.24)',
+        starsAlpha: 0.3,
+        mote: '#ff9ea8',
+        moteGlow: 'rgba(255,162,138,0.54)',
+        moteSize: 4.4,
+        cloudAlpha: 0.82,
+        veil: 'rgba(232,118,86,0.14)',
+        tintAlpha: 0.14,
+        tintColor: '#c84f48',
+        heroGlow: 'rgba(255,188,128,0.52)',
+      },
+      night: {
+        stops: ['#14122b', '#271f47', '#3f2e5e', '#583f6d'],
+        mistFar: 'rgba(182,146,204,0.22)',
+        mistMid: 'rgba(156,124,182,0.18)',
+        mistNear: 'rgba(218,162,148,0.14)',
+        ray: 'rgba(255,208,164,0.12)',
+        cap: '#485252',
+        capShadow: '#30393b',
+        rim: 'rgba(248,202,168,0.34)',
+        ao: 'rgba(14,10,24,0.42)',
+        vignette: 'rgba(12,8,22,0.38)',
+        starsAlpha: 0.96,
+        mote: 'rgba(255,216,138,0.96)',
+        moteGlow: 'rgba(255,156,96,0.68)',
+        moteSize: 3.6,
+        cloudAlpha: 0.38,
+        veil: 'rgba(30,20,52,0.36)',
+        tintAlpha: 0.32,
+        tintColor: '#281c44',
+        heroGlow: 'rgba(255,202,152,0.46)',
+      },
+    },
   };
 
   const PARALLAX_ASSETS = {
@@ -288,6 +483,1157 @@
     let d = mod(worldX - camX, worldWidth);
     if (d > worldWidth * 0.5) d -= worldWidth;
     return d;
+  }
+
+  function drawFourPointStar(ctx, x, y, r) {
+    const ir = r * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x + ir * 0.4, y - ir * 0.4, x + r, y);
+    ctx.quadraticCurveTo(x + ir * 0.4, y + ir * 0.4, x, y + r);
+    ctx.quadraticCurveTo(x - ir * 0.4, y + ir * 0.4, x - r, y);
+    ctx.quadraticCurveTo(x - ir * 0.4, y - ir * 0.4, x, y - r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawEmotionFx(ctx, emotion, elapsed, isNight) {
+    const mood = emotion || 'calm';
+    ctx.save();
+    if (mood === 'calm') {
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 1.9);
+      const r = 46 + pulse * 10;
+      ctx.globalAlpha = 0.14 + pulse * 0.1;
+      ctx.strokeStyle = isNight ? '#b8e0ff' : '#fff7d2';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, -68, r, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (mood === 'happy') {
+      const sparkleColors = ['#ffe27a', '#fff7cc', '#ffd1a8', '#fff29c'];
+      for (let i = 0; i < 4; i++) {
+        const p = (elapsed * 0.55 + i * 0.25) % 1;
+        const angle = -2.2 + i * 1.45;
+        const sx = Math.sin(angle + elapsed * 0.8) * (24 + i * 5);
+        const sy = -112 - p * 34 + (i % 2) * 8;
+        const alpha = Math.sin(p * Math.PI);
+        const sz = (3.5 + (i % 2) * 1.6) * (0.65 + 0.35 * Math.sin(elapsed * 5 + i * 2));
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.fillStyle = sparkleColors[i];
+        drawFourPointStar(ctx, sx, sy, sz);
+      }
+    } else if (mood === 'sad') {
+      const p = (elapsed * 0.45) % 1;
+      const sx = 28 + Math.sin(p * Math.PI) * 5;
+      const sy = -104 + p * 32;
+      const alpha = Math.sin(p * Math.PI) * 0.88;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = isNight ? '#9dc8f4' : '#7ab4e6';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 6.5);
+      ctx.bezierCurveTo(sx + 5, sy - 1, sx + 5.2, sy + 5.5, sx, sy + 6);
+      ctx.bezierCurveTo(sx - 5.2, sy + 5.5, sx - 5, sy - 1, sx, sy - 6.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.arc(sx - 1.4, sy + 1.2, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (mood === 'angry') {
+      // Cute pulsing red-coral cross-pop mark
+      const beat = 1 + 0.16 * Math.abs(Math.sin(elapsed * 7.5));
+      ctx.save();
+      ctx.translate(26, -120);
+      ctx.scale(beat, beat);
+      ctx.strokeStyle = '#ef5f5f';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      for (let k = 0; k < 4; k++) {
+        ctx.save();
+        ctx.rotate((k * Math.PI) / 2 + Math.PI / 4);
+        ctx.beginPath();
+        ctx.moveTo(3.5, -2.5);
+        ctx.quadraticCurveTo(3.8, -6.8, 8.2, -7.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+      // Tiny white puff of steam rising gently
+      for (let s = 0; s < 2; s++) {
+        const sp = (elapsed * 0.72 + s * 0.5) % 1;
+        ctx.globalAlpha = (1 - sp) * 0.72;
+        ctx.fillStyle = '#f8fbff';
+        ctx.beginPath();
+        ctx.arc(-20 - sp * 10, -110 - sp * 22, 3.2 + sp * 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (mood === 'crying') {
+      // Delicate alternating light-blue teardrops from near eyes
+      for (let side = -1; side <= 1; side += 2) {
+        for (let k = 0; k < 2; k++) {
+          const p = (elapsed * 0.85 + (side === -1 ? 0 : 0.45) + k * 0.5) % 1;
+          const tx = side * (9 + p * 6);
+          const ty = -88 + p * 28;
+          ctx.globalAlpha = (1 - p) * 0.88;
+          ctx.fillStyle = isNight ? '#a8dbff' : '#76c2f5';
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - 3.6);
+          ctx.bezierCurveTo(tx + 2.8, ty, tx + 2.8, ty + 3.2, tx, ty + 3.4);
+          ctx.bezierCurveTo(tx - 2.8, ty + 3.2, tx - 2.8, ty, tx, ty - 3.6);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawSignIcon(ctx, biome, cx, cy, isNight) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 1.7;
+
+    const passes = [
+      { ox: 0, oy: 1, stroke: 'rgba(255,232,198,0.22)' },
+      { ox: 0, oy: 0, stroke: isNight ? 'rgba(62,42,28,0.82)' : 'rgba(92,56,28,0.74)' },
+    ];
+
+    for (let p = 0; p < passes.length; p++) {
+      const pass = passes[p];
+      ctx.strokeStyle = pass.stroke;
+      ctx.fillStyle = pass.stroke;
+      const x = cx + pass.ox;
+      const y = cy + pass.oy;
+
+      if (biome === 'meadow') {
+        // Tiny leaf
+        ctx.beginPath();
+        ctx.moveTo(x - 6, y + 4);
+        ctx.quadraticCurveTo(x - 5, y - 5, x + 6, y - 4);
+        ctx.quadraticCurveTo(x + 5, y + 5, x - 6, y + 4);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y + 3);
+        ctx.lineTo(x + 3, y - 2);
+        ctx.stroke();
+      } else if (biome === 'desert') {
+        // Tiny sun / star
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(a) * 5.2, y + Math.sin(a) * 5.2);
+          ctx.lineTo(x + Math.cos(a) * 7.2, y + Math.sin(a) * 7.2);
+          ctx.stroke();
+        }
+      } else if (biome === 'snow') {
+        // Tiny snowflake
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI) / 3;
+          ctx.beginPath();
+          ctx.moveTo(x - Math.cos(a) * 6.5, y - Math.sin(a) * 6.5);
+          ctx.lineTo(x + Math.cos(a) * 6.5, y + Math.sin(a) * 6.5);
+          ctx.stroke();
+        }
+      } else if (biome === 'autumn') {
+        // Tiny arrow / path marker
+        ctx.beginPath();
+        ctx.moveTo(x - 7, y);
+        ctx.lineTo(x + 6, y);
+        ctx.moveTo(x + 2, y - 4);
+        ctx.lineTo(x + 6, y);
+        ctx.lineTo(x + 2, y + 4);
+        ctx.stroke();
+      } else if (biome === 'forest') {
+        // Tiny pine tree
+        ctx.beginPath();
+        ctx.moveTo(x, y - 6.5);
+        ctx.lineTo(x - 5, y - 1);
+        ctx.lineTo(x + 5, y - 1);
+        ctx.closePath();
+        ctx.moveTo(x, y - 2.5);
+        ctx.lineTo(x - 6, y + 3.5);
+        ctx.lineTo(x + 6, y + 3.5);
+        ctx.closePath();
+        ctx.moveTo(x, y + 3.5);
+        ctx.lineTo(x, y + 6.5);
+        ctx.stroke();
+      } else if (biome === 'coast') {
+        // Tiny ocean wave
+        ctx.beginPath();
+        ctx.moveTo(x - 8, y - 2);
+        ctx.quadraticCurveTo(x - 4, y - 5.5, x, y - 2);
+        ctx.quadraticCurveTo(x + 4, y + 1.5, x + 8, y - 2);
+        ctx.moveTo(x - 7, y + 3);
+        ctx.quadraticCurveTo(x - 3, y - 0.5, x + 1, y + 3);
+        ctx.quadraticCurveTo(x + 5, y + 6, x + 7.5, y + 3);
+        ctx.stroke();
+      } else if (biome === 'asia') {
+        // Tiny mountain peak
+        ctx.beginPath();
+        ctx.moveTo(x - 8, y + 4.5);
+        ctx.lineTo(x - 2, y - 4.5);
+        ctx.lineTo(x + 1.5, y + 0.5);
+        ctx.lineTo(x + 3.5, y - 2.5);
+        ctx.lineTo(x + 8, y + 4.5);
+        ctx.stroke();
+      } else {
+        // Fallback star
+        drawFourPointStar(ctx, x, y, 5.5);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawPineSilhouette(ctx, x, bottomY, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x - w * 0.08, bottomY - h * 0.16, w * 0.16, h * 0.16);
+    const tiers = 3;
+    for (let t = 0; t < tiers; t++) {
+      const topY = bottomY - h * (1 - t * 0.24);
+      const botY = bottomY - h * (0.58 - t * 0.24);
+      const hw = w * (0.34 + t * 0.11);
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.lineTo(x - hw, botY);
+      ctx.lineTo(x + hw, botY);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function drawCottageWithSmoke(ctx, x, bottomY, scale, color, windowColor, smokeColor, elapsed, phase) {
+    ctx.save();
+    ctx.translate(x, bottomY);
+    ctx.scale(scale, scale);
+
+    // Rising soft chimney smoke puffs
+    for (let i = 0; i < 4; i++) {
+      const p = (elapsed * 0.24 + i * 0.25 + phase) % 1;
+      const sx = 12 + Math.sin(p * Math.PI * 2 + phase) * 5 + p * 12;
+      const sy = -38 - p * 34;
+      ctx.globalAlpha = Math.sin(p * Math.PI) * 0.5;
+      ctx.fillStyle = smokeColor;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.2 + p * 6.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = color;
+    // Chimney
+    ctx.fillRect(9, -36, 5.5, 13);
+    // Body
+    ctx.fillRect(-16, -20, 32, 20);
+    // Pitched roof
+    ctx.beginPath();
+    ctx.moveTo(-21, -19);
+    ctx.lineTo(0, -35);
+    ctx.lineTo(21, -19);
+    ctx.closePath();
+    ctx.fill();
+    // Warm lit window
+    ctx.fillStyle = windowColor;
+    ctx.fillRect(-6, -13, 6.5, 6.5);
+    ctx.fillRect(3, -13, 5, 6.5);
+    ctx.restore();
+  }
+
+  function drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme) {
+    const isNight = time === 'night';
+    const isSunset = time === 'sunset';
+
+    if (biome === 'meadow') {
+      // Distant cozy windmill on rolling hill with slowly spinning blades
+      const wmPeriod = 1400;
+      const wmX = mod(540 - camX * 0.16, wmPeriod) - 160;
+      if (wmX > -120 && wmX < vw + 120) {
+        const hillY = baseGroundY - 56;
+        ctx.save();
+        ctx.translate(wmX, hillY);
+        const wmColor = isNight ? '#1c2b48' : isSunset ? '#5e4554' : '#6c8d67';
+        ctx.fillStyle = wmColor;
+        // Tower
+        ctx.beginPath();
+        ctx.moveTo(-11, 22);
+        ctx.lineTo(-7, -28);
+        ctx.lineTo(7, -28);
+        ctx.lineTo(11, 22);
+        ctx.closePath();
+        ctx.fill();
+        // Dome cap
+        ctx.beginPath();
+        ctx.arc(0, -28, 7.5, Math.PI, 0);
+        ctx.fill();
+        // Tiny warm window at night/sunset
+        if (isNight || isSunset) {
+          ctx.fillStyle = isNight ? 'rgba(255,214,122,0.82)' : 'rgba(255,220,148,0.65)';
+          ctx.fillRect(-2.5, -14, 5, 6);
+        }
+        // Slowly spinning blades
+        ctx.translate(0, -26);
+        ctx.rotate(elapsed * 0.36);
+        ctx.strokeStyle = wmColor;
+        ctx.lineWidth = 2.2;
+        for (let b = 0; b < 4; b++) {
+          ctx.rotate(Math.PI * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -28);
+          ctx.stroke();
+          ctx.fillStyle = isNight ? 'rgba(136,162,196,0.45)' : 'rgba(245,240,224,0.65)';
+          ctx.fillRect(1.5, -26, 6, 18);
+        }
+        ctx.restore();
+      }
+
+      // Occasional cute hopping rabbit silhouette along distant hill ridge
+      const rabbitCycle = 11.5;
+      const rt = (elapsed * 0.85) % rabbitCycle;
+      if (rt < 6.5) {
+        const p = rt / 6.5;
+        const rx = mod(320 - camX * 0.22 + p * 260, vw + 160) - 80;
+        const hopPhase = (rt * 3.4) % 1;
+        const hopY = Math.abs(Math.sin(hopPhase * Math.PI)) * 6;
+        const ry = baseGroundY - 26 - hopY;
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.fillStyle = isNight ? 'rgba(18,28,46,0.72)' : isSunset ? 'rgba(72,46,48,0.65)' : 'rgba(62,88,52,0.58)';
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(5, -7, 3.2, 2.8, -0.1, 0, Math.PI * 2);
+        ctx.ellipse(4.4, -12, 1.3, 4.2, -0.25, 0, Math.PI * 2);
+        ctx.ellipse(6.2, -11.5, 1.2, 3.8, 0.15, 0, Math.PI * 2);
+        ctx.arc(-5.6, -4.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (biome === 'desert') {
+      // Distant camel caravan silhouette slowly walking across horizon dune ridge
+      const caravanBase = mod(-camX * 0.08 + elapsed * 7.5, vw + 420) - 210;
+      const caravanY = baseGroundY - 48;
+      ctx.save();
+      ctx.fillStyle = isNight ? 'rgba(18,24,48,0.75)' : isSunset ? 'rgba(76,38,28,0.68)' : 'rgba(116,78,46,0.56)';
+      for (let c = 0; c < 3; c++) {
+        const cx = caravanBase - c * 28;
+        const stride = Math.sin(elapsed * 2.2 + c * 1.1) * 1.8;
+        const sc = c === 1 ? 0.92 : c === 2 ? 0.84 : 1;
+        ctx.save();
+        ctx.translate(cx, caravanY + Math.sin(elapsed * 2.2 + c) * 0.6);
+        ctx.scale(sc, sc);
+        // Body + hump
+        ctx.beginPath();
+        ctx.ellipse(0, -10, 8, 4.2, 0, 0, Math.PI * 2);
+        ctx.arc(-1, -13.5, 4.2, Math.PI, 0);
+        ctx.fill();
+        // Neck + head
+        ctx.beginPath();
+        ctx.moveTo(6, -11);
+        ctx.quadraticCurveTo(10, -16, 12.5, -18.5);
+        ctx.lineTo(14.5, -17.5);
+        ctx.quadraticCurveTo(11, -12, 7.5, -8.5);
+        ctx.closePath();
+        ctx.fill();
+        // Legs
+        ctx.fillRect(-5 + stride * 0.6, -7, 1.8, 7);
+        ctx.fillRect(-1 - stride * 0.6, -7, 1.8, 7);
+        ctx.fillRect(3 + stride * 0.6, -7, 1.8, 7);
+        ctx.fillRect(6 - stride * 0.6, -7, 1.8, 7);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Circling desert hawk high in the daytime sky
+      if (!isNight) {
+        const hx = vw * 0.34 + Math.cos(elapsed * 0.28) * 110;
+        const hy = vh * 0.22 + Math.sin(elapsed * 0.56) * 18;
+        const bank = Math.sin(elapsed * 0.28) * 0.24;
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate(bank);
+        ctx.strokeStyle = isSunset ? 'rgba(68,36,28,0.58)' : 'rgba(92,66,44,0.52)';
+        ctx.lineWidth = 1.9;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, -2);
+        ctx.quadraticCurveTo(-6, -7, 0, 0);
+        ctx.quadraticCurveTo(6, -7, 14, -2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else if (biome === 'snow') {
+      // Shimmering translucent aurora borealis curtain ribbon at night
+      if (isNight) {
+        ctx.save();
+        for (let band = 0; band < 2; band++) {
+          const baseY = vh * (0.16 + band * 0.08);
+          const grad = ctx.createLinearGradient(0, baseY - 50, 0, baseY + 60);
+          grad.addColorStop(0, 'rgba(90,235,190,0)');
+          grad.addColorStop(0.42, band === 0 ? 'rgba(96,232,196,0.20)' : 'rgba(138,186,255,0.16)');
+          grad.addColorStop(0.75, band === 0 ? 'rgba(128,176,255,0.12)' : 'rgba(182,138,242,0.10)');
+          grad.addColorStop(1, 'rgba(90,235,190,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          const steps = 20;
+          ctx.moveTo(0, baseY + 58);
+          for (let i = 0; i <= steps; i++) {
+            const x = (i / steps) * vw;
+            const wave = Math.sin(i * 0.55 + elapsed * (0.45 + band * 0.15) + band * 2.1) * 18;
+            ctx.lineTo(x, baseY - 38 + wave);
+          }
+          ctx.lineTo(vw, baseY + 58);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Soft mountain peak with blowing snow plume / spindrift
+      const peakX = mod(460 - camX * 0.1, vw + 500) - 180;
+      const peakY = baseGroundY - 175;
+      ctx.save();
+      ctx.fillStyle = isNight ? 'rgba(34,54,84,0.82)' : isSunset ? 'rgba(126,112,138,0.68)' : 'rgba(156,192,218,0.62)';
+      ctx.beginPath();
+      ctx.moveTo(peakX - 180, baseGroundY + 10);
+      ctx.lineTo(peakX, peakY);
+      ctx.lineTo(peakX + 190, baseGroundY + 10);
+      ctx.closePath();
+      ctx.fill();
+      // Snow cap
+      ctx.fillStyle = isNight ? 'rgba(176,204,232,0.44)' : 'rgba(244,250,255,0.72)';
+      ctx.beginPath();
+      ctx.moveTo(peakX, peakY);
+      ctx.lineTo(peakX - 58, peakY + 60);
+      ctx.lineTo(peakX - 18, peakY + 46);
+      ctx.lineTo(peakX + 14, peakY + 64);
+      ctx.lineTo(peakX + 62, peakY + 58);
+      ctx.closePath();
+      ctx.fill();
+      // Blowing spindrift plume streaming off peak
+      for (let i = 0; i < 6; i++) {
+        const p = (elapsed * 0.42 + i * 0.165) % 1;
+        const sx = peakX + p * 110;
+        const sy = peakY + 4 + Math.sin(p * Math.PI * 2 + i) * 5 - p * 8;
+        ctx.globalAlpha = Math.sin(p * Math.PI) * (isNight ? 0.36 : 0.56);
+        ctx.fillStyle = '#f2f8ff';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, 14 + p * 22, 2.5 + p * 4.5, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Cozy distant wooden cabin with rising chimney smoke
+      const cabX = mod(820 - camX * 0.18, 1500) - 180;
+      if (cabX > -120 && cabX < vw + 120) {
+        drawCottageWithSmoke(
+          ctx,
+          cabX,
+          baseGroundY - 22,
+          0.95,
+          isNight ? '#24344e' : isSunset ? '#5e4a5a' : '#6e7e92',
+          isNight ? 'rgba(255,214,126,0.92)' : 'rgba(255,222,148,0.78)',
+          'rgba(240,248,255,0.85)',
+          elapsed,
+          0.3
+        );
+      }
+
+      // Occasional hopping snow hare across far snowdrift
+      const hareCycle = 12;
+      const ht = (elapsed * 0.9 + 3) % hareCycle;
+      if (ht < 6) {
+        const p = ht / 6;
+        const hx = mod(120 - camX * 0.24 + p * 280, vw + 160) - 80;
+        const hopY = Math.abs(Math.sin(ht * 3.6 * Math.PI)) * 6;
+        ctx.save();
+        ctx.translate(hx, baseGroundY - 12 - hopY);
+        ctx.fillStyle = isNight ? 'rgba(196,220,244,0.72)' : 'rgba(255,255,255,0.86)';
+        ctx.beginPath();
+        ctx.ellipse(0, -3.5, 5, 3.6, 0, 0, Math.PI * 2);
+        ctx.ellipse(4.5, -6.5, 2.8, 2.4, 0, 0, Math.PI * 2);
+        ctx.ellipse(4, -10.5, 1.1, 3.8, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (biome === 'autumn') {
+      // Migrating V-formation bird flock gliding gently across sky
+      if (!isNight) {
+        const fx = mod(elapsed * 22 + 120, vw + 260) - 130;
+        const fy = vh * (isSunset ? 0.22 : 0.18) + Math.sin(elapsed * 0.6) * 10;
+        ctx.save();
+        ctx.strokeStyle = isSunset ? 'rgba(66,34,42,0.58)' : 'rgba(72,56,48,0.48)';
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        const offsets = [
+          [0, 0],
+          [-16, -9],
+          [-16, 9],
+          [-32, -18],
+          [-32, 18],
+          [-48, -26],
+        ];
+        for (let i = 0; i < offsets.length; i++) {
+          const [ox, oy] = offsets[i];
+          const flap = Math.sin(elapsed * 4.5 + i * 0.7) * 3;
+          ctx.beginPath();
+          ctx.moveTo(fx + ox - 5.5, fy + oy - flap);
+          ctx.quadraticCurveTo(fx + ox - 2, fy + oy - 2, fx + ox, fy + oy);
+          ctx.quadraticCurveTo(fx + ox + 2, fy + oy - 2, fx + ox + 5.5, fy + oy - flap);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Distant cottage with warm chimney smoke
+      const cotX = mod(680 - camX * 0.17, 1500) - 160;
+      if (cotX > -120 && cotX < vw + 120) {
+        drawCottageWithSmoke(
+          ctx,
+          cotX,
+          baseGroundY - 24,
+          0.95,
+          isNight ? '#24223a' : isSunset ? '#583834' : '#7b5542',
+          isNight ? 'rgba(255,204,116,0.92)' : 'rgba(255,218,142,0.72)',
+          'rgba(255,236,216,0.75)',
+          elapsed,
+          0.7
+        );
+      }
+
+      // Distant graceful deer silhouette pausing and gently nodding on a ridge
+      const deerX = mod(300 - camX * 0.21, 1400) - 140;
+      if (deerX > -100 && deerX < vw + 100) {
+        const nod = Math.max(0, Math.sin(elapsed * 0.7)) * 0.28;
+        ctx.save();
+        ctx.translate(deerX, baseGroundY - 28);
+        ctx.fillStyle = isNight ? 'rgba(20,22,42,0.76)' : isSunset ? 'rgba(66,34,26,0.72)' : 'rgba(84,52,32,0.62)';
+        // Legs
+        ctx.fillRect(-7, -14, 1.8, 14);
+        ctx.fillRect(-3.5, -14, 1.8, 14);
+        ctx.fillRect(3.5, -14, 1.8, 14);
+        ctx.fillRect(6.5, -14, 1.8, 14);
+        // Body
+        ctx.beginPath();
+        ctx.ellipse(0, -15, 9.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Neck & head (gentle nod)
+        ctx.save();
+        ctx.translate(7.5, -16);
+        ctx.rotate(nod);
+        ctx.beginPath();
+        ctx.moveTo(-2, 1);
+        ctx.lineTo(1.5, -10);
+        ctx.lineTo(4, -9.5);
+        ctx.lineTo(2, 1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(4.5, -10.5, 4, 2.3, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        // Antlers
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(2.5, -12);
+        ctx.lineTo(0, -18.5);
+        ctx.moveTo(1.2, -15);
+        ctx.lineTo(4, -17.5);
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+      }
+    } else if (biome === 'forest') {
+      // Multi-depth rolling mossy cliffs & pine silhouettes
+      const farHillColor = isNight ? '#0f2332' : isSunset ? '#493c54' : '#3a6c5a';
+      const midHillColor = isNight ? '#132c36' : isSunset ? '#3b3c46' : '#2f5d47';
+      const pineFarColor = isNight ? '#0d1f2b' : isSunset ? '#352b3d' : '#285240';
+      const pineMidColor = isNight ? '#091822' : isSunset ? '#272630' : '#1e4231';
+
+      // Far rolling cliff ridge
+      ctx.save();
+      ctx.fillStyle = farHillColor;
+      ctx.beginPath();
+      ctx.moveTo(0, vh);
+      for (let x = 0; x <= vw + 40; x += 40) {
+        const wx = x + camX * 0.1;
+        const y = baseGroundY - 110 - Math.sin(wx * 0.0042) * 34 - Math.cos(wx * 0.009) * 16;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(vw, vh);
+      ctx.closePath();
+      ctx.fill();
+
+      // Far pine row
+      for (let i = 0; i < 18; i++) {
+        const px = mod(i * 112 - camX * 0.18, 18 * 112) - 100;
+        if (px < -60 || px > vw + 60) continue;
+        const ph = 78 + (i % 4) * 20;
+        const baseY = baseGroundY - 62 - Math.sin((i * 112) * 0.0042) * 22;
+        drawPineSilhouette(ctx, px, baseY + ph * 0.45, ph * 0.52, ph, pineFarColor);
+      }
+
+      // Soft mist wisp band between far and mid pines
+      ctx.fillStyle = theme.mistFar;
+      for (let i = 0; i < 4; i++) {
+        const mx = mod(i * 380 + elapsed * (10 + i * 3) - camX * 0.2, vw + 520) - 260;
+        const my = baseGroundY - 78 - (i % 2) * 26;
+        ctx.beginPath();
+        ctx.ellipse(mx, my, 170, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Mid rolling ridge
+      ctx.fillStyle = midHillColor;
+      ctx.beginPath();
+      ctx.moveTo(0, vh);
+      for (let x = 0; x <= vw + 40; x += 40) {
+        const wx = x + camX * 0.2;
+        const y = baseGroundY - 46 - Math.sin(wx * 0.0065 + 1.2) * 24 - Math.cos(wx * 0.013) * 10;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(vw, vh);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mid pine row
+      for (let i = 0; i < 14; i++) {
+        const px = mod(i * 145 - camX * 0.28, 14 * 145) - 120;
+        if (px < -80 || px > vw + 80) continue;
+        const ph = 112 + (i % 3) * 26;
+        drawPineSilhouette(ctx, px, baseGroundY + 12, ph * 0.52, ph, pineMidColor);
+      }
+
+      // Occasional leaping deer silhouette behind far trees
+      const leapCycle = 10.5;
+      const lt = (elapsed * 0.9) % leapCycle;
+      if (lt < 2.2) {
+        const p = lt / 2.2;
+        const lx = mod(420 - camX * 0.22 + p * 180, vw + 200) - 100;
+        const ly = baseGroundY - 44 - Math.sin(p * Math.PI) * 34;
+        const pitch = (p - 0.5) * 0.55;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(pitch);
+        ctx.fillStyle = isNight ? 'rgba(10,20,30,0.85)' : 'rgba(26,44,32,0.72)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Head + ears
+        ctx.beginPath();
+        ctx.ellipse(11, -5, 4.2, 2.5, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(9.5, -8.5, 1.3, 3.2, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Extended leaping legs
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(6, 2);
+        ctx.lineTo(14, 7);
+        ctx.moveTo(-7, 2);
+        ctx.lineTo(-16, 6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Distant gliding owl silhouette at night
+      if (isNight) {
+        const ox = mod(elapsed * 26 + 80, vw + 220) - 110;
+        const oy = vh * 0.25 + Math.sin(elapsed * 1.1) * 14;
+        const wing = Math.sin(elapsed * 3.8) * 6;
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.strokeStyle = 'rgba(14,24,38,0.78)';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-16, -wing);
+        ctx.quadraticCurveTo(-7, -wing * 0.4 - 4, 0, 0);
+        ctx.quadraticCurveTo(7, -wing * 0.4 - 4, 16, -wing);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    } else if (biome === 'coast') {
+      const horizonY = baseGroundY - 128;
+
+      // Distant ocean gradient base
+      const seaGrad = ctx.createLinearGradient(0, horizonY, 0, baseGroundY + 20);
+      if (isNight) {
+        seaGrad.addColorStop(0, '#143456');
+        seaGrad.addColorStop(0.55, '#1b476e');
+        seaGrad.addColorStop(1, '#265c7e');
+      } else if (isSunset) {
+        seaGrad.addColorStop(0, '#c8727c');
+        seaGrad.addColorStop(0.45, '#7e6692');
+        seaGrad.addColorStop(1, '#3d5a82');
+      } else {
+        seaGrad.addColorStop(0, '#58b4e0');
+        seaGrad.addColorStop(0.55, '#3b96c6');
+        seaGrad.addColorStop(1, '#2e7ba8');
+      }
+      ctx.fillStyle = seaGrad;
+      ctx.fillRect(0, horizonY, vw, baseGroundY - horizonY + 24);
+
+      // Sparkling sun/moon glitter reflection path across the water
+      ctx.save();
+      const reflColor = isNight ? 'rgba(220,240,255,0.52)' : isSunset ? 'rgba(255,212,148,0.58)' : 'rgba(255,250,214,0.56)';
+      ctx.fillStyle = reflColor;
+      for (let i = 0; i < 12; i++) {
+        const frac = i / 11;
+        const ry = horizonY + 8 + frac * (baseGroundY - horizonY - 22);
+        const rw = 22 + frac * 76 + Math.sin(elapsed * 2.8 + i * 1.4) * 10;
+        const rx = sunX + Math.sin(elapsed * 1.6 + i * 2.1) * 14;
+        const shimmer = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 2.4 + i * 1.7));
+        ctx.globalAlpha = shimmer * (0.48 - frac * 0.16);
+        ctx.beginPath();
+        ctx.roundRect(rx - rw * 0.5, ry, rw, 2.5 + frac * 1.5, 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Distant headland & lighthouse with rotating beam at sunset/night
+      const lhX = mod(920 - camX * 0.12, 1600) - 200;
+      if (lhX > -140 && lhX < vw + 140) {
+        ctx.save();
+        // Headland cliff
+        ctx.fillStyle = isNight ? '#1c2a3e' : isSunset ? '#5e4658' : '#5e7e8c';
+        ctx.beginPath();
+        ctx.moveTo(lhX - 95, horizonY + 8);
+        ctx.quadraticCurveTo(lhX - 40, horizonY - 34, lhX + 26, horizonY - 26);
+        ctx.lineTo(lhX + 75, horizonY + 8);
+        ctx.closePath();
+        ctx.fill();
+        // Lighthouse tower
+        const tx = lhX - 8;
+        const ty = horizonY - 26;
+        ctx.fillStyle = isNight ? '#c8d6e6' : '#f7f3eb';
+        ctx.beginPath();
+        ctx.moveTo(tx - 6.5, ty);
+        ctx.lineTo(tx - 4, ty - 38);
+        ctx.lineTo(tx + 4, ty - 38);
+        ctx.lineTo(tx + 6.5, ty);
+        ctx.closePath();
+        ctx.fill();
+        // Red stripe
+        ctx.fillStyle = isNight ? '#823f48' : '#d85c54';
+        ctx.fillRect(tx - 5.2, ty - 22, 10.4, 8);
+        // Lantern roof
+        ctx.fillStyle = isNight ? '#263448' : '#3a4a58';
+        ctx.beginPath();
+        ctx.moveTo(tx - 5.5, ty - 38);
+        ctx.lineTo(tx, ty - 46);
+        ctx.lineTo(tx + 5.5, ty - 38);
+        ctx.closePath();
+        ctx.fill();
+        // Rotating translucent light cone during sunset & night
+        if (isNight || isSunset) {
+          const sweep = Math.sin(elapsed * 0.65);
+          const coneLen = 190 * (0.35 + 0.65 * Math.abs(sweep));
+          const dir = sweep >= 0 ? 1 : -1;
+          const beamG = ctx.createLinearGradient(tx, ty - 38, tx + dir * coneLen, ty - 38);
+          beamG.addColorStop(0, isNight ? 'rgba(255,244,186,0.55)' : 'rgba(255,232,162,0.34)');
+          beamG.addColorStop(1, 'rgba(255,244,186,0)');
+          ctx.fillStyle = beamG;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - 38);
+          ctx.lineTo(tx + dir * coneLen, ty - 62);
+          ctx.lineTo(tx + dir * coneLen, ty - 14);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Distant cozy sailboat gently rocking & drifting
+      const boatX = mod(380 - camX * 0.1 + elapsed * 9, vw + 320) - 160;
+      const boatY = horizonY + 34 + Math.sin(elapsed * 1.6) * 3;
+      const rock = Math.sin(elapsed * 1.35) * 0.06;
+      ctx.save();
+      ctx.translate(boatX, boatY);
+      ctx.rotate(rock);
+      ctx.fillStyle = isNight ? '#1a2c44' : isSunset ? '#543844' : '#7a5442';
+      ctx.beginPath();
+      ctx.moveTo(-18, -2);
+      ctx.lineTo(18, -2);
+      ctx.lineTo(12, 6);
+      ctx.lineTo(-13, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = isNight ? 'rgba(186,214,238,0.68)' : isSunset ? 'rgba(255,222,196,0.88)' : 'rgba(255,252,246,0.92)';
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.lineTo(14, -4);
+      ctx.lineTo(0, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-2, -26);
+      ctx.lineTo(-12, -4);
+      ctx.lineTo(-2, -4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // 3 layered animated rolling ocean waves with soft white foam crests
+      const waveLayers = [
+        { yOff: 46, amp: 5, freq: 0.014, speed: 0.9, color: isNight ? '#194366' : isSunset ? '#5c5b86' : '#338cbb', foam: 0.24 },
+        { yOff: 76, amp: 7, freq: 0.018, speed: 1.35, color: isNight ? '#1f5074' : isSunset ? '#49527a' : '#2f82b0', foam: 0.34 },
+        { yOff: 108, amp: 8, freq: 0.022, speed: 1.8, color: isNight ? '#285e82' : isSunset ? '#3b4e70' : '#409dc4', foam: 0.48 },
+      ];
+      for (let l = 0; l < waveLayers.length; l++) {
+        const wl = waveLayers[l];
+        const wy = horizonY + wl.yOff;
+        ctx.beginPath();
+        ctx.moveTo(0, baseGroundY + 24);
+        for (let x = 0; x <= vw + 24; x += 24) {
+          const wx = x + camX * (0.14 + l * 0.04);
+          const y = wy + Math.sin(wx * wl.freq + elapsed * wl.speed + l) * wl.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(vw, baseGroundY + 24);
+        ctx.closePath();
+        ctx.fillStyle = wl.color;
+        ctx.fill();
+        ctx.strokeStyle = isNight ? `rgba(210,236,255,${wl.foam * 0.7})` : `rgba(255,255,255,${wl.foam})`;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      }
+
+      // Occasional jumping fish arc with tiny white splash ring
+      const fishCycle = 9.5;
+      const ft = elapsed % fishCycle;
+      if (ft < 1.05) {
+        const p = ft / 1.05;
+        const fx = mod(240 - camX * 0.14 + p * 38, vw + 120) - 60;
+        const seaY = horizonY + 66;
+        const fy = seaY - Math.sin(p * Math.PI) * 28;
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.rotate((p - 0.5) * 2.1);
+        ctx.fillStyle = isNight ? '#8fc6e8' : '#dff4ff';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 5.5, 2.3, 0, 0, Math.PI * 2);
+        ctx.moveTo(-4, 0);
+        ctx.lineTo(-8, -3.5);
+        ctx.lineTo(-8, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        if (p < 0.25 || p > 0.78) {
+          const rp = p < 0.25 ? p / 0.25 : (p - 0.78) / 0.22;
+          ctx.save();
+          ctx.globalAlpha = (1 - rp) * 0.65;
+          ctx.strokeStyle = '#f2fbff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.ellipse(fx, seaY + 2, 4 + rp * 12, 1.5 + rp * 3, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Gliding seagulls near horizon
+      ctx.save();
+      ctx.strokeStyle = isNight ? 'rgba(196,226,246,0.52)' : 'rgba(255,255,255,0.78)';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const gx = mod(120 + i * 210 + elapsed * (18 + i * 4), vw + 160) - 80;
+        const gy = horizonY - 22 - i * 16 + Math.sin(elapsed * 1.9 + i * 2) * 6;
+        const wing = Math.sin(elapsed * 4.4 + i * 1.6) * 4;
+        ctx.beginPath();
+        ctx.moveTo(gx - 8, gy - wing);
+        ctx.quadraticCurveTo(gx - 3, gy - 3, gx, gy);
+        ctx.quadraticCurveTo(gx + 3, gy - 3, gx + 8, gy - wing);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (biome === 'asia') {
+      // Iconic distant snow-capped cone peak (Mt. Fuji vibe)
+      const peakX = vw * 0.54 - (camX * 0.04) % 160;
+      const peakBaseY = baseGroundY - 38;
+      const peakTopY = peakBaseY - 210;
+      ctx.save();
+      ctx.fillStyle = isNight ? '#262448' : isSunset ? '#68486e' : '#7a8eb2';
+      ctx.beginPath();
+      ctx.moveTo(peakX - 280, peakBaseY);
+      ctx.quadraticCurveTo(peakX - 88, peakBaseY - 72, peakX - 26, peakTopY);
+      ctx.lineTo(peakX + 26, peakTopY);
+      ctx.quadraticCurveTo(peakX + 88, peakBaseY - 72, peakX + 280, peakBaseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Snow cap
+      ctx.fillStyle = isNight ? 'rgba(202,208,236,0.52)' : isSunset ? 'rgba(255,222,206,0.82)' : 'rgba(252,250,255,0.92)';
+      ctx.beginPath();
+      ctx.moveTo(peakX - 26, peakTopY);
+      ctx.lineTo(peakX + 26, peakTopY);
+      ctx.lineTo(peakX + 76, peakTopY + 72);
+      ctx.lineTo(peakX + 38, peakTopY + 56);
+      ctx.lineTo(peakX + 12, peakTopY + 76);
+      ctx.lineTo(peakX - 18, peakTopY + 58);
+      ctx.lineTo(peakX - 44, peakTopY + 72);
+      ctx.lineTo(peakX - 78, peakTopY + 64);
+      ctx.closePath();
+      ctx.fill();
+
+      // Curling cloud/mist ribbon drifting around mountain shoulder
+      const cloudShift = Math.sin(elapsed * 0.25) * 24;
+      ctx.fillStyle = isNight ? 'rgba(176,158,214,0.20)' : isSunset ? 'rgba(255,204,176,0.34)' : 'rgba(255,248,248,0.48)';
+      ctx.beginPath();
+      ctx.ellipse(peakX - 65 + cloudShift, peakTopY + 115, 118, 16, 0, 0, Math.PI * 2);
+      ctx.ellipse(peakX + 82 + cloudShift * 0.6, peakTopY + 128, 96, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Distant layered ridge
+      ctx.save();
+      ctx.fillStyle = isNight ? '#1d1936' : isSunset ? '#54324e' : '#586f6a';
+      ctx.beginPath();
+      ctx.moveTo(0, vh);
+      for (let x = 0; x <= vw + 40; x += 40) {
+        const wx = x + camX * 0.14;
+        const y = baseGroundY - 68 - Math.sin(wx * 0.0052) * 24 - Math.cos(wx * 0.011) * 10;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(vw, vh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Softly shimmering distant waterfall ribbon on far cliff
+      const wfX = mod(210 - camX * 0.16, 1600) - 180;
+      if (wfX > -60 && wfX < vw + 60) {
+        const wfTop = baseGroundY - 88;
+        const wfH = 74;
+        ctx.save();
+        ctx.fillStyle = isNight ? 'rgba(174,204,232,0.36)' : 'rgba(232,248,255,0.62)';
+        ctx.fillRect(wfX, wfTop, 11, wfH);
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        for (let i = 0; i < 4; i++) {
+          const p = (elapsed * 0.9 + i * 0.25) % 1;
+          ctx.globalAlpha = 0.65 * Math.sin(p * Math.PI);
+          ctx.fillRect(wfX + 2 + (i % 2) * 4, wfTop + p * (wfH - 12), 2.5, 10);
+        }
+        ctx.restore();
+      }
+
+      // Distant pagoda silhouette
+      const pagX = mod(680 - camX * 0.16, 1500) - 160;
+      if (pagX > -100 && pagX < vw + 100) {
+        ctx.save();
+        ctx.translate(pagX, baseGroundY - 56);
+        const pagColor = isNight ? '#1b142e' : isSunset ? '#422230' : '#433840';
+        ctx.fillStyle = pagColor;
+        // 3 tiers
+        for (let t = 0; t < 3; t++) {
+          const ty = -18 - t * 18;
+          const rw = 26 - t * 4.5;
+          ctx.fillRect(-rw * 0.48, ty + 3, rw * 0.96, 15);
+          ctx.beginPath();
+          ctx.moveTo(-rw, ty + 5);
+          ctx.quadraticCurveTo(0, ty - 5, rw, ty + 5);
+          ctx.lineTo(rw * 0.72, ty + 8);
+          ctx.lineTo(-rw * 0.72, ty + 8);
+          ctx.closePath();
+          ctx.fill();
+          if (isNight || isSunset) {
+            ctx.fillStyle = 'rgba(255,204,116,0.72)';
+            ctx.fillRect(-3, ty + 7, 6, 5);
+            ctx.fillStyle = pagColor;
+          }
+        }
+        // Spire
+        ctx.fillRect(-1.2, -74, 2.4, 22);
+        ctx.restore();
+      }
+
+      // Distant vermilion torii gate silhouette
+      const toriiX = mod(940 - camX * 0.2, 1500) - 160;
+      if (toriiX > -100 && toriiX < vw + 100) {
+        ctx.save();
+        ctx.translate(toriiX, baseGroundY - 24);
+        ctx.fillStyle = isNight ? '#7a2f3a' : isSunset ? '#b84238' : '#c84b40';
+        // Pillars
+        ctx.fillRect(-14, -36, 4.5, 36);
+        ctx.fillRect(9.5, -36, 4.5, 36);
+        // Lower beam (nuki)
+        ctx.fillRect(-18, -28, 36, 3.6);
+        // Top curved beam (kasagi)
+        ctx.beginPath();
+        ctx.moveTo(-24, -39);
+        ctx.quadraticCurveTo(0, -34, 24, -39);
+        ctx.lineTo(22, -34);
+        ctx.quadraticCurveTo(0, -30, -22, -34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Graceful white crane silhouette gliding across the sky
+      const craneX = mod(elapsed * 20 + 180, vw + 240) - 120;
+      const craneY = vh * 0.23 + Math.sin(elapsed * 0.9) * 12;
+      const cWing = Math.sin(elapsed * 3.1) * 6;
+      ctx.save();
+      ctx.translate(craneX, craneY);
+      ctx.strokeStyle = isNight ? 'rgba(220,218,242,0.72)' : 'rgba(255,250,248,0.88)';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.lineTo(12, -1);
+      ctx.moveTo(-4, -1);
+      ctx.quadraticCurveTo(-8, -10 - cWing * 0.5, -18, -8 - cWing);
+      ctx.moveTo(2, -1);
+      ctx.quadraticCurveTo(0, -10 - cWing * 0.4, -10, -12 - cWing);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, theme) {
+    const isNight = time === 'night';
+    const isSunset = time === 'sunset';
+
+    if (biome === 'meadow') {
+      // 3-4 fluttering colorful tiny butterflies bobbing near flowers
+      const bColors = ['#ffd97d', '#ffb5c8', '#a8e6ff', '#e4c2ff'];
+      for (let i = 0; i < 4; i++) {
+        const bx = mod(i * 290 + 120 - camX * 0.72 + Math.sin(elapsed * 0.9 + i * 1.7) * 38, vw + 160) - 80;
+        const by = baseGroundY - 38 - (i % 3) * 18 + Math.sin(elapsed * 2.6 + i * 2.2) * 12;
+        const flap = 0.25 + 0.75 * Math.abs(Math.sin(elapsed * 11 + i * 1.4));
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.fillStyle = bColors[i];
+        ctx.globalAlpha = isNight ? 0.55 : 0.9;
+        ctx.beginPath();
+        ctx.ellipse(-3.5 * flap, -1, 3.8 * flap, 2.6, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(3.5 * flap, -1, 3.8 * flap, 2.6, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    } else if (biome === 'desert') {
+      // Subtle horizontal sand-wisp ribbons skimming above dune crests
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const p = (elapsed * (0.14 + i * 0.03) + i * 0.26) % 1;
+        const wx = -180 + p * (vw + 360);
+        const wy = baseGroundY - 12 - (i % 3) * 20;
+        const wg = ctx.createLinearGradient(wx, wy, wx + 130, wy);
+        wg.addColorStop(0, 'rgba(255,232,188,0)');
+        wg.addColorStop(0.5, isNight ? 'rgba(182,168,148,0.22)' : 'rgba(255,226,174,0.34)');
+        wg.addColorStop(1, 'rgba(255,232,188,0)');
+        ctx.strokeStyle = wg;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(wx, wy);
+        ctx.quadraticCurveTo(wx + 65, wy - 4, wx + 130, wy);
+        ctx.stroke();
+      }
+      // Occasional tiny desert lizard silhouette + shimmering heat wave lines during day
+      if (!isNight) {
+        const hzX = mod(480 - camX * 0.85, vw + 260) - 130;
+        const scurry = Math.sin(elapsed * 0.65) > 0.7 ? (elapsed * 40) % 28 : 0;
+        ctx.fillStyle = isSunset ? 'rgba(72,38,24,0.52)' : 'rgba(104,68,38,0.48)';
+        ctx.save();
+        ctx.translate(hzX + scurry, baseGroundY + 2);
+        ctx.beginPath();
+        ctx.ellipse(0, -2, 5.5, 1.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-5, -2);
+        ctx.quadraticCurveTo(-9, -3 + Math.sin(elapsed * 8) * 1.5, -13, -1.5);
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle heat-wave shimmer strokes
+        ctx.strokeStyle = 'rgba(255,246,214,0.16)';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i < 3; i++) {
+          const hx = (i * 0.32 + 0.14) * vw;
+          const hy = baseGroundY - 26 - ((elapsed * 16 + i * 24) % 28);
+          ctx.beginPath();
+          ctx.moveTo(hx - 24, hy);
+          ctx.quadraticCurveTo(hx, hy - 3 * Math.sin(elapsed * 4 + i), hx + 24, hy);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    } else if (biome === 'autumn') {
+      // Mini swirling vortex/eddy of 6 maple leaves in mid-ground
+      const vortexX = mod(540 - camX * 0.68, vw + 240) - 120;
+      const vortexY = baseGroundY - 28;
+      const leafColors = ['#e05d38', '#f08c36', '#c84232', '#f2b24c'];
+      ctx.save();
+      for (let i = 0; i < 6; i++) {
+        const a = elapsed * 2.2 + (i * Math.PI * 2) / 6;
+        const r = 18 + (i % 3) * 11;
+        const lx = vortexX + Math.cos(a) * r;
+        const ly = vortexY + Math.sin(a) * (r * 0.32) - Math.abs(Math.sin(elapsed * 1.5 + i)) * 18;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate(a + elapsed);
+        ctx.globalAlpha = isNight ? 0.56 : 0.86;
+        ctx.fillStyle = leafColors[i % leafColors.length];
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.4, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    } else if (biome === 'forest') {
+      // Shifting dappled sunlight/moonlight shafts through the canopy
+      ctx.save();
+      const shaftColor = isNight ? 'rgba(176,226,228,0.08)' : isSunset ? 'rgba(255,194,124,0.12)' : 'rgba(255,248,186,0.14)';
+      for (let i = 0; i < 3; i++) {
+        const sx = mod(190 + i * 310 - camX * 0.35 + Math.sin(elapsed * 0.4 + i) * 26, vw + 260) - 130;
+        ctx.save();
+        ctx.translate(sx, -10);
+        ctx.rotate(0.28 + i * 0.04);
+        const sg = ctx.createLinearGradient(-34, 0, 34, 0);
+        sg.addColorStop(0, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.5, shaftColor);
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(-34, 0, 68, baseGroundY + 40);
+        ctx.restore();
+      }
+      ctx.restore();
+    } else if (biome === 'asia') {
+      // Swaying bamboo stalks silhouette band in mid-far background
+      const bambooColor = isNight ? 'rgba(24,32,46,0.68)' : isSunset ? 'rgba(66,46,56,0.52)' : 'rgba(68,96,72,0.44)';
+      ctx.save();
+      ctx.strokeStyle = bambooColor;
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 8; i++) {
+        const bx = mod(i * 150 + 40 - camX * 0.38, 1200) - 120;
+        if (bx < -40 || bx > vw + 40) continue;
+        const h = 115 + (i % 3) * 32;
+        const sway = Math.sin(elapsed * 1.15 + i * 0.9) * 10;
+        ctx.lineWidth = 3.2 + (i % 2) * 1.2;
+        ctx.beginPath();
+        ctx.moveTo(bx, baseGroundY + 6);
+        ctx.quadraticCurveTo(bx + sway * 0.45, baseGroundY - h * 0.5, bx + sway, baseGroundY - h);
+        ctx.stroke();
+        // Little bamboo nodes
+        ctx.lineWidth = 1.6;
+        for (let n = 1; n <= 3; n++) {
+          const t = n * 0.28;
+          const nx = bx + sway * t * t;
+          const ny = baseGroundY - h * t;
+          ctx.beginPath();
+          ctx.moveTo(nx - 4, ny);
+          ctx.lineTo(nx + 4, ny);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
   }
 
   function createWorldCanvasRenderer(canvas, config) {
@@ -804,6 +2150,9 @@
         );
       }
 
+      // 7b. Living Background Objects & Procedural Biome Scenery (ALL 7 Biomes)
+      drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme);
+
       drawSoftMistBand(baseGroundY - 12, 110, theme.mistMid);
 
       // Wind sway multiplier so trees, bushes & flowers breathe gently in every weather
@@ -821,7 +2170,8 @@
         const dx = wrappedDelta(t.x, farCam, worldWidth);
         const sx = anchorX + dx - t.w * 0.5;
         if (sx + t.w < -40 || sx > vw + 40) continue;
-        const src = biomePropAssets[t.kind] && biomePropAssets[t.kind][biome];
+        const propMap = biomePropAssets[t.kind];
+        const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));
         const img = getImage(src);
         if (!img) continue;
         const phase = t.x * 0.017 + i * 0.9;
@@ -834,6 +2184,9 @@
         ctx.restore();
       }
       ctx.restore();
+
+      // 8b. Living Mid-Ground Accents (butterflies, sand wisps, leaf eddy, canopy shafts, bamboo)
+      drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, theme);
 
       drawSoftMistBand(baseGroundY + 18, 90, theme.mistNear);
 
@@ -855,7 +2208,8 @@
         const py = getBlockHeightAt(p.x, biome);
         const bottomY = baseGroundY - py + 3;
         drawShadowEllipse(sx + p.w * 0.5, bottomY - 1, p.w * 0.34, 6, theme.ao, 0.8);
-        const src = biomePropAssets[p.kind] && biomePropAssets[p.kind][biome];
+        const propMap = biomePropAssets[p.kind];
+        const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));
         const img = getImage(src);
         if (!img) continue;
         const phase = p.x * 0.021 + i * 1.1;
@@ -1010,6 +2364,8 @@
           ctx.fill();
         }
         drawSpriteContain(getImage(signAsset), sx, bottomY, 78, 86);
+        // Subtle carved-wood icon on the signpost board
+        drawSignIcon(ctx, biome, sx + 39, bottomY - 52, isNight);
       }
 
       // 14. Companion NPCs
@@ -1029,20 +2385,24 @@
         ctx.fill();
 
         const npcSrc = npc.type === 'rest' ? playerAssets.rest : playerAssets.idle;
-        const npcImg = getTintedStrip(
-          npcSrc,
+        const baseNpcFilter =
           npc.type === 'rest'
             ? 'hue-rotate(56deg) saturate(0.95) brightness(1.04)'
             : npc.type === 'guide'
               ? 'hue-rotate(155deg) saturate(0.85) brightness(1.05)'
-              : 'hue-rotate(-32deg) saturate(0.95) brightness(1.05)',
-          0
-        ) || getImage(npcSrc);
+              : 'hue-rotate(-32deg) saturate(0.95) brightness(1.05)';
+        const todNpcFilter =
+          isNight
+            ? `${baseNpcFilter} brightness(0.76) saturate(0.84)`
+            : time === 'sunset'
+              ? `${baseNpcFilter} sepia(0.18) brightness(0.92)`
+              : baseNpcFilter;
+        const npcImg = getTintedStrip(npcSrc, todNpcFilter, 0) || getImage(npcSrc);
         ctx.save();
         ctx.translate(sx, bottomY);
         ctx.scale(npc.facing || 1, 1);
         if (npcImg) {
-          ctx.globalAlpha = isNight ? 0.78 : 0.94;
+          ctx.globalAlpha = isNight ? 0.84 : 0.95;
           drawSpriteContain(npcImg, -46, 0, 92, 138);
         }
         ctx.restore();
@@ -1137,14 +2497,26 @@
       ctx.arc(0, -68, 68, 0, Math.PI * 2);
       ctx.fill();
 
-      const pImg = getImage(playerAssets[player.sprite] || playerAssets.idle);
+      const pSrc = playerAssets[player.sprite] || playerAssets.idle;
+      const pFilter =
+        isNight
+          ? 'brightness(0.76) saturate(0.86) hue-rotate(6deg)'
+          : time === 'sunset'
+            ? 'sepia(0.18) brightness(0.92) saturate(1.04) hue-rotate(-6deg)'
+            : '';
+      const pImg = (pFilter ? getTintedStrip(pSrc, pFilter, 0) : null) || getImage(pSrc);
       if (pImg) {
         drawSpriteContain(pImg, -52, 2, 104, 156);
       }
 
+      // Restore horizontal flip before upright overlays (z / emotion FX)
+      ctx.scale(player.facing, 1);
+
+      // Emotion FX overlay above/around player sprite
+      drawEmotionFx(ctx, player.emotion || 'calm', elapsed, isNight);
+
       // Subtle resting 'z'
       if (player.resting) {
-        ctx.scale(player.facing, 1);
         const zOff = (elapsed * 16) % 24;
         ctx.globalAlpha = Math.max(0, 1 - zOff / 24);
         ctx.fillStyle = isNight ? '#dfeaff' : '#4a6070';
@@ -1153,46 +2525,89 @@
       }
       ctx.restore();
 
-      // 18. Ambient Motes (pollen / fireflies / snow / autumn leaves)
+      // 18. Ambient Motes (pollen / fireflies / snow / autumn leaves / sakura petals / lanterns)
       // Always gently animated so fireflies & particles never freeze as static dots
       // even when OS "Reduce Motion" is enabled.
       ctx.save();
+      const isAsiaSakura = biome === 'asia' && !isNight;
+      const isAsiaLantern = biome === 'asia' && isNight;
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
-        const isSnowOrLeaf = biome === 'snow' || biome === 'autumn';
+        const isSnowOrLeaf = biome === 'snow' || biome === 'autumn' || isAsiaSakura;
         if (isSnowOrLeaf) {
-          m.y += m.speedY * 1.45 * dt;
-          m.x += (m.driftX + Math.sin(elapsed * 0.9 + m.phase) * 0.014) * dt;
+          m.y += m.speedY * (isAsiaSakura ? 1.25 : 1.45) * dt;
+          m.x += (m.driftX + Math.sin(elapsed * 0.9 + m.phase) * (isAsiaSakura ? 0.024 : 0.014)) * dt;
+        } else if (isAsiaLantern) {
+          m.y += -m.speedY * 0.55 * dt;
+          m.x += Math.sin(elapsed * 0.55 + m.phase) * 0.008 * dt;
         } else {
           // Organic meandering flight for fireflies and pollen
           m.y += (-m.speedY * 0.75 + Math.cos(elapsed * 0.85 + m.phase * 1.3) * 0.016) * dt;
           m.x += (m.driftX * 1.2 + Math.sin(elapsed * 0.95 + m.phase) * 0.02) * dt;
         }
-        if (m.y < -0.02) m.y = 1.02;
-        if (m.y > 1.02) m.y = -0.02;
-        if (m.x < -0.02) m.x = 1.02;
-        if (m.x > 1.02) m.x = -0.02;
+        if (m.y < -0.04) m.y = 1.03;
+        if (m.y > 1.04) m.y = -0.03;
+        if (m.x < -0.03) m.x = 1.03;
+        if (m.x > 1.03) m.x = -0.03;
 
         const mx = m.x * vw;
         const my = m.y * vh;
         const pulseSpeed = isNight ? 2.6 : 1.9;
         const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * pulseSpeed + m.phase));
-        const glowRadius = theme.moteSize * m.scale * (isNight ? 2.8 : 2.1);
-        ctx.globalAlpha = m.alpha * pulse;
-        if (isNight || biome === 'meadow') {
-          const mg = ctx.createRadialGradient(mx, my, 0, mx, my, glowRadius);
-          mg.addColorStop(0, theme.mote);
-          mg.addColorStop(0.42, theme.moteGlow);
-          mg.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = mg;
+
+        if (isAsiaLantern) {
+          // Render every 2nd mote as a calm warm glowing paper lantern
+          if (i % 2 !== 0) continue;
+          const lw = 8 * m.scale;
+          const lh = 11 * m.scale;
+          const haloR = lw * 3.2;
+          ctx.globalAlpha = 0.42 + 0.28 * pulse;
+          const lg = ctx.createRadialGradient(mx, my, 1, mx, my, haloR);
+          lg.addColorStop(0, 'rgba(255,212,126,0.72)');
+          lg.addColorStop(0.5, 'rgba(255,148,88,0.22)');
+          lg.addColorStop(1, 'rgba(255,148,88,0)');
+          ctx.fillStyle = lg;
           ctx.beginPath();
-          ctx.arc(mx, my, glowRadius, 0, Math.PI * 2);
+          ctx.arc(mx, my, haloR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 0.88;
+          ctx.fillStyle = '#ffbe78';
+          ctx.beginPath();
+          ctx.roundRect(mx - lw * 0.5, my - lh * 0.5, lw, lh, 3);
+          ctx.fill();
+          ctx.fillStyle = '#fff3c4';
+          ctx.beginPath();
+          ctx.arc(mx, my + 1, lw * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (isAsiaSakura) {
+          // Gently tumbling pink sakura petal
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.rotate(elapsed * 1.4 + m.phase * 2);
+          ctx.globalAlpha = (m.alpha * 0.9) * (0.7 + 0.3 * pulse);
+          ctx.fillStyle = i % 3 === 0 ? '#ffd8e4' : theme.mote;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, theme.moteSize * m.scale * 1.1, theme.moteSize * m.scale * 0.58, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else {
+          const glowRadius = theme.moteSize * m.scale * (isNight ? 2.8 : 2.1);
+          ctx.globalAlpha = m.alpha * pulse;
+          if (isNight || biome === 'meadow' || biome === 'forest') {
+            const mg = ctx.createRadialGradient(mx, my, 0, mx, my, glowRadius);
+            mg.addColorStop(0, theme.mote);
+            mg.addColorStop(0.42, theme.moteGlow);
+            mg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = mg;
+            ctx.beginPath();
+            ctx.arc(mx, my, glowRadius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = theme.mote;
+          ctx.beginPath();
+          ctx.arc(mx, my, theme.moteSize * m.scale * (0.85 + 0.25 * pulse), 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = theme.mote;
-        ctx.beginPath();
-        ctx.arc(mx, my, theme.moteSize * m.scale * (0.85 + 0.25 * pulse), 0, Math.PI * 2);
-        ctx.fill();
       }
       ctx.restore();
 
