@@ -1,0 +1,55 @@
+{
+ "slug": "palm-tree",
+ "triangles": 22612,
+ "texture_px": 2048,
+ "triangles_light": 11306,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "palm-tree.glb",
+   "bytes": 1800560
+  },
+  "blend": {
+   "name": "palm-tree.blend",
+   "bytes": 1997930
+  },
+  "fbx": {
+   "name": "palm-tree.fbx",
+   "bytes": 3342444
+  },
+  "obj": {
+   "name": "palm-tree-obj.zip",
+   "bytes": 2305449
+  },
+  "usdz": {
+   "name": "palm-tree.usdz",
+   "bytes": 3000874
+  },
+  "glb_light": {
+   "name": "palm-tree-light.glb",
+   "bytes": 779844
+  },
+  "fbx_light": {
+   "name": "palm-tree-light.fbx",
+   "bytes": 1681292
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "5.177 x 5.181 x 5.088",
+  "triangles": 22612,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "stylized palm tree, approx. 4.5 m wide, 5 m tall",
+  "notes": "trunk base near origin; gently bowed ringed trunk, ten soft feathered fronds, three coconuts; no alpha cards",
+  "set": "Cozy Nature Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

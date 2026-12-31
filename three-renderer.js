@@ -1,21 +1,7 @@
 (() => {
   'use strict';
 
-  /* =========================================================================
-   * WorldThreeRenderer v3 — High-Detail Smooth Botanical 3D Engine
-   * - Real MIT EZ-Tree procedural high-segment branching trees + rounded
-   *   canopy normals + AmbientCG CC0 bark PBR maps (color + normal)
-   * - High-resolution botanical alpha-cutout leaf cards:
-   *     oak, ash, aspen, pine, pine_snow, oak_autumn, sakura, palm
-   * - Custom smooth high-segment tropical palms (arched fronds), bamboo
-   *   groves (smooth nodes + leaf tufts), ribbed saguaro cacti, beveled
-   *   stars & gentle trail signposts
-   * - Smooth textured EZ-Tree rock1/2/3 (1.3k-1.7k tris) & flower GLBs
-   * - Atmospheric multi-layer hazy mountain ridges + dreamy soft clouds
-   * - Calibrated ACESFilmic lighting (zero blown-out neon white decks!)
-   * - Articulated 3D travelers and biome-specific local GLB habitat details
-   * - Exact grounding (pWorldX = 0, feet at y = 0.00, sleek ~18% cliff)
-   * ========================================================================= */
+  // 3D world renderer using locally bundled downloadable models and textures.
 
   const PX = 0.02;
   const TRACK_BACK_Z = -2.35;
@@ -25,7 +11,6 @@
   const TRACK_SPAN_HALF = 25;
   const GROUND_Y_BASE = -2.65;
   const MODEL_DIR = 'assets/models/';
-  const LEAF_DIR = 'assets/textures/leaves/';
   const BARK_DIR = 'assets/textures/bark/';
 
   const mod = (n, m) => ((n % m) + m) % m;
@@ -111,166 +96,19 @@
     },
   };
 
-  // Tactile deck texture (organic grass/sand/snow/stone grain + gentle center path + subtle rim!)
-  function makeDeckTexture(palette, grassImg, dirtImg, useGrass) {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 512;
-    const g = c.getContext('2d');
-    // A mottled surface and a softly worn, irregular footpath replace the
-    // perfectly straight colour bands on the old track.
-    g.fillStyle = palette.deck; g.fillRect(0, 0, 512, 512);
-    const image = useGrass ? grassImg : dirtImg;
-    if (image && image.complete && image.naturalWidth) {
-      g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .58;
-      g.drawImage(image, 0, 0, 512, 512); g.restore();
+  // CC0 sprites from Kenney's Particle Pack; reused by the effect materials.
+  const effectTextureCache = new Map();
+  function effectTexture(name) {
+    if (!effectTextureCache.has(name)) {
+      effectTextureCache.set(name, new THREE.TextureLoader().load('assets/textures/effects/' + name + '.png'));
     }
-    g.save(); g.globalAlpha = .66; g.fillStyle = palette.path; g.beginPath();
-    for (let x = 0; x <= 512; x += 8) {
-      const y = 286 + 7 * Math.sin(x * Math.PI * 2 / 512) + 3 * Math.sin(x * Math.PI * 6 / 512);
-      if (!x) g.moveTo(x, y); else g.lineTo(x, y);
-    }
-    for (let x = 512; x >= 0; x -= 8) {
-      const y = 408 + 7 * Math.sin(x * Math.PI * 2 / 512 + .8) + 3 * Math.sin(x * Math.PI * 4 / 512);
-      g.lineTo(x, y);
-    }
-    g.closePath(); g.fill(); g.restore();
-    if (dirtImg && dirtImg.complete && dirtImg.naturalWidth) {
-      g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .22;
-      g.drawImage(dirtImg, 0, 0, 512, 512); g.restore();
-    }
-    for (let i = 0; i < 1200; i++) {
-      const x = (i * 97 + (i % 7) * 31) % 512, y = (i * 193 + (i % 5) * 19) % 512;
-      g.fillStyle = i % 3 ? 'rgba(35,38,24,.09)' : 'rgba(255,246,210,.12)';
-      g.beginPath(); g.ellipse(x, y, 1 + i % 4, .5 + i % 2, (i % 5) * .3, 0, Math.PI * 2); g.fill();
-    }
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 8;
-    return tex;
+    return effectTextureCache.get(name);
   }
-
-  function makeCliffTexture(palette) {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 512;
-    const g = c.getContext('2d');
-    const grad = g.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, palette.lip);
-    grad.addColorStop(0.05, palette.cliff);
-    grad.addColorStop(0.45, mixHex(palette.cliff, '#20222a', 0.16).getStyle());
-    grad.addColorStop(1, mixHex(palette.cliff, '#161922', 0.34).getStyle());
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 512, 512);
-
-    // Smooth undulating geological strata waves (reminiscent of 2D cozy earth layers!)
-    for (let y = 32; y < 512; y += 52) {
-      g.fillStyle = y % 104 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.065)';
-      g.beginPath();
-      g.moveTo(0, y);
-      for (let x = 0; x <= 512; x += 32) {
-        g.lineTo(x, y + Math.sin((x / 512) * Math.PI * 2 + y * 0.06) * 8.5 + Math.cos((x / 512) * Math.PI * 4) * 3);
-      }
-      g.lineTo(512, y + 24);
-      g.lineTo(0, y + 24);
-      g.closePath();
-      g.fill();
-    }
-    const sh = g.createLinearGradient(0, 18, 0, 82);
-    sh.addColorStop(0, 'rgba(0,0,0,0.34)');
-    sh.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = sh;
-    g.fillRect(0, 18, 512, 64);
-
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 4;
-    return tex;
-  }
-
-  // Dreamy painterly fluffy cloud textures (3 variants — matches 2D serenity!)
-  function makePainterlyCloudTexture(variant) {
-    const c = document.createElement('canvas');
-    c.width = 512; c.height = 256;
-    const g = c.getContext('2d');
-    const layouts = [
-      [[150, 148, 72], [220, 114, 88], [300, 128, 78], [362, 154, 62], [248, 158, 74]],
-      [[140, 158, 60], [202, 130, 78], [268, 108, 86], [336, 136, 72], [388, 160, 52]],
-      [[168, 142, 74], [242, 118, 86], [318, 140, 70], [238, 162, 68]],
-    ];
-    const puffs = layouts[variant % layouts.length];
-    // Soft shaded under-layer
-    for (const [bx, by, br] of puffs) {
-      const grad = g.createRadialGradient(bx, by + 18, br * 0.1, bx, by + 12, br * 1.08);
-      grad.addColorStop(0, 'rgba(220, 232, 245, 0.72)');
-      grad.addColorStop(0.65, 'rgba(210, 224, 240, 0.36)');
-      grad.addColorStop(1, 'rgba(210, 224, 240, 0)');
-      g.fillStyle = grad;
-      g.beginPath(); g.arc(bx, by + 12, br * 1.08, 0, Math.PI * 2); g.fill();
-    }
-    // Bright creamy top highlight layer
-    for (const [bx, by, br] of puffs) {
-      const grad = g.createRadialGradient(bx - br * 0.12, by - br * 0.22, br * 0.08, bx, by, br);
-      grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-      grad.addColorStop(0.55, 'rgba(250, 252, 255, 0.80)');
-      grad.addColorStop(0.84, 'rgba(238, 244, 252, 0.28)');
-      grad.addColorStop(1, 'rgba(238, 244, 252, 0)');
-      g.fillStyle = grad;
-      g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.encoding = THREE.sRGBEncoding;
-    return tex;
-  }
-
-  function makeGlowTexture(innerRgba, outerRgba) {
-    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-    const g = c.getContext('2d');
-    const r = g.createRadialGradient(64, 64, 2, 64, 64, 62);
-    r.addColorStop(0, innerRgba); r.addColorStop(0.45, outerRgba); r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
-    return new THREE.CanvasTexture(c);
-  }
-
-  function makeSoftDotTexture() {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
-    const g = c.getContext('2d');
-    const r = g.createRadialGradient(32, 32, 2, 32, 32, 30);
-    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,0.65)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(c);
-  }
-
-  function makeMistBankTexture() {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-    const g = c.getContext('2d');
-    for (const [bx, by, br] of [[75, 68, 68], [130, 58, 72], [185, 70, 62], [120, 78, 60]]) {
-      const grad = g.createRadialGradient(bx, by, 4, bx, by, br);
-      grad.addColorStop(0, 'rgba(255,255,255,0.42)'); grad.addColorStop(0.6, 'rgba(235,244,250,0.16)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = grad; g.fillRect(0, 0, 256, 128);
-    }
-    return new THREE.CanvasTexture(c);
-  }
-
-  function makeShadowTexture() {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
-    const g = c.getContext('2d');
-    const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
-    grad.addColorStop(0, 'rgba(10,18,24,0.44)'); grad.addColorStop(0.65, 'rgba(10,18,24,0.18)'); grad.addColorStop(1, 'rgba(10,18,24,0)');
-    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
-    return new THREE.CanvasTexture(c);
-  }
-
-  function makeRippleTexture() {
-    const c = document.createElement('canvas'); c.width = 64; c.height = 64;
-    const g = c.getContext('2d');
-    g.strokeStyle = 'rgba(220,242,255,0.85)'; g.lineWidth = 3;
-    g.beginPath(); g.arc(32, 32, 22, 0, Math.PI * 2); g.stroke();
-    return new THREE.CanvasTexture(c);
-  }
+  function makeGlowTexture() { return effectTexture('light_01'); }
+  function makeSoftDotTexture() { return effectTexture('light_01'); }
+  function makeMistBankTexture() { return effectTexture('smoke_03'); }
+  function makeShadowTexture() { return effectTexture('light_01'); }
+  function makeRippleTexture() { return effectTexture('circle_03'); }
 
   // Atmospheric layered mountain ridge with vertical misty gradient shader!
   function makeAtmosphericRidge(width, baseH, ampA, ampB, phase, colorHex, hazeHex, rimStrength = 0.16) {
@@ -358,258 +196,6 @@
     return geometry;
   }
 
-  // Build silky smooth 5-point beveled star geometry (replaces chunky low-poly star!)
-  function makeSmoothStarGeo() {
-    const shape = new THREE.Shape();
-    const spikes = 5, outerR = 0.42, innerR = 0.21;
-    for (let i = 0; i < spikes * 2; i++) {
-      const ang = (i * Math.PI) / spikes + Math.PI / 2;
-      const r = i % 2 === 0 ? outerR : innerR;
-      const x = Math.cos(ang) * r, y = Math.sin(ang) * r;
-      if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
-    }
-    shape.closePath();
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.11, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.055, bevelSegments: 5, curveSegments: 8,
-    });
-    geo.center();
-    geo.computeVertexNormals();
-    return geo;
-  }
-
-  // Build smooth gentle wooden trail signpost matching 2D's calm look
-  function makeTrailSignpost(woodTex) {
-    const g = new THREE.Group();
-    const postMat = new THREE.MeshStandardMaterial({ color: '#9b7756', map: woodTex || null, roughness: 0.9, metalness: 0.0 });
-    const boardMat = new THREE.MeshStandardMaterial({ color: '#b38c67', roughness: 0.88, metalness: 0.0 });
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, 1.05, 16), postMat);
-    post.position.y = 0.525;
-    g.add(post);
-
-    // Smooth rounded rectangle wooden plaque
-    const shape = new THREE.Shape();
-    const bw = 0.92, bh = 0.56, br = 0.1;
-    const x0 = -bw / 2, y0 = -bh / 2;
-    shape.moveTo(x0 + br, y0);
-    shape.lineTo(x0 + bw - br, y0);
-    shape.quadraticCurveTo(x0 + bw, y0, x0 + bw, y0 + br);
-    shape.lineTo(x0 + bw, y0 + bh - br);
-    shape.quadraticCurveTo(x0 + bw, y0 + bh, x0 + bw - br, y0 + bh);
-    shape.lineTo(x0 + br, y0 + bh);
-    shape.quadraticCurveTo(x0, y0 + bh, x0, y0 + bh - br);
-    shape.lineTo(x0, y0 + br);
-    shape.quadraticCurveTo(x0, y0, x0 + br, y0);
-    const boardGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.022, bevelSegments: 4 });
-    boardGeo.center();
-    const board = new THREE.Mesh(boardGeo, boardMat);
-    board.position.set(0, 0.92, 0.06);
-    g.add(board);
-
-    // Subtle carved arrow emblem
-    const c = document.createElement('canvas'); c.width = 128; c.height = 64;
-    const ctx = c.getContext('2d');
-    ctx.strokeStyle = 'rgba(92, 66, 42, 0.65)';
-    ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(34, 32); ctx.lineTo(94, 32); ctx.moveTo(76, 17); ctx.lineTo(94, 32); ctx.lineTo(76, 47); ctx.stroke();
-    const arrowTex = new THREE.CanvasTexture(c);
-    arrowTex.encoding = THREE.sRGBEncoding;
-    const decal = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.31), new THREE.MeshBasicMaterial({ map: arrowTex, transparent: true }));
-    decal.position.set(0, 0.92, 0.118);
-    g.add(decal);
-    return g;
-  }
-
-  // Smooth curved high-segment Coconut / Date Palm tree with real botanical alpha-cutout palm frond cards!
-  function buildSmoothPalmTree(barkMat, palmTex, seed, height = 4.3, frondCount = 13) {
-    const g = new THREE.Group();
-    const rand = (n) => { const x = Math.sin(seed * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
-    const leanX = (rand(1) - 0.5) * 1.45;
-    const leanZ = (rand(2) - 0.5) * 0.55;
-
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(leanX * 0.25, height * 0.32, leanZ * 0.2),
-      new THREE.Vector3(leanX * 0.68, height * 0.68, leanZ * 0.6),
-      new THREE.Vector3(leanX * 0.95, height, leanZ),
-    ]);
-    // Tapered high-segment smooth curved trunk (24 lengthwise x 16 radial segments = silky smooth!)
-    const segsU = 26, segsR = 16;
-    const frames = curve.computeFrenetFrames(segsU, false);
-    const verts = [], norms = [], uvs = [], idx = [];
-    for (let i = 0; i <= segsU; i++) {
-      const t = i / segsU;
-      const p = curve.getPointAt(t);
-      const rBase = 0.22 * (1 - t * 0.52) + Math.pow(1 - t, 4) * 0.12;
-      const ringBump = 1 + Math.sin(t * Math.PI * 26) * 0.045;
-      const r = rBase * ringBump;
-      const N = frames.normals[i], B = frames.binormals[i];
-      for (let j = 0; j <= segsR; j++) {
-        const a = (j / segsR) * Math.PI * 2;
-        const nx = Math.cos(a) * N.x + Math.sin(a) * B.x;
-        const ny = Math.cos(a) * N.y + Math.sin(a) * B.y;
-        const nz = Math.cos(a) * N.z + Math.sin(a) * B.z;
-        verts.push(p.x + nx * r, p.y + ny * r, p.z + nz * r);
-        norms.push(nx, ny, nz);
-        uvs.push(j / segsR, t * 4.5);
-      }
-    }
-    const stride = segsR + 1;
-    for (let i = 0; i < segsU; i++) {
-      for (let j = 0; j < segsR; j++) {
-        const a = i * stride + j, b = a + 1, c = a + stride, d = b + stride;
-        idx.push(a, c, b, b, c, d);
-      }
-    }
-    const trunkGeo = new THREE.BufferGeometry();
-    trunkGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-    trunkGeo.setAttribute('normal', new THREE.Float32BufferAttribute(norms, 3));
-    trunkGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    trunkGeo.setIndex(idx);
-    const trunk = new THREE.Mesh(trunkGeo, barkMat);
-    g.add(trunk);
-
-    const top = curve.getPointAt(1);
-    const crown = new THREE.Group();
-    crown.position.copy(top);
-    g.add(crown);
-
-    // Smooth glossy coconuts clustered under the crown
-    const nutMat = new THREE.MeshStandardMaterial({ color: '#6b4728', roughness: 0.72, metalness: 0.0 });
-    for (let i = 0; i < 4; i++) {
-      const na = (i / 4) * Math.PI * 2 + rand(5);
-      const nut = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12), nutMat);
-      nut.position.set(Math.cos(na) * 0.14, -0.1, Math.sin(na) * 0.14);
-      crown.add(nut);
-    }
-
-    // Build curved arched 3D frond ribbon geometry mapped to palm.png!
-    const frondMat = new THREE.MeshStandardMaterial({
-      map: palmTex, color: '#9ed07d', alphaTest: 0.36, side: THREE.DoubleSide, roughness: 0.96, metalness: 0.0,
-    });
-    const makeFrondGeo = (length, width, droop) => {
-      const fg = new THREE.PlaneGeometry(width, length, 4, 14);
-      const fp = fg.attributes.position;
-      for (let i = 0; i < fp.count; i++) {
-        const x = fp.getX(i);
-        const yNorm = Math.max(0, Math.min(1, (fp.getY(i) + length * 0.5) / length)); // 0 = base, 1 = tip (clamped so Math.pow never returns NaN!)
-        const forwardZ = yNorm * length * 0.94;
-        const archY = Math.sin(yNorm * Math.PI * 0.74) * (length * 0.36) - Math.pow(yNorm, 2.05) * droop;
-        // Subtle V-fold along central spine for realistic 3D depth!
-        const foldY = -Math.abs(x) * 0.18;
-        fp.setXYZ(i, x, archY + foldY, forwardZ);
-      }
-      fg.computeVertexNormals();
-      return fg;
-    };
-
-    const lowerGeo = makeFrondGeo(2.45, 1.38, 1.65);
-    const upperGeo = makeFrondGeo(1.95, 1.16, 0.85);
-    for (let i = 0; i < frondCount; i++) {
-      const isUpper = i % 3 === 0;
-      const yaw = (i / frondCount) * Math.PI * 2 + (rand(i + 10) - 0.5) * 0.25;
-      const fm = new THREE.Mesh(isUpper ? upperGeo : lowerGeo, frondMat);
-      fm.rotation.order = 'YXZ';
-      fm.rotation.y = yaw;
-      fm.rotation.x = isUpper ? -0.34 + rand(i + 30) * 0.18 : 0.08 + rand(i + 40) * 0.22;
-      fm.rotation.z = (rand(i + 50) - 0.5) * 0.16;
-      fm.scale.setScalar(0.92 + rand(i + 60) * 0.22);
-      crown.add(fm);
-    }
-    return g;
-  }
-
-  // Smooth high-segment multi-stalk Bamboo Grove with raised rounded nodes & slender leaf sprays!
-  function buildSmoothBambooGrove(ashTex, seed) {
-    const g = new THREE.Group();
-    const rand = (n) => { const x = Math.sin(seed * 91.7 + n * 241.3) * 43758.5453; return x - Math.floor(x); };
-    const stalkMat = new THREE.MeshStandardMaterial({ color: '#6ea154', roughness: 0.42, metalness: 0.04 });
-    const nodeMat = new THREE.MeshStandardMaterial({ color: '#537e3c', roughness: 0.55, metalness: 0.0 });
-    const leafMat = new THREE.MeshStandardMaterial({ map: ashTex, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.78, color: '#a8d684' });
-
-    const count = 4 + Math.floor(rand(1) * 3);
-    for (let s = 0; s < count; s++) {
-      const h = 2.9 + rand(s + 2) * 1.9;
-      const ox = (s - (count - 1) * 0.5) * 0.24 + (rand(s + 20) - 0.5) * 0.08;
-      const oz = (rand(s + 30) - 0.5) * 0.28;
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(ox, 0, oz),
-        new THREE.Vector3(ox + (rand(s + 40) - 0.5) * 0.18, h * 0.48, oz + (rand(s + 50) - 0.5) * 0.14),
-        new THREE.Vector3(ox + (rand(s + 60) - 0.5) * 0.48, h, oz + (rand(s + 70) - 0.5) * 0.25),
-      ]);
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 22, 0.052 + rand(s + 80) * 0.018, 14, false), stalkMat);
-      g.add(tube);
-      // Smooth rounded bamboo culm nodes
-      for (let t = 0.16; t < 0.94; t += 0.16) {
-        const pt = curve.getPointAt(t);
-        const node = new THREE.Mesh(new THREE.TorusGeometry(0.064, 0.018, 10, 18), nodeMat);
-        node.position.copy(pt);
-        node.rotation.x = Math.PI * 0.5;
-        g.add(node);
-        // Delicate drooping leaf sprays on upper half!
-        if (t > 0.45) {
-          for (let lf = 0; lf < 2; lf++) {
-            const card = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), leafMat);
-            const yaw = (lf * Math.PI) + rand(s * 17 + t * 100 + lf) * 2.0;
-            card.position.set(pt.x + Math.cos(yaw) * 0.28, pt.y + 0.12, pt.z + Math.sin(yaw) * 0.28);
-            card.rotation.order = 'YXZ';
-            card.rotation.y = yaw;
-            card.rotation.x = 0.55;
-            g.add(card);
-          }
-        }
-      }
-    }
-    return g;
-  }
-
-  // Smooth ribbed Saguaro Cactus (24-segment rounded geometry — zero blocky low-poly facets!)
-  function buildSmoothCactus(seed, tall = true) {
-    const g = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({ color: '#4d7c47', roughness: 0.72, metalness: 0.0 });
-    const h = tall ? 1.85 + (seed % 3) * 0.28 : 1.15;
-    const makeRibbedBody = (height, radius) => {
-      const geo = new THREE.CylinderGeometry(radius * 0.94, radius, height, 28, 8, false);
-      const pos = geo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i), z = pos.getZ(i), y = pos.getY(i);
-        const a = Math.atan2(z, x);
-        const rib = 1 + Math.sin(a * 10) * 0.095;
-        pos.setX(i, x * rib); pos.setZ(i, z * rib); pos.setY(i, y);
-      }
-      geo.computeVertexNormals();
-      return geo;
-    };
-    const body = new THREE.Mesh(makeRibbedBody(h, 0.175), mat);
-    body.position.y = h * 0.5;
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.165, 22, 16), mat);
-    cap.position.y = h;
-    g.add(body, cap);
-
-    if (tall) {
-      const armCurveL = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.1, h * 0.44, 0),
-        new THREE.Vector3(-0.46, h * 0.46, 0),
-        new THREE.Vector3(-0.5, h * 0.78, 0),
-      ]);
-      const armL = new THREE.Mesh(new THREE.TubeGeometry(armCurveL, 18, 0.11, 16, false), mat);
-      const capL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), mat);
-      capL.position.set(-0.5, h * 0.78, 0);
-      g.add(armL, capL);
-      if (seed % 2 === 0) {
-        const armCurveR = new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0.1, h * 0.56, 0),
-          new THREE.Vector3(0.42, h * 0.58, 0),
-          new THREE.Vector3(0.45, h * 0.88, 0),
-        ]);
-        const armR = new THREE.Mesh(new THREE.TubeGeometry(armCurveR, 18, 0.1, 16, false), mat);
-        const capR = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), mat);
-        capR.position.set(0.45, h * 0.88, 0);
-        g.add(armR, capR);
-      }
-    }
-    return g;
-  }
-
   function createWorldThreeRenderer(canvas, opts) {
     if (typeof THREE === 'undefined' || !canvas) return null;
     const {
@@ -683,27 +269,12 @@
       return t;
     }
 
-    // Load botanical leaf alpha-cutout textures & AmbientCG CC0 bark PBR sets!
-    const leafTextures = {
-      oak: loadTex(LEAF_DIR + 'oak.png', true),
-      oak_autumn: loadTex(LEAF_DIR + 'oak_autumn.png', true),
-      ash: loadTex(LEAF_DIR + 'ash.png', true),
-      aspen: loadTex(LEAF_DIR + 'aspen.png', true),
-      pine: loadTex(LEAF_DIR + 'pine.png', true),
-      pine_snow: loadTex(LEAF_DIR + 'pine_snow.png', true),
-      sakura: loadTex(LEAF_DIR + 'sakura.png', true),
-      palm: loadTex(LEAF_DIR + 'palm.png', true),
-    };
-    const barkSets = {
-      Bark001: { color: loadTex(BARK_DIR + 'Bark001_color.jpg', true), normal: loadTex(BARK_DIR + 'Bark001_normal.jpg', false) },
-      Bark003: { color: loadTex(BARK_DIR + 'Bark003_color.jpg', true), normal: loadTex(BARK_DIR + 'Bark003_normal.jpg', false) },
-      Bark008: { color: loadTex(BARK_DIR + 'Bark008_color.jpg', true), normal: loadTex(BARK_DIR + 'Bark008_normal.jpg', false) },
-      Bark012: { color: loadTex(BARK_DIR + 'Bark012_color.jpg', true), normal: loadTex(BARK_DIR + 'Bark012_normal.jpg', false) },
-    };
-    const groundGrassImg = new Image(); groundGrassImg.src = BARK_DIR + 'ground_grass.jpg';
-    const groundDirtImg = new Image(); groundDirtImg.src = BARK_DIR + 'ground_dirt.jpg';
-    groundGrassImg.onload = () => { activeTexBiome = null; };
-    groundDirtImg.onload = () => { activeTexBiome = null; };
+    const groundGrassTexture = loadTex(BARK_DIR + 'ground_grass.jpg');
+    const groundDirtTexture = loadTex(BARK_DIR + 'ground_dirt.jpg');
+    for (const texture of [groundGrassTexture, groundDirtTexture]) {
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      texture.anisotropy = 4;
+    }
 
     function loadTemplate(filename) {
       if (!gltfLoader || !filename) return Promise.resolve(null);
@@ -770,97 +341,6 @@
       return wrap;
     }
 
-    // Build a high-detail EZ-Tree (cached per variant key so cloning across world is instant!)
-    const ezTreeCache = new Map();
-    let totalHeroTris = 0;
-    function buildEzTreeCached(cacheKey, presetName, overrides = {}, targetHeight = 3.8) {
-      if (ezTreeCache.has(cacheKey)) return ezTreeCache.get(cacheKey);
-      if (typeof window.EzTree === 'undefined') return null;
-
-      const tree = new window.EzTree.Tree();
-      const baseJson = JSON.parse(JSON.stringify(window.EzTree.loadPreset(presetName)));
-      // Merge overrides cleanly
-      const merge = (dst, src) => {
-        for (const k of Object.keys(src)) {
-          if (src[k] !== null && typeof src[k] === 'object' && src[k].constructor === Object && dst[k] && typeof dst[k] === 'object') {
-            merge(dst[k], src[k]);
-          } else {
-            dst[k] = src[k];
-          }
-        }
-      };
-      merge(baseJson, overrides);
-      // Force silky-smooth radial segments & sections on trunk & branches!
-      if (baseJson.branch && baseJson.branch.segments) {
-        baseJson.branch.segments['0'] = Math.max(12, baseJson.branch.segments['0'] || 10);
-        baseJson.branch.segments['1'] = Math.max(8, baseJson.branch.segments['1'] || 7);
-        baseJson.branch.segments['2'] = Math.max(6, baseJson.branch.segments['2'] || 5);
-        baseJson.branch.segments['3'] = Math.max(5, baseJson.branch.segments['3'] || 4);
-      }
-      if (baseJson.branch && baseJson.branch.sections) {
-        baseJson.branch.sections['0'] = Math.max(12, baseJson.branch.sections['0'] || 10);
-        baseJson.branch.sections['1'] = Math.max(8, baseJson.branch.sections['1'] || 6);
-      }
-      tree.options.copy(baseJson);
-      tree.options.bark.flatShading = false;
-      tree.options.bark.textured = true;
-      const barkKey = baseJson.bark.type && barkSets[baseJson.bark.type] ? baseJson.bark.type : 'Bark001';
-      tree.options.bark.maps = {
-        color: barkSets[barkKey].color,
-        normal: barkSets[barkKey].normal,
-        ao: null,
-        roughness: null,
-      };
-      const leafKey = baseJson.leaves.type && leafTextures[baseJson.leaves.type] ? baseJson.leaves.type : 'oak';
-      tree.options.leaves.map = leafTextures[leafKey];
-      tree.options.leaves.roundedNormals = true;
-      tree.options.leaves.billboard = 'double';
-      tree.generate();
-
-      // Hide leaves mesh cleanly when count === 0 (bare storm/gale trees)
-      if (!baseJson.leaves.count) {
-        tree.leavesMesh.visible = false;
-      }
-
-      // Normalize height so bottom rests at local y = 0.00
-      tree.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(tree);
-      const sz = new THREE.Vector3(); const ct = new THREE.Vector3();
-      box.getSize(sz); box.getCenter(ct);
-      const scale = targetHeight / Math.max(0.01, sz.y);
-
-      const entry = {
-        branchGeo: tree.branchesMesh.geometry,
-        branchMat: tree.branchesMesh.material,
-        leafGeo: tree.leavesMesh.geometry,
-        leafMat: tree.leavesMesh.material,
-        hasLeaves: Boolean(baseJson.leaves.count),
-        offset: new THREE.Vector3(-ct.x * scale, -box.min.y * scale, -ct.z * scale),
-        scale,
-        tris: tree.triangleCount,
-      };
-      ezTreeCache.set(cacheKey, entry);
-      totalHeroTris += entry.tris;
-      return entry;
-    }
-
-    function spawnEzTreeInstance(entry) {
-      if (!entry) return null;
-      const wrap = new THREE.Group();
-      const inner = new THREE.Group();
-      inner.scale.setScalar(entry.scale);
-      inner.position.copy(entry.offset);
-      const bm = new THREE.Mesh(entry.branchGeo, entry.branchMat);
-      inner.add(bm);
-      if (entry.hasLeaves) {
-        const lm = new THREE.Mesh(entry.leafGeo, entry.leafMat);
-        inner.add(lm);
-      }
-      wrap.add(inner);
-      wrap.userData.leafMat = entry.leafMat;
-      return wrap;
-    }
-
     // ================ SKY, STARS, SUN/MOON, OCEAN, RIDGES ================
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
@@ -905,19 +385,7 @@
     // Coastal animated shimmering ocean
     const oceanGeo = new THREE.PlaneGeometry(140, 36, 48, 12);
     oceanGeo.rotateX(-Math.PI * 0.5);
-    const waterCanvas = document.createElement('canvas'); waterCanvas.width = waterCanvas.height = 256;
-    const waterCtx = waterCanvas.getContext('2d');
-    const normalPixels = waterCtx.createImageData(256, 256);
-    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-      const u = x / 256 * Math.PI * 2, v = y / 256 * Math.PI * 2;
-      const dx = .35 * Math.cos(u * 3 + v * 7) + .17 * Math.cos(u * 8 - v * 5);
-      const dy = .55 * Math.cos(u * 3 + v * 7) - .22 * Math.cos(u * 8 - v * 5);
-      const idx = (y * 256 + x) * 4;
-      normalPixels.data[idx] = 128 + dx * 55; normalPixels.data[idx + 1] = 128 + dy * 55;
-      normalPixels.data[idx + 2] = 245; normalPixels.data[idx + 3] = 255;
-    }
-    waterCtx.putImageData(normalPixels, 0, 0);
-    const waterNormal = new THREE.CanvasTexture(waterCanvas);
+    const waterNormal = loadTex('assets/textures/water-normal.jpg', false);
     waterNormal.wrapS = waterNormal.wrapT = THREE.RepeatWrapping; waterNormal.repeat.set(18, 8);
     const oceanMat = new THREE.MeshStandardMaterial({ color: '#197d9e', roughness: 0.3, metalness: 0.08, normalMap: waterNormal, normalScale: new THREE.Vector2(.42, .42) });
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
@@ -944,9 +412,9 @@
 
     // The distant landscape uses actual meshes at several depths.
     const scenicTreeModels = {
-      meadow: ['tree_common_1', 'tree_birch_1'], forest: ['tree_pine_1', 'tree_common_2'],
+      meadow: ['grab3d-cc0/oak-tree-light', 'grab3d-cc0/birch-tree-light'], forest: ['grab3d-cc0/pine-tree', 'grab3d-cc0/oak-tree-light'],
       snow: ['tree_pine_snow_1', 'birch_snow'], autumn: ['tree_autumn_1', 'tree_birch_autumn'],
-      asia: ['bamboo_1', 'tree_willow_1'], storm: ['tree_dead_1', 'tree_pine_1'],
+      asia: ['grab3d-cc0/cherry-blossom-tree-light', 'bamboo_1'], storm: ['tree_dead_1', 'tree_pine_1'],
       ruins: ['tree_dead_2', 'tree_common_1'], gale: ['tree_dead_1', 'willow_dead_1'],
     };
     function scenicModel(name, size) {
@@ -959,16 +427,16 @@
     const scenicWorld = typeof window.createScenicWorld === 'function'
       ? window.createScenicWorld(scene,
         (i, biome) => { const trees = scenicTreeModels[biome] || scenicTreeModels.meadow; return scenicModel(trees[i % trees.length], 4.5); },
-        (i) => scenicModel(i % 2 ? 'tree_palm_1' : 'tree_palm_2', 4.0))
+        (i) => scenicModel('grab3d-cc0/palm-tree-light', 4.0))
       : null;
 
     // Soft Painterly Dreamy Clouds (NO faceted clay lumps!)
-    const cloudTextures = [makePainterlyCloudTexture(0), makePainterlyCloudTexture(1), makePainterlyCloudTexture(2)];
+    const cloudTextures = [loadTex('assets/world/prop-cloud-1.png'), loadTex('assets/world/prop-cloud-2.png')];
     const cloudsGroup = new THREE.Group();
     const cloudSlots = [];
     for (let i = 0; i < 9; i++) {
       const mat = new THREE.SpriteMaterial({
-        map: cloudTextures[i % 3], color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false, fog: false,
+        map: cloudTextures[i % cloudTextures.length], color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false, fog: false,
       });
       const sp = new THREE.Sprite(mat);
       const baseZ = -24 - (i % 3) * 8;
@@ -982,20 +450,7 @@
     scene.add(cloudsGroup);
 
     // Wide, feathered shafts tint the atmosphere without obscuring the path.
-    const shaftCanvas = document.createElement('canvas');
-    shaftCanvas.width = 128; shaftCanvas.height = 256;
-    const shaftCtx = shaftCanvas.getContext('2d');
-    const shaftGradient = shaftCtx.createLinearGradient(0, 0, 128, 0);
-    shaftGradient.addColorStop(0, 'rgba(255,255,255,0)');
-    shaftGradient.addColorStop(0.5, 'rgba(255,255,255,0.7)');
-    shaftGradient.addColorStop(1, 'rgba(255,255,255,0)');
-    shaftCtx.fillStyle = shaftGradient; shaftCtx.fillRect(0, 0, 128, 256);
-    shaftCtx.globalCompositeOperation = 'destination-in';
-    const shaftFade = shaftCtx.createLinearGradient(0, 0, 0, 256);
-    shaftFade.addColorStop(0, 'rgba(0,0,0,0)'); shaftFade.addColorStop(.24, 'rgba(0,0,0,1)');
-    shaftFade.addColorStop(.7, 'rgba(0,0,0,1)'); shaftFade.addColorStop(1, 'rgba(0,0,0,0)');
-    shaftCtx.fillStyle = shaftFade; shaftCtx.fillRect(0, 0, 128, 256);
-    const shaftTexture = new THREE.CanvasTexture(shaftCanvas);
+    const shaftTexture = effectTexture('light_01');
     const shafts = [];
     for (let i = 0; i < 4; i++) {
       const material = new THREE.SpriteMaterial({ map: shaftTexture, color: '#fff0ca', transparent: true, opacity: 0.08, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
@@ -1052,43 +507,28 @@
 
     // Small, instanced plants give the shoulders of the trail actual depth.
     // The open middle lane keeps the player and interactable objects readable.
-    const plantGeo = new THREE.BufferGeometry();
-    const grassVertices = [];
-    // Bent, narrow blades with varied heights replace the old triangular spikes.
-    for (let i = 0; i < 7; i++) {
-      const angle = i * Math.PI / 3.5;
-      const lean = 0.10 + (i % 3) * 0.055;
-      const height = 0.32 + (i % 4) * 0.065;
-      const dx = Math.cos(angle), dz = Math.sin(angle), width = 0.024;
-      const ax = -dz * width, az = dx * width;
-      grassVertices.push(-ax, 0, -az, ax, 0, az, dx * lean * .55 + ax * .5, height * .65, dz * lean * .55 + az * .5);
-      grassVertices.push(-ax, 0, -az, dx * lean * .55 + ax * .5, height * .65, dz * lean * .55 + az * .5, dx * lean * .55 - ax * .5, height * .65, dz * lean * .55 - az * .5);
-      grassVertices.push(dx * lean * .55 - ax * .5, height * .65, dz * lean * .55 - az * .5, dx * lean * .55 + ax * .5, height * .65, dz * lean * .55 + az * .5, dx * lean, height, dz * lean);
-    }
-    plantGeo.setAttribute('position', new THREE.Float32BufferAttribute(grassVertices, 3));
-    plantGeo.computeVertexNormals();
     const plantMat = new THREE.MeshLambertMaterial({ color: '#80b95d', side: THREE.DoubleSide });
     const plantCount = 300;
-    const plants = new THREE.InstancedMesh(plantGeo, plantMat, plantCount);
-    plants.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    plants.frustumCulled = false;
-    scene.add(plants);
+    let plants = null;
+    loadTemplate('grass.glb').then((template) => {
+      if (!template) return;
+      template.updateMatrixWorld(true);
+      let mesh = null;
+      template.traverse((child) => { if (!mesh && child.isMesh && child.geometry) mesh = child; });
+      if (!mesh) return;
+      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+      geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox;
+      const height = Math.max(0.001, bounds.max.y - bounds.min.y);
+      geometry.translate(-(bounds.min.x + bounds.max.x) / 2, -bounds.min.y, -(bounds.min.z + bounds.max.z) / 2);
+      geometry.scale(.5 / height, .5 / height, .5 / height);
+      plants = new THREE.InstancedMesh(geometry, plantMat, plantCount);
+      plants.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      plants.frustumCulled = false;
+      scene.add(plants);
+    });
 
-    const flowerCanvas = document.createElement('canvas');
-    flowerCanvas.width = 96; flowerCanvas.height = 128;
-    const flowerCtx = flowerCanvas.getContext('2d');
-    flowerCtx.strokeStyle = '#6a9c56'; flowerCtx.lineWidth = 4;
-    flowerCtx.beginPath(); flowerCtx.moveTo(48, 126); flowerCtx.quadraticCurveTo(43, 78, 49, 46); flowerCtx.stroke();
-    flowerCtx.fillStyle = '#80ad6c';
-    flowerCtx.beginPath(); flowerCtx.ellipse(37, 91, 13, 5, .55, 0, Math.PI * 2); flowerCtx.ellipse(58, 76, 12, 5, -.6, 0, Math.PI * 2); flowerCtx.fill();
-    flowerCtx.fillStyle = '#fffaf0';
-    for (let i = 0; i < 6; i++) {
-      const a = i * Math.PI / 3;
-      flowerCtx.beginPath(); flowerCtx.ellipse(48 + Math.cos(a) * 13, 39 + Math.sin(a) * 13, 8, 12, a + Math.PI / 2, 0, Math.PI * 2); flowerCtx.fill();
-    }
-    flowerCtx.fillStyle = '#edbd5c'; flowerCtx.beginPath(); flowerCtx.arc(48, 39, 7, 0, Math.PI * 2); flowerCtx.fill();
-    const flowerTexture = new THREE.CanvasTexture(flowerCanvas);
-    flowerTexture.encoding = THREE.sRGBEncoding;
+    const flowerTexture = loadTex('assets/world/prop-flower.png');
     const flowerGeo = new THREE.PlaneGeometry(0.42, 0.57);
     flowerGeo.translate(0, 0.285, 0);
     const flowerMat = new THREE.MeshBasicMaterial({ map: flowerTexture, color: '#fff4bf', transparent: true, alphaTest: 0.15, side: THREE.DoubleSide, depthWrite: true });
@@ -1105,6 +545,7 @@
     const flowerColors = { meadow: '#fff0af', forest: '#e5d8f3', autumn: '#f5bd6a', asia: '#ffd5e4', ruins: '#d7d9bd', coast: '#fff1d4' };
 
     function updateTrailPlants(camX, biome, elapsed, wind, reducedMotion) {
+      if (!plants) return;
       plantMat.color.set(plantColors[biome] || plantColors.meadow).multiplyScalar(0.72);
       const hasFlowers = Boolean(flowerColors[biome]);
       flowers.visible = hasFlowers;
@@ -1143,19 +584,17 @@
       }
     }
 
-    const deckTexCache = {};
-    const cliffTexCache = {};
     let activeTexBiome = null;
     function ensureBiomeTextures(biome) {
       if (activeTexBiome === biome) return;
       activeTexBiome = biome;
       const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.meadow;
       const useGrass = ['meadow', 'forest', 'asia', 'ruins'].includes(biome);
-      if (deckTexCache[biome]) deckTexCache[biome].dispose();
-      deckTexCache[biome] = makeDeckTexture(pal, groundGrassImg, groundDirtImg, useGrass);
-      if (!cliffTexCache[biome]) cliffTexCache[biome] = makeCliffTexture(pal);
-      deckMat.map = deckTexCache[biome]; deckMat.needsUpdate = true;
-      cliffMat.map = cliffTexCache[biome]; cliffMat.needsUpdate = true;
+      deckMat.map = useGrass ? groundGrassTexture : groundDirtTexture;
+      deckMat.color.set(pal.deck);
+      cliffMat.map = groundDirtTexture;
+      cliffMat.color.set(pal.cliff);
+      deckMat.needsUpdate = cliffMat.needsUpdate = true;
       ridgeFar.material.uniforms.uColor.value.set(pal.mountainFar);
       ridgeMid.material.uniforms.uColor.value.set(pal.mountainMid);
       ridgeNear.material.uniforms.uColor.value.set(pal.mountainNear);
@@ -1180,7 +619,7 @@
     }
 
     const shadowTex = makeShadowTexture();
-    const shadowMatShared = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.62 });
+    const shadowMatShared = new THREE.MeshBasicMaterial({ map: shadowTex, color: '#101820', transparent: true, depthWrite: false, opacity: 0.62 });
 
     // Dynamic entity groups
     const propsGroup = new THREE.Group();
@@ -1194,68 +633,12 @@
 
     // Preload smooth textured EZ-Tree rock/flower GLBs + ruins architecture GLBs
     const sharedModels = {};
-    const preloadFiles = ['ez_rock1.glb', 'ez_rock2.glb', 'ez_rock3.glb', 'ez_flower_blue.glb', 'ez_flower_white.glb', 'ez_flower_yellow.glb', 'arch.glb', 'column.glb', 'column_broken2.glb', 'bonfire.glb', 'torch.glb', 'tree_common_1.glb', 'tree_common_2.glb', 'tree_birch_1.glb', 'tree_pine_1.glb', 'tree_pine_2.glb', 'tree_autumn_1.glb', 'tree_autumn_2.glb', 'tree_birch_autumn.glb', 'tree_pine_snow_1.glb', 'tree_pine_snow_2.glb', 'tree_palm_1.glb', 'tree_palm_2.glb', 'tree_dead_1.glb', 'tree_dead_2.glb', 'bamboo_1.glb', 'bamboo_2.glb', 'cactus_1.glb', 'cactus_2.glb', 'bush_1.glb', 'bush_2.glb', 'bush_snow_1.glb'];
+    const preloadFiles = ['grab3d-cc0/oak-tree-light.glb', 'grab3d-cc0/birch-tree-light.glb', 'grab3d-cc0/pine-tree.glb', 'grab3d-cc0/palm-tree-light.glb', 'grab3d-cc0/cherry-blossom-tree-light.glb', 'ez_rock1.glb', 'ez_rock2.glb', 'ez_rock3.glb', 'ez_flower_blue.glb', 'ez_flower_white.glb', 'ez_flower_yellow.glb', 'arch.glb', 'column.glb', 'column_broken2.glb', 'bonfire.glb', 'torch.glb', 'tree_common_1.glb', 'tree_common_2.glb', 'tree_birch_1.glb', 'tree_pine_1.glb', 'tree_pine_2.glb', 'tree_autumn_1.glb', 'tree_autumn_2.glb', 'tree_birch_autumn.glb', 'tree_pine_snow_1.glb', 'tree_pine_snow_2.glb', 'tree_palm_1.glb', 'tree_palm_2.glb', 'tree_dead_1.glb', 'tree_dead_2.glb', 'bamboo_1.glb', 'bamboo_2.glb', 'cactus_1.glb', 'cactus_2.glb', 'bush_1.glb', 'bush_2.glb', 'bush_snow_1.glb'];
     const preloadPromise = Promise.all(preloadFiles.map((f) => loadTemplate(f).then((tpl) => { if (tpl) sharedModels[f] = tpl; })));
 
     let builtPropsBiome = null;
     let builtPropsToken = 0;
     let builtPropEntries = []; // { obj, x, z, phase }
-    let activeLeafMaterials = [];
-
-    function makeTreeVariantsForBiome(biome) {
-      const variants = [];
-      if (biome === 'meadow') {
-        variants.push(buildEzTreeCached('meadow_oak1', 'oak_medium', { seed: 35729, bark: { type: 'Bark001', tint: 0xb8a38d }, leaves: { type: 'oak', count: 24, size: 3.35, tint: 0xdff5c8, alphaTest: 0.4 } }, 3.95));
-        variants.push(buildEzTreeCached('meadow_oak2', 'oak_small', { seed: 11204, bark: { type: 'Bark001', tint: 0xccb8a2 }, leaves: { type: 'ash', count: 22, size: 3.25, tint: 0xe6f9d2, alphaTest: 0.38 } }, 3.65));
-        variants.push(buildEzTreeCached('meadow_aspen', 'aspen_medium', { seed: 55102, bark: { type: 'Bark001', tint: 0xeee9e0 }, leaves: { type: 'oak', count: 24, size: 3.05, tint: 0xd2f0b8, alphaTest: 0.38 } }, 4.1));
-      } else if (biome === 'forest') {
-        variants.push(buildEzTreeCached('forest_pine1', 'pine_medium', { seed: 13977, bark: { type: 'Bark003', tint: 0x997c65 }, leaves: { type: 'pine', count: 34, size: 1.9, tint: 0xd2ebd0, alphaTest: 0.28 } }, 4.55));
-        variants.push(buildEzTreeCached('forest_pine2', 'pine_large', { seed: 28411, bark: { type: 'Bark003', tint: 0x8f735e }, leaves: { type: 'pine', count: 34, size: 1.95, tint: 0xbedcb8, alphaTest: 0.28 } }, 4.95));
-        variants.push(buildEzTreeCached('forest_oak', 'oak_medium', { seed: 44129, bark: { type: 'Bark008', tint: 0x8e8068 }, leaves: { type: 'oak', count: 24, size: 3.1, tint: 0x8fc98c, alphaTest: 0.38 } }, 3.9));
-      } else if (biome === 'autumn') {
-        variants.push(buildEzTreeCached('autumn_oak1', 'oak_medium', { seed: 61205, bark: { type: 'Bark001', tint: 0xa68e78 }, leaves: { type: 'oak_autumn', count: 24, size: 3.35, tint: 0xffffff, alphaTest: 0.4 } }, 4.0));
-        variants.push(buildEzTreeCached('autumn_birch', 'aspen_medium', { seed: 77431, bark: { type: 'Bark001', tint: 0xf0ece4 }, leaves: { type: 'aspen', count: 24, size: 3.2, tint: 0xffe09a, alphaTest: 0.35 } }, 4.2));
-        variants.push(buildEzTreeCached('autumn_crimson', 'ash_medium', { seed: 82319, bark: { type: 'Bark001', tint: 0x9c7c66 }, leaves: { type: 'oak_autumn', count: 24, size: 3.2, tint: 0xffa878, alphaTest: 0.4 } }, 3.8));
-      } else if (biome === 'snow') {
-        variants.push(buildEzTreeCached('snow_pine1', 'pine_medium', { seed: 13977, bark: { type: 'Bark003', tint: 0x9c8978 }, leaves: { type: 'pine_snow', count: 36, size: 1.9, tint: 0xffffff, alphaTest: 0.28 } }, 4.35));
-        variants.push(buildEzTreeCached('snow_pine2', 'pine_small', { seed: 31902, bark: { type: 'Bark003', tint: 0x8f7d6e }, leaves: { type: 'pine_snow', count: 34, size: 1.85, tint: 0xf0f6ff, alphaTest: 0.28 } }, 3.85));
-        variants.push(buildEzTreeCached('snow_birch', 'aspen_small', { seed: 44198, bark: { type: 'Bark001', tint: 0xebeef2 }, leaves: { type: 'pine_snow', count: 14, size: 2.0, tint: 0xe6f0fa, alphaTest: 0.35 } }, 3.6));
-      } else if (biome === 'asia') {
-        variants.push(buildEzTreeCached('asia_sakura1', 'oak_medium', { seed: 91234, branch: { angle: { 1: 62, 2: 52, 3: 36 }, gnarliness: { 0: 0.14, 1: 0.18, 2: 0.12, 3: 0.08 } }, bark: { type: 'Bark003', tint: 0x6b5046 }, leaves: { type: 'sakura', count: 26, size: 3.55, tint: 0xffc6d9, alphaTest: 0.34 } }, 3.95));
-        variants.push(buildEzTreeCached('asia_sakura2', 'ash_small', { seed: 48291, branch: { angle: { 1: 58, 2: 48, 3: 34 } }, bark: { type: 'Bark003', tint: 0x73564c }, leaves: { type: 'sakura', count: 24, size: 3.4, tint: 0xffb8cf, alphaTest: 0.34 } }, 3.7));
-      } else if (biome === 'storm') {
-        variants.push(buildEzTreeCached('storm_dead1', 'oak_medium', { seed: 51923, branch: { force: { direction: { x: -0.7, y: 0.7, z: 0 }, strength: 0.05 }, gnarliness: { 0: 0.22, 1: 0.28, 2: 0.25, 3: 0.18 } }, bark: { type: 'Bark012', tint: 0x78726e }, leaves: { type: 'oak', count: 0 } }, 3.85));
-        variants.push(buildEzTreeCached('storm_dead2', 'ash_small', { seed: 67812, branch: { force: { direction: { x: -0.8, y: 0.6, z: 0 }, strength: 0.06 }, gnarliness: { 0: 0.26, 1: 0.3, 2: 0.22, 3: 0.15 } }, bark: { type: 'Bark012', tint: 0x696460 }, leaves: { type: 'oak', count: 0 } }, 3.5));
-      } else if (biome === 'gale') {
-        variants.push(buildEzTreeCached('gale_bent1', 'ash_medium', { seed: 39182, branch: { force: { direction: { x: -0.95, y: 0.3, z: 0 }, strength: 0.09 }, gnarliness: { 0: 0.16, 1: 0.22, 2: 0.2, 3: 0.14 } }, bark: { type: 'Bark012', tint: 0x7a6558 }, leaves: { type: 'oak_autumn', count: 8, size: 2.35, tint: 0xd9a07e, alphaTest: 0.42 } }, 3.8));
-        variants.push(buildEzTreeCached('gale_bent2', 'oak_small', { seed: 84129, branch: { force: { direction: { x: -0.95, y: 0.28, z: 0 }, strength: 0.1 }, gnarliness: { 0: 0.2, 1: 0.24, 2: 0.22, 3: 0.16 } }, bark: { type: 'Bark012', tint: 0x6b5a50 }, leaves: { type: 'oak', count: 0 } }, 3.45));
-      } else if (biome === 'ruins') {
-        variants.push(buildEzTreeCached('ruins_moss', 'oak_small', { seed: 19283, branch: { gnarliness: { 0: 0.22, 1: 0.25, 2: 0.18, 3: 0.12 } }, bark: { type: 'Bark008', tint: 0x7f8876 }, leaves: { type: 'oak', count: 16, size: 2.6, tint: 0x9ec296, alphaTest: 0.4 } }, 3.4));
-      }
-      return variants.filter(Boolean);
-    }
-
-    function makeBushVariant(biome) {
-      const leafMap = {
-        meadow: { type: 'oak', tint: 0xd6f2c0 },
-        forest: { type: 'ash', tint: 0x96c794 },
-        autumn: { type: 'oak_autumn', tint: 0xffd0a0 },
-        snow: { type: 'pine_snow', tint: 0xf4f9ff },
-        asia: { type: 'sakura', tint: 0xfff0f5 },
-        ruins: { type: 'oak', tint: 0x8fb08e },
-        storm: { type: 'ash', tint: 0x7c8c84 },
-        gale: { type: 'oak_autumn', tint: 0xbf8c6c },
-        desert: { type: 'ash', tint: 0x9cb078 },
-        coast: { type: 'ash', tint: 0x9fd08e },
-      };
-      const cfg = leafMap[biome] || leafMap.meadow;
-      return buildEzTreeCached(
-        `bush_${biome}`,
-        'bush_1',
-        { bark: { type: 'Bark001', tint: 0x8f7a66 }, leaves: { type: cfg.type, count: 18, size: 3.0, tint: cfg.tint, alphaTest: 0.38 } },
-        1.32
-      );
-    }
 
     const trailDetails = window.createTrailDetails({ scene, loadTemplate, instantiateModel,
       worldWidth, getBlockHeightAt, shadowMaterial: shadowMatShared, unitScale: PX, groundBase: GROUND_Y_BASE });
@@ -1263,22 +646,21 @@
     function rebuildBiomeProps(biome, midProps, farTrees) {
       while (propsGroup.children.length) propsGroup.remove(propsGroup.children[0]);
       builtPropEntries = [];
-      activeLeafMaterials = [];
       builtPropsBiome = biome;
       const token = ++builtPropsToken;
 
       // Downloaded CC0 Quaternius models provide the visible vegetation in each habitat.
       const treesByBiome = {
-        meadow: ['tree_common_1.glb', 'tree_common_2.glb', 'tree_birch_1.glb'],
-        forest: ['tree_pine_1.glb', 'tree_pine_2.glb', 'tree_common_1.glb'],
+        meadow: ['grab3d-cc0/oak-tree-light.glb', 'grab3d-cc0/birch-tree-light.glb'],
+        forest: ['grab3d-cc0/pine-tree.glb', 'grab3d-cc0/oak-tree-light.glb'],
         autumn: ['tree_autumn_1.glb', 'tree_autumn_2.glb', 'tree_birch_autumn.glb'],
         snow: ['tree_pine_snow_1.glb', 'tree_pine_snow_2.glb'],
-        desert: ['tree_palm_1.glb', 'tree_palm_2.glb'],
-        coast: ['tree_palm_1.glb', 'tree_palm_2.glb'],
-        asia: ['tree_birch_1.glb', 'bamboo_1.glb', 'bamboo_2.glb'],
+        desert: ['grab3d-cc0/palm-tree-light.glb'],
+        coast: ['grab3d-cc0/palm-tree-light.glb'],
+        asia: ['grab3d-cc0/cherry-blossom-tree-light.glb', 'bamboo_1.glb', 'bamboo_2.glb'],
         storm: ['tree_dead_1.glb', 'tree_dead_2.glb'],
         gale: ['tree_dead_1.glb', 'tree_autumn_1.glb'],
-        ruins: ['tree_common_1.glb', 'tree_dead_1.glb'],
+        ruins: ['grab3d-cc0/oak-tree-light.glb', 'tree_dead_1.glb'],
       };
 
       preloadPromise.then(() => {
@@ -1370,7 +752,7 @@
           else addFlower(i + 100, x, -0.86 - (i % 3) * 0.2, i * 1.35, 0.88, i * 1.0);
         }
 
-        window.__THREE_STATS__ = { biome, heroTrisCached: totalHeroTris, propCount: builtPropEntries.length, treeVariants: (treesByBiome[biome] || treesByBiome.meadow).length };
+        window.__THREE_STATS__ = { biome, propCount: builtPropEntries.length, treeVariants: (treesByBiome[biome] || treesByBiome.meadow).length };
       });
     }
 
@@ -1399,7 +781,6 @@
 
     // ================ POOLS: LEDGES, THORNS, SIGNS, NPCS, STARS, CRITTERS ================
     const ledgePool = [], thornPool = [], signPool = [], npcPool = [], starPool = [], critterPool = [];
-    const smoothStarGeo = makeSmoothStarGeo();
 
     function ensureLedgeMesh(i, biome) {
       if (!ledgePool[i]) {
@@ -1424,12 +805,10 @@
     function ensureThornMesh(i) {
       if (!thornPool[i]) {
         const g = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: '#4f353b', roughness: 0.72 });
-        for (let s = 0; s < 5; s++) {
-          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.56 + (s % 2) * 0.18, 16), mat);
-          spike.position.set((s - 2) * 0.21, 0.24, (s % 2 - 0.5) * 0.14);
-          spike.rotation.z = (s - 2) * -0.16;
-          g.add(spike);
+        for (let s = 0; s < 3; s++) {
+          const thorn = scenicModel('cactus_1', 0.7);
+          thorn.position.set((s - 1) * 0.32, 0, 0);
+          g.add(thorn);
         }
         thornsGroup.add(g);
         thornPool[i] = g;
@@ -1440,7 +819,7 @@
     function ensureSignMesh(i) {
       if (!signPool[i]) {
         const g = new THREE.Group();
-        const signObj = makeTrailSignpost(barkSets.Bark003.color);
+        const signObj = scenicModel('sign_right', 1.45);
         const glow = new THREE.Mesh(
           new THREE.PlaneGeometry(2.1, 2.1),
           new THREE.MeshBasicMaterial({
@@ -1484,10 +863,8 @@
     function ensureStarMesh(i) {
       if (!starPool[i]) {
         const g = new THREE.Group();
-        const star = new THREE.Mesh(
-          smoothStarGeo,
-          new THREE.MeshStandardMaterial({ color: '#ffd554', emissive: '#ffaa1d', emissiveIntensity: 0.72, roughness: 0.22, metalness: 0.18 })
-        );
+        const star = scenicModel('star', 0.85);
+        star.position.y = -0.425;
         const halo = new THREE.Mesh(
           new THREE.PlaneGeometry(1.65, 1.65),
           new THREE.MeshBasicMaterial({
@@ -1760,16 +1137,6 @@
       dirLight.color.set(tPal.dir);
       dirLight.intensity = dirI * (isStorm ? 0.85 : 1.08);
       starMat.opacity = starsOp; skyStars.rotation.y = elapsed * 0.004;
-
-      // Update gentle vertex-shader wind animation on EZ-Tree botanical leaves!
-      const windAmpShader = isStorm ? 1.55 : isWindy ? 1.15 : 0.35;
-      for (let i = 0; i < activeLeafMaterials.length; i++) {
-        const sh = activeLeafMaterials[i].userData && activeLeafMaterials[i].userData.shader;
-        if (sh) {
-          sh.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
-          sh.uniforms.uWindStrength.value.set(windAmpShader, 0, windAmpShader * 0.6);
-        }
-      }
 
       // Camera framing
       const groundHereY = worldToY(getBlockHeightAt(camX, biome));

@@ -16,13 +16,13 @@
   };
   // Background accents use the same downloaded model library as the main scenery.
   const ACCENTS = {
-    meadow: ['tree_common_1', 'tree_birch_1', 'bush_1'],
-    forest: ['tree_pine_1', 'tree_common_2', 'tree_willow_1'],
+    meadow: ['grab3d-cc0/oak-tree-light', 'grab3d-cc0/birch-tree-light', 'bush_1'],
+    forest: ['grab3d-cc0/pine-tree', 'grab3d-cc0/oak-tree-light', 'tree_willow_1'],
     desert: ['tree_dead_1', 'cactus_2', 'rock_2'],
     snow: ['tree_pine_snow_1', 'tree_pine_snow_2', 'birch_snow'],
     autumn: ['tree_autumn_1', 'tree_birch_autumn', 'willow_autumn'],
-    coast: ['tree_palm_1', 'tree_palm_2', 'rock_2'],
-    asia: ['bamboo_1', 'bamboo_2', 'tree_willow_1'],
+    coast: ['grab3d-cc0/palm-tree-light', 'rock_2'],
+    asia: ['bamboo_1', 'bamboo_2', 'grab3d-cc0/cherry-blossom-tree-light'],
     storm: ['tree_dead_1', 'tree_dead_2', 'rock_2'],
     ruins: ['column_broken2', 'tree_willow_1', 'rock_moss_2'],
     gale: ['tree_dead_2', 'rock_2', 'wheat'],
@@ -124,7 +124,35 @@
     return { update };
   };
 
-  // Rounded, clothed 3D travelers with distinct silhouettes and articulated poses.
+  // CC0 rigged traveler GLB, cloned per actor so skeletons and disposable geometry stay independent.
+  let travelerAssetPromise;
+  function loadTravelerAsset() {
+    if (!travelerAssetPromise) travelerAssetPromise = new Promise((resolve, reject) => {
+      if (typeof THREE.GLTFLoader !== 'function') { reject(new Error('GLTFLoader unavailable')); return; }
+      new THREE.GLTFLoader().load('assets/models/trail-traveler.glb', resolve, undefined, reject);
+    });
+    return travelerAssetPromise;
+  }
+
+  function cloneTravelerScene(source) {
+    const copy = source.clone(true);
+    const pairs = new Map();
+    source.traverse((obj) => {
+      const cloned = copy.getObjectByName(obj.name);
+      if (cloned) pairs.set(obj, cloned);
+    });
+    source.traverse((obj) => {
+      if (!obj.isSkinnedMesh) return;
+      const cloned = pairs.get(obj);
+      if (!cloned) return;
+      cloned.geometry = obj.geometry.clone();
+      cloned.material = Array.isArray(obj.material) ? obj.material.map((m) => m.clone()) : obj.material.clone();
+      const bones = obj.skeleton.bones.map((bone) => pairs.get(bone)).filter(Boolean);
+      cloned.bind(new THREE.Skeleton(bones, obj.skeleton.boneInverses), cloned.bindMatrix);
+    });
+    return copy;
+  }
+
   window.createTrailTraveler = function (role = 'guide', variant = 0, shadowMaterial) {
     const root = new THREE.Group();
     if (shadowMaterial) {
@@ -133,94 +161,49 @@
       shadow.position.y = .028;
       root.add(shadow);
     }
-    const seated = role === 'rest';
-    const colors = ['#627f88', '#a27561', '#768464', '#82718d'];
-    const material = (color, roughness = .88) => new THREE.MeshStandardMaterial({ color, roughness });
-    const coat = material(colors[variant % colors.length]);
-    const skin = material(['#c99572', '#a66e50', '#e0b293'][variant % 3]);
-    const pants = material('#424a50'), boot = material('#44382f'), scarf = material('#d4ad70');
-    const hair = material('#42332b'), eye = material('#252729'), white = material('#eee4d6');
-    const packMat = material('#77684d');
-    const sphereGeo = new THREE.SphereGeometry(1, 16, 12);
-    const ellipsoid = (parent, mat, x, y, z, sx, sy, sz) => {
-      const mesh = new THREE.Mesh(sphereGeo, mat);
-      mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.castShadow = true;
-      parent.add(mesh); return mesh;
-    };
-    const segment = (parent, mat, a, b, radiusA, radiusB) => {
-      const direction = new THREE.Vector3(...b).sub(new THREE.Vector3(...a));
-      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radiusB, radiusA, direction.length(), 14), mat);
-      mesh.position.copy(new THREE.Vector3(...a).add(new THREE.Vector3(...b)).multiplyScalar(.5));
-      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-      mesh.castShadow = true; parent.add(mesh); return mesh;
-    };
-    const legJoints = [], armJoints = [], eyes = [], brows = [];
-    const hipsY = seated ? .91 : 1.22;
-    if (seated) ellipsoid(root, packMat, 0, .44, -.10, .46, .44, .34);
-    for (const side of [-1, 1]) {
-      const x = side * .18;
-      const leg = new THREE.Group(); root.add(leg); legJoints.push(leg);
-      const knee = [x, seated ? .70 : .69, seated ? .46 : .025];
-      const ankle = [x, .20, seated ? .5 : .035];
-      segment(leg, pants, [x, hipsY, 0], knee, .145, .12);
-      ellipsoid(leg, pants, ...knee, .12, .13, .12);
-      segment(leg, pants, knee, ankle, .12, .095);
-      ellipsoid(leg, boot, x, .105, ankle[2] + .08, .135, .12, .24);
-      for (const part of leg.children) { part.position.x -= x; part.position.y -= hipsY; }
-      leg.position.set(x, hipsY, 0);
-    }
-    const torso = new THREE.Group(); root.add(torso); torso.position.y = hipsY;
-    ellipsoid(torso, coat, 0, .45, 0, .36, .60, .23);
-    // Coat opening, pockets, collar, and warm scarf.
-    segment(torso, pants, [0, .08, .227], [0, .86, .20], .012, .012);
-    for (const side of [-1, 1]) {
-      ellipsoid(torso, coat, side * .235, .21, .19, .105, .12, .045);
-      const elbow = [side * .40, seated ? .35 : .43, seated ? .22 : .02];
-      const hand = [side * .27, seated ? -.03 : .10, seated ? .49 : .15];
-      const arm = new THREE.Group(); torso.add(arm); armJoints.push(arm);
-      segment(arm, coat, [side * .28, .80, 0], elbow, .13, .105);
-      ellipsoid(arm, coat, ...elbow, .106, .12, .106);
-      segment(arm, coat, elbow, hand, .105, .078);
-      ellipsoid(arm, skin, ...hand, .085, .12, .067);
-      for (const part of arm.children) { part.position.x -= side * .28; part.position.y -= .80; }
-      arm.position.set(side * .28, .80, 0);
-      segment(torso, packMat, [side * .23, .89, .16], [side * .25, .25, .205], .035, .035);
-    }
-    ellipsoid(torso, packMat, 0, .48, -.31, .30, .40, .17);
-    segment(torso, scarf, [-.24, .99, -.26], [.24, .99, -.26], .095, .095);
-    ellipsoid(torso, scarf, 0, .94, 0, .27, .105, .24);
-    ellipsoid(torso, scarf, -.15, .73, .245, .07, .22, .03);
-    segment(torso, skin, [0, .92, 0], [0, 1.12, 0], .105, .105);
-    const head = new THREE.Group(); head.position.set(0, 1.26, 0); torso.add(head);
-    ellipsoid(head, skin, 0, 0, 0, .225, .285, .213);
-    ellipsoid(head, hair, 0, .145, -.045, .23, .17, .20);
-    for (const side of [-1, 1]) {
-      ellipsoid(head, skin, side * .22, -.015, 0, .045, .075, .04);
-      eyes.push(ellipsoid(head, white, side * .082, .018, .19, .040, .026, .019));
-      eyes.push(ellipsoid(head, eye, side * .082, .015, .207, .017, .021, .011));
-      brows.push(ellipsoid(head, hair, side * .08, .078, .19, .053, .012, .017));
-    }
-    ellipsoid(head, skin, 0, -.036, .219, .038, .055, .05);
-    ellipsoid(head, material('#945f4e'), 0, -.132, .186, .056, .012, .012);
-    if (role === 'guide') {
-      ellipsoid(head, scarf, 0, .24, -.015, .32, .045, .28);
-      ellipsoid(head, scarf, 0, .30, -.02, .215, .15, .20);
-    } else if (role === 'outlook') {
-      ellipsoid(head, coat, 0, .21, -.02, .24, .14, .22);
-      ellipsoid(head, scarf, 0, .35, -.02, .065, .07, .065);
-    }
+    let mixer = null, activeAction = null, lastElapsed = 0, headBone = null;
+    const actions = {};
+    loadTravelerAsset().then((gltf) => {
+      const actor = cloneTravelerScene(gltf.scene);
+      actor.traverse((obj) => {
+        if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+        if (obj.isBone && /head/i.test(obj.name)) headBone = obj;
+      });
+      const bounds = new THREE.Box3().setFromObject(actor);
+      const height = Math.max(.001, bounds.max.y - bounds.min.y);
+      actor.scale.setScalar(2.8 / height);
+      actor.position.y = -bounds.min.y * actor.scale.y;
+      root.add(actor);
+      mixer = new THREE.AnimationMixer(actor);
+      for (const clip of gltf.animations) {
+        const name = clip.name.toLowerCase();
+        if (name.includes('sitting')) actions.sit = mixer.clipAction(clip);
+        else if (name.includes('run') && !name.includes('jump')) actions.run = mixer.clipAction(clip);
+        else if (name.includes('walk')) actions.walk = mixer.clipAction(clip);
+        else if (name.includes('idle')) actions.idle = mixer.clipAction(clip);
+        else if (name.includes('standing')) actions.stand = mixer.clipAction(clip);
+      }
+      const first = actions.idle || actions.stand || Object.values(actions)[0];
+      if (first) { first.play(); activeAction = first; }
+    }).catch((error) => console.warn('Could not load CC0 trail traveler model:', error));
+
     root.rotation.y = -.25;
     root.userData.updatePose = (elapsed, reducedMotion, playerDelta, speed = 0, emotion = 'calm') => {
-      torso.rotation.z = reducedMotion ? 0 : Math.sin(elapsed * .85 + variant) * .012;
-      torso.scale.y = reducedMotion ? 1 : 1 + Math.sin(elapsed * 1.6 + variant) * .007;
-      head.rotation.y = Math.max(-.40, Math.min(.40, playerDelta * .012));
-      head.rotation.x = emotion === 'sad' || emotion === 'crying' ? .18 : role === 'outlook' ? -.15 : .025;
-      const stride = reducedMotion || seated ? 0 : Math.sin(elapsed * (speed > 220 ? 11 : 7.5)) * Math.min(1, speed / 195) * .38;
-      legJoints.forEach((joint, i) => { joint.rotation.x = stride * (i ? 1 : -1); });
-      armJoints.forEach((joint, i) => { joint.rotation.x = stride * (i ? -1 : 1) * .8; });
-      const blink = !reducedMotion && mod(elapsed + variant * .7, 4.6) < .14;
-      eyes.forEach((mesh, i) => { mesh.scale.y = blink ? .003 : (i % 2 ? .021 : .026); });
-      brows.forEach((mesh, i) => { mesh.rotation.z = emotion === 'angry' ? (i ? .26 : -.26) : emotion === 'sad' || emotion === 'crying' ? (i ? -.2 : .2) : 0; });
+      if (!mixer) return;
+      const seated = role === 'rest';
+      const next = seated ? (actions.sit || actions.idle) : speed > 220 ? (actions.run || actions.walk || actions.idle) : speed > 12 ? (actions.walk || actions.idle) : (actions.idle || actions.stand);
+      if (next && next !== activeAction) {
+        next.reset().fadeIn(.22).play();
+        if (activeAction) activeAction.fadeOut(.22);
+        activeAction = next;
+      }
+      mixer.update(Math.max(0, Math.min(.08, elapsed - lastElapsed)));
+      lastElapsed = elapsed;
+      if (headBone) {
+        headBone.rotation.y = Math.max(-.35, Math.min(.35, playerDelta * .01));
+        headBone.rotation.x = emotion === 'sad' || emotion === 'crying' ? .13 : role === 'outlook' ? -.1 : 0;
+      }
+      mixer.timeScale = reducedMotion ? 0 : 1;
     };
     return root;
   };

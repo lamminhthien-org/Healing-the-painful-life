@@ -1,0 +1,55 @@
+{
+ "slug": "oak-tree",
+ "triangles": 20978,
+ "texture_px": 2048,
+ "triangles_light": 10489,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "oak-tree.glb",
+   "bytes": 1811640
+  },
+  "blend": {
+   "name": "oak-tree.blend",
+   "bytes": 1979460
+  },
+  "fbx": {
+   "name": "oak-tree.fbx",
+   "bytes": 3431180
+  },
+  "obj": {
+   "name": "oak-tree-obj.zip",
+   "bytes": 2450906
+  },
+  "usdz": {
+   "name": "oak-tree.usdz",
+   "bytes": 3112838
+  },
+  "glb_light": {
+   "name": "oak-tree-light.glb",
+   "bytes": 798316
+  },
+  "fbx_light": {
+   "name": "oak-tree-light.fbx",
+   "bytes": 1724524
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "7.638 x 7.520 x 6.856",
+  "triangles": 20978,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "stylized oak tree, approx. 8 m wide, 7 m tall",
+  "notes": "trunk base at origin; massive short trunk with root flare and six thick spreading limbs; broad round multi-lobed canopy of soft leaf clouds in two greens, no alpha cards",
+  "set": "Cozy Nature Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}

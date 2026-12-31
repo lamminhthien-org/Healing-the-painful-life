@@ -1,0 +1,12 @@
+Trail traveler model
+
+File: trail-traveler.glb
+Creator: Quaternius
+Source: Poly Pizza, “Man in Long Sleeves” from the “Animated Men Pack”
+Model page: https://poly.pizza/m/DLptRuewTn
+Pack page: https://poly.pizza/bundle/Animated-Men-Pack-DAC9SDgMQT
+License: CC0 1.0 (Public Domain Dedication)
+Source file: https://static.poly.pizza/e6019b9f-aed0-400c-8df4-ce5b648e9b82.glb
+
+The model and its embedded animations are distributed under CC0 1.0. See
+https://creativecommons.org/publicdomain/zero/1.0/ for the license text.

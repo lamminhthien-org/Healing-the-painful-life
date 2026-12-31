@@ -1,0 +1,55 @@
+{
+ "slug": "cherry-blossom-tree",
+ "triangles": 23112,
+ "texture_px": 2048,
+ "triangles_light": 11555,
+ "texture_px_light": 1024,
+ "files": {
+  "glb": {
+   "name": "cherry-blossom-tree.glb",
+   "bytes": 1930196
+  },
+  "blend": {
+   "name": "cherry-blossom-tree.blend",
+   "bytes": 2103249
+  },
+  "fbx": {
+   "name": "cherry-blossom-tree.fbx",
+   "bytes": 3639484
+  },
+  "obj": {
+   "name": "cherry-blossom-tree-obj.zip",
+   "bytes": 2565493
+  },
+  "usdz": {
+   "name": "cherry-blossom-tree.usdz",
+   "bytes": 3290992
+  },
+  "glb_light": {
+   "name": "cherry-blossom-tree-light.glb",
+   "bytes": 861188
+  },
+  "fbx_light": {
+   "name": "cherry-blossom-tree-light.fbx",
+   "bytes": 1843644
+  }
+ },
+ "extras": {
+  "license": "CC0-1.0",
+  "source": "grab3d.com",
+  "dimensions_m": "5.457 x 4.908 x 4.310",
+  "triangles": 23112,
+  "textures": "PBR 2048px: base color, roughness, metallic, normal (baked)",
+  "generator": "Created by grab3d",
+  "created": "2026-09-26",
+  "real_size": "stylized cherry blossom tree (sakura), approx. 5.2 m wide, 4.5 m tall",
+  "notes": "trunk base near origin; curved trunk with four spreading main branches and side twigs; canopy of soft blossom clusters in two pinks, no alpha cards",
+  "set": "Cozy Nature Kit"
+ },
+ "origin": {
+  "method": "procedural",
+  "detail": "Built procedurally with Blender scripts. The scripts were written with the help of an AI coding assistant. No generative AI model produced the geometry or textures directly.",
+  "ai_content": false,
+  "ai_assisted_code": true
+ }
+}
