@@ -1,0 +1,34 @@
+# Canvas 2D World Renderer Migration Log
+
+## 2026-12-31 14:20
+
+### Goal
+Migrate the 2D side-scrolling world renderer from dozens of DOM + CSS-filter compositor layers to a **single hardware-accelerated HTML5 Canvas 2D layer** (`world-canvas`) to eliminate GPU heat/RAM spikes on MacBook Air M4 while keeping (and improving) visual quality with zero external dependencies.
+
+### Architecture Choice: Canvas 2D vs WebGL2 (PixiJS) / WebGPU
+- Selected **pure Canvas 2D** (`canvas-renderer.js`) because:
+  - Zero external CDN dependencies or bundle bloat (works offline & on GitHub Pages).
+  - Single Retina backing store (`dpr = Math.min(window.devicePixelRatio || 1, 2)`) composited by Chrome's Metal/Skia pipeline instead of 100+ promoted DOM layers.
+  - Supports all 46 existing PNG assets, `CanvasPattern` ground tiling, smooth radial/linear lighting gradients, cached offscreen tinting/alpha masking, and automatic DOM fallback if Canvas 2D is unavailable.
+  - Leaves HUD, speech bubbles, panels, audio, i18n, keyboard/touch controls, physics, and auto-walk intact in `app.js`.
+
+### Files Added / Updated
+- **[canvas-renderer.js](../canvas-renderer.js)** *(new)*:
+  - Complete single-pass renderer for sky gradients (all 4 biomes × 3 times of day), twinkling night stars, sun/moon + atmospheric halo, volumetric god-rays, drifting PNG clouds, flapping sky birds, tiled parallax strips, aerial mist bands, far trees, curved `CanvasPattern` ground + cap shadow + grass cap + rim highlight, floating ledges, gentle thorns, signposts (with proximity glow), tinted companion NPCs, animated critters (snail/bee/frog), floating stars, hero character (5 poses, flip, slope tilt, squash/stretch, contact shadow, warm rim halo, resting `z`), ambient motes, weather layers (`rain` + ripples, `windy` ribbons, `mist` wisps — drawn only when active), particle effects (star burst & release motes), cinema vignette, top HUD AO, eye-comfort overlay, and biome transition veil.
+  - Pre-tinted/alpha-masked offscreen strip cache (`getTintedStrip`) computed once per biome/time combination for zero per-frame `ctx.filter` cost.
+- **[index.html](../index.html)**: Added `<canvas id="world-canvas" class="world-canvas">`, loaded `canvas-renderer.js?v=20261231k` before `app.js?v=20261231k`.
+- **[styles.css](../styles.css)**: Added `.world-canvas` and `html.use-canvas` rules to hide redundant DOM world layers with `display: none !important;` when Canvas mode is active.
+- **[app.js](../app.js)**: Initialized `canvasRenderer`, delegated `resize`, `spawnStarBurst`, `spawnReleaseMotes`, and world rendering in `tick()` to `canvasRenderer` while preserving all physics, input, audio, and UI logic.
+
+### Bugs Caught & Fixed During Headless Chrome QA
+1. `ReferenceError: slotType is not defined` in `createGroundedProp()` → fixed to `kind: 'sign'`.
+2. `ReferenceError: CRITTER_ASSETS is not defined` → fixed to `CRITTER_FRAMES`.
+3. `drawSpriteContain()` now supports both `HTMLImageElement` (`naturalWidth`) and cached `HTMLCanvasElement` (`width`) for offscreen-tinted NPC sprites.
+4. Pre-tinted `bg-mountains.png`, `bg-hills-large.png`, and `bg-forest.png` (with vertical top fade mask) to match and elevate the original lush meadow aesthetic, plus per-role NPC tinting (`rest` green, `guide` cyan, `outlook` warm) so the golden player stands out cleanly.
+
+### Verification
+- `node --check canvas-renderer.js && node --check app.js` → **PASS**.
+- Headless Google Chrome (`1280×720`, `http://127.0.0.1:8770/index.html`):
+  - `use-canvas active: True`
+  - **Zero JS/console errors**
+  - Visual screenshot inspection (`canvas-meadow-dawn-final.png`): sky, sunbeams, birds, clouds, pine forest, hills, curved dirt ground, trees, signposts, critters, stars, tinted NPCs, glowing hero, and minimal HUD all render crisply on a single Canvas 2D layer.

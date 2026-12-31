@@ -2846,6 +2846,48 @@ html[data-weather="mist"] .weather-mist * {
   animation-play-state: running;
 }
 
+/* ---------- Single-Layer Canvas 2D World ---------- */
+.world-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  z-index: 1;
+  pointer-events: none;
+}
+
+html.use-canvas .world-canvas {
+  display: block;
+}
+
+html.use-canvas .sky-layer,
+html.use-canvas .sky-stars,
+html.use-canvas .celestial-body,
+html.use-canvas .god-rays,
+html.use-canvas .clouds-layer,
+html.use-canvas .sky-birds-layer,
+html.use-canvas .parallax-strip,
+html.use-canvas .mist-band,
+html.use-canvas .world-far-props,
+html.use-canvas .world-mid-props,
+html.use-canvas .ground-layer,
+html.use-canvas .world-terrain,
+html.use-canvas .world-npcs,
+html.use-canvas .world-critters,
+html.use-canvas .world-stars,
+html.use-canvas .player-layer,
+html.use-canvas .ambient-motes,
+html.use-canvas .weather-layer,
+html.use-canvas .rain-ripples-layer,
+html.use-canvas .effects-layer,
+html.use-canvas .vignette-layer,
+html.use-canvas .hud-top-ao,
+html.use-canvas .biome-veil,
+html.use-canvas .soft-overlay {
+  display: none !important;
+}
+
 /* Pause all CSS animations while tab is hidden */
 html.is-tab-hidden *,
 html.is-tab-hidden *::before,

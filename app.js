@@ -1137,7 +1137,7 @@
 
     appendBiomePropImages(wrap, 'farTree', 'world-prop--tree-far', idx);
     farPropsLayer.appendChild(wrap);
-    return { ...t, el: wrap };
+    return { ...t, kind: 'farTree', el: wrap };
   });
 
   function createBiomeGroundedProp(slotType, className, x, w, h, aoWidth, swaySeed = 0) {
@@ -1154,7 +1154,7 @@
     appendBiomePropImages(wrap, slotType, className, swaySeed);
 
     midPropsLayer.appendChild(wrap);
-    return { x, w, h, el: wrap };
+    return { x, w, h, kind: slotType, el: wrap };
   }
 
   function createGroundedProp(src, className, x, w, h, aoWidth) {
@@ -1178,7 +1178,7 @@
     wrap.appendChild(img);
 
     midPropsLayer.appendChild(wrap);
-    return { x, w, h, el: wrap };
+    return { x, w, h, kind: 'sign', el: wrap };
   }
 
   const midPropEls = MID_PROPS.map((p, idx) =>
@@ -1928,6 +1928,9 @@
     shift: false,
   };
 
+  const worldCanvasEl = document.getElementById('world-canvas');
+  let canvasRenderer = null;
+
   function updateViewportMetrics() {
     state.viewportW = window.innerWidth;
     state.viewportH = window.innerHeight;
@@ -1935,9 +1938,37 @@
       Math.max(72, Math.min(state.viewportW * 0.34, 460))
     );
     state.playerWidth = playerWrap.offsetWidth || 104;
+    if (canvasRenderer) {
+      canvasRenderer.resize(state.viewportW, state.viewportH);
+    }
   }
   updateViewportMetrics();
   window.addEventListener('resize', updateViewportMetrics);
+
+  if (typeof window.createWorldCanvasRenderer === 'function' && worldCanvasEl) {
+    canvasRenderer = window.createWorldCanvasRenderer(worldCanvasEl, {
+      worldWidth: WORLD_WIDTH,
+      groundOffsetFn: getGroundOffsetPx,
+      getBlockHeightAt,
+      getSlopeAngleDeg,
+      biomePropAssets: BIOME_PROP_ASSETS,
+      biomeGroundAssets: BIOME_GROUND_ASSETS,
+      critterAssets: CRITTER_FRAMES,
+      playerAssets: {
+        idle: 'assets/world/player-idle.png',
+        'walk-1': 'assets/world/player-walk-1.png',
+        'walk-2': 'assets/world/player-walk-2.png',
+        jump: 'assets/world/player-jump.png',
+        rest: 'assets/world/player-rest.png',
+      },
+      starAsset: 'assets/world/prop-star.png',
+      signAsset: PROP_ASSETS.sign,
+    });
+    if (canvasRenderer) {
+      canvasRenderer.resize(state.viewportW, state.viewportH);
+      htmlEl.classList.add('use-canvas');
+    }
+  }
 
   function markInteracted() {
     if (!state.hasInteracted) {
@@ -2568,6 +2599,11 @@
 
   /* ---------- Visual Effects ---------- */
   function spawnStarBurst(screenX, bottomY) {
+    if (canvasRenderer) {
+      const sy = (state.viewportH || window.innerHeight) - getGroundOffsetPx() - bottomY;
+      canvasRenderer.spawnStarBurst(screenX, sy);
+      return;
+    }
     const burst = document.createElement('div');
     burst.className = 'star-burst';
     burst.style.left = `${screenX}px`;
@@ -2581,6 +2617,10 @@
     const originX = rect.left + rect.width * 0.5;
     const originY = rect.top + rect.height * 0.45;
     const count = REDUCED_MOTION ? 6 : 18;
+    if (canvasRenderer) {
+      canvasRenderer.spawnReleaseMotes(originX, originY, count);
+      return;
+    }
 
     for (let i = 0; i < count; i++) {
       const mote = document.createElement('div');
@@ -2738,81 +2778,83 @@
       setSprite('idle');
     }
 
-    // 4. Multi-Layer Parallax Backgrounds (skip redundant writes when stationary)
+    // 4. Multi-Layer Parallax Backgrounds (DOM fallback only when Canvas is inactive)
     const camX = state.worldX;
-    const ridgeDrift = REDUCED_MOTION ? 0 : state.elapsed * 3.2;
-    const ridgeX = -(camX * 0.06 + ridgeDrift);
-    if (Math.abs(ridgeX - lastCloudRidgeX) >= 0.4) {
-      lastCloudRidgeX = ridgeX;
-      bgCloudRidge.style.backgroundPositionX = `${ridgeX.toFixed(1)}px`;
-    }
-    if (Math.abs(camX - lastParallaxCamX) >= 0.25) {
-      lastParallaxCamX = camX;
-      bgBiomeFar.style.backgroundPositionX = `${(-camX * 0.14).toFixed(1)}px`;
-      bgMountains.style.backgroundPositionX = `${(-camX * 0.12).toFixed(1)}px`;
-      bgHillsLarge.style.backgroundPositionX = `${(-camX * 0.22).toFixed(1)}px`;
-      bgForest.style.backgroundPositionX = `${(-camX * 0.29).toFixed(1)}px`;
-      hillsLayer.style.backgroundPositionX = `${(-camX * 0.36).toFixed(1)}px`;
-    }
-    renderCurvedGround(camX);
-
-    // 5. Drifting Fluffy Clouds (speed reacts gently to weather)
-    const cloudSpeedMult =
-      state.activeWeather === 'windy'
-        ? 1.95
-        : state.activeWeather === 'rain'
-          ? 1.25
-          : state.activeWeather === 'mist'
-            ? 0.55
-            : 1.0;
-    const cloudSpan = Math.max(state.viewportW + 420, 1800);
-    for (let i = 0; i < cloudEls.length; i++) {
-      const c = cloudEls[i];
-      const driftOffset = REDUCED_MOTION ? 0 : state.elapsed * c.drift * cloudSpeedMult;
-      const sx = mod(c.x - camX * 0.08 - driftOffset, cloudSpan) - 210;
-      c.el.style.transform = `translate3d(${sx}px, 0, 0)`;
-    }
-
-    // 6. Far Trees (0.64x depth parallax, culled off-screen)
-    const farCam = mod(camX * 0.64, WORLD_WIDTH);
-    for (let i = 0; i < farTreeEls.length; i++) {
-      const t = farTreeEls[i];
-      const dx = wrappedDelta(t.x, farCam);
-      const sx = state.playerAnchorX + dx - t.w * 0.5;
-      setEntityTransform(t, sx, t.w, `translate3d(${sx.toFixed(1)}px, 0, 0)`);
-    }
-
-    // 7. Ground Props (trees, bushes, flowers) seated flush on terrain terraces
-    for (let i = 0; i < midPropEls.length; i++) {
-      const p = midPropEls[i];
-      const dx = wrappedDelta(p.x, camX);
-      const sx = state.playerAnchorX + dx - p.w * 0.5;
-      if (sx + p.w < -160 || sx > state.viewportW + 160) {
-        if (!p._offscreen) {
-          p._offscreen = true;
-          const py = getBlockHeightAt(p.x, state.activeBiome);
-          p.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${-py}px, 0)`;
-        }
-        continue;
+    if (!canvasRenderer) {
+      const ridgeDrift = REDUCED_MOTION ? 0 : state.elapsed * 3.2;
+      const ridgeX = -(camX * 0.06 + ridgeDrift);
+      if (Math.abs(ridgeX - lastCloudRidgeX) >= 0.4) {
+        lastCloudRidgeX = ridgeX;
+        bgCloudRidge.style.backgroundPositionX = `${ridgeX.toFixed(1)}px`;
       }
-      p._offscreen = false;
-      const py = getBlockHeightAt(p.x, state.activeBiome);
-      p.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${-py}px, 0)`;
-    }
+      if (Math.abs(camX - lastParallaxCamX) >= 0.25) {
+        lastParallaxCamX = camX;
+        bgBiomeFar.style.backgroundPositionX = `${(-camX * 0.14).toFixed(1)}px`;
+        bgMountains.style.backgroundPositionX = `${(-camX * 0.12).toFixed(1)}px`;
+        bgHillsLarge.style.backgroundPositionX = `${(-camX * 0.22).toFixed(1)}px`;
+        bgForest.style.backgroundPositionX = `${(-camX * 0.29).toFixed(1)}px`;
+        hillsLayer.style.backgroundPositionX = `${(-camX * 0.36).toFixed(1)}px`;
+      }
+      renderCurvedGround(camX);
 
-    // 7b. Elevated Terrain Blocks, One-Way Ledges & Gentle Thorns
-    for (let i = 0; i < levelBlocks.length; i++) {
-      const b = levelBlocks[i];
-      const dx = wrappedDelta(b.x + b.w * 0.5, camX);
-      const sx = state.playerAnchorX + dx - b.w * 0.5;
-      setEntityTransform(b, sx, b.w, `translate3d(${sx.toFixed(1)}px, 0, 0)`);
-    }
+      // 5. Drifting Fluffy Clouds (speed reacts gently to weather)
+      const cloudSpeedMult =
+        state.activeWeather === 'windy'
+          ? 1.95
+          : state.activeWeather === 'rain'
+            ? 1.25
+            : state.activeWeather === 'mist'
+              ? 0.55
+              : 1.0;
+      const cloudSpan = Math.max(state.viewportW + 420, 1800);
+      for (let i = 0; i < cloudEls.length; i++) {
+        const c = cloudEls[i];
+        const driftOffset = REDUCED_MOTION ? 0 : state.elapsed * c.drift * cloudSpeedMult;
+        const sx = mod(c.x - camX * 0.08 - driftOffset, cloudSpan) - 210;
+        c.el.style.transform = `translate3d(${sx}px, 0, 0)`;
+      }
 
-    for (let i = 0; i < levelLedges.length; i++) {
-      const l = levelLedges[i];
-      const dx = wrappedDelta(l.x + l.w * 0.5, camX);
-      const sx = state.playerAnchorX + dx - l.w * 0.5;
-      setEntityTransform(l, sx, l.w, `translate3d(${sx.toFixed(1)}px, ${-(l.y - 28)}px, 0)`);
+      // 6. Far Trees (0.64x depth parallax, culled off-screen)
+      const farCam = mod(camX * 0.64, WORLD_WIDTH);
+      for (let i = 0; i < farTreeEls.length; i++) {
+        const t = farTreeEls[i];
+        const dx = wrappedDelta(t.x, farCam);
+        const sx = state.playerAnchorX + dx - t.w * 0.5;
+        setEntityTransform(t, sx, t.w, `translate3d(${sx.toFixed(1)}px, 0, 0)`);
+      }
+
+      // 7. Ground Props (trees, bushes, flowers) seated flush on terrain terraces
+      for (let i = 0; i < midPropEls.length; i++) {
+        const p = midPropEls[i];
+        const dx = wrappedDelta(p.x, camX);
+        const sx = state.playerAnchorX + dx - p.w * 0.5;
+        if (sx + p.w < -160 || sx > state.viewportW + 160) {
+          if (!p._offscreen) {
+            p._offscreen = true;
+            const py = getBlockHeightAt(p.x, state.activeBiome);
+            p.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${-py}px, 0)`;
+          }
+          continue;
+        }
+        p._offscreen = false;
+        const py = getBlockHeightAt(p.x, state.activeBiome);
+        p.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${-py}px, 0)`;
+      }
+
+      // 7b. Elevated Terrain Blocks & One-Way Ledges
+      for (let i = 0; i < levelBlocks.length; i++) {
+        const b = levelBlocks[i];
+        const dx = wrappedDelta(b.x + b.w * 0.5, camX);
+        const sx = state.playerAnchorX + dx - b.w * 0.5;
+        setEntityTransform(b, sx, b.w, `translate3d(${sx.toFixed(1)}px, 0, 0)`);
+      }
+
+      for (let i = 0; i < levelLedges.length; i++) {
+        const l = levelLedges[i];
+        const dx = wrappedDelta(l.x + l.w * 0.5, camX);
+        const sx = state.playerAnchorX + dx - l.w * 0.5;
+        setEntityTransform(l, sx, l.w, `translate3d(${sx.toFixed(1)}px, ${-(l.y - 28)}px, 0)`);
+      }
     }
 
     for (let i = 0; i < levelThorns.length; i++) {
@@ -3111,18 +3153,55 @@
     }
 
     const playerSlopeDeg = state.grounded ? getSlopeAngleDeg(state.worldX, state.activeBiome) * 0.55 : 0;
-    playerWrap.style.transform = `translate3d(${state.playerAnchorX - playerWidth * 0.5}px, ${-state.playerY}px, 0) rotate(${playerSlopeDeg.toFixed(1)}deg) scale(${scaleX}, ${scaleY})`;
-    playerFlip.style.transform = `scaleX(${state.facing})`;
-    playerWrap.classList.toggle('is-resting', state.resting);
-    playerWrap.classList.toggle('is-stumbling', state.stumbleTimer > 0);
-
     const shadowBaseY = findSupportSurface(state.worldX, state.playerY + 4, -1, state.activeBiome);
     const shadowSlopeDeg = getSlopeAngleDeg(state.worldX, state.activeBiome);
     const heightAboveShadow = Math.max(0, state.playerY - shadowBaseY);
     const shadowScale = Math.max(0.38, 1 - heightAboveShadow / 180);
     const shadowAlpha = Math.max(0.14, 0.96 - heightAboveShadow / 160);
-    playerShadow.style.transform = `translate3d(${state.playerAnchorX - 32}px, ${-shadowBaseY}px, 0) rotate(${shadowSlopeDeg.toFixed(1)}deg) scaleX(${shadowScale})`;
-    playerShadow.style.opacity = String(shadowAlpha);
+
+    if (canvasRenderer) {
+      canvasRenderer.render({
+        dt,
+        elapsed: state.elapsed,
+        biome: state.activeBiome,
+        time: getActiveTime(),
+        weather: state.activeWeather,
+        softComfort: htmlEl.dataset.soft === 'true',
+        reducedMotion: REDUCED_MOTION,
+        camX,
+        anchorX: state.playerAnchorX,
+        clouds: cloudEls,
+        farTrees: farTreeEls,
+        midProps: midPropEls,
+        ledges: levelLedges,
+        thorns: levelThorns,
+        npcs: levelNpcs,
+        signposts: signEls,
+        snails: snailEls,
+        bees: beeEls,
+        frogs: frogEls,
+        stars: starEls,
+        player: {
+          y: state.playerY,
+          facing: state.facing,
+          sprite: state.currentSprite || 'idle',
+          resting: state.resting,
+          slopeDeg: playerSlopeDeg,
+          scaleX,
+          scaleY,
+          shadowBaseY,
+          shadowSlopeDeg,
+        },
+        activeSignIdx: state.activeSignIdx,
+      });
+    } else {
+      playerWrap.style.transform = `translate3d(${state.playerAnchorX - playerWidth * 0.5}px, ${-state.playerY}px, 0) rotate(${playerSlopeDeg.toFixed(1)}deg) scale(${scaleX}, ${scaleY})`;
+      playerFlip.style.transform = `scaleX(${state.facing})`;
+      playerWrap.classList.toggle('is-resting', state.resting);
+      playerWrap.classList.toggle('is-stumbling', state.stumbleTimer > 0);
+      playerShadow.style.transform = `translate3d(${state.playerAnchorX - 32}px, ${-shadowBaseY}px, 0) rotate(${shadowSlopeDeg.toFixed(1)}deg) scaleX(${shadowScale})`;
+      playerShadow.style.opacity = String(shadowAlpha);
+    }
 
     rafId = requestAnimationFrame(tick);
   }
