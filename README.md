@@ -1,4 +1,4 @@
-# Peaceful Walk · Dạo bước yên bình
+# <img src="assets/icon.svg" alt="Peaceful Walk icon" width="32" height="32" align="absmiddle" /> Peaceful Walk
 
 A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space to slow down, wander, and let heavy thoughts drift away.
 

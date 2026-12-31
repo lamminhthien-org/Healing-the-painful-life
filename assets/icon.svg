@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Peaceful Walk icon">
+  <defs>
+    <clipPath id="squircle">
+      <rect width="512" height="512" rx="112" ry="112" />
+    </clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#84c5ea" />
+      <stop offset="52%" stop-color="#c0e8f9" />
+      <stop offset="86%" stop-color="#f7f0da" />
+      <stop offset="100%" stop-color="#fde8c2" />
+    </linearGradient>
+    <radialGradient id="sunHalo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.95" />
+      <stop offset="46%" stop-color="#ffe285" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#ffe285" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="sunDisk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff9d6" />
+      <stop offset="100%" stop-color="#ffd56b" />
+    </linearGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9bcbb8" />
+      <stop offset="100%" stop-color="#7eb19d" />
+    </linearGradient>
+    <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#73be77" />
+      <stop offset="100%" stop-color="#539e5c" />
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e9e5a" />
+      <stop offset="100%" stop-color="#347644" />
+    </linearGradient>
+    <linearGradient id="trail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#faf0d5" stop-opacity="0.94" />
+      <stop offset="100%" stop-color="#ead4a7" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="innerRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#1b3a24" stop-opacity="0.16" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <!-- Sky backdrop -->
+    <rect width="512" height="512" fill="url(#sky)" />
+
+    <!-- Sun glow & disk -->
+    <circle cx="358" cy="144" r="118" fill="url(#sunHalo)" />
+    <circle cx="358" cy="144" r="56" fill="url(#sunDisk)" />
+
+    <!-- Gentle floating 4-point star cleanly in open sky -->
+    <path d="M138 78 L145.5 98.5 L166 106 L145.5 113.5 L138 134 L130.5 113.5 L110 106 L130.5 98.5 Z" fill="#fff8d6" opacity="0.95" />
+    <circle cx="196" cy="84" r="4" fill="#fff8d6" opacity="0.8" />
+
+    <!-- Soft clouds -->
+    <g fill="#ffffff" opacity="0.88">
+      <path d="M72 246 h96 a24 24 0 0 0 0 -48 a32 32 0 0 0 -58 -12 a24 24 0 0 0 -38 20 a20 20 0 0 0 0 40 Z" />
+      <path d="M352 266 h84 a17 17 0 0 0 0 -34 a23 23 0 0 0 -44 -7 a17 17 0 0 0 -40 13 a14 14 0 0 0 0 28 Z" opacity="0.74" />
+    </g>
+
+    <!-- Distant rolling hill -->
+    <path d="M0 324 Q120 248 258 300 T512 276 V512 H0 Z" fill="url(#hillFar)" />
+
+    <!-- Mid rolling hill -->
+    <path d="M0 364 Q152 292 310 350 T512 318 V512 H0 Z" fill="url(#hillMid)" />
+
+    <!-- Subtle traveler standing on the mid-hill ridge -->
+    <g transform="translate(166 322)">
+      <!-- Flowing warm scarf tail -->
+      <path d="M-4 -8 Q-20 -4 -30 4 Q-20 10 -4 2 Z" fill="#f29963" />
+      <!-- Head -->
+      <circle cx="0" cy="-24" r="11" fill="#2c4a3e" />
+      <!-- Coat silhouette -->
+      <path d="M-9 -10 Q0 -13 9 -10 L13 14 Q0 18 -13 14 Z" fill="#2c4a3e" />
+    </g>
+
+    <!-- Foreground gentle hill curve -->
+    <path d="M0 408 Q128 378 242 426 Q356 474 512 398 V512 H0 Z" fill="url(#hillNear)" />
+
+    <!-- Subtle rim highlight along foreground crest -->
+    <path d="M0 408 Q128 378 242 426 Q356 474 512 398" fill="none" stroke="#8ad389" stroke-width="5" stroke-linecap="round" opacity="0.52" />
+
+    <!-- Winding sunlit path flowing seamlessly from horizon down to foreground edge -->
+    <path d="M276 336 C250 358 302 384 268 418 C236 450 188 470 166 512 H286 C288 474 316 446 318 410 C320 378 296 356 286 336 Z" fill="url(#trail)" />
+
+    <!-- Soft inner glass border -->
+    <rect x="2" y="2" width="508" height="508" rx="110" ry="110" fill="none" stroke="url(#innerRim)" stroke-width="4" />
+  </g>
+</svg>

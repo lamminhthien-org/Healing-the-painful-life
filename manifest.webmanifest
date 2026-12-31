@@ -1,0 +1,29 @@
+{
+  "name": "Peaceful Walk",
+  "short_name": "Peaceful Walk",
+  "description": "A quiet, zero-goal 2D side-scrolling world to slow down, breathe, and let heavy thoughts drift away.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#bfe4f7",
+  "theme_color": "#bfe4f7",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

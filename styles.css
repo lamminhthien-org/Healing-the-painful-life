@@ -1831,9 +1831,9 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
 .brand-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 12px 0 7px;
   border-radius: 999px;
   background: var(--hud-bg-strong);
   border: 1px solid var(--hud-border);
@@ -1845,12 +1845,14 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   flex: 0 0 auto;
 }
 
-.brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #67bf8c;
+.brand-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: block;
   flex: 0 0 auto;
+  object-fit: cover;
+  box-shadow: 0 1px 2px rgba(18, 42, 28, 0.16);
 }
 
 .time-pills {
@@ -3117,7 +3119,7 @@ html[data-weather="windy"] .ambient-mote {
 
   .brand-pill {
     height: 36px;
-    padding: 0 11px;
+    padding: 0 11px 0 7px;
     font-size: 0.8rem;
   }
 
@@ -3173,12 +3175,18 @@ html[data-weather="windy"] .ambient-mote {
     gap: 5px;
   }
 
-  /* Keep calm green brand dot only on mobile so top HUD stays strictly 1 clean row */
+  /* Show compact app icon only on mobile so top HUD stays strictly 1 clean row */
   .brand-pill {
     width: 34px;
     height: 34px;
     padding: 0;
     justify-content: center;
+  }
+
+  .brand-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
   }
 
   .brand-name {
@@ -3215,8 +3223,14 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .unified-dock {
-    gap: 4px;
-    padding: 4px;
+    gap: 3px;
+    padding: 3px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .unified-dock::-webkit-scrollbar {
+    display: none;
   }
 
   .biome-dock,
@@ -3226,15 +3240,15 @@ html[data-weather="windy"] .ambient-mote {
 
   .biome-btn,
   .weather-btn {
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
   }
 
   .biome-btn .ui-icon,
   .weather-btn .ui-icon {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
   }
 
   .scene-toast {

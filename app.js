@@ -47,10 +47,10 @@
 
   const I18N = {
     vi: {
-      pageTitle: 'Dạo bước yên bình — Thế giới 2D thư giãn',
+      pageTitle: 'Peaceful Walk — Thế giới 2D thư giãn',
       stageAria: 'Thế giới 2D cuộn ngang yên bình',
       playerAlt: 'Nhân vật đang dạo bước',
-      brand: 'Dạo bước yên bình',
+      brand: 'Peaceful Walk',
       timeNavAria: 'Chọn khung giờ',
       timeDawn: 'Bình minh',
       timeSunset: 'Hoàng hôn',
