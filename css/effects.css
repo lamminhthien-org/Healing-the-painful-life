@@ -1,0 +1,408 @@
+/* ---------- Living Foliage Wind Sway ---------- */
+.world-prop--tree,
+.world-prop--tree-far,
+.world-prop--bush,
+.world-prop--flower {
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+@keyframes treeSwayGentle {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.3deg); }
+}
+
+@keyframes treeSwayWindy {
+  0%, 100% { transform: rotate(-3.4deg) skewX(-1.4deg); }
+  45% { transform: rotate(4.2deg) skewX(1.8deg); }
+  75% { transform: rotate(1.4deg) skewX(0.4deg); }
+}
+
+@keyframes bushSwayGentle {
+  0%, 100% { transform: rotate(-1.2deg) scaleX(1); }
+  50% { transform: rotate(1.2deg) scaleX(1.015); }
+}
+
+@keyframes bushSwayWindy {
+  0%, 100% { transform: rotate(-3.2deg) scaleX(0.99); }
+  50% { transform: rotate(3.6deg) scaleX(1.03); }
+}
+
+@keyframes flowerSwayGentle {
+  0%, 100% { transform: rotate(-2.4deg); }
+  50% { transform: rotate(2.8deg); }
+}
+
+@keyframes flowerSwayWindy {
+  0%, 100% { transform: rotate(-6.5deg); }
+  50% { transform: rotate(7.2deg); }
+}
+
+/* Default Clear: very gentle breathing breeze */
+html[data-weather="clear"] .world-prop--tree {
+  animation: treeSwayGentle var(--sway-dur, 7.2s) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+html[data-weather="clear"] .world-prop--bush {
+  animation: bushSwayGentle var(--sway-dur, 5.8s) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+html[data-weather="clear"] .world-prop--flower {
+  animation: flowerSwayGentle var(--sway-dur, 4.4s) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+/* Mist: almost still, dreamy slow drift */
+html[data-weather="mist"] .world-prop--tree {
+  animation: treeSwayGentle calc(var(--sway-dur, 7.2s) * 1.45) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+html[data-weather="mist"] .world-prop--flower {
+  animation: flowerSwayGentle calc(var(--sway-dur, 4.4s) * 1.4) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+/* Rain: steady rhythmic sway */
+html[data-weather="rain"] .world-prop--tree {
+  animation: treeSwayGentle calc(var(--sway-dur, 7.2s) * 0.62) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+html[data-weather="rain"] .world-prop--bush {
+  animation: bushSwayGentle calc(var(--sway-dur, 5.8s) * 0.62) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+html[data-weather="rain"] .world-prop--flower {
+  animation: flowerSwayWindy calc(var(--sway-dur, 4.4s) * 0.68) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+/* Windy: lively wind gusts */
+html[data-weather="windy"] .world-prop--tree {
+  animation: treeSwayWindy calc(var(--sway-dur, 7.2s) * 0.44) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+html[data-weather="windy"] .world-prop--bush {
+  animation: bushSwayWindy calc(var(--sway-dur, 5.8s) * 0.48) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+html[data-weather="windy"] .world-prop--flower {
+  animation: flowerSwayWindy calc(var(--sway-dur, 4.4s) * 0.44) ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+/* ---------- Ambient Sky Birds ---------- */
+.sky-birds-layer {
+  position: absolute;
+  inset: 0 0 45% 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.72;
+  transition: opacity 1.1s ease;
+}
+
+html[data-time="night"] .sky-birds-layer,
+html[data-weather="rain"] .sky-birds-layer,
+html[data-weather="mist"] .sky-birds-layer {
+  opacity: 0;
+}
+
+.sky-bird {
+  position: absolute;
+  width: 24px;
+  height: 12px;
+  color: rgba(42, 62, 78, 0.56);
+  will-change: transform;
+  animation: birdGlide var(--bird-dur, 28s) linear var(--bird-delay, 0s) infinite;
+}
+
+html[data-time="sunset"] .sky-bird {
+  color: rgba(68, 36, 52, 0.62);
+}
+
+.sky-bird svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  animation: birdFlap var(--flap-dur, 0.9s) ease-in-out var(--flap-delay, 0s) infinite alternate;
+}
+
+@keyframes birdGlide {
+  0% {
+    transform: translate3d(-8vw, 0, 0) scale(var(--bird-scale, 1));
+    opacity: 0;
+  }
+  8% { opacity: 0.9; }
+  50% { transform: translate3d(52vw, var(--bird-bob, -18px), 0) scale(var(--bird-scale, 1)); }
+  92% { opacity: 0.9; }
+  100% {
+    transform: translate3d(112vw, 8px, 0) scale(var(--bird-scale, 1));
+    opacity: 0;
+  }
+}
+
+@keyframes birdFlap {
+  0% { transform: scaleY(1); }
+  100% { transform: scaleY(0.35); }
+}
+
+/* ---------- Living Weather Overlay Layer ---------- */
+.weather-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.weather-rain,
+.weather-wind,
+.weather-mist {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 1.1s ease-in-out, visibility 0s linear 1.1s;
+}
+
+.weather-rain *,
+.weather-wind *,
+.weather-mist * {
+  animation-play-state: paused;
+}
+
+html[data-weather="rain"] .weather-rain {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.1s ease-in-out, visibility 0s linear 0s;
+}
+
+html[data-weather="rain"] .weather-rain * {
+  animation-play-state: running;
+}
+
+html[data-weather="windy"] .weather-wind {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.1s ease-in-out, visibility 0s linear 0s;
+}
+
+html[data-weather="windy"] .weather-wind * {
+  animation-play-state: running;
+}
+
+html[data-weather="mist"] .weather-mist {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.1s ease-in-out, visibility 0s linear 0s;
+}
+
+html[data-weather="mist"] .weather-mist * {
+  animation-play-state: running;
+}
+
+/* ---------- Single-Layer Canvas 2D World ---------- */
+.world-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  z-index: 1;
+  pointer-events: none;
+}
+
+html.use-canvas .world-canvas {
+  display: block;
+}
+
+html.use-canvas .sky-layer,
+html.use-canvas .sky-stars,
+html.use-canvas .celestial-body,
+html.use-canvas .god-rays,
+html.use-canvas .clouds-layer,
+html.use-canvas .sky-birds-layer,
+html.use-canvas .parallax-strip,
+html.use-canvas .mist-band,
+html.use-canvas .world-far-props,
+html.use-canvas .world-mid-props,
+html.use-canvas .ground-layer,
+html.use-canvas .world-terrain,
+html.use-canvas .world-npcs,
+html.use-canvas .world-critters,
+html.use-canvas .world-stars,
+html.use-canvas .player-layer,
+html.use-canvas .ambient-motes,
+html.use-canvas .weather-layer,
+html.use-canvas .rain-ripples-layer,
+html.use-canvas .effects-layer,
+html.use-canvas .vignette-layer,
+html.use-canvas .hud-top-ao,
+html.use-canvas .biome-veil,
+html.use-canvas .soft-overlay {
+  display: none !important;
+}
+
+/* Pause all CSS animations while tab is hidden */
+html.is-tab-hidden *,
+html.is-tab-hidden *::before,
+html.is-tab-hidden *::after {
+  animation-play-state: paused !important;
+}
+
+/* Subtle atmospheric mood adjustments per weather */
+html[data-weather="rain"] .sky-layer {
+  filter: saturate(0.68) brightness(0.84);
+  transition: filter 1.2s ease;
+}
+
+html[data-weather="rain"] .god-rays {
+  opacity: 0.22;
+}
+
+html[data-weather="mist"] .god-rays {
+  opacity: 0.35;
+}
+
+html[data-weather="mist"] .sky-layer {
+  filter: saturate(0.76) brightness(0.95);
+  transition: filter 1.2s ease;
+}
+
+html[data-weather="clear"] .sky-layer,
+html[data-weather="windy"] .sky-layer {
+  transition: filter 1.2s ease;
+}
+
+/* Raindrops */
+.rain-drop {
+  position: absolute;
+  top: -120px;
+  width: 1.8px;
+  height: var(--drop-len, 26px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(225, 242, 255, 0) 0%, rgba(225, 242, 255, 0.82) 100%);
+  animation: rainFall var(--drop-dur, 0.9s) linear var(--drop-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+html[data-time="sunset"] .rain-drop {
+  background: linear-gradient(180deg, rgba(255, 224, 200, 0) 0%, rgba(255, 220, 194, 0.62) 100%);
+}
+
+html[data-time="night"] .rain-drop {
+  background: linear-gradient(180deg, rgba(182, 210, 255, 0) 0%, rgba(182, 210, 255, 0.56) 100%);
+}
+
+@keyframes rainFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(12deg);
+    opacity: 0;
+  }
+  12% { opacity: var(--drop-alpha, 0.65); }
+  88% { opacity: var(--drop-alpha, 0.65); }
+  100% {
+    transform: translate3d(-110px, 118vh, 0) rotate(12deg);
+    opacity: 0;
+  }
+}
+
+/* Ground Rain Ripples */
+.rain-ripples-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+html[data-weather="rain"] .rain-ripples-layer {
+  opacity: 1;
+}
+
+.rain-ripple {
+  position: absolute;
+  bottom: calc(var(--ground-height) + var(--ripple-y, 8px));
+  width: 24px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(220, 240, 255, 0.52);
+  opacity: 0;
+  transform: scale(0.35);
+  animation: ripplePulse var(--ripple-dur, 1.8s) ease-out var(--ripple-delay, 0s) infinite;
+}
+
+@keyframes ripplePulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  20% { opacity: 0.72; }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+/* Wind Ribbons / Gust Streaks */
+.wind-ribbon {
+  position: absolute;
+  left: -260px;
+  width: var(--ribbon-w, 190px);
+  height: 2.2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.56) 48%, rgba(255, 255, 255, 0) 100%);
+  animation: windSweep var(--ribbon-dur, 4.6s) cubic-bezier(0.25, 0.5, 0.4, 1) var(--ribbon-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+html[data-time="sunset"] .wind-ribbon {
+  background: linear-gradient(90deg, rgba(255, 224, 190, 0) 0%, rgba(255, 224, 190, 0.46) 48%, rgba(255, 224, 190, 0) 100%);
+}
+
+html[data-time="night"] .wind-ribbon {
+  background: linear-gradient(90deg, rgba(196, 220, 255, 0) 0%, rgba(196, 220, 255, 0.34) 48%, rgba(196, 220, 255, 0) 100%);
+}
+
+@keyframes windSweep {
+  0% {
+    transform: translate3d(-12vw, 0, 0) scaleX(0.7);
+    opacity: 0;
+  }
+  18% { opacity: var(--ribbon-alpha, 0.55); }
+  52% { transform: translate3d(56vw, var(--ribbon-dy, 12px), 0) scaleX(1.18); }
+  85% { opacity: var(--ribbon-alpha, 0.45); }
+  100% {
+    transform: translate3d(122vw, calc(var(--ribbon-dy, 12px) * -0.4), 0) scaleX(0.8);
+    opacity: 0;
+  }
+}
+
+/* Drifting Soft Mist Wisps */
+.mist-wisp {
+  position: absolute;
+  left: -30%;
+  width: 68%;
+  height: var(--wisp-h, 190px);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(242, 248, 255, 0.38) 0%, rgba(242, 248, 255, 0.14) 40%, rgba(242, 248, 255, 0) 72%);
+  animation: mistDrift var(--wisp-dur, 24s) ease-in-out var(--wisp-delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+
+html[data-time="sunset"] .mist-wisp {
+  background: radial-gradient(ellipse at center, rgba(255, 220, 196, 0.38) 0%, rgba(255, 212, 186, 0.14) 45%, rgba(255, 212, 186, 0) 74%);
+}
+
+html[data-time="night"] .mist-wisp {
+  background: radial-gradient(ellipse at center, rgba(164, 194, 236, 0.28) 0%, rgba(140, 174, 222, 0.12) 45%, rgba(140, 174, 222, 0) 74%);
+}
+
+@keyframes mistDrift {
+  0% { transform: translate3d(-12%, 0, 0) scale(1); }
+  100% { transform: translate3d(58%, -12px, 0) scale(1.08); }
+}
+
+/* Ambient motes accelerate slightly in windy weather */
+html[data-weather="windy"] .ambient-mote {
+  animation-duration: calc(var(--dur, 12s) * 0.56);
+}
+

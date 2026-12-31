@@ -1,0 +1,766 @@
+/* ---------- Player Character ---------- */
+.player-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+}
+
+.player-shadow {
+  position: absolute;
+  bottom: calc(var(--ground-height) - 7px);
+  left: 0;
+  width: 64px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 36, 14, 0.38) 0%, rgba(16, 36, 14, 0) 74%);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.player-wrap {
+  position: absolute;
+  bottom: calc(var(--ground-height) - 2px);
+  left: 0;
+  width: 104px;
+  height: 208px;
+  transform-origin: bottom center;
+  will-change: transform;
+}
+
+.player-flip {
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+  transition: transform 0.08s ease-out;
+}
+
+.player-sprite-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: bottom center;
+}
+
+.player-sprite-wrap[data-pose="idle"] {
+  animation: travelerBreath 2.8s ease-in-out infinite;
+}
+
+@keyframes travelerBreath {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1px) scaleY(1.008); }
+}
+
+/* ---------- Original Kenney Sprites + Expressive Emotion FX Overlay ---------- */
+.player-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: var(--player-rim);
+  transition: filter var(--time-transition), transform 0.22s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: bottom center;
+}
+
+html[data-time="night"] .player-sprite {
+  filter: brightness(0.86) contrast(0.96) var(--player-rim);
+}
+
+.player-sprite-wrap[data-pose="idle"] .player-sprite--idle,
+.player-sprite-wrap[data-pose="walk-1"] .player-sprite--walk-1,
+.player-sprite-wrap[data-pose="walk-2"] .player-sprite--walk-2,
+.player-sprite-wrap[data-pose="jump"] .player-sprite--jump,
+.player-sprite-wrap[data-pose="rest"] .player-sprite--rest {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Subtle emotion color/posture feedback directly on the cute original sprite */
+.player-sprite-wrap[data-emotion="happy"] .player-sprite {
+  filter: brightness(1.06) saturate(1.12) var(--player-rim);
+}
+
+.player-sprite-wrap[data-emotion="sad"] .player-sprite {
+  filter: saturate(0.76) brightness(0.93) hue-rotate(12deg) var(--player-rim);
+}
+
+.player-sprite-wrap[data-emotion="angry"] .player-sprite {
+  filter: saturate(1.22) hue-rotate(-14deg) brightness(1.02) var(--player-rim);
+  animation: spriteAngryShake 0.34s linear infinite;
+}
+
+.player-sprite-wrap[data-emotion="crying"] .player-sprite {
+  filter: saturate(0.72) brightness(0.94) hue-rotate(16deg) var(--player-rim);
+  animation: spriteSniffle 0.95s ease-in-out infinite;
+}
+
+@keyframes spriteAngryShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1.4px); }
+  75% { transform: translateX(1.4px); }
+}
+
+@keyframes spriteSniffle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  40% { transform: translateY(1.6px) scaleY(0.98); }
+}
+
+/* Expressive emotion FX overlay (sparkles, sigh drop, anger pop, falling tears) */
+.mood-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mood-fx__group {
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.player-sprite-wrap[data-emotion="happy"] .mood-fx--happy,
+.player-sprite-wrap[data-emotion="sad"] .mood-fx--sad,
+.player-sprite-wrap[data-emotion="angry"] .mood-fx--angry,
+.player-sprite-wrap[data-emotion="crying"] .mood-fx--crying {
+  opacity: 1;
+}
+
+.mood-sparkle,
+.mood-sigh-drop,
+.mood-sigh-wisp,
+.mood-anger-pop,
+.mood-steam,
+.mood-tear {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mood-sparkle--1 { animation: moodSparkle 1.8s ease-in-out infinite; }
+.mood-sparkle--2 { animation: moodSparkle 1.8s ease-in-out 0.6s infinite; }
+.mood-sparkle--3 { animation: moodSparkle 1.8s ease-in-out 1.15s infinite; }
+
+@keyframes moodSparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75) translateY(2px); }
+  50% { opacity: 1; transform: scale(1.18) translateY(-4px); }
+}
+
+.mood-sigh-drop { animation: moodSighDrop 2.6s ease-in-out infinite; }
+.mood-sigh-wisp { animation: moodSighWisp 2.6s ease-in-out infinite; }
+
+@keyframes moodSighDrop {
+  0% { opacity: 0; transform: translateY(-4px) scale(0.8); }
+  25% { opacity: 0.92; }
+  80% { opacity: 0.5; transform: translateY(10px) scale(1); }
+  100% { opacity: 0; transform: translateY(14px) scale(0.8); }
+}
+
+@keyframes moodSighWisp {
+  0% { opacity: 0; transform: translate(2px, 0); }
+  30% { opacity: 0.78; }
+  100% { opacity: 0; transform: translate(-8px, -4px); }
+}
+
+.mood-anger-pop { animation: moodAngerPulse 0.75s ease-in-out infinite; }
+.mood-steam--1 { animation: moodSteamPuff 1.5s ease-out infinite; }
+.mood-steam--2 { animation: moodSteamPuff 1.5s ease-out 0.55s infinite; }
+
+@keyframes moodAngerPulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.85; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+
+@keyframes moodSteamPuff {
+  0% { opacity: 0; transform: translateY(2px) scale(0.75); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-12px) scale(1.2); }
+}
+
+.mood-tear--1 { animation: moodDropTear 1.35s ease-in infinite; }
+.mood-tear--2 { animation: moodDropTear 1.35s ease-in 0.45s infinite; }
+.mood-tear--3 { animation: moodDropTear 1.5s ease-in 0.9s infinite; }
+
+@keyframes moodDropTear {
+  0% { opacity: 0; transform: translateY(-2px) scale(0.75); }
+  18% { opacity: 0.96; transform: translateY(2px) scale(1); }
+  85% { opacity: 0.85; transform: translateY(18px) scale(0.96); }
+  100% { opacity: 0; transform: translateY(24px) scale(0.68); }
+}
+
+.rest-zzz {
+  position: absolute;
+  top: 86px;
+  right: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: rgba(255, 255, 240, 0.92);
+  text-shadow: 0 2px 8px rgba(30, 40, 60, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0);
+}
+
+.player-wrap.is-resting .rest-zzz {
+  animation: zzzFloat 2.4s ease-in-out infinite;
+}
+
+@keyframes zzzFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.8);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -22px, 0) scale(1.15);
+  }
+}
+
+/* ---------- Seamless Curving Mountain / Hill Ground ---------- */
+.ground-layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  z-index: 15;
+  pointer-events: none;
+  filter: var(--ground-filter);
+  transition: filter var(--time-transition);
+}
+
+.ground-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+#ground-cap-shadow-path,
+#ground-cap-path,
+#ground-rim-path {
+  transition: stroke var(--time-transition);
+}
+
+/* ---------- Subtle Cinema Vignette & Top HUD AO ---------- */
+.vignette-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, transparent 58%, var(--vignette-color) 100%);
+}
+
+.hud-top-ao {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  z-index: 22;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(16, 26, 40, 0.14) 0%, transparent 100%);
+}
+
+/* ---------- Gentle Biome Crossfade Mist Veil (GPU-composited, no blur stall) ---------- */
+.biome-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(255, 250, 240, 0.88) 0%, rgba(226, 236, 246, 0.94) 62%, rgba(202, 220, 236, 0.98) 100%);
+  will-change: opacity;
+  transition: opacity 1.1s cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+.biome-veil[data-veil-time="sunset"] {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(255, 214, 178, 0.88) 0%, rgba(212, 148, 142, 0.94) 62%, rgba(152, 98, 128, 0.98) 100%);
+}
+
+.biome-veil[data-veil-time="night"] {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(36, 54, 92, 0.9) 0%, rgba(19, 31, 60, 0.95) 62%, rgba(10, 18, 38, 0.98) 100%);
+}
+
+.biome-veil.is-active {
+  opacity: 1;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biome-veil {
+    display: none;
+  }
+}
+
+/* ---------- Eye Comfort Soft Overlay ---------- */
+.soft-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 23;
+  pointer-events: none;
+  background: rgba(255, 214, 158, 0.2);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+html[data-soft="true"] .soft-overlay {
+  opacity: 1;
+}
+
+/* ---------- Elevated Terrain Terraces, Steps, Ledges & Gentle Thorns ---------- */
+.world-terrain {
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+  filter: var(--ground-filter);
+  transition: filter var(--time-transition);
+}
+
+.terrain-block {
+  position: absolute;
+  bottom: calc(var(--ground-height) - 2px);
+  left: 0;
+  will-change: transform;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 0 var(--grass-rim),
+    inset -8px 0 18px rgba(0, 0, 0, 0.14),
+    inset 8px 0 14px rgba(255, 255, 255, 0.08),
+    0 -4px 16px rgba(14, 28, 16, 0.18);
+}
+
+.terrain-block__top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--grass-tile-size);
+  background-image: var(--ground-top-img);
+  background-repeat: repeat-x;
+  background-position: 0px 0px;
+  background-size: var(--grass-tile-size) var(--grass-tile-size);
+}
+
+body[data-biome="autumn"] .terrain-block__top {
+  filter: sepia(0.34) saturate(1.24) hue-rotate(-14deg) brightness(0.97);
+}
+
+.terrain-block__fill {
+  position: absolute;
+  top: var(--grass-tile-size);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: var(--ground-fill-img);
+  background-repeat: repeat;
+  background-position: 0px 0px;
+  background-size: var(--grass-tile-size) var(--grass-tile-size);
+}
+
+.terrain-block__rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 2;
+  background: linear-gradient(180deg, var(--grass-rim) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.terrain-block__seam {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  z-index: 2;
+  background: linear-gradient(0deg, rgba(16, 30, 14, 0.24) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Floating / Raised Stepping Ledges (bậc thềm) */
+.terrain-ledge {
+  position: absolute;
+  bottom: var(--ground-height);
+  left: 0;
+  will-change: transform;
+  height: 30px;
+  border-radius: 12px 12px 10px 10px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 0 var(--grass-rim),
+    0 10px 20px rgba(16, 28, 20, 0.26),
+    0 2px 4px rgba(16, 28, 20, 0.22);
+}
+
+.terrain-ledge__top {
+  position: absolute;
+  inset: 0;
+  background-image: var(--ground-top-img);
+  background-repeat: repeat-x;
+  background-position: 0px 0px;
+  background-size: 72px 72px;
+}
+
+body[data-biome="autumn"] .terrain-ledge__top {
+  filter: sepia(0.34) saturate(1.24) hue-rotate(-14deg) brightness(0.97);
+}
+
+.terrain-ledge__underside {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: linear-gradient(0deg, rgba(22, 18, 12, 0.42) 0%, transparent 100%);
+}
+
+/* Gentle Thorns / Brambles (chông gai) */
+.terrain-thorn {
+  position: absolute;
+  bottom: var(--ground-height);
+  left: 0;
+  height: 28px;
+  will-change: transform;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(16, 24, 16, 0.28));
+}
+
+.terrain-thorn__ao {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 96%;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 28, 16, 0.34) 0%, transparent 72%);
+}
+
+.terrain-thorn__spike {
+  display: block;
+  width: 12px;
+  height: 20px;
+  background: linear-gradient(160deg, #6f4c3d 0%, #463128 65%, #2f201a 100%);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  border-radius: 2px;
+}
+
+.terrain-thorn__spike:nth-child(even) {
+  height: 15px;
+  width: 11px;
+  background: linear-gradient(160deg, #825b47 0%, #523a2f 65%, #34241d 100%);
+}
+
+.terrain-thorn__spike:nth-child(3n) {
+  height: 22px;
+  width: 13px;
+}
+
+body[data-biome="desert"] .terrain-thorn__spike {
+  background: linear-gradient(160deg, #5d7a47 0%, #3d542e 70%, #27381c 100%);
+}
+
+body[data-biome="desert"] .terrain-thorn__spike:nth-child(even) {
+  background: linear-gradient(160deg, #6f8f53 0%, #466035 70%, #2d4020 100%);
+}
+
+body[data-biome="snow"] .terrain-thorn__spike {
+  background: linear-gradient(160deg, #e8f5ff 0%, #8fc4e8 55%, #4d7fa8 100%);
+}
+
+body[data-biome="snow"] .terrain-thorn__spike:nth-child(even) {
+  background: linear-gradient(160deg, #ffffff 0%, #aad7f4 55%, #5c91ba 100%);
+}
+
+body[data-biome="autumn"] .terrain-thorn__spike {
+  background: linear-gradient(160deg, #9a4f32 0%, #68331f 70%, #3d1d12 100%);
+}
+
+body[data-biome="autumn"] .terrain-thorn__spike:nth-child(even) {
+  background: linear-gradient(160deg, #b5653d 0%, #7a3e25 70%, #4a2416 100%);
+}
+
+.terrain-thorn.is-brushed {
+  animation: thornPulse 0.45s ease-out;
+}
+
+@keyframes thornPulse {
+  0% { transform: var(--thorn-tf) scaleY(1); }
+  35% { transform: var(--thorn-tf) scaleY(0.76) scaleX(1.08); }
+  70% { transform: var(--thorn-tf) scaleY(1.06); }
+  100% { transform: var(--thorn-tf) scaleY(1); }
+}
+
+/* Gentle Player Stumble Glow when brushing a thorn */
+.player-wrap.is-stumbling .human-char,
+.player-wrap.is-stumbling .player-sprite {
+  filter: var(--player-rim) drop-shadow(0 0 14px rgba(255, 168, 130, 0.85));
+}
+
+/* ---------- Contextual Companion Traveler NPCs ---------- */
+.world-npcs {
+  z-index: 16;
+  pointer-events: none;
+}
+
+.npc-wrap {
+  position: absolute;
+  bottom: calc(var(--ground-height) - 2px);
+  left: 0;
+  width: 96px;
+  height: 192px;
+  transform-origin: bottom center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.npc-ao {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 58px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--prop-ao-color) 0%, transparent 74%);
+}
+
+.npc-sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: filter var(--time-transition);
+}
+
+.npc-human {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: var(--critter-filter);
+  transition: filter var(--time-transition);
+  pointer-events: none;
+}
+
+.npc-human__body {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: travelerBreath 3.2s ease-in-out infinite;
+}
+
+.npc-wrap--rest {
+  --npc-coat: #8fa68e;
+  --npc-scarf: #e8b878;
+  --npc-hair: #4f3a2f;
+  --npc-pants: #4b5563;
+}
+
+.npc-wrap--rest .npc-human {
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-sprite-wrap[data-pose="idle"],
+  .npc-human__body { animation: none; }
+}
+
+.npc-wrap--outlook {
+  --npc-coat: #7c96b8;
+  --npc-scarf: #e8927c;
+  --npc-hair: #6b4631;
+  --npc-pants: #3d485c;
+}
+
+.npc-wrap--guide {
+  --npc-coat: #b88e72;
+  --npc-scarf: #76b0a6;
+  --npc-hair: #38333a;
+  --npc-pants: #4d4745;
+}
+
+html[data-time="night"] .npc-human {
+  filter: brightness(0.84) saturate(0.84) var(--critter-filter);
+}
+
+.npc-wrap.is-speaking .npc-human {
+  filter: brightness(1.06) drop-shadow(0 0 12px rgba(255, 232, 168, 0.62));
+}
+
+.npc-wrap--rest .npc-sprite {
+  filter: hue-rotate(42deg) saturate(0.88) brightness(0.98) var(--critter-filter);
+}
+
+.npc-wrap--outlook .npc-sprite {
+  filter: hue-rotate(-36deg) saturate(0.92) brightness(1.02) var(--critter-filter);
+}
+
+.npc-wrap--guide .npc-sprite {
+  filter: hue-rotate(155deg) saturate(0.8) brightness(0.98) var(--critter-filter);
+}
+
+html[data-time="night"] .npc-wrap--rest .npc-sprite {
+  filter: hue-rotate(42deg) brightness(0.84) saturate(0.82) var(--critter-filter);
+}
+
+html[data-time="night"] .npc-wrap--outlook .npc-sprite {
+  filter: hue-rotate(-36deg) brightness(0.86) saturate(0.86) var(--critter-filter);
+}
+
+html[data-time="night"] .npc-wrap--guide .npc-sprite {
+  filter: hue-rotate(155deg) brightness(0.84) saturate(0.78) var(--critter-filter);
+}
+
+.npc-wrap--rest.is-speaking .npc-sprite {
+  filter: hue-rotate(42deg) saturate(0.95) brightness(1.08) drop-shadow(0 0 12px rgba(255, 232, 168, 0.55));
+}
+
+.npc-wrap--outlook.is-speaking .npc-sprite {
+  filter: hue-rotate(-36deg) saturate(0.98) brightness(1.1) drop-shadow(0 0 12px rgba(255, 232, 168, 0.55));
+}
+
+.npc-wrap--guide.is-speaking .npc-sprite {
+  filter: hue-rotate(155deg) saturate(0.88) brightness(1.08) drop-shadow(0 0 12px rgba(255, 232, 168, 0.55));
+}
+
+/* ---------- In-World Contextual Speech Bubbles ---------- */
+.world-bubbles {
+  z-index: 24;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.speech-bubble {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  max-width: min(270px, calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 28px));
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--hud-bg-strong);
+  border: 1px solid var(--sign-border);
+  box-shadow: 0 10px 26px rgba(20, 34, 42, 0.16);
+  color: var(--sign-text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.42;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(-50%, 8px, 0) scale(0.94);
+  transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--tail-x, 50%);
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  background: var(--sign-bg);
+  border-right: 1px solid var(--sign-border);
+  border-bottom: 1px solid var(--sign-border);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.speech-bubble.is-ambient {
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-style: italic;
+  max-width: min(340px, 82vw);
+}
+
+.speech-bubble.is-ambient::after {
+  display: none;
+}
+
+.speech-bubble.is-thorn {
+  border-color: rgba(235, 148, 108, 0.72);
+}
+
+.speech-bubble.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.speech-bubble__speaker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.68;
+  margin-bottom: 2px;
+}
+
+/* ---------- Signpost Message Banner ---------- */
+.sign-banner {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translate3d(-50%, -10px, 0);
+  max-width: min(90vw, 560px);
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--sign-bg);
+  border: 1px solid var(--sign-border);
+  box-shadow: var(--hud-shadow);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background var(--time-transition), color var(--time-transition);
+}
+
+.sign-banner.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.sign-banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #e09a43;
+}
+
+.sign-banner-text {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--sign-text);
+  text-align: center;
+}
+
