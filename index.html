@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="vi" data-time="dawn" data-soft="false">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#bfe4f7" />
+  <title>Dạo bước yên bình — Thế giới 2D thư giãn</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="game-root" id="game-root">
+    <!-- 2D Parallax World -->
+    <main class="world-stage" id="world-stage" aria-label="Thế giới 2D cuộn ngang yên bình">
+      <!-- Sky & Atmosphere -->
+      <div class="sky-layer" aria-hidden="true"></div>
+      <div class="sky-stars" aria-hidden="true"></div>
+      <div class="celestial-body" aria-hidden="true"></div>
+
+      <!-- Volumetric Sunbeams / Moonbeams -->
+      <div class="god-rays" aria-hidden="true">
+        <span class="ray ray-1"></span>
+        <span class="ray ray-2"></span>
+        <span class="ray ray-3"></span>
+        <span class="ray ray-4"></span>
+      </div>
+
+      <!-- Drifting Fluffy Clouds (real PNG assets) -->
+      <div class="clouds-layer" id="clouds-layer" aria-hidden="true"></div>
+
+      <!-- Distant Horizon Cloud Ridge -->
+      <div class="parallax-strip bg-cloud-ridge" id="bg-cloud-ridge" aria-hidden="true"></div>
+
+      <!-- Distant Mountain Range (aerial perspective) -->
+      <div class="parallax-strip bg-mountains" id="bg-mountains" aria-hidden="true"></div>
+
+      <!-- Atmospheric Mist Band 1 -->
+      <div class="mist-band mist-band--far" aria-hidden="true"></div>
+
+      <!-- Mid-Distance Large Rolling Hills -->
+      <div class="parallax-strip bg-hills-large" id="bg-hills-large" aria-hidden="true"></div>
+
+      <!-- Distant Pine Forest -->
+      <div class="parallax-strip bg-forest" id="bg-forest" aria-hidden="true"></div>
+
+      <!-- Atmospheric Mist Band 2 -->
+      <div class="mist-band mist-band--mid" aria-hidden="true"></div>
+
+      <!-- Near Parallax Rolling Hills -->
+      <div class="parallax-strip hills-layer" id="hills-layer" aria-hidden="true"></div>
+
+      <!-- Background Trees (subtle depth parallax) -->
+      <div class="world-layer world-far-props" id="far-props-layer" aria-hidden="true"></div>
+
+      <!-- Soft Horizon Bounce Light / Mist Band 3 -->
+      <div class="mist-band mist-band--near" aria-hidden="true"></div>
+
+      <!-- Ground Props: Trees, Bushes, Mushrooms, Wooden Signposts + AO shadows -->
+      <div class="world-layer world-mid-props" id="mid-props-layer" aria-hidden="true"></div>
+
+      <!-- Seamless Tiled Ground -->
+      <div class="ground-layer" aria-hidden="true">
+        <div class="ground-rim-light"></div>
+        <div class="ground-grass" id="ground-grass"></div>
+        <div class="ground-seam-ao"></div>
+        <div class="ground-dirt" id="ground-dirt"></div>
+      </div>
+
+      <!-- Peaceful Moving Background Critters -->
+      <div class="world-layer world-critters" id="critters-layer" aria-hidden="true"></div>
+
+      <!-- Floating Stars -->
+      <div class="world-layer world-stars" id="stars-layer" aria-hidden="true"></div>
+
+      <!-- Playable Character -->
+      <div class="player-layer" aria-hidden="true">
+        <div class="player-shadow" id="player-shadow"></div>
+        <div class="player-wrap" id="player-wrap">
+          <div class="player-flip" id="player-flip">
+            <img
+              id="player-sprite"
+              class="player-sprite"
+              src="assets/world/player-idle.png"
+              alt="Nhân vật đang dạo bước"
+              width="128"
+              height="256"
+              draggable="false"
+            />
+          </div>
+          <span class="rest-zzz" id="rest-zzz" aria-hidden="true">z</span>
+        </div>
+      </div>
+
+      <!-- Floating Atmospheric Pollen / Night Fireflies -->
+      <div class="ambient-motes" id="ambient-motes" aria-hidden="true"></div>
+
+      <!-- Burst & Release Light Effects -->
+      <div class="effects-layer" id="effects-layer" aria-hidden="true"></div>
+
+      <!-- Subtle Cinema Vignette & Top HUD Ambient Occlusion -->
+      <div class="vignette-layer" aria-hidden="true"></div>
+      <div class="hud-top-ao" aria-hidden="true"></div>
+
+      <!-- Warm Eye-Comfort Overlay -->
+      <div class="soft-overlay" aria-hidden="true"></div>
+
+      <!-- Signpost Message Banner -->
+      <div class="sign-banner" id="sign-banner" role="status" aria-live="polite" aria-atomic="true">
+        <span class="sign-banner-dot" aria-hidden="true"></span>
+        <p class="sign-banner-text" id="sign-banner-text"></p>
+      </div>
+    </main>
+
+    <!-- Minimal Translucent Top HUD -->
+    <header class="hud-top">
+      <div class="hud-group hud-left">
+        <div class="brand-pill" aria-label="Dạo bước yên bình">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">Dạo bước yên bình</span>
+        </div>
+
+        <nav class="time-pills" aria-label="Chọn khung giờ">
+          <button type="button" class="pill-btn is-active" data-time-btn="dawn" aria-pressed="true">Bình minh</button>
+          <button type="button" class="pill-btn" data-time-btn="sunset" aria-pressed="false">Hoàng hôn</button>
+          <button type="button" class="pill-btn" data-time-btn="night" aria-pressed="false">Đêm trăng</button>
+        </nav>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button type="button" class="pill-btn" id="btn-autowalk" aria-pressed="false" title="Tự động đi dạo nhẹ nhàng">
+          <span class="btn-indicator" aria-hidden="true"></span>
+          <span>Tự dạo</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="btn-audio" aria-expanded="false" aria-controls="panel-audio">
+          <span>Âm thanh</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="btn-breath" aria-expanded="false" aria-controls="panel-breath">
+          <span>Nhịp thở</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="btn-release" aria-expanded="false" aria-controls="panel-release">
+          <span>Buông bỏ</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="btn-soft" aria-pressed="false" title="Chế độ dịu mắt">
+          <span>Dịu mắt</span>
+        </button>
+
+        <button type="button" class="pill-btn pill-icon" id="btn-support" aria-expanded="false" aria-controls="panel-support" aria-label="Thông tin hỗ trợ">
+          <span>i</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Audio Mixer Popover -->
+    <section class="hud-panel panel-audio" id="panel-audio" role="dialog" aria-label="Điều chỉnh âm thanh nền" hidden>
+      <div class="panel-header">
+        <h2>Âm thanh thiên nhiên</h2>
+        <button type="button" class="panel-mute-btn" id="btn-mute" aria-pressed="false">Tắt tiếng</button>
+      </div>
+
+      <div class="slider-list">
+        <label class="slider-row">
+          <span class="slider-label">
+            <span>Gió nhẹ</span>
+            <output id="val-wind" for="vol-wind">30%</output>
+          </span>
+          <input id="vol-wind" type="range" min="0" max="100" value="30" />
+        </label>
+
+        <label class="slider-row">
+          <span class="slider-label">
+            <span>Mưa khẽ</span>
+            <output id="val-rain" for="vol-rain">0%</output>
+          </span>
+          <input id="vol-rain" type="range" min="0" max="100" value="0" />
+        </label>
+
+        <label class="slider-row">
+          <span class="slider-label">
+            <span>Sóng xa</span>
+            <output id="val-waves" for="vol-waves">20%</output>
+          </span>
+          <input id="vol-waves" type="range" min="0" max="100" value="20" />
+        </label>
+
+        <label class="slider-row">
+          <span class="slider-label">
+            <span>Nền ấm</span>
+            <output id="val-pad" for="vol-pad">22%</output>
+          </span>
+          <input id="vol-pad" type="range" min="0" max="100" value="22" />
+        </label>
+      </div>
+
+      <p class="panel-note">Chạm vào các ngôi sao dọc đường để nghe tiếng chuông gió rất khẽ.</p>
+    </section>
+
+    <!-- Breathing Orb Overlay -->
+    <section class="hud-panel panel-breath" id="panel-breath" role="dialog" aria-label="Vòng tròn nhịp thở" hidden>
+      <div class="panel-header">
+        <h2>Nhịp thở nhẹ</h2>
+        <button type="button" class="panel-close" data-close-panel="panel-breath" aria-label="Đóng">×</button>
+      </div>
+
+      <div class="breath-patterns" role="group" aria-label="Chọn nhịp thở">
+        <button type="button" class="pattern-btn is-active" data-pattern="4-4-6" aria-pressed="true">4 - 4 - 6</button>
+        <button type="button" class="pattern-btn" data-pattern="4-6" aria-pressed="false">4 - 6</button>
+      </div>
+
+      <div class="breath-stage">
+        <div class="breath-halo" aria-hidden="true"></div>
+        <div class="breath-orb" id="breath-orb">
+          <span class="breath-phase" id="breath-phase">Sẵn sàng</span>
+          <span class="breath-count" id="breath-count"></span>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="primary-btn" id="btn-breath-toggle">Bắt đầu</button>
+      </div>
+    </section>
+
+    <!-- Release / Let-Go Floating Card -->
+    <section class="hud-panel panel-release" id="panel-release" role="dialog" aria-label="Buông bỏ nỗi nặng lòng" hidden>
+      <div class="panel-header">
+        <h2>Buông bỏ</h2>
+        <button type="button" class="panel-close" data-close-panel="panel-release" aria-label="Đóng">×</button>
+      </div>
+      <p class="panel-desc">Viết ra điều đang làm bạn nặng lòng, rồi thả nó bay tan lên bầu trời. Không lưu lại, không gửi đi đâu cả.</p>
+      <form id="release-form">
+        <textarea
+          id="release-input"
+          rows="3"
+          maxlength="280"
+          placeholder="Hôm nay có điều gì khiến bạn mệt mỏi..."
+          aria-label="Nội dung muốn buông bỏ"
+        ></textarea>
+        <div class="panel-actions">
+          <span class="release-status" id="release-status" aria-live="polite"></span>
+          <button type="submit" class="primary-btn">Gửi lên trời</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Discreet Support Popover -->
+    <section class="hud-panel panel-support" id="panel-support" role="dialog" aria-label="Thông tin hỗ trợ" hidden>
+      <div class="panel-header">
+        <h2>Nếu bạn cần ai đó lắng nghe</h2>
+        <button type="button" class="panel-close" data-close-panel="panel-support" aria-label="Đóng">×</button>
+      </div>
+      <p class="panel-desc">Trang này chỉ là một khoảng nghỉ nhỏ để bạn thở chậm lại. Khi cảm xúc trở nên quá nặng nề, bạn không cần phải tự chịu đựng một mình.</p>
+      <ul class="support-list">
+        <li>Nhắn tin hoặc gọi cho một người bạn, người thân mà bạn tin tưởng.</li>
+        <li>Chia sẻ với bác sĩ hoặc chuyên gia tâm lý gần bạn.</li>
+        <li>Nếu đang ở trong tình huống khẩn cấp, hãy liên hệ đường dây hỗ trợ khủng hoảng hoặc cơ sở y tế địa phương ngay lúc này.</li>
+      </ul>
+    </section>
+
+    <!-- Subtle Desktop Key Hint -->
+    <div class="key-hint" id="key-hint" aria-hidden="true">
+      ← → / A D: dạo bước · Shift: chạy nhẹ · Space: nhảy · S: nghỉ
+    </div>
+
+    <!-- Mobile / Touch Controls -->
+    <div class="touch-controls" aria-label="Điều khiển chạm">
+      <div class="touch-group">
+        <button type="button" class="touch-btn" id="touch-left" aria-label="Đi sang trái">◀</button>
+        <button type="button" class="touch-btn" id="touch-right" aria-label="Đi sang phải">▶</button>
+      </div>
+      <div class="touch-group">
+        <button type="button" class="touch-btn" id="touch-rest" aria-label="Ngồi nghỉ" aria-pressed="false">☾</button>
+        <button type="button" class="touch-btn" id="touch-jump" aria-label="Nhảy nhẹ">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
