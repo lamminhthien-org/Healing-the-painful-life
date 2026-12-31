@@ -54,6 +54,8 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [42-threejs-real-glb-assets-log.md](./42-threejs-real-glb-assets-log.md) — Quaternius/Kenney GLB asset swap and exact terrain grounding/cliff-height fixes.
 - [43-threejs-high-detail-botanical-upgrade-log.md](./43-threejs-high-detail-botanical-upgrade-log.md) — Replaced flat low-poly foliage with high-detail smooth `ez-tree` branching trees, AmbientCG CC0 bark PBR maps, botanical alpha-cutout leaf sprites (incl. sakura & palm), soft painterly clouds, atmospheric ridges, and ACESFilmic lighting.
 - [44-richer-3d-scenery-and-travelers-log.md](./44-richer-3d-scenery-and-travelers-log.md) — Ten habitat recipes, clustered local GLB scenery, instanced trail stones, wet surfaces, and articulated 3D player/companion travelers with browser verification.
+- [45-downloaded-3d-assets-log.md](./45-downloaded-3d-assets-log.md) — Source URLs and CC0 licenses for downloaded 3D GLB models and effect/surface textures.
+- [46-remove-3d-mode-log.md](./46-remove-3d-mode-log.md) — Complete removal of 3D/2.5D mode, Three.js scripts, UI toggles, and bundled 3D models/textures, restoring the lightweight 2D Canvas world.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).

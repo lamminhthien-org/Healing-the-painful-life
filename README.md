@@ -16,8 +16,6 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Screenshots
 
-![3D coastal trail with clothed travelers, botanical palms, benches, and clustered trail details](docs/screenshots/3d-travelers-coast.png)
-
 | Meadow · Dawn · Clear | Meadow · Dawn · Rain |
 | :---: | :---: |
 | ![Meadow at dawn with clear sky](docs/screenshots/meadow-dawn.png) | ![Meadow at dawn with light rain](docs/screenshots/meadow-rain.png) |
@@ -48,13 +46,11 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Features
 
-- **Detailed 3D World** — Use the `2D / 3D` toggle to explore 10 landscapes with downloaded trees, clustered mushrooms, flowers, rocks, fallen branches, tents and benches. The player and companion travelers use an animated downloaded model. Trail details respond to terrain and weather, and nearby objects are culled. Downloaded models are bundled locally; some scenery, terrain and effects are still created procedurally.
-- **Optional 3D ambient occlusion** — The menu offers a performance-intensive screen-space ambient occlusion effect. It is off by default and the choice is saved on the device.
 - **Original Cozy Sprites & 5 Emotional States** — Keeps the charming original CC0 traveler and companion NPC sprites paired with a full **Emotion Engine** and subtle animated FX overlays (**Calm / Bình yên**, **Happy / Vui** sparkles, **Sad / Buồn** sigh drop, **Angry / Giận** cross-pop & steam, **Crying / Khóc** falling teardrops). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
 - **7 Peaceful Biomes with Living Landmarks** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, and **Zen Garden (Asia)** — each with its own palette, carved signpost icons, contextual dialogue/stories, and subtle animated background landmarks (spinning windmill, hopping rabbits, camel caravan, snow spindrift & aurora, leaping forest deer, ocean waves & sailboat & rotating lighthouse beam, Mt. Fuji peak with curling mist, sakura petals & floating night paper lanterns).
 - **4 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, and **Mist**. Trees, bushes, and flowers sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and subtle ground ripples; wind sweeps translucent gust ribbons and speeds up drifting clouds/leaves; mist drifts soft fog wisps across the horizon; distant sky birds glide quietly during clear and windy daylight.
 - **Contextual Quotes & Short Stories (Biome × Time × Weather)** — Ambient whispers rotate intelligently across the active **weather**, **time of day**, and **biome**. Open the **Stories / Chuyện ngắn** card in the top HUD to read a calming 2–3 sentence short story tailored to the exact mood you are in, with instant **VI ↔ EN** switching.
-- **Curved Mountain & Hill Terrain, Ledges & Gentle Thorns** — The walking path itself curves smoothly up and down like rolling hills, dunes, and mountain ridges (rendered via seamless SVG terrain with each biome's real tile texture), paired with floating one-way ledges and biome-themed thorn patches (*brambles, cacti, frost crystals, autumn thorns*). Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
+- **Curved Mountain & Hill Terrain, Ledges & Gentle Thorns** — The walking path itself curves smoothly up and down like rolling hills, dunes, and mountain ridges (rendered via seamless Canvas 2D terrain with each biome's real tile texture), paired with floating one-way ledges and biome-themed thorn patches (*brambles, cacti, frost crystals, autumn thorns*). Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
 - **Contextual Companion NPCs & In-World Speech Bubbles** — Pass by snails, bees, frogs, signposts, or companion travelers (*Resting Traveler*, *Sky Watcher*, *Gentle Guide*) to trigger floating speech bubbles tailored to their situation, plus occasional quiet ambient whispers. Bubbles automatically space apart so they never overlap and update live when switching **VI ↔ EN**.
 - **3 Times of Day** — Shift the mood between **Dawn**, **Sunset**, and **Night** with smooth sky gradients, celestial lighting, fireflies/pollen motes, and an optional **Eye-Comfort (Soft)** warm overlay.
 - **Layered Parallax & Atmospheric Lighting** — Multi-depth scrolling hills, clouds, distant silhouettes, volumetric sunbeams/moonbeams, mist bands, ambient occlusion shadows, and soft horizon bounce light.
@@ -84,8 +80,8 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Architecture Highlights
 
-- **Canvas 2D and Three.js 3D** — Shared world simulation with separate renderers, a semantic HTML interface, and local Three.js dependencies. `three-world-details.js` handles habitat arrangements and articulated travelers.
-- **Zero Build Step & Zero External CDNs** — No bundlers, frameworks, or third-party network calls. Just `index.html`, `styles.css`, `app.js`, and local assets.
+- **Single-Layer Canvas 2D Renderer** — Hardware-accelerated HTML5 Canvas 2D world renderer (`canvas-renderer.js`) with offscreen-cached tinting/masking, layered parallax, and semantic HTML HUD.
+- **Zero Build Step & Zero External CDNs** — No bundlers, frameworks, or third-party network calls. Just `index.html`, `styles.css`, `app.js`, `canvas-renderer.js`, and local assets.
 - **100% Offline-Safe** — Runs directly from any static server (or GitHub Pages) with all textures and sprites bundled locally.
 - **CC0 Art Assets** — Lightweight, optimized PNG sprites and tiles licensed under Creative Commons Zero.
 
@@ -93,7 +89,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Credits
 
-- **Visual Assets** — [Kenney.nl](https://kenney.nl/), [Quaternius](https://github.com/trebeljahr/quaternius-showcase/blob/main/LICENSES.md), [Grab3D](https://grab3d.com/models/nature/) and [ambientCG](https://ambientcg.com/) (CC0). See [`context/02-assets-log.md`](context/02-assets-log.md), [`context/42-threejs-real-glb-assets-log.md`](context/42-threejs-real-glb-assets-log.md) and [`context/45-downloaded-3d-assets-log.md`](context/45-downloaded-3d-assets-log.md) for source details and licensing notes.
+- **Visual Assets** — [Kenney.nl](https://kenney.nl/) (CC0 1.0 Universal public domain assets). See [`context/02-assets-log.md`](context/02-assets-log.md) for source details, dimensions, and licensing notes.
 - **Design, Plans & QA Logs** — Full development notes, refined plans, biome integration logs, and visual QA reports live in [`context/`](context/README.md).
 
 ---

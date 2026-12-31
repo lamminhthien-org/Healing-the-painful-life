@@ -65,7 +65,6 @@
       timeNight: 'Đêm trăng',
       auto: 'Tự dạo',
       autoTitle: 'Tự động đi dạo, lần lượt qua bình minh, hoàng hôn, đêm trăng rồi chuyển vùng đất và đổi ngẫu nhiên thời tiết (45 giây mỗi khung giờ)',
-      viewModeTitle: 'Chuyển góc nhìn 2D / 2.5D (prototype)',
       sound: 'Âm thanh',
       breathe: 'Nhịp thở',
       story: 'Chuyện ngắn',
@@ -123,8 +122,6 @@
       textBoxesTitle: 'Bật hoặc tắt các ô chữ nổi trên đường',
       textBoxesOn: 'Bật',
       textBoxesOff: 'Tắt',
-      aoLabel: 'Bóng tiếp xúc 3D',
-      aoTitle: 'Bóng tiếp xúc 3D (tốn hiệu năng)',
       supportAria: 'Thông tin hỗ trợ',
       supportShort: 'Hỗ trợ',
       menuAria: 'Tiện ích khác',
@@ -592,7 +589,6 @@
       timeNight: 'Moonlight',
       auto: 'Auto',
       autoTitle: 'Walk gently through dawn, sunset, and moonlight with random weather before switching landscape (45s each)',
-      viewModeTitle: 'Toggle 2D / 2.5D view (prototype)',
       sound: 'Sound',
       breathe: 'Breathe',
       story: 'Stories',
@@ -650,8 +646,6 @@
       textBoxesTitle: 'Show or hide floating text boxes along the trail',
       textBoxesOn: 'On',
       textBoxesOff: 'Off',
-      aoLabel: '3D ambient occlusion',
-      aoTitle: '3D ambient occlusion (performance intensive)',
       supportAria: 'Support resources',
       supportShort: 'Support',
       menuAria: 'More tools',
@@ -1508,8 +1502,6 @@
   const keyHint = document.getElementById('key-hint');
   const biomeVeil = document.getElementById('biome-veil');
 
-  const btnViewMode = document.getElementById('btn-view-mode');
-  const viewModeLabel = document.getElementById('view-mode-label');
   const btnAutowalk = document.getElementById('btn-autowalk');
   const btnSoft = document.getElementById('btn-soft');
   const btnTextBoxes = document.getElementById('btn-text-boxes');
@@ -2442,7 +2434,6 @@
     grounded: true,
     resting: false,
     autoWalk: false,
-    viewMode: '2d',
     autoBiomeTimer: 0,
     walkTimer: 0,
     walkFrame: 0,
@@ -2483,10 +2474,7 @@
   };
 
   const worldCanvasEl = document.getElementById('world-canvas');
-  const worldCanvas3dEl = document.getElementById('world-canvas-3d');
   let canvasRenderer = null;
-  let threeRenderer = null;
-  const activeRenderer = () => (state.viewMode === '3d' && threeRenderer ? threeRenderer : canvasRenderer);
 
   function updateViewportMetrics() {
     cachedSafeInsets = getSafeAreaInsets();
@@ -2512,9 +2500,6 @@
     if (canvasRenderer) {
       canvasRenderer.resize(state.viewportW, state.viewportH);
     }
-    if (threeRenderer) {
-      threeRenderer.resize(state.viewportW, state.viewportH);
-    }
   }
   updateViewportMetrics();
   window.addEventListener('resize', updateViewportMetrics);
@@ -2526,7 +2511,8 @@
     window.visualViewport.addEventListener('resize', updateViewportMetrics);
   }
 
-  const sharedRendererOpts = {
+  if (typeof window.createWorldCanvasRenderer === 'function' && worldCanvasEl) {
+    canvasRenderer = window.createWorldCanvasRenderer(worldCanvasEl, {
       worldWidth: WORLD_WIDTH,
       groundOffsetFn: getGroundOffsetPx,
       getBlockHeightAt,
@@ -2544,26 +2530,11 @@
       starAsset: 'assets/world/prop-star.png',
       signAsset: PROP_ASSETS.sign,
       onLightning: () => playThunderSfx(),
-    };
-
-  if (typeof window.createWorldCanvasRenderer === 'function' && worldCanvasEl) {
-    canvasRenderer = window.createWorldCanvasRenderer(worldCanvasEl, sharedRendererOpts);
+    });
     if (canvasRenderer) {
       canvasRenderer.resize(state.viewportW, state.viewportH);
       htmlEl.classList.add('use-canvas');
     }
-  }
-
-  if (typeof window.createWorldThreeRenderer === 'function' && worldCanvas3dEl) {
-    threeRenderer = window.createWorldThreeRenderer(worldCanvas3dEl, sharedRendererOpts);
-    if (threeRenderer) {
-      threeRenderer.resize(state.viewportW, state.viewportH);
-      htmlEl.classList.add('use-three');
-    } else if (state.viewMode === '3d') {
-      state.viewMode = '2d';
-    }
-  } else if (state.viewMode === '3d') {
-    state.viewMode = '2d';
   }
 
   function markInteracted() {
@@ -3925,16 +3896,13 @@
     const shadowScale = Math.max(0.38, 1 - heightAboveShadow / 180);
     const shadowAlpha = Math.max(0.14, 0.96 - heightAboveShadow / 160);
 
-    const activeR = activeRenderer();
-    if (activeR) {
-      activeR.render({
+    if (canvasRenderer) {
+      canvasRenderer.render({
         dt,
         elapsed: state.elapsed,
         biome: state.activeBiome,
         time: getActiveTime(),
         weather: state.activeWeather,
-        viewMode: state.viewMode,
-        playerVx: state.vx,
         softComfort: htmlEl.dataset.soft === 'true',
         reducedMotion: REDUCED_MOTION,
         camX,
@@ -4214,12 +4182,10 @@
     const sigWeather = BIOME_SIGNATURE_WEATHER[biome];
     if (sigWeather) {
       setActiveWeather(sigWeather, { announce: false });
-      const activeR = activeRenderer();
-      if (sigWeather === 'storm' && activeR && typeof activeR.triggerLightning === 'function') {
+      if (sigWeather === 'storm' && canvasRenderer && typeof canvasRenderer.triggerLightning === 'function') {
         window.setTimeout(() => {
-          const rNow = activeRenderer();
-          if (state.activeWeather === 'storm' && rNow && typeof rNow.triggerLightning === 'function') {
-            rNow.triggerLightning(state.viewportW, Math.round(state.viewportH * 0.78), false);
+          if (state.activeWeather === 'storm') {
+            canvasRenderer.triggerLightning(state.viewportW, Math.round(state.viewportH * 0.78), false);
           }
         }, 700);
       }
@@ -4408,26 +4374,6 @@
     htmlEl.setAttribute('data-soft', String(next));
     btnSoft.setAttribute('aria-pressed', String(next));
   });
-
-  const btnAmbientOcclusion = document.getElementById('btn-ambient-occlusion');
-  const ambientOcclusionState = document.getElementById('ambient-occlusion-state');
-  let ambientOcclusionEnabled = false;
-  try { ambientOcclusionEnabled = localStorage.getItem('peacefulWalkAmbientOcclusion') === 'true'; } catch (_) {}
-  if (threeRenderer) ambientOcclusionEnabled = threeRenderer.setAmbientOcclusion(ambientOcclusionEnabled);
-  else ambientOcclusionEnabled = false;
-
-  function syncAmbientOcclusionToggle() {
-    if (!btnAmbientOcclusion) return;
-    btnAmbientOcclusion.disabled = !threeRenderer;
-    btnAmbientOcclusion.setAttribute('aria-pressed', String(ambientOcclusionEnabled));
-    ambientOcclusionState.textContent = t(ambientOcclusionEnabled ? 'textBoxesOn' : 'textBoxesOff');
-  }
-  if (btnAmbientOcclusion) btnAmbientOcclusion.addEventListener('click', () => {
-    ambientOcclusionEnabled = threeRenderer.setAmbientOcclusion(!ambientOcclusionEnabled);
-    try { localStorage.setItem('peacefulWalkAmbientOcclusion', String(ambientOcclusionEnabled)); } catch (_) {}
-    syncAmbientOcclusionToggle();
-  });
-  syncAmbientOcclusionToggle();
 
   function syncTextBoxesToggle() {
     if (!btnTextBoxes) return;
@@ -4820,7 +4766,6 @@
 
     refreshActiveBubbleLanguage();
     syncTextBoxesToggle();
-    syncAmbientOcclusionToggle();
     renderCurrentStory();
     syncDockTriggers();
     syncEmotionState(true);
@@ -4833,45 +4778,6 @@
       }
     }
   }
-
-  function syncViewModeBtn() {
-    if (!btnViewMode) return;
-    const is3D = state.viewMode === '3d';
-    btnViewMode.setAttribute('aria-pressed', String(is3D));
-    htmlEl.dataset.viewMode = state.viewMode;
-    if (viewModeLabel) {
-      viewModeLabel.textContent = is3D ? '3D' : '2D';
-    }
-    if (threeRenderer && is3D) {
-      threeRenderer.resize(state.viewportW, state.viewportH);
-    } else if (canvasRenderer && !is3D) {
-      canvasRenderer.resize(state.viewportW, state.viewportH);
-    }
-  }
-
-  if (btnViewMode) {
-    btnViewMode.addEventListener('click', () => {
-      if (state.viewMode === '3d') {
-        state.viewMode = '2d';
-      } else if (threeRenderer) {
-        state.viewMode = '3d';
-      } else {
-        state.viewMode = '2d';
-      }
-      try {
-        window.localStorage.setItem('peacefulWalkViewMode', state.viewMode);
-      } catch (_) {
-        // ignore storage errors
-      }
-      syncViewModeBtn();
-      const activeR = activeRenderer();
-      if (activeR && typeof activeR.triggerBiomeVeil === 'function') {
-        activeR.triggerBiomeVeil();
-      }
-    });
-  }
-
-  syncViewModeBtn();
 
   btnLang.addEventListener('click', () => {
     const nextLang = currentLang === 'vi' ? 'en' : 'vi';
