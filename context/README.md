@@ -22,6 +22,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [15-terrain-and-contextual-dialogue-log.md](./15-terrain-and-contextual-dialogue-log.md) — Undulating per-biome terrain (steps, ledges, gentle thorns), auto-jump lookahead, companion NPCs, and bilingual in-world speech bubbles.
 - [16-review-and-screenshots-log.md](./16-review-and-screenshots-log.md) — Review fixes (bubble overlap guard, night NPC tinting), live verification, and refreshed README screenshots.
 - [17-curved-mountain-terrain-log.md](./17-curved-mountain-terrain-log.md) — Replaced flat stepped blocks with a smooth, periodic SVG-curved rolling mountain/hill ground path and slope tilting.
+- [18-live-cache-and-console-fix-log.md](./18-live-cache-and-console-fix-log.md) — Cache-busting query strings, inline SVG favicon, and removal of unused biome preload tags.
 
 ### Biome Asset Logs
 
