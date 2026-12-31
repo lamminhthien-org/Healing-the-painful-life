@@ -25,6 +25,8 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [18-live-cache-and-console-fix-log.md](./18-live-cache-and-console-fix-log.md) — Cache-busting query strings, inline SVG favicon, and removal of unused biome preload tags.
 - [19-thorn-balance-improvement-log.md](./19-thorn-balance-improvement-log.md) — Reduced thorn density (3 → 1 gentle patch per biome), tightened hitbox, soft forward hop instead of bounce-back, and softer spike proportions.
 - [20-auto-walk-time-cycle-log.md](./20-auto-walk-time-cycle-log.md) — Auto-walk now cycles dawn → sunset → night within each biome before advancing to the next landscape.
+- [21-real-music-and-sfx-log.md](./21-real-music-and-sfx-log.md) — Replaced all code-generated Web Audio with 12 real free music tracks (Incompetech CC BY 4.0) and per-biome / per-time ambient loops, footsteps, jump/land, voice, and chime SFX (OpenGameArt CC0 / CC-BY 3.0).
+- [21-smooth-scene-transitions-log.md](./21-smooth-scene-transitions-log.md) — Smooth gradient crossfades for dawn/sunset/night, GPU-composited celestial disk crossfade, and blur-free misty biome veil transitions.
 
 ### Biome Asset Logs
 

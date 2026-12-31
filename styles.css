@@ -20,6 +20,11 @@
   --hud-active-text: #ffffff;
   --hud-shadow: 0 8px 28px rgba(31, 51, 58, 0.14);
 
+  /* Smooth time-of-day & scene transition curves */
+  --time-transition: 2.2s cubic-bezier(0.37, 0, 0.63, 1);
+  --sun-transition: 2.4s cubic-bezier(0.37, 0, 0.63, 1);
+  --biome-layer-transition: 1.1s ease-in-out;
+
   /* Dawn (Bình minh) lighting & aerial perspective */
   --sky-gradient: linear-gradient(180deg, #7ec5ed 0%, #bde6f8 46%, #ffe6c7 80%, #ffd5ad 100%);
   --cloud-ridge-filter: brightness(1.04) saturate(0.9) opacity(0.86);
@@ -300,15 +305,24 @@ body {
   position: absolute;
   inset: 0;
   background: var(--sky-gradient);
-  transition: background 0.9s ease;
+  overflow: hidden;
   z-index: 1;
+}
+
+.crossfade-snapshot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  will-change: opacity;
 }
 
 .sky-stars {
   position: absolute;
   inset: 0 0 38% 0;
   opacity: var(--stars-opacity);
-  transition: opacity 0.9s ease;
+  transition: opacity var(--time-transition);
   z-index: 2;
   pointer-events: none;
   background-image:
@@ -347,23 +361,51 @@ body {
   box-shadow:
     0 0 65px 28px rgba(255, 232, 165, 0.5),
     0 0 180px 90px rgba(255, 228, 178, 0.24);
-  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), background 0.9s ease, box-shadow 0.9s ease;
+  transition: transform var(--sun-transition), box-shadow var(--time-transition);
+  will-change: transform;
+}
+
+/* Smooth GPU-composited disk crossfade for sunset sun & moon */
+.celestial-body::before,
+.celestial-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--time-transition);
+  will-change: opacity;
+}
+
+.celestial-body::before {
+  background: radial-gradient(circle, #fff3d1 0%, #ffb87a 52%, rgba(255, 146, 92, 0) 74%);
+}
+
+.celestial-body::after {
+  background: radial-gradient(circle at 38% 38%, #ffffff 0%, #e8f1ff 46%, rgba(200, 220, 255, 0) 72%);
 }
 
 html[data-time="sunset"] .celestial-body {
   transform: translate3d(-4vw, 22vh, 0) scale(1.22);
-  background: radial-gradient(circle, #fff3d1 0%, #ffb87a 52%, rgba(255, 146, 92, 0) 74%);
   box-shadow:
     0 0 92px 40px rgba(255, 168, 108, 0.52),
     0 0 220px 110px rgba(255, 150, 96, 0.26);
 }
 
+html[data-time="sunset"] .celestial-body::before {
+  opacity: 1;
+}
+
 html[data-time="night"] .celestial-body {
   transform: translate3d(-1vw, 1vh, 0) scale(0.92);
-  background: radial-gradient(circle at 38% 38%, #ffffff 0%, #e8f1ff 46%, rgba(200, 220, 255, 0) 72%);
   box-shadow:
     0 0 60px 24px rgba(196, 220, 255, 0.4),
     0 0 190px 88px rgba(154, 190, 250, 0.2);
+}
+
+html[data-time="night"] .celestial-body::after {
+  opacity: 1;
 }
 
 /* ---------- Volumetric God Rays (Sunbeams / Moonbeams) ---------- */
@@ -373,7 +415,7 @@ html[data-time="night"] .celestial-body {
   z-index: 4;
   pointer-events: none;
   opacity: var(--ray-opacity);
-  transition: opacity 0.9s ease;
+  transition: opacity var(--time-transition);
   overflow: hidden;
 }
 
@@ -414,7 +456,7 @@ html[data-time="night"] .celestial-body {
   will-change: transform;
   opacity: 0.9;
   filter: var(--cloud-filter);
-  transition: filter 0.9s ease, opacity 0.9s ease;
+  transition: filter var(--time-transition), opacity var(--time-transition);
   pointer-events: none;
 }
 
@@ -430,7 +472,7 @@ html[data-time="night"] .cloud-img {
   background-repeat: repeat-x;
   background-position: 0px bottom;
   pointer-events: none;
-  transition: filter 0.9s ease;
+  transition: filter var(--time-transition);
   will-change: background-position;
 }
 
@@ -441,7 +483,7 @@ html[data-time="night"] .cloud-img {
   background-image: url("assets/world/bg-cloud-layer.png");
   background-size: 614px 240px;
   filter: var(--cloud-ridge-filter);
-  transition: opacity 0.7s ease, filter 0.9s ease;
+  transition: opacity var(--biome-layer-transition), filter var(--time-transition);
 }
 
 /* Biome Far Backdrop (desert / snow / autumn) */
@@ -453,7 +495,7 @@ html[data-time="night"] .cloud-img {
   background-position: 0px bottom;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.75s ease, filter 0.9s ease;
+  transition: opacity var(--biome-layer-transition), filter var(--time-transition);
 }
 
 body[data-biome="desert"] .bg-biome-far {
@@ -545,7 +587,7 @@ body:not([data-biome="meadow"]) .hills-layer {
   background-image: url("assets/world/bg-mountains.png");
   background-size: 742px 290px;
   filter: var(--mountains-filter);
-  transition: opacity 0.7s ease, filter 0.9s ease;
+  transition: opacity var(--biome-layer-transition), filter var(--time-transition);
 }
 
 .bg-hills-large {
@@ -555,7 +597,7 @@ body:not([data-biome="meadow"]) .hills-layer {
   background-image: url("assets/world/bg-hills-large.png");
   background-size: 614px 240px;
   filter: var(--hills-large-filter);
-  transition: opacity 0.7s ease, filter 0.9s ease;
+  transition: opacity var(--biome-layer-transition), filter var(--time-transition);
 }
 
 .bg-forest {
@@ -567,7 +609,7 @@ body:not([data-biome="meadow"]) .hills-layer {
   filter: var(--forest-filter);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 24%, rgba(0, 0, 0, 0.85) 42%, black 56%, black 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, transparent 24%, rgba(0, 0, 0, 0.85) 42%, black 56%, black 100%);
-  transition: opacity 0.7s ease, filter 0.9s ease;
+  transition: opacity var(--biome-layer-transition), filter var(--time-transition);
 }
 
 .hills-layer {
@@ -579,7 +621,7 @@ body:not([data-biome="meadow"]) .hills-layer {
   filter: var(--hills-filter);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 32%, rgba(0, 0, 0, 0.85) 48%, black 60%, black 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, transparent 32%, rgba(0, 0, 0, 0.85) 48%, black 60%, black 100%);
-  transition: opacity 0.7s ease, filter 0.9s ease;
+  transition: opacity var(--biome-layer-transition), filter var(--time-transition);
 }
 
 /* ---------- Atmospheric Mist / Depth Fog Bands ---------- */
@@ -588,7 +630,7 @@ body:not([data-biome="meadow"]) .hills-layer {
   left: 0;
   right: 0;
   pointer-events: none;
-  transition: background 0.9s ease;
+  overflow: hidden;
 }
 
 .mist-band--far {
@@ -651,7 +693,7 @@ body[data-biome="snow"] .world-critters {
   object-fit: contain;
   object-position: bottom center;
   filter: var(--prop-filter);
-  transition: filter 0.9s ease, opacity 0.45s ease;
+  transition: filter var(--time-transition), opacity 0.65s ease-in-out;
 }
 
 /* Pre-mounted biome prop variants — zero img.src mutation */
@@ -771,7 +813,7 @@ body:not([data-biome="meadow"]) .prop-ao--landmark {
   height: 100%;
   object-fit: contain;
   filter: var(--critter-filter);
-  transition: filter 0.9s ease;
+  transition: filter var(--time-transition);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -851,7 +893,7 @@ body:not([data-biome="meadow"]) .prop-ao--landmark {
   background: var(--mote-color);
   box-shadow: var(--mote-glow);
   opacity: 0;
-  transition: background 0.9s ease, box-shadow 0.9s ease;
+  transition: background var(--time-transition), box-shadow var(--time-transition);
   animation: moteDrift var(--dur, 12s) ease-in-out var(--delay, 0s) infinite;
   will-change: transform, opacity;
 }
@@ -1048,7 +1090,7 @@ body[data-biome="autumn"] .ambient-mote:nth-child(3n) {
   user-select: none;
   -webkit-user-drag: none;
   filter: var(--player-rim);
-  transition: filter 0.9s ease;
+  transition: filter var(--time-transition);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -1108,7 +1150,7 @@ html[data-time="night"] .player-sprite {
   z-index: 15;
   pointer-events: none;
   filter: var(--ground-filter);
-  transition: filter 0.9s ease;
+  transition: filter var(--time-transition);
 }
 
 .ground-svg {
@@ -1118,14 +1160,20 @@ html[data-time="night"] .player-sprite {
   overflow: visible;
 }
 
+#ground-cap-shadow-path,
+#ground-cap-path,
+#ground-rim-path {
+  transition: stroke var(--time-transition);
+}
+
 /* ---------- Subtle Cinema Vignette & Top HUD AO ---------- */
 .vignette-layer {
   position: absolute;
   inset: 0;
   z-index: 21;
   pointer-events: none;
+  overflow: hidden;
   background: radial-gradient(ellipse at center, transparent 58%, var(--vignette-color) 100%);
-  transition: background 0.9s ease;
 }
 
 .hud-top-ao {
@@ -1139,29 +1187,32 @@ html[data-time="night"] .player-sprite {
   background: linear-gradient(180deg, rgba(16, 26, 40, 0.14) 0%, transparent 100%);
 }
 
-/* ---------- Gentle Biome Crossfade Mist Veil ---------- */
+/* ---------- Gentle Biome Crossfade Mist Veil (GPU-composited, no blur stall) ---------- */
 .biome-veil {
   position: absolute;
   inset: 0;
   z-index: 22;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 250, 240, 0.52) 0%, rgba(215, 228, 240, 0.72) 100%);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  transition: opacity 0.65s ease;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(255, 250, 240, 0.88) 0%, rgba(226, 236, 246, 0.94) 62%, rgba(202, 220, 236, 0.98) 100%);
+  will-change: opacity;
+  transition: opacity 1.1s cubic-bezier(0.37, 0, 0.63, 1);
 }
 
-html[data-time="night"] .biome-veil {
-  background: radial-gradient(circle at 50% 45%, rgba(30, 44, 76, 0.55) 0%, rgba(12, 20, 42, 0.78) 100%);
+.biome-veil[data-veil-time="sunset"] {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(255, 214, 178, 0.88) 0%, rgba(212, 148, 142, 0.94) 62%, rgba(152, 98, 128, 0.98) 100%);
 }
 
-html[data-time="sunset"] .biome-veil {
-  background: radial-gradient(circle at 50% 45%, rgba(255, 210, 170, 0.5) 0%, rgba(180, 118, 128, 0.72) 100%);
+.biome-veil[data-veil-time="night"] {
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 42%, rgba(36, 54, 92, 0.9) 0%, rgba(19, 31, 60, 0.95) 62%, rgba(10, 18, 38, 0.98) 100%);
 }
 
 .biome-veil.is-active {
   opacity: 1;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1192,7 +1243,7 @@ html[data-soft="true"] .soft-overlay {
   overflow: hidden;
   pointer-events: none;
   filter: var(--ground-filter);
-  transition: filter 0.9s ease;
+  transition: filter var(--time-transition);
 }
 
 .terrain-block {
@@ -1417,7 +1468,7 @@ body[data-biome="autumn"] .terrain-thorn__spike:nth-child(even) {
   object-position: bottom center;
   user-select: none;
   -webkit-user-drag: none;
-  transition: filter 0.6s ease;
+  transition: filter var(--time-transition);
 }
 
 .npc-wrap--rest .npc-sprite {
@@ -1550,7 +1601,7 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   opacity: 0;
   pointer-events: none;
   z-index: 25;
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.6s ease, color 0.6s ease;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background var(--time-transition), color var(--time-transition);
 }
 
 .sign-banner.is-visible {
@@ -1880,6 +1931,47 @@ input[type="range"] {
   cursor: pointer;
 }
 
+.now-playing {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: rgba(127, 127, 127, 0.1);
+  border: 1px solid var(--hud-border);
+}
+
+.now-playing-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  color: var(--hud-muted);
+}
+
+.now-playing-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--hud-text);
+  line-height: 1.3;
+}
+
+.now-playing-meta {
+  font-size: 0.74rem;
+  color: var(--hud-muted);
+}
+
+.panel-credit {
+  margin: 6px 0 0;
+  font-size: 0.72rem;
+  color: var(--hud-muted);
+}
+
+.panel-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .panel-note,
 .panel-desc {
   margin: 12px 0 0;
@@ -2082,7 +2174,7 @@ input[type="range"] {
   box-shadow: var(--hud-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: background 0.4s ease, border-color 0.4s ease, bottom 0.3s ease;
+  transition: background var(--time-transition), border-color var(--time-transition), bottom 0.3s ease;
 }
 
 .biome-btn {
@@ -2387,12 +2479,18 @@ input[type="range"] {
   }
 
   .sky-layer,
+  .crossfade-snapshot,
   .parallax-strip,
   .bg-biome-far,
   .ground-layer,
+  #ground-cap-shadow-path,
+  #ground-cap-path,
+  #ground-rim-path,
   .ground-grass,
   .ground-dirt,
   .celestial-body,
+  .celestial-body::before,
+  .celestial-body::after,
   .sign-banner,
   .cloud-img,
   .world-prop,
@@ -2400,7 +2498,10 @@ input[type="range"] {
   .world-critters,
   .mist-band,
   .vignette-layer,
-  .biome-dock {
+  .biome-dock,
+  .player-sprite,
+  .npc-sprite,
+  .ambient-mote {
     transition: none;
   }
 }

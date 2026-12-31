@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#bfe4f7" />
   <title>Dạo bước yên bình — Thế giới 2D thư giãn</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23bfe4f7'/%3E%3Ccircle cx='46' cy='18' r='9' fill='%23ffe699'/%3E%3Cpath d='M0 44 Q18 28 36 40 T64 36 V64 H0 Z' fill='%2388c957'/%3E%3Cpath d='M0 50 Q22 40 44 50 T64 46 V64 H0 Z' fill='%2363a93e'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=20261231c" />
+  <link rel="stylesheet" href="styles.css?v=20261231e" />
 </head>
 <body data-biome="meadow">
   <div class="game-root" id="game-root">
@@ -239,48 +239,45 @@
       </div>
     </header>
 
-    <!-- Audio Mixer Popover -->
-    <section class="hud-panel panel-audio" id="panel-audio" role="dialog" aria-label="Điều chỉnh âm thanh nền" data-i18n-aria="audioAria" hidden>
+    <!-- Audio Player Popover -->
+    <section class="hud-panel panel-audio" id="panel-audio" role="dialog" aria-label="Điều chỉnh nhạc nền" data-i18n-aria="audioAria" hidden>
       <div class="panel-header">
-        <h2 data-i18n="audioTitle">Âm thanh thiên nhiên</h2>
+        <h2 data-i18n="audioTitle">Nhạc nền theo cảnh</h2>
         <button type="button" class="panel-mute-btn" id="btn-mute" aria-pressed="false">Tắt tiếng</button>
+      </div>
+
+      <div class="now-playing">
+        <span class="now-playing-label" id="audio-scene-label">Thảo nguyên · Bình minh</span>
+        <strong class="now-playing-title" id="audio-track-title">Morning</strong>
+        <span class="now-playing-meta" id="audio-track-meta">Kevin MacLeod · CC BY 4.0</span>
       </div>
 
       <div class="slider-list">
         <label class="slider-row">
           <span class="slider-label">
-            <span data-i18n="sliderWind">Gió nhẹ</span>
-            <output id="val-wind" for="vol-wind">30%</output>
+            <span data-i18n="sliderMusic">Âm lượng nhạc</span>
+            <output id="val-music" for="vol-music">45%</output>
           </span>
-          <input id="vol-wind" type="range" min="0" max="100" value="30" />
+          <input id="vol-music" type="range" min="0" max="100" value="45" />
         </label>
 
         <label class="slider-row">
           <span class="slider-label">
-            <span data-i18n="sliderRain">Mưa khẽ</span>
-            <output id="val-rain" for="vol-rain">0%</output>
+            <span data-i18n="sliderSfx">Gió & hiệu ứng</span>
+            <output id="val-sfx" for="vol-sfx">50%</output>
           </span>
-          <input id="vol-rain" type="range" min="0" max="100" value="0" />
-        </label>
-
-        <label class="slider-row">
-          <span class="slider-label">
-            <span data-i18n="sliderWaves">Sóng xa</span>
-            <output id="val-waves" for="vol-waves">20%</output>
-          </span>
-          <input id="vol-waves" type="range" min="0" max="100" value="20" />
-        </label>
-
-        <label class="slider-row">
-          <span class="slider-label">
-            <span data-i18n="sliderPad">Nền ấm</span>
-            <output id="val-pad" for="vol-pad">22%</output>
-          </span>
-          <input id="vol-pad" type="range" min="0" max="100" value="22" />
+          <input id="vol-sfx" type="range" min="0" max="100" value="50" />
         </label>
       </div>
 
-      <p class="panel-note" data-i18n="audioNote">Chạm vào các ngôi sao dọc đường để nghe tiếng chuông gió rất khẽ.</p>
+      <p class="panel-note" data-i18n="audioNote">Mỗi vùng đất và khung thời gian có nhạc nền, tiếng gió, bước chân, nhảy và tiếng nói riêng.</p>
+      <p class="panel-credit">
+        <span data-i18n="audioCreditPrefix">Nguồn nhạc & SFX miễn phí:</span>
+        <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener noreferrer">incompetech.com</a>
+        <span>(CC BY 4.0) ·</span>
+        <a href="https://opengameart.org/" target="_blank" rel="noopener noreferrer">opengameart.org</a>
+        <span>(CC0 / CC-BY)</span>
+      </p>
     </section>
 
     <!-- Breathing Orb Overlay -->
@@ -375,6 +372,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=20261231d" defer></script>
+  <script src="app.js?v=20261231f" defer></script>
 </body>
 </html>
