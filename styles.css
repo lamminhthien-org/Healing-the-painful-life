@@ -1080,356 +1080,149 @@ body[data-biome="autumn"] .ambient-mote:nth-child(3n) {
   height: 100%;
 }
 
-/* ---------- Inline Layered SVG Human Character ---------- */
-.human-char {
+/* ---------- Original Kenney Sprites + Expressive Emotion FX Overlay ---------- */
+.player-sprite {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: var(--player-rim);
+  transition: filter var(--time-transition), transform 0.22s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: bottom center;
+}
+
+html[data-time="night"] .player-sprite {
+  filter: brightness(0.86) contrast(0.96) var(--player-rim);
+}
+
+.player-sprite-wrap[data-pose="idle"] .player-sprite--idle,
+.player-sprite-wrap[data-pose="walk-1"] .player-sprite--walk-1,
+.player-sprite-wrap[data-pose="walk-2"] .player-sprite--walk-2,
+.player-sprite-wrap[data-pose="jump"] .player-sprite--jump,
+.player-sprite-wrap[data-pose="rest"] .player-sprite--rest {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Subtle emotion color/posture feedback directly on the cute original sprite */
+.player-sprite-wrap[data-emotion="happy"] .player-sprite {
+  filter: brightness(1.06) saturate(1.12) var(--player-rim);
+}
+
+.player-sprite-wrap[data-emotion="sad"] .player-sprite {
+  filter: saturate(0.76) brightness(0.93) hue-rotate(12deg) var(--player-rim);
+}
+
+.player-sprite-wrap[data-emotion="angry"] .player-sprite {
+  filter: saturate(1.22) hue-rotate(-14deg) brightness(1.02) var(--player-rim);
+  animation: spriteAngryShake 0.34s linear infinite;
+}
+
+.player-sprite-wrap[data-emotion="crying"] .player-sprite {
+  filter: saturate(0.72) brightness(0.94) hue-rotate(16deg) var(--player-rim);
+  animation: spriteSniffle 0.95s ease-in-out infinite;
+}
+
+@keyframes spriteAngryShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-1.4px); }
+  75% { transform: translateX(1.4px); }
+}
+
+@keyframes spriteSniffle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  40% { transform: translateY(1.6px) scaleY(0.98); }
+}
+
+/* Expressive emotion FX overlay (sparkles, sigh drop, anger pop, falling tears) */
+.mood-fx {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
-  transform: translateY(3px);
-  filter: var(--player-rim);
-  transition: filter var(--time-transition);
   pointer-events: none;
-  user-select: none;
+  z-index: 2;
 }
 
-html[data-time="night"] .human-char {
-  filter: brightness(0.88) contrast(0.97) var(--player-rim);
-}
-
-.hc-body,
-.hc-head,
-.hc-torso,
-.hc-arm-back,
-.hc-arm-front,
-.hc-leg-back,
-.hc-leg-front,
-.hc-backpack,
-.hc-scarf-tail,
-.hc-eye-blink,
-.hc-anger-pop,
-.hc-sparkle,
-.hc-tear,
-.hc-sigh-drop,
-.hc-sigh-wisp,
-.hc-steam {
-  transform-box: view-box;
-  transition: transform 0.24s cubic-bezier(0.25, 0.7, 0.35, 1), opacity 0.24s ease;
-}
-
-.hc-body       { transform-origin: 60px 195px; }
-.hc-head       { transform-origin: 60px 88px; }
-.hc-torso      { transform-origin: 60px 138px; }
-.hc-backpack   { transform-origin: 42px 120px; }
-.hc-arm-back   { transform-origin: 53px 103px; }
-.hc-arm-front  { transform-origin: 64px 103px; }
-.hc-leg-back   { transform-origin: 56px 138px; }
-.hc-leg-front  { transform-origin: 65px 138px; }
-.hc-scarf-tail { transform-origin: 49px 95px; }
-.hc-eye-blink  { transform-origin: 61px 69.5px; }
-.hc-anger-pop  { transform-origin: 83px 46px; }
-
-/* Expression & FX visibility toggling */
-.hc-expr,
-.hc-fx {
+.mood-fx__group {
   opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
+  transition: opacity 0.24s ease;
 }
 
-.npc-human .hc-expr--calm {
+.player-sprite-wrap[data-emotion="happy"] .mood-fx--happy,
+.player-sprite-wrap[data-emotion="sad"] .mood-fx--sad,
+.player-sprite-wrap[data-emotion="angry"] .mood-fx--angry,
+.player-sprite-wrap[data-emotion="crying"] .mood-fx--crying {
   opacity: 1;
-  visibility: visible;
 }
 
-[data-emotion="calm"] .hc-expr--calm,
-[data-emotion="happy"] .hc-expr--happy,
-[data-emotion="sad"] .hc-expr--sad,
-[data-emotion="angry"] .hc-expr--angry,
-[data-emotion="crying"] .hc-expr--crying,
-[data-emotion="happy"] .hc-fx--happy,
-[data-emotion="angry"] .hc-fx--angry,
-[data-emotion="crying"] .hc-fx--crying,
-[data-emotion="sad"] .hc-fx--sad {
-  opacity: 1;
-  visibility: visible;
+.mood-sparkle,
+.mood-sigh-drop,
+.mood-sigh-wisp,
+.mood-anger-pop,
+.mood-steam,
+.mood-tear {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-/* ---------- 5 Character Poses ---------- */
-/* Idle: gentle calm breathing + soft scarf sway */
-.player-sprite-wrap[data-pose="idle"] .hc-body {
-  animation: hcIdleBreath 3.6s ease-in-out infinite;
+.mood-sparkle--1 { animation: moodSparkle 1.8s ease-in-out infinite; }
+.mood-sparkle--2 { animation: moodSparkle 1.8s ease-in-out 0.6s infinite; }
+.mood-sparkle--3 { animation: moodSparkle 1.8s ease-in-out 1.15s infinite; }
+
+@keyframes moodSparkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.75) translateY(2px); }
+  50% { opacity: 1; transform: scale(1.18) translateY(-4px); }
 }
 
-.player-sprite-wrap[data-pose="idle"] .hc-scarf-tail {
-  animation: hcScarfIdle 3.2s ease-in-out infinite;
-}
+.mood-sigh-drop { animation: moodSighDrop 2.6s ease-in-out infinite; }
+.mood-sigh-wisp { animation: moodSighWisp 2.6s ease-in-out infinite; }
 
-@keyframes hcIdleBreath {
-  0%, 100% { transform: translateY(0) scaleY(1); }
-  50% { transform: translateY(1.2px) scaleY(0.992); }
-}
-
-@keyframes hcScarfIdle {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(5deg); }
-}
-
-/* Walk cycle: smooth continuous @keyframes stride (no flip-jitter) */
-.player-sprite-wrap[data-pose^="walk-"] .hc-body {
-  animation: hcWalkBob 0.36s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-pose^="walk-"] .hc-leg-front {
-  animation: hcWalkLegFront 0.72s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-pose^="walk-"] .hc-leg-back {
-  animation: hcWalkLegBack 0.72s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-pose^="walk-"] .hc-arm-front {
-  animation: hcWalkArmFront 0.72s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-pose^="walk-"] .hc-arm-back {
-  animation: hcWalkArmBack 0.72s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-pose^="walk-"] .hc-scarf-tail {
-  animation: hcWalkScarf 0.56s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-pose^="walk-"] .hc-backpack {
-  animation: hcWalkPack 0.36s ease-in-out infinite;
-}
-
-@keyframes hcWalkBob {
-  0%, 100% { transform: translateY(0.5px) rotate(1.8deg); }
-  50% { transform: translateY(-4.5px) rotate(2.8deg); }
-}
-
-@keyframes hcWalkLegFront {
-  0%, 100% { transform: rotate(-27deg) translateY(-2.5px); }
-  25% { transform: rotate(0deg) translateY(-3.5px); }
-  50% { transform: rotate(25deg) translateY(0); }
-  75% { transform: rotate(0deg) translateY(-1px); }
-}
-
-@keyframes hcWalkLegBack {
-  0%, 100% { transform: rotate(25deg) translateY(0); }
-  25% { transform: rotate(0deg) translateY(-1px); }
-  50% { transform: rotate(-27deg) translateY(-2.5px); }
-  75% { transform: rotate(0deg) translateY(-3.5px); }
-}
-
-@keyframes hcWalkArmFront {
-  0%, 100% { transform: rotate(28deg); }
-  50% { transform: rotate(-26deg); }
-}
-
-@keyframes hcWalkArmBack {
-  0%, 100% { transform: rotate(-26deg); }
-  50% { transform: rotate(28deg); }
-}
-
-@keyframes hcWalkScarf {
-  0%, 100% { transform: rotate(10deg); }
-  50% { transform: rotate(22deg); }
-}
-
-@keyframes hcWalkPack {
-  0%, 100% { transform: rotate(-3deg) translateY(-1.2px); }
-  50% { transform: rotate(2.2deg) translateY(1px); }
-}
-
-/* Jump: tucked legs, lifted cheerful arms, scarf trailing down */
-.player-sprite-wrap[data-pose="jump"] .hc-body {
-  transform: translateY(-4px);
-}
-
-.player-sprite-wrap[data-pose="jump"] .hc-leg-front {
-  transform: rotate(-22deg) translateY(-4px);
-}
-
-.player-sprite-wrap[data-pose="jump"] .hc-leg-back {
-  transform: rotate(18deg) translateY(-2px);
-}
-
-.player-sprite-wrap[data-pose="jump"] .hc-arm-front {
-  transform: rotate(-52deg) translateY(-2px);
-}
-
-.player-sprite-wrap[data-pose="jump"] .hc-arm-back {
-  transform: rotate(-38deg);
-}
-
-.player-sprite-wrap[data-pose="jump"] .hc-head {
-  transform: rotate(-4deg) translateY(-1px);
-}
-
-.player-sprite-wrap[data-pose="jump"] .hc-scarf-tail {
-  transform: rotate(22deg);
-}
-
-/* Rest: seated comfortably flush on the ground with gentle slow breathing */
-.player-sprite-wrap[data-pose="rest"] .hc-body {
-  transform: translateY(38px);
-  animation: hcRestBreath 4.2s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-pose="rest"] .hc-leg-front {
-  transform: rotate(-76deg) translate(-8px, 6px);
-}
-
-.player-sprite-wrap[data-pose="rest"] .hc-leg-back {
-  transform: rotate(-72deg) translate(-4px, 7px);
-}
-
-.player-sprite-wrap[data-pose="rest"] .hc-arm-front {
-  transform: rotate(-20deg) translateY(1px);
-}
-
-.player-sprite-wrap[data-pose="rest"] .hc-arm-back {
-  transform: rotate(-14deg);
-}
-
-.player-sprite-wrap[data-pose="rest"] .hc-head {
-  transform: rotate(5deg) translateY(2px);
-}
-
-.player-sprite-wrap[data-pose="rest"] .hc-scarf-tail {
-  transform: rotate(-4deg);
-}
-
-@keyframes hcRestBreath {
-  0%, 100% { transform: translateY(38px) scaleY(1); }
-  50% { transform: translateY(39.2px) scaleY(0.99); }
-}
-
-/* ---------- Emotion Animations & Posture Modifiers ---------- */
-[data-emotion="calm"] .hc-eye-blink {
-  animation: hcBlink 5.4s ease-in-out infinite;
-}
-
-@keyframes hcBlink {
-  0%, 44%, 48%, 90%, 94%, 100% { transform: scaleY(1); }
-  46%, 92% { transform: scaleY(0.12); }
-}
-
-/* Happy: joyful gentle bounce & twinkling sparkles */
-.player-sprite-wrap[data-pose="idle"][data-emotion="happy"] .hc-body {
-  animation: hcHappyBounce 1.9s ease-in-out infinite;
-}
-
-.player-sprite-wrap[data-emotion="happy"] .hc-head {
-  transform: rotate(-2.5deg) translateY(-1px);
-}
-
-.hc-sparkle--1 { animation: hcSparkle 1.8s ease-in-out infinite; }
-.hc-sparkle--2 { animation: hcSparkle 1.8s ease-in-out 0.6s infinite; }
-.hc-sparkle--3 { animation: hcSparkle 1.8s ease-in-out 1.1s infinite; }
-
-@keyframes hcHappyBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.6px); }
-}
-
-@keyframes hcSparkle {
-  0%, 100% { opacity: 0.3; transform: scale(0.75) translateY(2px); }
-  50% { opacity: 1; transform: scale(1.12) translateY(-2px); }
-}
-
-/* Sad: downcast head tilt, slouch & soft drifting sigh drop */
-.player-sprite-wrap[data-emotion="sad"] .hc-head {
-  transform: rotate(7deg) translateY(2.5px);
-}
-
-.player-sprite-wrap[data-pose="idle"][data-emotion="sad"] .hc-torso {
-  transform: rotate(2.5deg) translateY(1px);
-}
-
-.hc-sigh-drop {
-  animation: hcSighDrop 2.8s ease-in-out infinite;
-}
-
-.hc-sigh-wisp {
-  animation: hcSighWisp 2.8s ease-in-out infinite;
-}
-
-@keyframes hcSighDrop {
+@keyframes moodSighDrop {
   0% { opacity: 0; transform: translateY(-4px) scale(0.8); }
-  25% { opacity: 0.85; }
-  80% { opacity: 0.5; transform: translateY(12px) scale(1); }
-  100% { opacity: 0; transform: translateY(16px) scale(0.8); }
+  25% { opacity: 0.92; }
+  80% { opacity: 0.5; transform: translateY(10px) scale(1); }
+  100% { opacity: 0; transform: translateY(14px) scale(0.8); }
 }
 
-@keyframes hcSighWisp {
+@keyframes moodSighWisp {
   0% { opacity: 0; transform: translate(2px, 0); }
-  30% { opacity: 0.72; }
+  30% { opacity: 0.78; }
   100% { opacity: 0; transform: translate(-8px, -4px); }
 }
 
-/* Angry: subtle tense tremble, pulsing anger cross-pop & steam wisps */
-.player-sprite-wrap[data-emotion="angry"] .hc-head {
-  animation: hcTenseTremble 0.28s linear infinite;
-}
+.mood-anger-pop { animation: moodAngerPulse 0.75s ease-in-out infinite; }
+.mood-steam--1 { animation: moodSteamPuff 1.5s ease-out infinite; }
+.mood-steam--2 { animation: moodSteamPuff 1.5s ease-out 0.55s infinite; }
 
-.hc-anger-pop {
-  animation: hcAngerPulse 0.75s ease-in-out infinite;
-}
-
-.hc-steam--1 { animation: hcSteamPuff 1.5s ease-out infinite; }
-.hc-steam--2 { animation: hcSteamPuff 1.5s ease-out 0.55s infinite; }
-
-@keyframes hcTenseTremble {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-0.9px); }
-  75% { transform: translateX(0.9px); }
-}
-
-@keyframes hcAngerPulse {
+@keyframes moodAngerPulse {
   0%, 100% { transform: scale(0.92); opacity: 0.85; }
-  50% { transform: scale(1.16); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 1; }
 }
 
-@keyframes hcSteamPuff {
+@keyframes moodSteamPuff {
   0% { opacity: 0; transform: translateY(2px) scale(0.75); }
   30% { opacity: 0.9; }
-  100% { opacity: 0; transform: translateY(-9px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-12px) scale(1.2); }
 }
 
-/* Crying: gentle sniffle tremble & continuous falling teardrop animation */
-.player-sprite-wrap[data-emotion="crying"] .hc-head {
-  transform: rotate(5deg) translateY(2px);
-  animation: hcSniffle 0.95s ease-in-out infinite;
-}
+.mood-tear--1 { animation: moodDropTear 1.35s ease-in infinite; }
+.mood-tear--2 { animation: moodDropTear 1.35s ease-in 0.45s infinite; }
+.mood-tear--3 { animation: moodDropTear 1.5s ease-in 0.9s infinite; }
 
-.hc-tear--1 { animation: dropTear 1.4s ease-in infinite; }
-.hc-tear--2 { animation: dropTear 1.4s ease-in 0.5s infinite; }
-.hc-tear--3 { animation: dropTear 1.55s ease-in 0.95s infinite; }
-
-@keyframes hcSniffle {
-  0%, 100% { transform: rotate(5deg) translateY(2px); }
-  35% { transform: rotate(6deg) translateY(3.2px); }
-  50% { transform: rotate(4.2deg) translateY(1.6px); }
-}
-
-@keyframes dropTear {
+@keyframes moodDropTear {
   0% { opacity: 0; transform: translateY(-2px) scale(0.75); }
-  16% { opacity: 0.95; transform: translateY(2px) scale(1); }
-  85% { opacity: 0.82; transform: translateY(19px) scale(0.96); }
-  100% { opacity: 0; transform: translateY(25px) scale(0.7); }
-}
-
-/* Windy weather scarf flutter */
-html[data-weather="windy"] .hc-scarf-tail {
-  animation: hcScarfWindy 0.65s ease-in-out infinite !important;
-}
-
-@keyframes hcScarfWindy {
-  0%, 100% { transform: rotate(18deg) skewX(-5deg); }
-  50% { transform: rotate(34deg) skewX(6deg); }
+  18% { opacity: 0.96; transform: translateY(2px) scale(1); }
+  85% { opacity: 0.85; transform: translateY(18px) scale(0.96); }
+  100% { opacity: 0; transform: translateY(24px) scale(0.68); }
 }
 
 .rest-zzz {

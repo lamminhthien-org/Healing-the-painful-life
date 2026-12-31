@@ -1622,15 +1622,15 @@
     ao.className = 'npc-ao';
     wrap.appendChild(ao);
 
-    const holder = document.createElement('div');
-    holder.className = 'npc-svg-holder';
-    holder.innerHTML = buildNpcHumanSvg(npc.type);
-    const svg = holder.firstElementChild;
-    if (svg) {
-      svg.style.transform = `scaleX(${npc.facing || 1})`;
-      svg.style.transformOrigin = 'center bottom';
-      wrap.appendChild(svg);
-    }
+    const img = document.createElement('img');
+    img.src = npc.type === 'rest' ? 'assets/world/player-rest.png' : 'assets/world/player-idle.png';
+    img.className = 'npc-sprite';
+    img.alt = '';
+    img.loading = 'eager';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.style.transform = `scaleX(${npc.facing || 1})`;
+    wrap.appendChild(img);
 
     npcsLayer.appendChild(wrap);
     const baseY = getBlockHeightAt(npc.x, biome);

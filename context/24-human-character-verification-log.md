@@ -46,3 +46,9 @@ Replaced the yellow capsule placeholder sprites (`assets/world/player-*.png`) fo
   - Zero console errors (`entries: []`).
   - Confirmed live `hcWalkLegFront`, `hcWalkBob`, `walk-1` active during Auto-Walk.
   - Updated `docs/screenshots/meadow-dawn.png` and `docs/screenshots/desert-sunset.png` with live mid-stride walking screenshots captured directly in Orca browser.
+
+## 2026-12-31 13:49 — Reverted to Original CC0 Sprites (Keeping Full Emotion Engine & FX)
+- Per user feedback, removed the inline SVG human character and restored the original cozy Kenney CC0 sprites (`assets/world/player-*.png`) for both the playable character (all 5 poses) and companion NPCs (`rest`, `outlook`, `guide`).
+- Kept the entire Emotion Engine intact: `#btn-mood` / `#panel-mood` popover, scene/weather/time mood baseline, all 15 tagged contextual stories, event triggers (star, thorn, rest, NPC greeting, thought release), and elevated signpost speech bubbles (`signBaseY + 190`).
+- Added a lightweight `.mood-fx` SVG overlay (`sparkles`, `sigh drop/wisp`, `anger cross-pop/steam`, `falling teardrops`) plus gentle color/posture mood animations directly on the original sprite.
+- Verified in **Orca built-in browser** and refreshed all `docs/screenshots/*.png` (0 console errors).

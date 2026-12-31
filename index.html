@@ -102,237 +102,90 @@
         <div class="player-wrap" id="player-wrap" data-emotion="calm">
           <div class="player-flip" id="player-flip">
             <div class="player-sprite-wrap" id="player-sprite-wrap" data-pose="idle" data-emotion="calm">
-              <svg class="human-char" viewBox="0 0 120 200" role="img" aria-label="Nhân vật đang dạo bước" data-i18n-aria="playerAlt">
-                <defs>
-                  <linearGradient id="hc-skin-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#ffe5cc" />
-                    <stop offset="100%" stop-color="#f7c8a6" />
-                  </linearGradient>
-                  <linearGradient id="hc-hair-grad" x1="0" y1="0" x2="0.2" y2="1">
-                    <stop offset="0%" stop-color="#6b4432" />
-                    <stop offset="100%" stop-color="#472b1e" />
-                  </linearGradient>
-                  <linearGradient id="hc-coat-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#fff4da" />
-                    <stop offset="65%" stop-color="#f2ddb0" />
-                    <stop offset="100%" stop-color="#e3c58b" />
-                  </linearGradient>
-                  <linearGradient id="hc-scarf-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#ef8a6c" />
-                    <stop offset="100%" stop-color="#cf6249" />
-                  </linearGradient>
-                  <linearGradient id="hc-pants-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#52627b" />
-                    <stop offset="100%" stop-color="#39465b" />
-                  </linearGradient>
-                  <linearGradient id="hc-pack-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#8da080" />
-                    <stop offset="100%" stop-color="#617357" />
-                  </linearGradient>
-                  <linearGradient id="hc-boot-grad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#7c5238" />
-                    <stop offset="100%" stop-color="#4f311f" />
-                  </linearGradient>
-                </defs>
-
-                <g class="hc-body">
-                  <!-- Cozy Backpack / Satchel (behind torso) -->
-                  <g class="hc-backpack">
-                    <path d="M40 99 C31 99, 27 107, 27 117 L27 130 C27 136, 32 140, 38 140 L48 139 L48 100 Z" fill="url(#hc-pack-grad)" stroke="#4c5c43" stroke-width="1.5" stroke-linejoin="round" />
-                    <rect x="30" y="96" width="16" height="8" rx="4" fill="#c9a574" stroke="#85653d" stroke-width="1.3" />
-                    <path d="M29 114 L46 114" stroke="#536449" stroke-width="1.5" stroke-linecap="round" />
-                    <rect x="34" y="112" width="6" height="8" rx="1.8" fill="#d9b27a" stroke="#805e36" stroke-width="1.1" />
-                  </g>
-
-                  <!-- Back Arm -->
-                  <g class="hc-arm-back">
-                    <path d="M51 102 C44 108, 41 122, 42 135 C42 139, 49 140, 51 135 C53 125, 55 113, 58 105 Z" fill="#dfc798" stroke="#c3a56f" stroke-width="1.4" stroke-linejoin="round" />
-                    <rect x="41.5" y="130" width="9.5" height="5" rx="2.5" fill="#d4b886" />
-                    <circle cx="46" cy="139" r="5" fill="#efc09d" stroke="#d59d78" stroke-width="1.2" />
-                  </g>
-
-                  <!-- Back Leg & Boot -->
-                  <g class="hc-leg-back">
-                    <path d="M51 137 L61 137 L60 181 L49 181 Z" fill="#3a475d" stroke="#2c3749" stroke-width="1.4" stroke-linejoin="round" />
-                    <path d="M48 180 L61 180 L62 189 C66 189, 69 191, 69 194.5 C69 196.2, 67.5 197, 65 197 L47 197 C45.2 197, 44.5 195.8, 45 193.5 L47 181 Z" fill="#633e29" stroke="#422819" stroke-width="1.4" stroke-linejoin="round" />
-                    <path d="M46 194.5 L68 194.5" stroke="#362013" stroke-width="2" stroke-linecap="round" />
-                  </g>
-
-                  <!-- Front Leg & Boot -->
-                  <g class="hc-leg-front">
-                    <path d="M60 137 L71 137 L70 181 L59 181 Z" fill="url(#hc-pants-grad)" stroke="#334054" stroke-width="1.4" stroke-linejoin="round" />
-                    <path d="M58 180 L71 180 L72 189 C76.5 189, 80 191.2, 80 194.5 C80 196.2, 78.2 197, 75.5 197 L57.5 197 C55.6 197, 54.8 195.8, 55.4 193.5 L57.4 181 Z" fill="url(#hc-boot-grad)" stroke="#482c1c" stroke-width="1.4" stroke-linejoin="round" />
-                    <path d="M56 194.5 L79 194.5" stroke="#3b2315" stroke-width="2" stroke-linecap="round" />
-                    <path d="M68 184 L71 186" stroke="#a67c5c" stroke-width="1.3" stroke-linecap="round" />
-                  </g>
-
-                  <!-- Cozy Knit Sweater / Tunic Coat -->
-                  <g class="hc-torso">
-                    <path d="M48 94 C44 98, 41 114, 39 140 C38.8 144, 42 146, 46 146 L74 146 C78.5 146, 81.2 143.6, 80.6 139.5 C78.4 114, 76 98, 72 94 Z" fill="url(#hc-coat-grad)" stroke="#c7a974" stroke-width="1.6" stroke-linejoin="round" />
-                    <!-- Subtle sweater knit hem & pocket -->
-                    <path d="M42 140 Q60 143 78 140" fill="none" stroke="#d1b37c" stroke-width="1.6" stroke-linecap="round" />
-                    <path d="M61 98 L61 139" fill="none" stroke="#d4b885" stroke-width="1.2" opacity="0.65" />
-                    <circle cx="64.5" cy="112" r="1.7" fill="#9c754d" />
-                    <circle cx="64.8" cy="123" r="1.7" fill="#9c754d" />
-                    <circle cx="65" cy="134" r="1.7" fill="#9c754d" />
-                    <path d="M67 125 L75 125 L75 133 C75 135, 73 136, 71 136 C69 136, 67 135, 67 133 Z" fill="#ebd3a2" stroke="#cca970" stroke-width="1.1" />
-                    <!-- Backpack front shoulder strap -->
-                    <path d="M51 95 C49 106, 49 120, 50 130" fill="none" stroke="#7c8f70" stroke-width="3.2" stroke-linecap="round" opacity="0.9" />
-                  </g>
-
-                  <!-- Scarf Fluttering Tail (behind neck wrap, animated in wind) -->
-                  <g class="hc-scarf-tail">
-                    <path d="M48 94 C39 97, 30 105, 22 117 C25 119, 29 120, 32 122 C39 113, 46 105, 53 99 Z" fill="url(#hc-scarf-grad)" stroke="#b34f39" stroke-width="1.3" stroke-linejoin="round" />
-                    <path d="M22 117 L19 120 M25.5 119 L23 123 M29.5 120.5 L27.5 124.5" stroke="#c85c44" stroke-width="1.5" stroke-linecap="round" />
-                    <path d="M31 112 L38 117" stroke="#f7b29c" stroke-width="1.3" stroke-linecap="round" opacity="0.7" />
-                  </g>
-
-                  <!-- Front Arm -->
-                  <g class="hc-arm-front">
-                    <path d="M65 101 C72 106, 76 121, 75 135 C75 139.5, 67.5 140, 66 135 C65 125, 63 113, 60 104 Z" fill="url(#hc-coat-grad)" stroke="#c7a974" stroke-width="1.5" stroke-linejoin="round" />
-                    <rect x="65.8" y="130" width="9.6" height="5" rx="2.5" fill="#e6cc98" stroke="#c7a974" stroke-width="1.1" />
-                    <circle cx="70.5" cy="139.5" r="5.2" fill="url(#hc-skin-grad)" stroke="#dca57f" stroke-width="1.2" />
-                  </g>
-
-                  <!-- Scarf Neck Wrap -->
-                  <g class="hc-scarf-wrap">
-                    <path d="M45 87 C44 93, 49 99, 60 99 C72 99, 77 93, 76 87 C73 84, 48 84, 45 87 Z" fill="url(#hc-scarf-grad)" stroke="#b34f39" stroke-width="1.4" stroke-linejoin="round" />
-                    <path d="M48 91.5 Q60 96.5 73 91" fill="none" stroke="#f6ad96" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
-                    <path d="M65 95 L63 108 C63 110, 66 111, 69 110 L71 95 Z" fill="#e17356" stroke="#b34f39" stroke-width="1.2" stroke-linejoin="round" />
-                  </g>
-
-                  <!-- Head Group (pivots gently for emotion tilts & breathing) -->
-                  <g class="hc-head">
-                    <!-- Back Hair -->
-                    <g class="hc-hair-back">
-                      <path d="M35 66 C32 76, 33 88, 39 92 C44 95, 50 92, 52 86 L50 62 Z" fill="#3f2519" />
-                      <path d="M36 60 C34 48, 46 37, 62 37 C77 37, 87 48, 86 64 C85 75, 81 84, 76 87 L39 87 C36 80, 35 71, 36 60 Z" fill="url(#hc-hair-grad)" />
-                    </g>
-
-                    <!-- Ears -->
-                    <ellipse cx="36" cy="70" rx="4.6" ry="6" fill="#ecc09e" stroke="#d59c76" stroke-width="1.2" />
-                    <ellipse cx="83.5" cy="70" rx="4.6" ry="6" fill="#f7caa7" stroke="#d59c76" stroke-width="1.2" />
-                    <path d="M83 67.5 C84.8 68.5, 84.8 71.5, 83 72.5" fill="none" stroke="#d89f7c" stroke-width="1.1" stroke-linecap="round" />
-
-                    <!-- Neck -->
-                    <rect x="54.5" y="80" width="11" height="10" rx="4" fill="#f1c29f" />
-
-                    <!-- Head Shape -->
-                    <circle cx="60" cy="68" r="24" fill="url(#hc-skin-grad)" stroke="#dfad88" stroke-width="1.3" />
-
-                    <!-- Expressions (toggled via [data-emotion]) -->
-                    <g class="hc-face">
-                      <!-- CALM -->
-                      <g class="hc-expr hc-expr--calm">
-                        <ellipse cx="48.5" cy="75.5" rx="4.6" ry="2.6" fill="#f29b8b" opacity="0.32" />
-                        <ellipse cx="73.5" cy="75.5" rx="4.6" ry="2.6" fill="#f29b8b" opacity="0.32" />
-                        <path d="M47 64 Q51 62 55 63.5" fill="none" stroke="#5a3827" stroke-width="1.8" stroke-linecap="round" />
-                        <path d="M67 63.5 Q71 62 75 64" fill="none" stroke="#5a3827" stroke-width="1.8" stroke-linecap="round" />
-                        <g class="hc-eye-blink">
-                          <circle cx="51.5" cy="69.5" r="2.7" fill="#3a2820" />
-                          <circle cx="52.4" cy="68.5" r="0.95" fill="#fffdf8" />
-                          <circle cx="70.5" cy="69.5" r="2.7" fill="#3a2820" />
-                          <circle cx="71.4" cy="68.5" r="0.95" fill="#fffdf8" />
-                        </g>
-                        <path d="M56.5 78.2 Q61.2 81.8 66 78.2" fill="none" stroke="#995b49" stroke-width="1.9" stroke-linecap="round" />
-                      </g>
-
-                      <!-- HAPPY -->
-                      <g class="hc-expr hc-expr--happy">
-                        <ellipse cx="47.5" cy="74.8" rx="5.4" ry="3.1" fill="#f2897b" opacity="0.52" />
-                        <ellipse cx="74.5" cy="74.8" rx="5.4" ry="3.1" fill="#f2897b" opacity="0.52" />
-                        <path d="M46.5 62.2 Q51 59.4 55.5 61.8" fill="none" stroke="#5a3827" stroke-width="1.9" stroke-linecap="round" />
-                        <path d="M66.5 61.8 Q71 59.4 75.5 62.2" fill="none" stroke="#5a3827" stroke-width="1.9" stroke-linecap="round" />
-                        <path d="M47.8 70.5 Q51.5 65.8 55.2 70.5" fill="none" stroke="#3a2820" stroke-width="2.3" stroke-linecap="round" />
-                        <path d="M66.8 70.5 Q70.5 65.8 74.2 70.5" fill="none" stroke="#3a2820" stroke-width="2.3" stroke-linecap="round" />
-                        <path d="M54.5 76.2 Q61 84.8 67.5 76.2 Z" fill="#c95f55" stroke="#8f3f39" stroke-width="1.4" stroke-linejoin="round" />
-                        <path d="M57.6 80.2 Q61 82.8 64.4 80.2" fill="#f5a298" />
-                      </g>
-
-                      <!-- SAD -->
-                      <g class="hc-expr hc-expr--sad">
-                        <ellipse cx="48.5" cy="76.2" rx="4.2" ry="2.2" fill="#d99499" opacity="0.22" />
-                        <ellipse cx="73.5" cy="76.2" rx="4.2" ry="2.2" fill="#d99499" opacity="0.22" />
-                        <path d="M47 64.8 Q51 64.2 55.5 61.6" fill="none" stroke="#5a3827" stroke-width="1.8" stroke-linecap="round" />
-                        <path d="M66.5 61.6 Q71 64.2 75 64.8" fill="none" stroke="#5a3827" stroke-width="1.8" stroke-linecap="round" />
-                        <circle cx="51.5" cy="70.5" r="2.7" fill="#3a2820" />
-                        <circle cx="52.3" cy="69.5" r="1.15" fill="#eaf6ff" />
-                        <circle cx="70.5" cy="70.5" r="2.7" fill="#3a2820" />
-                        <circle cx="71.3" cy="69.5" r="1.15" fill="#eaf6ff" />
-                        <path d="M50 73.6 Q51.8 74.6 53.6 73.4" fill="none" stroke="#9ec9eb" stroke-width="1.1" stroke-linecap="round" />
-                        <path d="M68.6 73.4 Q70.4 74.6 72.2 73.6" fill="none" stroke="#9ec9eb" stroke-width="1.1" stroke-linecap="round" />
-                        <path d="M56.5 81.2 Q61 77.6 65.5 81.2" fill="none" stroke="#8a5a52" stroke-width="1.9" stroke-linecap="round" />
-                      </g>
-
-                      <!-- ANGRY -->
-                      <g class="hc-expr hc-expr--angry">
-                        <ellipse cx="48" cy="75.2" rx="5.2" ry="2.8" fill="#ea6a5c" opacity="0.48" />
-                        <ellipse cx="74" cy="75.2" rx="5.2" ry="2.8" fill="#ea6a5c" opacity="0.48" />
-                        <path d="M46.5 61.5 L55.8 66.2" fill="none" stroke="#47281a" stroke-width="2.4" stroke-linecap="round" />
-                        <path d="M75.5 61.5 L66.2 66.2" fill="none" stroke="#47281a" stroke-width="2.4" stroke-linecap="round" />
-                        <circle cx="51.8" cy="70.4" r="2.5" fill="#301e17" />
-                        <circle cx="52.5" cy="69.6" r="0.8" fill="#fffdf8" />
-                        <circle cx="70.2" cy="70.4" r="2.5" fill="#301e17" />
-                        <circle cx="70.9" cy="69.6" r="0.8" fill="#fffdf8" />
-                        <path d="M48.4 67.6 L55 69.2" stroke="#47281a" stroke-width="1.2" stroke-linecap="round" />
-                        <path d="M73.6 67.6 L67 69.2" stroke="#47281a" stroke-width="1.2" stroke-linecap="round" />
-                        <path d="M55.8 80.8 Q61 76.8 66.2 80.8" fill="none" stroke="#853c34" stroke-width="2.2" stroke-linecap="round" />
-                      </g>
-
-                      <!-- CRYING -->
-                      <g class="hc-expr hc-expr--crying">
-                        <ellipse cx="47.5" cy="75.6" rx="5.2" ry="2.9" fill="#ef8e8e" opacity="0.46" />
-                        <ellipse cx="74.5" cy="75.6" rx="5.2" ry="2.9" fill="#ef8e8e" opacity="0.46" />
-                        <path d="M46.5 64.5 Q50.8 63.2 55.6 59.8" fill="none" stroke="#4f2f20" stroke-width="2" stroke-linecap="round" />
-                        <path d="M66.4 59.8 Q71.2 63.2 75.5 64.5" fill="none" stroke="#4f2f20" stroke-width="2" stroke-linecap="round" />
-                        <!-- Glistening wide teary eyes -->
-                        <circle cx="51.5" cy="69.8" r="3.4" fill="#352520" />
-                        <circle cx="52.6" cy="68.5" r="1.4" fill="#f2faff" />
-                        <circle cx="50.4" cy="71.2" r="0.85" fill="#b7e2ff" />
-                        <circle cx="70.5" cy="69.8" r="3.4" fill="#352520" />
-                        <circle cx="71.6" cy="68.5" r="1.4" fill="#f2faff" />
-                        <circle cx="69.4" cy="71.2" r="0.85" fill="#b7e2ff" />
-                        <path d="M47.8 72.2 Q51.5 75.2 55.2 72.2" fill="#8bc9f2" opacity="0.85" />
-                        <path d="M66.8 72.2 Q70.5 75.2 74.2 72.2" fill="#8bc9f2" opacity="0.85" />
-                        <!-- Wobbly crying mouth -->
-                        <path d="M55.2 81.4 C56.6 77, 65.4 77, 66.8 81.4 C65.2 82.6, 56.8 82.6, 55.2 81.4 Z" fill="#c25e5c" stroke="#853c3d" stroke-width="1.3" stroke-linejoin="round" />
-                      </g>
-                    </g>
-
-                    <!-- Swept Front Hair / Bangs (kept above eyebrows so expressions read clearly) -->
-                    <g class="hc-hair-front">
-                      <path d="M35 61 C36 45, 48 36, 63 36 C78 36, 86 46, 86 62 C82 54, 76 50, 69 49 C64 53, 58 55, 53 53 C49 56, 42 58, 35 61 Z" fill="url(#hc-hair-grad)" stroke="#3d2419" stroke-width="1.3" stroke-linejoin="round" />
-                      <!-- Gentle top highlight & swept strand -->
-                      <path d="M48 44 Q60 39 74 44" fill="none" stroke="#8c6047" stroke-width="2.1" stroke-linecap="round" opacity="0.6" />
-                      <path d="M57 37 C54 32, 60 28, 66 32 C62 33, 60 35, 61 37 Z" fill="#5e3a29" />
-                    </g>
-
-                    <!-- Emotion FX -->
-                    <g class="hc-fx hc-fx--happy" aria-hidden="true">
-                      <path class="hc-sparkle hc-sparkle--1" d="M92 42 L93.8 46.2 L98 48 L93.8 49.8 L92 54 L90.2 49.8 L86 48 L90.2 46.2 Z" fill="#ffd966" stroke="#fff6cf" stroke-width="0.6" />
-                      <path class="hc-sparkle hc-sparkle--2" d="M26 44 L27.4 47.4 L30.8 48.8 L27.4 50.2 L26 53.6 L24.6 50.2 L21.2 48.8 L24.6 47.4 Z" fill="#ffe68c" stroke="#fff9df" stroke-width="0.5" />
-                      <circle class="hc-sparkle hc-sparkle--3" cx="88" cy="34" r="2.2" fill="#ffe37a" />
-                    </g>
-
-                    <g class="hc-fx hc-fx--angry" aria-hidden="true">
-                      <g class="hc-anger-pop" transform="translate(83, 46)">
-                        <path d="M-5 -2 Q-2 -2 -2 -5 M2 -5 Q2 -2 5 -2 M5 2 Q2 2 2 5 M-2 5 Q-2 2 -5 2" fill="none" stroke="#eb5746" stroke-width="2.2" stroke-linecap="round" />
-                      </g>
-                      <path class="hc-steam hc-steam--1" d="M30 48 C25 46, 24 41, 28 39" fill="none" stroke="#f7e6de" stroke-width="2.2" stroke-linecap="round" opacity="0.9" />
-                      <path class="hc-steam hc-steam--2" d="M90 60 C96 58, 97 53, 93 51" fill="none" stroke="#f7e6de" stroke-width="2" stroke-linecap="round" opacity="0.85" />
-                    </g>
-
-                    <g class="hc-fx hc-fx--crying" aria-hidden="true">
-                      <path class="hc-tear hc-tear--1" d="M48.5 74 C46.5 77.5, 45.8 79.8, 48.5 81.2 C51.2 79.8, 50.5 77.5, 48.5 74 Z" fill="#7ec6f7" stroke="#e8f7ff" stroke-width="0.8" />
-                      <path class="hc-tear hc-tear--2" d="M73.5 74 C71.5 77.5, 70.8 79.8, 73.5 81.2 C76.2 79.8, 75.5 77.5, 73.5 74 Z" fill="#7ec6f7" stroke="#e8f7ff" stroke-width="0.8" />
-                      <path class="hc-tear hc-tear--3" d="M51 77 C49.4 79.8, 49 81.4, 51 82.4 C53 81.4, 52.6 79.8, 51 77 Z" fill="#9bd6fc" stroke="#f2fbff" stroke-width="0.7" />
-                    </g>
-
-                    <g class="hc-fx hc-fx--sad" aria-hidden="true">
-                      <path class="hc-sigh-drop" d="M89 58 C86.5 62, 85.8 64.5, 89 66 C92.2 64.5, 91.5 62, 89 58 Z" fill="#a8d1ef" opacity="0.85" />
-                      <path class="hc-sigh-wisp" d="M28 72 C24 72, 22 69, 24 67" fill="none" stroke="#dce9f5" stroke-width="1.8" stroke-linecap="round" opacity="0.75" />
+              <img
+                class="player-sprite player-sprite--idle"
+                id="player-sprite-idle"
+                data-pose-frame="idle"
+                src="assets/world/player-idle.png"
+                alt="Nhân vật đang dạo bước"
+                data-i18n-alt="playerAlt"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--walk-1"
+                data-pose-frame="walk-1"
+                src="assets/world/player-walk-1.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--walk-2"
+                data-pose-frame="walk-2"
+                src="assets/world/player-walk-2.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--jump"
+                data-pose-frame="jump"
+                src="assets/world/player-jump.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--rest"
+                data-pose-frame="rest"
+                src="assets/world/player-rest.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <svg class="mood-fx" viewBox="0 0 104 208" aria-hidden="true">
+                <g class="mood-fx__group mood-fx--happy">
+                  <path class="mood-sparkle mood-sparkle--1" d="M24 114 L26 108 L28 114 L34 116 L28 118 L26 124 L24 118 L18 116 Z" fill="#ffe57f" stroke="rgba(255,193,7,0.7)" stroke-width="0.8"/>
+                  <path class="mood-sparkle mood-sparkle--2" d="M80 108 L81.8 103 L83.6 108 L88.6 110 L83.6 112 L81.8 117 L80 112 L75 110 Z" fill="#fff59d" stroke="rgba(255,193,7,0.65)" stroke-width="0.7"/>
+                  <path class="mood-sparkle mood-sparkle--3" d="M52 96 L53.4 92 L54.8 96 L58.8 97.5 L54.8 99 L53.4 103 L52 99 L48 97.5 Z" fill="#ffefb0"/>
+                </g>
+                <g class="mood-fx__group mood-fx--sad">
+                  <path class="mood-sigh-drop" d="M82 114 C82 114, 75 123, 75 128 C75 132, 78 135, 82 135 C86 135, 89 132, 89 128 C89 123, 82 114, 82 114 Z" fill="rgba(135,206,250,0.92)" stroke="rgba(255,255,255,0.75)" stroke-width="1"/>
+                  <path class="mood-sigh-wisp" d="M20 130 Q14 134 18 140" fill="none" stroke="rgba(200,224,245,0.85)" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+                <g class="mood-fx__group mood-fx--angry">
+                  <g transform="translate(78, 114)">
+                    <g class="mood-anger-pop">
+                      <path d="M-7 -3 Q-3 -3 -3 -7 M3 -7 Q3 -3 7 -3 M7 3 Q3 3 3 7 M-3 7 Q-3 3 -7 3" fill="none" stroke="#ef4444" stroke-width="3.2" stroke-linecap="round"/>
                     </g>
                   </g>
+                  <circle class="mood-steam mood-steam--1" cx="24" cy="116" r="4.5" fill="rgba(255,255,255,0.88)"/>
+                  <circle class="mood-steam mood-steam--2" cx="17" cy="107" r="3.2" fill="rgba(255,235,230,0.82)"/>
+                </g>
+                <g class="mood-fx__group mood-fx--crying">
+                  <path class="mood-tear mood-tear--1" d="M42 152 C42 152, 37.5 159, 37.5 162.5 C37.5 165, 39.5 167, 42 167 C44.5 167, 46.5 165, 46.5 162.5 C46.5 159, 42 152, 42 152 Z" fill="#60d5ff" stroke="rgba(255,255,255,0.85)" stroke-width="0.9"/>
+                  <path class="mood-tear mood-tear--2" d="M64 152 C64 152, 59.5 159, 59.5 162.5 C59.5 165, 61.5 167, 64 167 C66.5 167, 68.5 165, 68.5 162.5 C68.5 159, 64 152, 64 152 Z" fill="#60d5ff" stroke="rgba(255,255,255,0.85)" stroke-width="0.9"/>
+                  <path class="mood-tear mood-tear--3" d="M47 156 C47 156, 44 161, 44 163.5 C44 165.2, 45.3 166.5, 47 166.5 C48.7 166.5, 50 165.2, 50 163.5 C50 161, 47 156, 47 156 Z" fill="#93e4ff"/>
                 </g>
               </svg>
             </div>
