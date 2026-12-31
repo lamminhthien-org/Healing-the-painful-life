@@ -1874,6 +1874,20 @@
       h = Math.sin(t * 2 + 0.25) * 58 + Math.sin(t * 4 - 0.6) * 26 + Math.cos(t * 5 + 0.4) * 14 + 78;
     } else if (biome === 'autumn') {
       h = Math.sin(t * 2 + 0.55) * 38 + Math.cos(t * 3 + 0.85) * 22 + Math.sin(t * 5) * 10 + 50;
+    } else if (biome === 'forest') {
+      h = Math.sin(t * 2 + 0.9) * 36 + Math.sin(t * 3 - 0.4) * 18 + Math.cos(t * 5 + 0.2) * 10 + 48;
+    } else if (biome === 'coast') {
+      // Gentle low sandy shore beside the open sea
+      h = Math.sin(t * 2 - 0.7) * 18 + Math.cos(t * 3 + 0.3) * 9 + 26;
+    } else if (biome === 'asia') {
+      // Serene sculpted zen garden mounds
+      h = Math.sin(t * 2 + 0.4) * 26 + Math.sin(t * 4 - 0.3) * 12 + 36;
+    } else if (biome === 'storm') {
+      h = Math.sin(t * 2 - 0.2) * 46 + Math.cos(t * 4 + 0.7) * 22 + 62;
+    } else if (biome === 'ruins') {
+      h = Math.sin(t * 2 + 1.1) * 28 + Math.sin(t * 3 + 0.5) * 14 + 40;
+    } else if (biome === 'gale') {
+      h = Math.sin(t * 2 - 0.5) * 44 + Math.sin(t * 3 + 1.4) * 20 + 58;
     } else {
       // meadow — soft rolling green hills
       h = Math.sin(t * 2) * 34 + Math.sin(t * 4 + 0.8) * 16 + Math.cos(t * 3 - 0.5) * 12 + 42;
@@ -3276,13 +3290,13 @@
     cancelAudioFade();
     const startTs = performance.now();
     const step = (now) => {
-      const p = Math.min(1, (now - startTs) / AUDIO_FADE_MS);
+      const p = Math.max(0, Math.min(1, (now - startTs) / AUDIO_FADE_MS));
       const currentGoal = targetMusicVolume();
       const currentAmbGoal = targetAmbVolume();
-      newDeck.volume = currentGoal * p;
-      newAmb.volume = currentAmbGoal * p;
-      if (oldDeck) oldDeck.volume = startOldVol * (1 - p);
-      if (oldAmb) oldAmb.volume = startOldAmb * (1 - p);
+      newDeck.volume = Math.max(0, Math.min(1, currentGoal * p));
+      newAmb.volume = Math.max(0, Math.min(1, currentAmbGoal * p));
+      if (oldDeck) oldDeck.volume = Math.max(0, Math.min(1, startOldVol * (1 - p)));
+      if (oldAmb) oldAmb.volume = Math.max(0, Math.min(1, startOldAmb * (1 - p)));
       if (p < 1) {
         audio.fadeRaf = requestAnimationFrame(step);
       } else {

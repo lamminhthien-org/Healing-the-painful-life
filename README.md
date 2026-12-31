@@ -18,39 +18,43 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 | Meadow · Dawn · Clear | Meadow · Dawn · Rain |
 | :---: | :---: |
-| ![Meadow at dawn with clear sky](docs/screenshots/meadow-dawn.png) | ![Meadow at dawn with light rain](docs/screenshots/meadow-rain.png) |
+| ![Meadow at dawn with blossoming trees and wildflowers](docs/screenshots/meadow-dawn.png) | ![Meadow at dawn with light rain and ripples](docs/screenshots/meadow-rain.png) |
 
-| Desert · Sunset · Windy (Short Story) | Snow · Night · Mist |
+| Desert · Sunset · Windy | Snow · Night · Mist |
 | :---: | :---: |
-| ![Desert at sunset with wind and short story card](docs/screenshots/desert-sunset.png) | ![Snow at night with drifting mist](docs/screenshots/snow-night.png) |
+| ![Desert at sunset with desert sagebrush and trail lantern](docs/screenshots/desert-sunset.png) | ![Snow at night with frosted pines, lanterns, and aurora](docs/screenshots/snow-night.png) |
 
 | Autumn · Sunset · Windy | Forest · Dawn · Clear |
 | :---: | :---: |
-| ![Autumn at sunset with wind ribbons and falling leaves](docs/screenshots/autumn-sunset.png) | ![Deep forest at dawn with pine canopy and mist wisps](docs/screenshots/forest-dawn.png) |
+| ![Autumn at sunset with golden ginkgo, crimson maple, and warm lamp](docs/screenshots/autumn-sunset.png) | ![Deep forest at dawn with layered pines, ferns, and mushrooms](docs/screenshots/forest-dawn.png) |
 
 | Coast · Sunset · Clear | Zen Garden (Asia) · Dawn · Clear |
 | :---: | :---: |
-| ![Peaceful coast at sunset with sailboat and lighthouse beam](docs/screenshots/coast-sunset.png) | ![East Asian zen garden at dawn with misty peak and sakura petals](docs/screenshots/asia-dawn.png) |
+| ![Peaceful coast at sunset with sea grass, pier lantern, sailboat, and lighthouse](docs/screenshots/coast-sunset.png) | ![East Asian zen garden at dawn with sakura trees, zen pine, stone lanterns, and Mt. Fuji](docs/screenshots/asia-dawn.png) |
 
-| Zen Garden (Asia) · Night · Clear |
-| :---: |
-| ![East Asian zen garden at night with floating paper lanterns](docs/screenshots/asia-night.png) |
+| Zen Garden (Asia) · Night · Clear | Storm Pass · Night · Thunderstorm |
+| :---: | :---: |
+| ![East Asian zen garden at night with warm stone and paper lanterns](docs/screenshots/asia-night.png) | ![Storm Pass at night with warm refuge lantern shrines and rain](docs/screenshots/storm-night.png) |
+
+| Quiet Ruins · Dawn · Rain | Headwind Ridge · Sunset · Windy |
+| :---: | :---: |
+| ![Quiet Ruins at dawn with ivy-draped pillars, blossoms, and sanctuary lamps](docs/screenshots/ruins-dawn.png) | ![Headwind Ridge at sunset with highland heather, cairns, and windbreak lanterns](docs/screenshots/gale-sunset.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Coast biome at dawn with 7-biome dock" width="280" />
+  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Coast biome at dawn with 10-biome dock" width="280" />
   <br />
-  <sub><em>Mobile view (390×844) with touch controls and compact 7-biome + weather dock</em></sub>
+  <sub><em>Mobile view (390×844) with touch controls and compact 10-biome + 5-weather dock</em></sub>
 </p>
 
 ---
 
 ## Features
 
-- **Original Cozy Sprites & 5 Emotional States** — Keeps the charming original CC0 traveler and companion NPC sprites paired with a full **Emotion Engine** and subtle animated FX overlays (**Calm / Bình yên**, **Happy / Vui** sparkles, **Sad / Buồn** sigh drop, **Angry / Giận** cross-pop & steam, **Crying / Khóc** falling teardrops). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
-- **7 Peaceful Biomes with Living Landmarks** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, and **Zen Garden (Asia)** — each with its own palette, carved signpost icons, contextual dialogue/stories, and subtle animated background landmarks (spinning windmill, hopping rabbits, camel caravan, snow spindrift & aurora, leaping forest deer, ocean waves & sailboat & rotating lighthouse beam, Mt. Fuji peak with curling mist, sakura petals & floating night paper lanterns).
-- **4 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, and **Mist**. Trees, bushes, and flowers sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and subtle ground ripples; wind sweeps translucent gust ribbons and speeds up drifting clouds/leaves; mist drifts soft fog wisps across the horizon; distant sky birds glide quietly during clear and windy daylight.
+- **Original Cozy Sprites & 5 Emotional States** — Keeps the charming original CC0 traveler and companion NPC sprites paired with a full **Emotion Engine** and subtle animated FX overlays (**Calm / Bình yên** soft radial breathing halo, **Happy / Vui** sparkles, **Sad / Buồn** sigh drop, **Angry / Giận** cross-pop & steam, **Crying / Khóc** falling teardrops). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
+- **10 Restorative Biomes (7 Peaceful + 3 Life Storm Scenes)** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, **Zen Garden (Asia)**, and three empathetic **Life Storm** scenes (**Storm Pass**, **Quiet Ruins**, **Headwind Ridge**) — each with its own terrain contour, custom offscreen-cached flora and warm lanterns (sakura trees, zen pines, stone lanterns, golden ginkgo & crimson maple, layered pines & glowing mushrooms, coastal sea-grass & driftwood, ivy-draped ruins with resilient blossoms, refuge lantern shrines), time-of-day atmospheric color harmony, swaying ground-rim grass/petals/shells/snowdrifts, and subtle animated landmarks (spinning windmill & sheep, oasis pool, steaming snow hot spring, lotus pond & arched bridge, sailboat & lighthouse beam).
+- **5 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, **Mist**, and **Thunderstorm**. Trees, bushes, flowers, and ground-rim blades sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and ground ripples; wind sweeps translucent gust ribbons and drifting leaves/dandelion seeds; mist drifts soft fog wisps across the horizon; thunderstorms pair lightning flashes and rain puddles with warm wayside lantern shelter.
 - **Contextual Quotes & Short Stories (Biome × Time × Weather)** — Ambient whispers rotate intelligently across the active **weather**, **time of day**, and **biome**. Open the **Stories / Chuyện ngắn** card in the top HUD to read a calming 2–3 sentence short story tailored to the exact mood you are in, with instant **VI ↔ EN** switching.
-- **Curved Mountain & Hill Terrain, Ledges & Gentle Thorns** — The walking path itself curves smoothly up and down like rolling hills, dunes, and mountain ridges (rendered via seamless Canvas 2D terrain with each biome's real tile texture), paired with floating one-way ledges and biome-themed thorn patches (*brambles, cacti, frost crystals, autumn thorns*). Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
+- **Curved Mountain & Hill Terrain, Ledges & Gentle Thorns** — The walking path itself curves smoothly up and down like rolling hills, dunes, shores, and mountain ridges (rendered via seamless Canvas 2D terrain with each biome's texture and a calm vertical depth fade), paired with biome-styled floating one-way ledges and soft natural bramble/cactus/frost obstacles. Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
 - **Contextual Companion NPCs & In-World Speech Bubbles** — Pass by snails, bees, frogs, signposts, or companion travelers (*Resting Traveler*, *Sky Watcher*, *Gentle Guide*) to trigger floating speech bubbles tailored to their situation, plus occasional quiet ambient whispers. Bubbles automatically space apart so they never overlap and update live when switching **VI ↔ EN**.
 - **3 Times of Day** — Shift the mood between **Dawn**, **Sunset**, and **Night** with smooth sky gradients, celestial lighting, fireflies/pollen motes, and an optional **Eye-Comfort (Soft)** warm overlay.
 - **Layered Parallax & Atmospheric Lighting** — Multi-depth scrolling hills, clouds, distant silhouettes, volumetric sunbeams/moonbeams, mist bands, ambient occlusion shadows, and soft horizon bounce light.

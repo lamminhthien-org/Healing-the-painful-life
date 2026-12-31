@@ -56,6 +56,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [44-richer-3d-scenery-and-travelers-log.md](./44-richer-3d-scenery-and-travelers-log.md) — Ten habitat recipes, clustered local GLB scenery, instanced trail stones, wet surfaces, and articulated 3D player/companion travelers with browser verification.
 - [45-downloaded-3d-assets-log.md](./45-downloaded-3d-assets-log.md) — Source URLs and CC0 licenses for downloaded 3D GLB models and effect/surface textures.
 - [46-remove-3d-mode-log.md](./46-remove-3d-mode-log.md) — Complete removal of 3D/2.5D mode, Three.js scripts, UI toggles, and bundled 3D models/textures, restoring the lightweight 2D Canvas world.
+- [47-relaxing-scenery-upgrade-log.md](./47-relaxing-scenery-upgrade-log.md) — Offscreen-cached bespoke flora & lanterns across all 10 biomes, softer breathing aura, horizon seam fixes, terrain curves, and audio crossfade clamp fix.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).

@@ -405,10 +405,10 @@
         mistMid: 'rgba(252,222,228,0.30)',
         mistNear: 'rgba(255,236,226,0.24)',
         ray: 'rgba(255,236,222,0.20)',
-        cap: '#8db870',
-        capShadow: '#648d50',
+        cap: '#7fa868',
+        capShadow: '#587d48',
         rim: 'rgba(255,236,238,0.62)',
-        ao: 'rgba(54,48,46,0.26)',
+        ao: 'rgba(46,44,42,0.26)',
         vignette: 'rgba(42,36,54,0.13)',
         starsAlpha: 0,
         mote: '#ffb8cc',
@@ -416,8 +416,8 @@
         moteSize: 4.2,
         cloudAlpha: 0.88,
         veil: 'rgba(255,226,234,0.04)',
-        tintAlpha: 0,
-        tintColor: '#000000',
+        tintAlpha: 0.08,
+        tintColor: '#6f7c62',
         heroGlow: 'rgba(255,228,224,0.48)',
       },
       sunset: {
@@ -426,8 +426,8 @@
         mistMid: 'rgba(244,148,118,0.30)',
         mistNear: 'rgba(255,186,128,0.24)',
         ray: 'rgba(255,196,128,0.24)',
-        cap: '#7b9454',
-        capShadow: '#546b39',
+        cap: '#6f8750',
+        capShadow: '#4c6036',
         rim: 'rgba(255,204,148,0.56)',
         ao: 'rgba(58,28,26,0.32)',
         vignette: 'rgba(44,18,32,0.24)',
@@ -437,8 +437,8 @@
         moteSize: 4.4,
         cloudAlpha: 0.82,
         veil: 'rgba(232,118,86,0.14)',
-        tintAlpha: 0.14,
-        tintColor: '#c84f48',
+        tintAlpha: 0.16,
+        tintColor: '#a64d4a',
         heroGlow: 'rgba(255,188,128,0.52)',
       },
       night: {
@@ -447,8 +447,8 @@
         mistMid: 'rgba(156,124,182,0.18)',
         mistNear: 'rgba(218,162,148,0.14)',
         ray: 'rgba(255,208,164,0.12)',
-        cap: '#485252',
-        capShadow: '#30393b',
+        cap: '#48594e',
+        capShadow: '#2f3c35',
         rim: 'rgba(248,202,168,0.34)',
         ao: 'rgba(14,10,24,0.42)',
         vignette: 'rgba(12,8,22,0.38)',
@@ -546,8 +546,8 @@
         moteSize: 2.6,
         cloudAlpha: 0.84,
         veil: 'rgba(110,120,134,0.14)',
-        tintAlpha: 0.14,
-        tintColor: '#566270',
+        tintAlpha: 0.24,
+        tintColor: '#44504c',
         heroGlow: 'rgba(255,218,162,0.34)',
       },
       sunset: {
@@ -567,8 +567,8 @@
         moteSize: 2.8,
         cloudAlpha: 0.78,
         veil: 'rgba(64,58,68,0.20)',
-        tintAlpha: 0.22,
-        tintColor: '#3e3a46',
+        tintAlpha: 0.28,
+        tintColor: '#3a4242',
         heroGlow: 'rgba(255,204,142,0.40)',
       },
       night: {
@@ -696,14 +696,34 @@
     const mood = emotion || 'calm';
     ctx.save();
     if (mood === 'calm') {
-      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 1.9);
-      const r = 46 + pulse * 10;
-      ctx.globalAlpha = 0.14 + pulse * 0.1;
-      ctx.strokeStyle = isNight ? '#b8e0ff' : '#fff7d2';
-      ctx.lineWidth = 2.2;
+      // Gentle 4-6 breathing radial aura (soft halo instead of a hard UI ring)
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 1.25);
+      const outerR = 62 + pulse * 14;
+      const g = ctx.createRadialGradient(0, -64, 8, 0, -64, outerR);
+      if (isNight) {
+        g.addColorStop(0, `rgba(184, 224, 255, ${(0.16 + pulse * 0.08).toFixed(3)})`);
+        g.addColorStop(0.55, `rgba(156, 206, 255, ${(0.08 + pulse * 0.05).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(156, 206, 255, 0)');
+      } else {
+        g.addColorStop(0, `rgba(255, 248, 214, ${(0.20 + pulse * 0.09).toFixed(3)})`);
+        g.addColorStop(0.55, `rgba(255, 236, 178, ${(0.09 + pulse * 0.05).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(255, 236, 178, 0)');
+      }
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(0, -68, r, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(0, -64, outerR, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const a = elapsed * 0.55 + i * 2.09;
+        const dist = 36 + pulse * 8;
+        const mx = Math.cos(a) * dist;
+        const my = -72 + Math.sin(a * 1.3) * 16;
+        ctx.globalAlpha = 0.36 + 0.28 * Math.sin(elapsed * 1.8 + i * 1.7);
+        ctx.fillStyle = isNight ? '#cde8ff' : '#fff6cc';
+        ctx.beginPath();
+        ctx.arc(mx, my, 1.8 + (i % 2) * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else if (mood === 'happy') {
       const sparkleColors = ['#ffe27a', '#fff7cc', '#ffd1a8', '#fff29c'];
       for (let i = 0; i < 4; i++) {
@@ -966,26 +986,858 @@
     ctx.restore();
   }
 
+  /* =========================================================================
+   * Bespoke Offscreen-Cached Biome Flora & Landmarks (60fps zero-redraw cost)
+   * ========================================================================= */
+  const customSpriteCache = new Map();
+
+  function getPropTimeFilter(time) {
+    if (time === 'night') return 'brightness(0.46) saturate(0.74) hue-rotate(8deg)';
+    if (time === 'sunset') return 'sepia(0.38) brightness(0.86) saturate(0.92) hue-rotate(-8deg)';
+    return '';
+  }
+
+  function fillDot(g, x, y, r) {
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  function fillRounded(g, x, y, w, h, r) {
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+    g.fill();
+  }
+
+  function resolveBiomePropSlot(kind, biome, rawIdx) {
+    const idx = kind === 'farTree' ? rawIdx : Math.floor(rawIdx / 3);
+    if (kind === 'farTree') {
+      if (biome === 'meadow') return idx % 2 === 0 ? { custom: 'meadowBlossomTree' } : { png: true };
+      if (biome === 'desert') return { png: true };
+      if (biome === 'snow') return { custom: 'snowPine' };
+      if (biome === 'autumn') return idx % 2 === 0 ? { custom: 'autumnGinkgo' } : { custom: 'autumnMaple' };
+      if (biome === 'forest') return { custom: 'forestPine' };
+      if (biome === 'coast') return { png: true };
+      if (biome === 'asia') return idx % 2 === 0 ? { custom: 'sakuraTree' } : { custom: 'zenPine' };
+      if (biome === 'storm') return { custom: 'stormPine' };
+      if (biome === 'ruins') return { custom: 'ruinsPillar' };
+      if (biome === 'gale') return { custom: 'galeHeather' };
+    } else if (kind === 'tree') {
+      if (biome === 'meadow') return idx % 2 === 0 ? { custom: 'meadowBlossomTree' } : { png: true };
+      if (biome === 'desert') return { png: true };
+      if (biome === 'snow') return { custom: 'snowPine' };
+      if (biome === 'autumn') return idx % 3 === 0 ? { custom: 'autumnGinkgo' } : idx % 3 === 1 ? { custom: 'autumnMaple' } : { png: true };
+      if (biome === 'forest') return { custom: 'forestPine' };
+      if (biome === 'coast') return { png: true };
+      if (biome === 'asia') return idx % 3 === 1 ? { custom: 'zenPine' } : { custom: 'sakuraTree' };
+      if (biome === 'storm') return idx % 2 === 0 ? { custom: 'stormPine' } : { custom: 'stormRefugeLantern' };
+      if (biome === 'ruins') return idx % 2 === 0 ? { custom: 'ruinsPillar' } : { custom: 'ruinsAlcoveLamp' };
+      if (biome === 'gale') return idx % 2 === 0 ? { custom: 'galeWindbreakLantern' } : { custom: 'galeCairn' };
+    } else if (kind === 'bush') {
+      if (biome === 'meadow') return { png: true };
+      if (biome === 'desert') return { custom: 'desertSage' };
+      if (biome === 'snow') return idx % 2 === 0 ? { custom: 'snowLantern' } : { png: true };
+      if (biome === 'autumn') return idx % 2 === 0 ? { custom: 'autumnBenchLamp' } : { png: true };
+      if (biome === 'forest') return { custom: 'forestFern' };
+      if (biome === 'coast') return idx % 2 === 0 ? { custom: 'coastSeagrass' } : { custom: 'coastPierLantern' };
+      if (biome === 'asia') return idx % 2 === 0 ? { custom: 'stoneLantern' } : { custom: 'zenBush' };
+      if (biome === 'storm') return idx % 2 === 0 ? { custom: 'stormRefugeLantern' } : { custom: 'stormBoulder' };
+      if (biome === 'ruins') return idx % 2 === 0 ? { custom: 'ruinsAlcoveLamp' } : { custom: 'ruinsMossFern' };
+      if (biome === 'gale') return idx % 2 === 0 ? { custom: 'galeHeather' } : { custom: 'galeCairn' };
+    } else if (kind === 'flower') {
+      if (biome === 'meadow') return idx % 2 === 0 ? { custom: 'meadowWildflowers' } : { png: true };
+      if (biome === 'desert') return idx % 2 === 0 ? { custom: 'desertLantern' } : { png: true };
+      if (biome === 'snow') return idx % 2 === 0 ? { custom: 'snowLantern' } : { png: true };
+      if (biome === 'autumn') return { png: true };
+      if (biome === 'forest') return { custom: 'forestMushrooms' };
+      if (biome === 'coast') return { custom: 'coastDriftwood' };
+      if (biome === 'asia') return { custom: 'stoneLantern' };
+      if (biome === 'storm') return { custom: 'stormBoulder' };
+      if (biome === 'ruins') return { custom: 'ruinsMossFern' };
+      if (biome === 'gale') return { custom: 'galeHeather' };
+    }
+    return { png: true };
+  }
+
+  function toneByTime(dawnCol, sunsetCol, nightCol, time) {
+    return time === 'night' ? nightCol : time === 'sunset' ? sunsetCol : dawnCol;
+  }
+
+  function getCustomPropEntry(spriteKey, time) {
+    const cacheKey = `${spriteKey}|${time}`;
+    if (customSpriteCache.has(cacheKey)) return customSpriteCache.get(cacheKey);
+
+    const isTall =
+      spriteKey === 'sakuraTree' ||
+      spriteKey === 'zenPine' ||
+      spriteKey === 'forestPine' ||
+      spriteKey === 'snowPine' ||
+      spriteKey === 'stormPine' ||
+      spriteKey === 'meadowBlossomTree' ||
+      spriteKey === 'autumnGinkgo' ||
+      spriteKey === 'autumnMaple' ||
+      spriteKey === 'ruinsPillar' ||
+      spriteKey === 'stormRefugeLantern' ||
+      spriteKey === 'ruinsAlcoveLamp' ||
+      spriteKey === 'galeWindbreakLantern';
+
+    const w = isTall ? 200 : 160;
+    const h = isTall ? 340 : 160;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d');
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    let glow = null;
+    const cx = w * 0.5;
+    const by = h - 4;
+
+    if (spriteKey === 'sakuraTree') {
+      const bark = toneByTime('#5e4348', '#4f333c', '#2c1e32', time);
+      const c1 = toneByTime('#f49cb8', '#dc7688', '#754e72', time);
+      const c2 = toneByTime('#ffc4d8', '#f59eab', '#9c6e92', time);
+      const c3 = toneByTime('#ffe3ee', '#ffcad0', '#c99cb8', time);
+      g.strokeStyle = bark;
+      g.lineWidth = 18;
+      g.beginPath();
+      g.moveTo(cx - 4, by);
+      g.quadraticCurveTo(cx - 12, by - 78, cx + 6, by - 148);
+      g.stroke();
+      g.lineWidth = 11;
+      g.beginPath();
+      g.moveTo(cx + 2, by - 118);
+      g.quadraticCurveTo(cx - 32, by - 148, cx - 44, by - 184);
+      g.moveTo(cx + 4, by - 134);
+      g.quadraticCurveTo(cx + 36, by - 158, cx + 48, by - 188);
+      g.stroke();
+      const puffs = [
+        [cx - 42, by - 192, 42, c1],
+        [cx + 42, by - 194, 40, c1],
+        [cx, by - 228, 52, c1],
+        [cx - 26, by - 216, 44, c2],
+        [cx + 28, by - 214, 42, c2],
+        [cx, by - 252, 44, c2],
+        [cx - 16, by - 246, 30, c3],
+        [cx + 18, by - 238, 28, c3],
+        [cx - 44, by - 204, 24, c3],
+      ];
+      for (let i = 0; i < puffs.length; i++) {
+        const [px, py, r, col] = puffs[i];
+        g.fillStyle = col;
+        fillDot(g, px, py, r);
+      }
+      g.fillStyle = c3;
+      for (let i = 0; i < 8; i++) {
+        g.beginPath();
+        g.ellipse(cx - 46 + i * 13, by - 148 + (i % 3) * 14, 4, 2.4, i, 0, Math.PI * 2);
+        g.fill();
+      }
+    } else if (spriteKey === 'zenPine') {
+      const bark = toneByTime('#62493e', '#4c3532', '#28202c', time);
+      const p1 = toneByTime('#3b6e52', '#375845', '#1b3432', time);
+      const p2 = toneByTime('#558f6a', '#4e7457', '#274842', time);
+      const p3 = toneByTime('#78b082', '#70926c', '#3c6258', time);
+      g.strokeStyle = bark;
+      g.lineWidth = 14;
+      g.beginPath();
+      g.moveTo(cx - 6, by);
+      g.bezierCurveTo(cx - 24, by - 76, cx + 26, by - 144, cx + 4, by - 224);
+      g.stroke();
+      g.lineWidth = 8;
+      g.beginPath();
+      g.moveTo(cx - 4, by - 122);
+      g.quadraticCurveTo(cx - 34, by - 134, cx - 50, by - 144);
+      g.moveTo(cx + 8, by - 168);
+      g.quadraticCurveTo(cx + 38, by - 178, cx + 52, by - 188);
+      g.stroke();
+      const pads = [
+        [cx - 48, by - 150, 40, 18],
+        [cx + 48, by - 194, 38, 17],
+        [cx + 4, by - 234, 52, 22],
+        [cx - 16, by - 262, 36, 16],
+      ];
+      for (let i = 0; i < pads.length; i++) {
+        const [px, py, rx, ry] = pads[i];
+        g.fillStyle = p1;
+        g.beginPath();
+        g.ellipse(px, py + 4, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = p2;
+        g.beginPath();
+        g.ellipse(px, py, rx * 0.92, ry * 0.85, 0, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = p3;
+        g.beginPath();
+        g.ellipse(px - rx * 0.12, py - ry * 0.3, rx * 0.56, ry * 0.45, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+    } else if (spriteKey === 'stoneLantern') {
+      const stone = toneByTime('#969aa0', '#7e767c', '#454858', time);
+      const stoneHi = toneByTime('#b6bac0', '#9e9296', '#5e6274', time);
+      const moss = toneByTime('#6f9658', '#5e7648', '#30483a', time);
+      const lit = time === 'night' || time === 'sunset';
+      g.fillStyle = stone;
+      fillRounded(g, cx - 26, by - 18, 52, 18, 6);
+      fillRounded(g, cx - 12, by - 78, 24, 62, 4);
+      fillRounded(g, cx - 24, by - 88, 48, 12, 5);
+      fillRounded(g, cx - 18, by - 122, 36, 36, 4);
+      g.fillStyle = stoneHi;
+      g.beginPath();
+      g.moveTo(cx - 34, by - 118);
+      g.quadraticCurveTo(cx, by - 144, cx + 34, by - 118);
+      g.lineTo(cx + 26, by - 112);
+      g.lineTo(cx - 26, by - 112);
+      g.closePath();
+      g.fill();
+      fillDot(g, cx, by - 134, 7);
+      g.fillStyle = moss;
+      g.beginPath();
+      g.ellipse(cx - 16, by - 119, 10, 4, -0.2, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.ellipse(cx + 12, by - 18, 12, 5, 0.1, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = lit ? '#ffdf8c' : '#efe3c6';
+      fillRounded(g, cx - 9, by - 114, 18, 22, 3);
+      if (lit) {
+        glow = { relX: 0.5, relY: 0.34, radius: 56, color: 'rgba(255, 206, 114, 0.55)' };
+      }
+    } else if (spriteKey === 'zenBush') {
+      const b1 = toneByTime('#609052', '#527446', '#2b4434', time);
+      const b2 = toneByTime('#7bb068', '#6a8f58', '#3a5944', time);
+      const bl = toneByTime('#ffc4d8', '#f5a8b8', '#a87d9c', time);
+      g.fillStyle = b1;
+      fillDot(g, cx - 28, by - 26, 30);
+      fillDot(g, cx + 28, by - 24, 28);
+      fillDot(g, cx, by - 40, 38);
+      g.fillStyle = b2;
+      fillDot(g, cx - 6, by - 44, 28);
+      g.fillStyle = bl;
+      for (const [bx, byo] of [[-24, -34], [14, -46], [30, -28], [-6, -24]]) {
+        fillDot(g, cx + bx, by + byo, 5.5);
+      }
+    } else if (spriteKey === 'forestPine' || spriteKey === 'snowPine' || spriteKey === 'stormPine') {
+      const isSnow = spriteKey === 'snowPine';
+      const isStorm = spriteKey === 'stormPine';
+      const bark = isStorm
+        ? toneByTime('#3b3944', '#2e2a34', '#1b1d28', time)
+        : toneByTime('#6f4d3b', '#563a2e', '#2a2024', time);
+      const cDark = isSnow
+        ? toneByTime('#4a7f78', '#426068', '#203646', time)
+        : isStorm
+          ? toneByTime('#334756', '#333b48', '#192230', time)
+          : toneByTime('#2d634b', '#2c4f42', '#142c2a', time);
+      const cMid = isSnow
+        ? toneByTime('#649c92', '#5b7980', '#2d495a', time)
+        : isStorm
+          ? toneByTime('#425a6a', '#444b58', '#233042', time)
+          : toneByTime('#3f8260', '#3d6952', '#1d3e38', time);
+      const cHi = isSnow
+        ? toneByTime('#82b8ab', '#78969a', '#3d5e70', time)
+        : isStorm
+          ? toneByTime('#556e7e', '#595f6c', '#2e3f54', time)
+          : toneByTime('#59a074', '#558464', '#295248', time);
+      g.fillStyle = bark;
+      fillRounded(g, cx - 10, by - 72, 20, 72, 4);
+      for (let t = 0; t < 4; t++) {
+        const yBot = by - 46 - t * 54;
+        const yTop = yBot - 92 + t * 6;
+        const hw = 74 - t * 14;
+        g.fillStyle = cDark;
+        g.beginPath();
+        g.moveTo(cx, yTop);
+        g.quadraticCurveTo(cx - hw * 0.55, yBot - 24, cx - hw, yBot);
+        g.quadraticCurveTo(cx, yBot + 12, cx + hw, yBot);
+        g.quadraticCurveTo(cx + hw * 0.55, yBot - 24, cx, yTop);
+        g.closePath();
+        g.fill();
+
+        g.fillStyle = t >= 2 ? cHi : cMid;
+        g.beginPath();
+        g.moveTo(cx, yTop + 4);
+        g.quadraticCurveTo(cx - hw * 0.4, yBot - 24, cx - hw * 0.72, yBot - 6);
+        g.quadraticCurveTo(cx, yBot + 4, cx + hw * 0.62, yBot - 8);
+        g.quadraticCurveTo(cx + hw * 0.35, yBot - 24, cx, yTop + 4);
+        g.closePath();
+        g.fill();
+
+        if (isSnow) {
+          g.fillStyle = toneByTime('#f0f8ff', '#eddbe2', '#9db8d4', time);
+          g.beginPath();
+          g.moveTo(cx, yTop);
+          g.quadraticCurveTo(cx - hw * 0.34, yTop + 28, cx - hw * 0.52, yTop + 34);
+          g.quadraticCurveTo(cx, yTop + 42, cx + hw * 0.52, yTop + 34);
+          g.quadraticCurveTo(cx + hw * 0.34, yTop + 28, cx, yTop);
+          g.closePath();
+          g.fill();
+        }
+      }
+    } else if (spriteKey === 'forestFern') {
+      const f1 = toneByTime('#3e7b4c', '#3b6444', '#1b3a2e', time);
+      const f2 = toneByTime('#5aa162', '#528052', '#28503e', time);
+      for (let i = -2; i <= 2; i++) {
+        const ang = i * 0.32;
+        const len = 62 - Math.abs(i) * 8;
+        g.save();
+        g.translate(cx, by);
+        g.rotate(ang);
+        g.fillStyle = i % 2 === 0 ? f2 : f1;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.quadraticCurveTo(-14, -len * 0.6, 0, -len);
+        g.quadraticCurveTo(14, -len * 0.6, 0, 0);
+        g.fill();
+        g.restore();
+      }
+    } else if (spriteKey === 'forestMushrooms') {
+      const stem = toneByTime('#efe5d6', '#dec8b6', '#7b8096', time);
+      const cap1 = toneByTime('#e27a58', '#d46652', '#55b8a8', time);
+      const cap2 = toneByTime('#f5b268', '#e69458', '#86e2d0', time);
+      const spots = toneByTime('#fff7e8', '#ffe4cc', '#d6fff8', time);
+      const lit = time === 'night' || time === 'sunset';
+      for (const [mx, sc, col] of [[-18, 0.72, cap2], [8, 1.0, cap1], [32, 0.62, cap2]]) {
+        const mh = 44 * sc;
+        g.fillStyle = stem;
+        fillRounded(g, cx + mx - 6 * sc, by - mh, 12 * sc, mh, 5);
+        g.fillStyle = col;
+        g.beginPath();
+        g.arc(cx + mx, by - mh, 22 * sc, Math.PI, 0);
+        g.closePath();
+        g.fill();
+        g.fillStyle = spots;
+        fillDot(g, cx + mx - 6 * sc, by - mh - 9 * sc, 3 * sc);
+        fillDot(g, cx + mx + 7 * sc, by - mh - 6 * sc, 2.5 * sc);
+      }
+      if (lit) {
+        glow = { relX: 0.54, relY: 0.7, radius: 48, color: time === 'night' ? 'rgba(124, 240, 212, 0.42)' : 'rgba(255, 198, 126, 0.36)' };
+      }
+    } else if (spriteKey === 'coastSeagrass') {
+      const r1 = toneByTime('#579972', '#4f7c66', '#264b46', time);
+      const r2 = toneByTime('#79bd8e', '#6d9b7c', '#36655c', time);
+      const fl = toneByTime('#b8a4e8', '#c89ab8', '#7574a8', time);
+      for (let i = -3; i <= 3; i++) {
+        const rx = cx + i * 9;
+        const rh = 58 + (3 - Math.abs(i)) * 12;
+        g.strokeStyle = i % 2 === 0 ? r2 : r1;
+        g.lineWidth = 4.5;
+        g.beginPath();
+        g.moveTo(rx, by);
+        g.quadraticCurveTo(rx + i * 6, by - rh * 0.55, rx + i * 11, by - rh);
+        g.stroke();
+        if (Math.abs(i) <= 2) {
+          g.fillStyle = fl;
+          g.beginPath();
+          g.ellipse(rx + i * 11, by - rh, 4.5, 7.5, i * 0.2, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    } else if (spriteKey === 'coastPierLantern' || spriteKey === 'desertLantern' || spriteKey === 'snowLantern' || spriteKey === 'autumnBenchLamp') {
+      const wood = toneByTime('#7d5a42', '#644438', '#33262c', time);
+      const lit = time === 'night' || time === 'sunset';
+      g.fillStyle = wood;
+      fillRounded(g, cx - 7, by - 96, 14, 96, 3);
+      fillRounded(g, cx - 7, by - 96, 34, 8, 3);
+      g.strokeStyle = toneByTime('#4a3c38', '#3c2e2e', '#1e1b24', time);
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(cx + 21, by - 88);
+      g.lineTo(cx + 21, by - 76);
+      g.stroke();
+      g.fillStyle = lit ? '#ffe28e' : '#f4e7c6';
+      fillRounded(g, cx + 12, by - 76, 18, 22, 4);
+      g.fillStyle = toneByTime('#554844', '#463838', '#25232e', time);
+      g.beginPath();
+      g.moveTo(cx + 9, by - 75);
+      g.lineTo(cx + 21, by - 84);
+      g.lineTo(cx + 33, by - 75);
+      g.closePath();
+      g.fill();
+      if (spriteKey === 'snowLantern') {
+        g.fillStyle = toneByTime('#f4fbff', '#eed8df', '#a2bcd6', time);
+        g.beginPath();
+        g.ellipse(cx + 21, by - 82, 13, 4.5, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      if (lit) {
+        glow = { relX: 0.63, relY: 0.56, radius: 58, color: 'rgba(255, 212, 122, 0.58)' };
+      }
+    } else if (spriteKey === 'coastDriftwood') {
+      const wood = toneByTime('#b99e82', '#9d7d68', '#524952', time);
+      const shell = toneByTime('#ffd4c8', '#f2b2a4', '#947c96', time);
+      const star = toneByTime('#f28c72', '#de765e', '#885662', time);
+      g.fillStyle = wood;
+      fillRounded(g, cx - 46, by - 22, 86, 16, 8);
+      g.fillStyle = shell;
+      g.beginPath();
+      g.arc(cx - 22, by - 4, 11, Math.PI, 0);
+      g.fill();
+      g.fillStyle = star;
+      fillDot(g, cx + 24, by - 7, 8);
+    } else if (spriteKey === 'meadowBlossomTree') {
+      const bark = toneByTime('#865940', '#694134', '#33242e', time);
+      const leaf1 = toneByTime('#58a85e', '#4f854c', '#22453b', time);
+      const leaf2 = toneByTime('#7bc76e', '#6da25a', '#305c4d', time);
+      const fl = toneByTime('#fff2f6', '#ffd6dc', '#b8acc8', time);
+      g.fillStyle = bark;
+      fillRounded(g, cx - 12, by - 110, 24, 110, 6);
+      g.fillStyle = leaf1;
+      fillDot(g, cx - 26, by - 164, 48);
+      fillDot(g, cx + 28, by - 160, 44);
+      fillDot(g, cx, by - 204, 58);
+      g.fillStyle = leaf2;
+      fillDot(g, cx - 12, by - 208, 42);
+      fillDot(g, cx + 18, by - 186, 36);
+      g.fillStyle = fl;
+      for (const [fx, fy] of [[-32, -168], [-8, -220], [22, -196], [34, -158], [-16, -184], [8, -162]]) {
+        fillDot(g, cx + fx, by + fy, 6);
+      }
+    } else if (spriteKey === 'meadowWildflowers') {
+      const st = toneByTime('#4f9448', '#4a7a42', '#234535', time);
+      const p1 = toneByTime('#fff8e6', '#ffe4c4', '#b8c8e2', time);
+      const p2 = toneByTime('#ffc6d6', '#f2a4b6', '#9a8ab4', time);
+      const ctr = toneByTime('#f8c448', '#e6a038', '#8a7a56', time);
+      for (let i = -2; i <= 2; i++) {
+        const fx = cx + i * 16;
+        const fh = 38 + (2 - Math.abs(i)) * 10;
+        g.strokeStyle = st;
+        g.lineWidth = 3.2;
+        g.beginPath();
+        g.moveTo(fx, by);
+        g.quadraticCurveTo(fx + i * 3, by - fh * 0.5, fx + i * 5, by - fh);
+        g.stroke();
+        g.fillStyle = i % 2 === 0 ? p1 : p2;
+        fillDot(g, fx + i * 5, by - fh, 8.5);
+        g.fillStyle = ctr;
+        fillDot(g, fx + i * 5, by - fh, 3.6);
+      }
+    } else if (spriteKey === 'desertSage') {
+      const s1 = toneByTime('#7d9c6e', '#6d7c58', '#33443c', time);
+      const s2 = toneByTime('#9db888', '#8c966a', '#44584e', time);
+      const fl = toneByTime('#f6a47a', '#e68c64', '#8e626c', time);
+      g.fillStyle = s1;
+      fillDot(g, cx - 24, by - 22, 26);
+      fillDot(g, cx + 22, by - 20, 24);
+      fillDot(g, cx, by - 34, 30);
+      g.fillStyle = s2;
+      fillDot(g, cx - 6, by - 36, 22);
+      g.fillStyle = fl;
+      for (const [bx, byo] of [[-18, -32], [8, -42], [22, -24]]) {
+        fillDot(g, cx + bx, by + byo, 4.5);
+      }
+    } else if (spriteKey === 'autumnGinkgo' || spriteKey === 'autumnMaple') {
+      const isGinkgo = spriteKey === 'autumnGinkgo';
+      const bark = toneByTime('#6e4c3e', '#56362e', '#2a2028', time);
+      const c1 = isGinkgo
+        ? toneByTime('#d68f2c', '#bd7028', '#5c422c', time)
+        : toneByTime('#b84534', '#9e382c', '#4f2832', time);
+      const c2 = isGinkgo
+        ? toneByTime('#f2b642', '#e09236', '#7a5838', time)
+        : toneByTime('#da6242', '#c44e38', '#683440', time);
+      const c3 = isGinkgo
+        ? toneByTime('#ffd46b', '#f5b252', '#997048', time)
+        : toneByTime('#f08a54', '#e06e48', '#844650', time);
+      g.fillStyle = bark;
+      fillRounded(g, cx - 11, by - 118, 22, 118, 6);
+      g.fillStyle = c1;
+      fillDot(g, cx - 28, by - 166, 46);
+      fillDot(g, cx + 28, by - 164, 44);
+      fillDot(g, cx, by - 216, 56);
+      g.fillStyle = c2;
+      fillDot(g, cx - 10, by - 212, 46);
+      fillDot(g, cx + 18, by - 186, 38);
+      g.fillStyle = c3;
+      fillDot(g, cx - 14, by - 238, 28);
+    } else if (spriteKey === 'stormRefugeLantern') {
+      const wood = toneByTime('#4a4e5c', '#3c3644', '#222634', time);
+      const roof = toneByTime('#343c4a', '#2b2836', '#181c28', time);
+      g.fillStyle = wood;
+      fillRounded(g, cx - 26, by - 120, 10, 120, 3);
+      fillRounded(g, cx + 16, by - 120, 10, 120, 3);
+      fillRounded(g, cx - 32, by - 18, 64, 18, 4);
+      g.fillStyle = roof;
+      g.beginPath();
+      g.moveTo(cx - 46, by - 116);
+      g.lineTo(cx, by - 150);
+      g.lineTo(cx + 46, by - 116);
+      g.closePath();
+      g.fill();
+      g.fillStyle = '#ffe598';
+      fillRounded(g, cx - 11, by - 102, 22, 28, 5);
+      glow = { relX: 0.5, relY: 0.72, radius: 74, color: 'rgba(255, 214, 126, 0.56)' };
+    } else if (spriteKey === 'stormBoulder') {
+      const rock1 = toneByTime('#475362', '#3d3c4a', '#232c3a', time);
+      const rock2 = toneByTime('#5d6c7d', '#504e5e', '#323e50', time);
+      const moss = toneByTime('#4e6e5c', '#45544e', '#263a38', time);
+      g.fillStyle = rock1;
+      g.beginPath();
+      g.moveTo(cx - 48, by);
+      g.quadraticCurveTo(cx - 36, by - 46, cx - 4, by - 44);
+      g.quadraticCurveTo(cx + 38, by - 40, cx + 48, by);
+      g.closePath();
+      g.fill();
+      g.fillStyle = rock2;
+      g.beginPath();
+      g.moveTo(cx - 28, by);
+      g.quadraticCurveTo(cx - 10, by - 36, cx + 18, by - 28);
+      g.quadraticCurveTo(cx + 32, by - 14, cx + 36, by);
+      g.closePath();
+      g.fill();
+      g.fillStyle = moss;
+      g.beginPath();
+      g.ellipse(cx - 10, by - 38, 16, 6, -0.15, 0, Math.PI * 2);
+      g.fill();
+    } else if (spriteKey === 'ruinsPillar') {
+      const st1 = toneByTime('#7a828c', '#6a626e', '#394050', time);
+      const st2 = toneByTime('#969ea8', '#837984', '#4a5264', time);
+      const ivy = toneByTime('#568562', '#4c6a54', '#26423a', time);
+      const fl = toneByTime('#f8e4ea', '#f0c4ca', '#a89cb8', time);
+      g.fillStyle = st1;
+      fillRounded(g, cx - 36, by - 16, 72, 16, 4);
+      fillRounded(g, cx - 24, by - 178, 48, 164, 4);
+      g.fillStyle = st2;
+      fillRounded(g, cx - 30, by - 190, 60, 16, 4);
+      g.fillStyle = ivy;
+      fillDot(g, cx - 18, by - 174, 16);
+      fillDot(g, cx - 6, by - 156, 12);
+      fillDot(g, cx + 16, by - 18, 14);
+      g.strokeStyle = ivy;
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(cx - 14, by - 168);
+      g.quadraticCurveTo(cx - 26, by - 122, cx - 12, by - 88);
+      g.stroke();
+      g.fillStyle = fl;
+      for (const [bx, byo] of [[-18, -172], [-14, -124], [14, -22], [22, -12]]) {
+        fillDot(g, cx + bx, by + byo, 5);
+      }
+    } else if (spriteKey === 'ruinsAlcoveLamp') {
+      const st = toneByTime('#757c86', '#655e6a', '#383e4e', time);
+      const ivy = toneByTime('#557f60', '#4b6552', '#263e38', time);
+      g.fillStyle = st;
+      fillRounded(g, cx - 28, by - 120, 56, 120, 26);
+      g.fillStyle = toneByTime('#4a5058', '#3e3844', '#222632', time);
+      fillRounded(g, cx - 16, by - 98, 32, 48, 16);
+      g.fillStyle = ivy;
+      fillDot(g, cx - 20, by - 110, 12);
+      fillDot(g, cx + 22, by - 12, 12);
+      g.fillStyle = '#ffe294';
+      fillRounded(g, cx - 6, by - 76, 12, 18, 4);
+      glow = { relX: 0.5, relY: 0.78, radius: 64, color: 'rgba(255, 208, 124, 0.52)' };
+    } else if (spriteKey === 'ruinsMossFern') {
+      const st = toneByTime('#7f8892', '#6e6672', '#3c4352', time);
+      const moss = toneByTime('#5b8a64', '#506c56', '#28423a', time);
+      const fl = toneByTime('#f8e4ea', '#efc2c8', '#a498b4', time);
+      g.fillStyle = st;
+      g.beginPath();
+      g.arc(cx - 18, by - 14, 20, Math.PI, 0);
+      g.fill();
+      g.beginPath();
+      g.arc(cx + 18, by - 10, 16, Math.PI, 0);
+      g.fill();
+      g.fillStyle = moss;
+      g.beginPath();
+      g.ellipse(cx - 14, by - 26, 18, 8, -0.1, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = fl;
+      for (const [bx, byo] of [[-20, -30], [-6, -34], [14, -20]]) {
+        fillDot(g, cx + bx, by + byo, 4.5);
+      }
+    } else if (spriteKey === 'galeHeather') {
+      const h1 = toneByTime('#7e6258', '#684846', '#382a34', time);
+      const h2 = toneByTime('#a88464', '#8e5e50', '#4f3a44', time);
+      const bl = toneByTime('#cfa0b4', '#c47c88', '#7c5674', time);
+      for (let i = -3; i <= 3; i++) {
+        const bx = cx + i * 9;
+        const bh = 54 + (3 - Math.abs(i)) * 11;
+        g.strokeStyle = i % 2 === 0 ? h2 : h1;
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.quadraticCurveTo(bx - 12, by - bh * 0.55, bx - 26, by - bh);
+        g.stroke();
+        g.fillStyle = bl;
+        g.beginPath();
+        g.arc(bx - 26, by - bh, 4.5, 0, Math.PI * 2);
+        g.fill();
+      }
+    } else if (spriteKey === 'galeCairn') {
+      const stones = [
+        [0, -10, 32, 11],
+        [-2, -28, 24, 9],
+        [1, -43, 18, 8],
+        [0, -56, 12, 6.5],
+      ];
+      for (let i = 0; i < stones.length; i++) {
+        const [ox, oy, rx, ry] = stones[i];
+        g.fillStyle = i % 2 === 0
+          ? toneByTime('#6f6868', '#5c4648', '#342c36', time)
+          : toneByTime('#8a807d', '#745858', '#463a46', time);
+        g.beginPath();
+        g.ellipse(cx + ox, by + oy, rx, ry, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = toneByTime('#d97856', '#d8664a', '#944a48', time);
+      g.beginPath();
+      g.moveTo(cx + 10, by - 54);
+      g.quadraticCurveTo(cx + 28, by - 58, cx + 38, by - 50);
+      g.lineTo(cx + 30, by - 44);
+      g.closePath();
+      g.fill();
+    } else if (spriteKey === 'galeWindbreakLantern') {
+      const wood = toneByTime('#5e4942', '#4c3432', '#281f28', time);
+      g.fillStyle = wood;
+      g.beginPath();
+      g.roundRect(cx - 8, by - 122, 16, 122, 4);
+      g.roundRect(cx - 8, by - 122, 42, 10, 4);
+      g.fill();
+      g.fillStyle = '#ffd27a';
+      g.beginPath();
+      g.roundRect(cx + 16, by - 106, 20, 26, 5);
+      g.fill();
+      glow = { relX: 0.63, relY: 0.72, radius: 66, color: 'rgba(255, 194, 108, 0.56)' };
+    }
+
+    const entry = { canvas: c, glow };
+    customSpriteCache.set(cacheKey, entry);
+    return entry;
+  }
+
+  function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult) {
+    const isNight = time === 'night';
+    const isSunset = time === 'sunset';
+    ctx.save();
+    for (let i = 1; i < pts.length - 1; i++) {
+      const p = pts[i];
+      const wx = Math.round((camX + (p.x - anchorX)) / 28);
+      const hash = Math.abs(Math.sin(wx * 12.9898) * 43758.5453) % 1;
+      if (hash < 0.24) continue;
+      const sway = Math.sin(elapsed * 1.9 + wx * 0.7) * 2.8 * windSwayMult;
+
+      if (biome === 'meadow' || biome === 'forest') {
+        const bladeCol = biome === 'forest'
+          ? (isNight ? '#1f4438' : isSunset ? '#3b5c3c' : '#427c44')
+          : (isNight ? '#355c44' : isSunset ? '#73a63e' : '#7ac248');
+        ctx.strokeStyle = bladeCol;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(p.x - 3, p.y + 1);
+        ctx.quadraticCurveTo(p.x - 4 + sway * 0.4, p.y - 6, p.x - 5 + sway, p.y - 10 - (hash * 5));
+        ctx.moveTo(p.x + 2, p.y + 1);
+        ctx.quadraticCurveTo(p.x + 2 + sway * 0.5, p.y - 5, p.x + 4 + sway, p.y - 8 - (hash * 4));
+        ctx.stroke();
+        if (biome === 'meadow' && hash > 0.78) {
+          ctx.fillStyle = isNight ? 'rgba(218,232,255,0.68)' : '#fff7d6';
+          ctx.beginPath();
+          ctx.arc(p.x + sway, p.y - 11, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (biome === 'asia') {
+        if (hash > 0.68) {
+          ctx.fillStyle = isNight ? 'rgba(222,164,192,0.58)' : '#ffc8da';
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + 3, 3.2, 1.8, hash * 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = isNight ? 'rgba(66,86,74,0.65)' : '#658f54';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y + 2, 3.6, Math.PI, 0);
+          ctx.fill();
+        }
+      } else if (biome === 'coast') {
+        if (hash > 0.74) {
+          ctx.fillStyle = isNight ? 'rgba(212,202,216,0.52)' : '#ffe0d2';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y + 4, 3.0, Math.PI, 0);
+          ctx.fill();
+        } else if (hash > 0.44) {
+          ctx.strokeStyle = isNight ? 'rgba(66,112,96,0.6)' : '#6eb07e';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y + 2);
+          ctx.quadraticCurveTo(p.x + sway * 0.5, p.y - 6, p.x + sway * 1.1, p.y - 10);
+          ctx.stroke();
+        }
+      } else if (biome === 'autumn') {
+        ctx.fillStyle = hash > 0.62
+          ? (isNight ? 'rgba(138,76,56,0.7)' : '#e2703c')
+          : (isNight ? 'rgba(148,108,58,0.7)' : '#f2aa48');
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 3, 3.6, 2.0, hash * 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (biome === 'snow') {
+        ctx.fillStyle = isNight ? 'rgba(182,210,236,0.55)' : 'rgba(255,255,255,0.82)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 1, 7 + hash * 6, 3.2, 0, Math.PI, 0);
+        ctx.fill();
+      } else if (biome === 'ruins') {
+        ctx.fillStyle = isNight ? 'rgba(54,74,64,0.65)' : '#5f8764';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y + 2, 4.2, Math.PI, 0);
+        ctx.fill();
+        if (hash > 0.8) {
+          ctx.fillStyle = isNight ? 'rgba(218,208,236,0.6)' : '#f8e6ee';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y - 2, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (biome === 'gale') {
+        ctx.strokeStyle = isNight ? 'rgba(116,92,82,0.75)' : '#94765e';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y + 2);
+        ctx.quadraticCurveTo(p.x - 4 + sway, p.y - 5, p.x - 9 + sway * 1.4, p.y - 9);
+        ctx.stroke();
+      } else if (biome === 'storm' && hash > 0.72) {
+        // Subtle rain puddle sheen on the storm path
+        ctx.fillStyle = isNight ? 'rgba(154,194,238,0.28)' : 'rgba(212,232,252,0.34)';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 4, 14, 2.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawBiomeLedge(ctx, sx, sy, w, biome, theme, isNight) {
+    ctx.save();
+    // Soft drop shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    ctx.beginPath();
+    ctx.roundRect(sx + 4, sy + 7, w - 8, 22, 10);
+    ctx.fill();
+    // Underside thickness
+    ctx.fillStyle = theme.capShadow;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy + 6, w, 20, 10);
+    ctx.fill();
+    // Hanging biome natural accents underneath ledge
+    if (biome === 'forest' || biome === 'ruins' || biome === 'meadow') {
+      ctx.strokeStyle = isNight ? 'rgba(48,88,68,0.7)' : 'rgba(78,128,74,0.72)';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      for (let v = 18; v < w - 16; v += 28) {
+        const len = 10 + ((v * 7) % 10);
+        ctx.beginPath();
+        ctx.moveTo(sx + v, sy + 20);
+        ctx.quadraticCurveTo(sx + v - 2, sy + 20 + len * 0.5, sx + v + 1, sy + 20 + len);
+        ctx.stroke();
+      }
+    } else if (biome === 'snow') {
+      ctx.fillStyle = isNight ? 'rgba(182,212,238,0.72)' : 'rgba(244,250,255,0.88)';
+      for (let v = 16; v < w - 14; v += 22) {
+        ctx.beginPath();
+        ctx.moveTo(sx + v - 4, sy + 20);
+        ctx.lineTo(sx + v, sy + 29 + (v % 5));
+        ctx.lineTo(sx + v + 4, sy + 20);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else if (biome === 'asia') {
+      ctx.fillStyle = isNight ? 'rgba(188,136,162,0.7)' : '#ffb8cc';
+      for (let v = 16; v < w - 16; v += 30) {
+        ctx.beginPath();
+        gArc(ctx, sx + v, sy + 18, 4);
+        ctx.fill();
+      }
+    }
+    // Top cap
+    ctx.fillStyle = theme.cap;
+    ctx.beginPath();
+    ctx.roundRect(sx, sy, w, 16, 8);
+    ctx.fill();
+    // Top rim highlight
+    ctx.strokeStyle = theme.rim;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(sx + 10, sy + 1.5);
+    ctx.lineTo(sx + w - 10, sy + 1.5);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function gArc(ctx, x, y, r) {
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+  }
+
+  function drawBiomeThorn(ctx, sx, sy, w, angle, biome, isNight) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(angle);
+    if (biome === 'desert' || biome === 'coast') {
+      // Soft rounded little prickly-pear / sea-thistle cushion
+      ctx.fillStyle = isNight ? '#355848' : '#4f8a5e';
+      for (let k = -1; k <= 1; k++) {
+        ctx.beginPath();
+        ctx.ellipse(k * 10, -6 - (k === 0 ? 3 : 0), 6.5, 9, k * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = isNight ? '#b8828c' : '#f49ca4';
+      ctx.beginPath();
+      ctx.arc(0, -16, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (biome === 'snow') {
+      // Soft translucent frost crystals
+      ctx.fillStyle = isNight ? 'rgba(154,202,238,0.82)' : 'rgba(202,236,255,0.92)';
+      const spikes = 3;
+      const sw = w / spikes;
+      for (let s = 0; s < spikes; s++) {
+        const lx = -w * 0.5 + s * sw;
+        ctx.beginPath();
+        ctx.moveTo(lx + 2, 0);
+        ctx.lineTo(lx + sw * 0.5, -13);
+        ctx.lineTo(lx + sw - 2, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+    } else {
+      // Soft curved natural bramble tuft with tiny berry/blossom accents
+      ctx.strokeStyle = isNight ? '#463836' : '#6e4e42';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      for (let s = -1; s <= 1; s++) {
+        ctx.beginPath();
+        ctx.moveTo(s * 10, 0);
+        ctx.quadraticCurveTo(s * 14, -9, s * 8, -13);
+        ctx.stroke();
+      }
+      ctx.fillStyle = isNight ? '#82464e' : '#d6686e';
+      ctx.beginPath();
+      ctx.arc(-6, -10, 2.5, 0, Math.PI * 2);
+      ctx.arc(7, -11, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme) {
     const isNight = time === 'night';
     const isSunset = time === 'sunset';
 
     if (biome === 'meadow') {
-      // Distant cozy windmill on rolling hill with slowly spinning blades
+      // Distant cozy windmill perched cleanly atop a rolling far hill + grazing sheep
       const wmPeriod = 1400;
       const wmX = mod(540 - camX * 0.16, wmPeriod) - 160;
-      if (wmX > -120 && wmX < vw + 120) {
-        const hillY = baseGroundY - 56;
+      if (wmX > -140 && wmX < vw + 140) {
+        const hillY = baseGroundY - 94;
         ctx.save();
+        // Soft distant hillside mound supporting the windmill
+        ctx.fillStyle = isNight ? '#1b3048' : isSunset ? '#725c5a' : '#79a868';
+        ctx.beginPath();
+        ctx.ellipse(wmX + 6, hillY + 52, 130, 38, 0, Math.PI, 0);
+        ctx.fill();
+
         ctx.translate(wmX, hillY);
         const wmColor = isNight ? '#1c2b48' : isSunset ? '#5e4554' : '#6c8d67';
         ctx.fillStyle = wmColor;
         // Tower
         ctx.beginPath();
-        ctx.moveTo(-11, 22);
+        ctx.moveTo(-11, 24);
         ctx.lineTo(-7, -28);
         ctx.lineTo(7, -28);
-        ctx.lineTo(11, 22);
+        ctx.lineTo(11, 24);
         ctx.closePath();
         ctx.fill();
         // Dome cap
@@ -994,7 +1846,7 @@
         ctx.fill();
         // Tiny warm window at night/sunset
         if (isNight || isSunset) {
-          ctx.fillStyle = isNight ? 'rgba(255,214,122,0.82)' : 'rgba(255,220,148,0.65)';
+          ctx.fillStyle = isNight ? 'rgba(255,214,122,0.86)' : 'rgba(255,220,148,0.72)';
           ctx.fillRect(-2.5, -14, 5, 6);
         }
         // Slowly spinning blades
@@ -1008,8 +1860,28 @@
           ctx.moveTo(0, 0);
           ctx.lineTo(0, -28);
           ctx.stroke();
-          ctx.fillStyle = isNight ? 'rgba(136,162,196,0.45)' : 'rgba(245,240,224,0.65)';
+          ctx.fillStyle = isNight ? 'rgba(136,162,196,0.45)' : 'rgba(245,240,224,0.68)';
           ctx.fillRect(1.5, -26, 6, 18);
+        }
+        ctx.restore();
+      }
+
+      // Distant cozy sheep grazing quietly on a rolling green hill
+      const sheepBaseX = mod(980 - camX * 0.19, 1400) - 140;
+      if (sheepBaseX > -120 && sheepBaseX < vw + 120) {
+        ctx.save();
+        for (let s = 0; s < 3; s++) {
+          const sx = sheepBaseX + s * 28;
+          const sy = baseGroundY - 62 - (s % 2) * 5;
+          const graze = Math.sin(elapsed * 1.4 + s * 2.1) * 1.2;
+          ctx.fillStyle = isNight ? 'rgba(176,196,216,0.58)' : isSunset ? 'rgba(255,232,208,0.82)' : 'rgba(252,250,244,0.88)';
+          ctx.beginPath();
+          ctx.ellipse(sx, sy - 4, 7.5, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = isNight ? '#1b2638' : '#584e48';
+          ctx.beginPath();
+          ctx.arc(sx + 6.5, sy - 3 + graze, 2.6, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       }
@@ -1036,6 +1908,54 @@
         ctx.restore();
       }
     } else if (biome === 'desert') {
+      // Soft Milky Way stardust band in the clear desert night sky
+      if (isNight) {
+        ctx.save();
+        ctx.translate(vw * 0.45, vh * 0.24);
+        ctx.rotate(-0.28);
+        const mw = ctx.createLinearGradient(0, -64, 0, 64);
+        mw.addColorStop(0, 'rgba(164,196,255,0)');
+        mw.addColorStop(0.5, 'rgba(176,204,255,0.12)');
+        mw.addColorStop(1, 'rgba(164,196,255,0)');
+        ctx.fillStyle = mw;
+        ctx.fillRect(-vw * 0.7, -64, vw * 1.4, 128);
+        ctx.restore();
+      }
+
+      // Serene palm-fringed Oasis Pool reflecting sky & moonlight in mid-far valley
+      const oasisX = mod(760 - camX * 0.16, 1500) - 180;
+      if (oasisX > -160 && oasisX < vw + 160) {
+        const oy = baseGroundY - 30;
+        ctx.save();
+        const poolG = ctx.createLinearGradient(oasisX - 95, oy, oasisX + 95, oy);
+        poolG.addColorStop(0, isNight ? 'rgba(42,88,128,0)' : 'rgba(92,174,204,0)');
+        poolG.addColorStop(0.25, isNight ? 'rgba(62,118,162,0.72)' : isSunset ? 'rgba(186,136,158,0.76)' : 'rgba(92,182,214,0.76)');
+        poolG.addColorStop(0.75, isNight ? 'rgba(62,118,162,0.72)' : isSunset ? 'rgba(232,164,132,0.76)' : 'rgba(116,202,226,0.76)');
+        poolG.addColorStop(1, isNight ? 'rgba(42,88,128,0)' : 'rgba(92,174,204,0)');
+        ctx.fillStyle = poolG;
+        ctx.beginPath();
+        ctx.ellipse(oasisX, oy, 98, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Shimmering reflection line
+        ctx.strokeStyle = isNight ? 'rgba(220,236,255,0.45)' : 'rgba(255,244,206,0.6)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(oasisX - 28 + Math.sin(elapsed * 1.4) * 6, oy);
+        ctx.lineTo(oasisX + 26 + Math.sin(elapsed * 1.4) * 6, oy);
+        ctx.stroke();
+        // Warm camp lantern near oasis at sunset/night
+        if (isNight || isSunset) {
+          const lg = ctx.createRadialGradient(oasisX + 54, oy - 8, 1, oasisX + 54, oy - 8, 26);
+          lg.addColorStop(0, 'rgba(255,224,142,0.92)');
+          lg.addColorStop(1, 'rgba(255,180,96,0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(oasisX + 54, oy - 8, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       // Distant camel caravan silhouette slowly walking across horizon dune ridge
       const caravanBase = mod(-camX * 0.08 + elapsed * 7.5, vw + 420) - 210;
       const caravanY = baseGroundY - 48;
@@ -1096,8 +2016,8 @@
           const baseY = vh * (0.16 + band * 0.08);
           const grad = ctx.createLinearGradient(0, baseY - 50, 0, baseY + 60);
           grad.addColorStop(0, 'rgba(90,235,190,0)');
-          grad.addColorStop(0.42, band === 0 ? 'rgba(96,232,196,0.20)' : 'rgba(138,186,255,0.16)');
-          grad.addColorStop(0.75, band === 0 ? 'rgba(128,176,255,0.12)' : 'rgba(182,138,242,0.10)');
+          grad.addColorStop(0.42, band === 0 ? 'rgba(96,232,196,0.22)' : 'rgba(138,186,255,0.18)');
+          grad.addColorStop(0.75, band === 0 ? 'rgba(128,176,255,0.14)' : 'rgba(182,138,242,0.12)');
           grad.addColorStop(1, 'rgba(90,235,190,0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
@@ -1149,14 +2069,40 @@
       }
       ctx.restore();
 
+      // Cozy steaming natural Hot Spring (Onsen) pool nestled in snow
+      const onsenX = mod(1140 - camX * 0.2, 1500) - 160;
+      if (onsenX > -120 && onsenX < vw + 120) {
+        const oy = baseGroundY - 18;
+        ctx.save();
+        ctx.fillStyle = isNight ? '#3a4a60' : '#6e7c8c';
+        ctx.beginPath();
+        ctx.ellipse(onsenX, oy + 2, 48, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = isNight ? 'rgba(116,184,218,0.72)' : 'rgba(156,222,238,0.82)';
+        ctx.beginPath();
+        ctx.ellipse(onsenX, oy, 40, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        for (let i = 0; i < 4; i++) {
+          const p = (elapsed * 0.26 + i * 0.25) % 1;
+          const sx = onsenX - 18 + i * 12 + Math.sin(p * Math.PI * 2 + i) * 5;
+          const sy = oy - 6 - p * 34;
+          ctx.globalAlpha = Math.sin(p * Math.PI) * 0.45;
+          ctx.fillStyle = '#f2f8ff';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4 + p * 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       // Cozy distant wooden cabin with rising chimney smoke
       const cabX = mod(820 - camX * 0.18, 1500) - 180;
       if (cabX > -120 && cabX < vw + 120) {
         drawCottageWithSmoke(
           ctx,
           cabX,
-          baseGroundY - 22,
-          0.95,
+          baseGroundY - 26,
+          0.98,
           isNight ? '#24344e' : isSunset ? '#5e4a5a' : '#6e7e92',
           isNight ? 'rgba(255,214,126,0.92)' : 'rgba(255,222,148,0.78)',
           'rgba(240,248,255,0.85)',
@@ -1401,6 +2347,18 @@
       ctx.fillStyle = seaGrad;
       ctx.fillRect(0, horizonY, vw, baseGroundY - horizonY + 24);
 
+      // Distant misty island silhouette on horizon
+      const islX = mod(420 - camX * 0.08, 1700) - 220;
+      if (islX > -220 && islX < vw + 220) {
+        ctx.fillStyle = isNight ? 'rgba(20,38,62,0.72)' : isSunset ? 'rgba(104,74,102,0.58)' : 'rgba(84,142,172,0.52)';
+        ctx.beginPath();
+        ctx.moveTo(islX - 130, horizonY + 4);
+        ctx.quadraticCurveTo(islX - 45, horizonY - 28, islX + 10, horizonY - 18);
+        ctx.quadraticCurveTo(islX + 68, horizonY - 32, islX + 135, horizonY + 4);
+        ctx.closePath();
+        ctx.fill();
+      }
+
       // Sparkling sun/moon glitter reflection path across the water
       ctx.save();
       const reflColor = isNight ? 'rgba(220,240,255,0.52)' : isSunset ? 'rgba(255,212,148,0.58)' : 'rgba(255,250,214,0.56)';
@@ -1526,6 +2484,22 @@
         ctx.stroke();
       }
 
+      // Gentle lapping turquoise-white seafoam shoreline meeting the sand
+      const tideShift = Math.sin(elapsed * 0.95) * 7;
+      ctx.save();
+      ctx.fillStyle = isNight ? 'rgba(136,192,226,0.28)' : 'rgba(246,252,255,0.44)';
+      ctx.beginPath();
+      ctx.moveTo(0, baseGroundY + 24);
+      for (let x = 0; x <= vw + 24; x += 24) {
+        const wx = x + camX * 0.24;
+        const y = baseGroundY - 12 + tideShift + Math.sin(wx * 0.02 + elapsed * 1.4) * 4;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(vw, baseGroundY + 24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
       // Occasional jumping fish arc with tiny white splash ring
       const fishCycle = 9.5;
       const ft = elapsed % fishCycle;
@@ -1628,11 +2602,79 @@
       ctx.fill();
       ctx.restore();
 
+      // Serene reflecting Lotus Pond basin + arched red wooden bridge
+      const pondY = baseGroundY - 34;
+      const brX = mod(420 - camX * 0.18, 1500) - 180;
+      if (brX > -320 && brX < vw + 320) {
+        const pondGrad = ctx.createRadialGradient(brX, pondY + 12, 24, brX, pondY + 12, 260);
+        if (isNight) {
+          pondGrad.addColorStop(0, 'rgba(38,52,92,0.92)');
+          pondGrad.addColorStop(0.75, 'rgba(28,38,68,0.75)');
+          pondGrad.addColorStop(1, 'rgba(28,38,68,0)');
+        } else if (isSunset) {
+          pondGrad.addColorStop(0, 'rgba(186,118,128,0.90)');
+          pondGrad.addColorStop(0.75, 'rgba(116,84,108,0.72)');
+          pondGrad.addColorStop(1, 'rgba(116,84,108,0)');
+        } else {
+          pondGrad.addColorStop(0, 'rgba(128,194,212,0.90)');
+          pondGrad.addColorStop(0.75, 'rgba(98,162,184,0.72)');
+          pondGrad.addColorStop(1, 'rgba(98,162,184,0)');
+        }
+        ctx.fillStyle = pondGrad;
+        ctx.beginPath();
+        ctx.ellipse(brX, pondY + 14, 250, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gentle concentric water ripples & floating lotus blooms
+        ctx.save();
+        for (let i = 0; i < 4; i++) {
+          const lx = brX - 110 + i * 74;
+          const ly = pondY + 14 + (i % 2) * 7;
+          const rp = (elapsed * 0.35 + i * 0.25) % 1;
+          ctx.strokeStyle = isNight ? `rgba(216,228,255,${(1 - rp) * 0.28})` : `rgba(255,255,255,${(1 - rp) * 0.42})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.ellipse(lx, ly, 10 + rp * 20, 2.5 + rp * 4.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = isNight ? '#2c4c42' : '#588c58';
+          ctx.beginPath();
+          ctx.ellipse(lx, ly, 10, 3.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = isNight ? '#a87898' : '#ffb8cc';
+          ctx.beginPath();
+          ctx.arc(lx, ly - 2.5, 3.8, Math.PI, 0);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Arched vermilion garden bridge spanning the pond
+        ctx.save();
+        ctx.strokeStyle = isNight ? '#6e2c36' : isSunset ? '#a83c34' : '#be463c';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(brX - 58, pondY + 12);
+        ctx.quadraticCurveTo(brX, pondY - 22, brX + 58, pondY + 12);
+        ctx.stroke();
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(brX - 54, pondY + 2);
+        ctx.quadraticCurveTo(brX, pondY - 32, brX + 54, pondY + 2);
+        ctx.stroke();
+        for (let p = -36; p <= 36; p += 18) {
+          const py = pondY - 12 + (p * p) / 140;
+          ctx.beginPath();
+          ctx.moveTo(brX + p, py);
+          ctx.lineTo(brX + p, py + 11);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       // Softly shimmering distant waterfall ribbon on far cliff
       const wfX = mod(210 - camX * 0.16, 1600) - 180;
       if (wfX > -60 && wfX < vw + 60) {
-        const wfTop = baseGroundY - 88;
-        const wfH = 74;
+        const wfTop = baseGroundY - 94;
+        const wfH = 60;
         ctx.save();
         ctx.fillStyle = isNight ? 'rgba(174,204,232,0.36)' : 'rgba(232,248,255,0.62)';
         ctx.fillRect(wfX, wfTop, 11, wfH);
@@ -1649,7 +2691,7 @@
       const pagX = mod(680 - camX * 0.16, 1500) - 160;
       if (pagX > -100 && pagX < vw + 100) {
         ctx.save();
-        ctx.translate(pagX, baseGroundY - 56);
+        ctx.translate(pagX, baseGroundY - 62);
         const pagColor = isNight ? '#1b142e' : isSunset ? '#422230' : '#433840';
         ctx.fillStyle = pagColor;
         // 3 tiers
@@ -1679,7 +2721,7 @@
       const toriiX = mod(940 - camX * 0.2, 1500) - 160;
       if (toriiX > -100 && toriiX < vw + 100) {
         ctx.save();
-        ctx.translate(toriiX, baseGroundY - 24);
+        ctx.translate(toriiX, baseGroundY - 34);
         ctx.fillStyle = isNight ? '#7a2f3a' : isSunset ? '#b84238' : '#c84b40';
         // Pillars
         ctx.fillRect(-14, -36, 4.5, 36);
@@ -1716,6 +2758,13 @@
       ctx.stroke();
       ctx.restore();
     } else if (biome === 'storm') {
+      // Soft hopeful golden-warm break along the far horizon
+      const hGlow = ctx.createLinearGradient(0, baseGroundY - 120, 0, baseGroundY);
+      hGlow.addColorStop(0, 'rgba(255,220,160,0)');
+      hGlow.addColorStop(1, isNight ? 'rgba(146,184,228,0.12)' : 'rgba(255,212,148,0.16)');
+      ctx.fillStyle = hGlow;
+      ctx.fillRect(0, baseGroundY - 120, vw, 120);
+
       // Storm Pass: jagged dark slate cliffs, windswept bare pines, distant lighthouse beacon
       const farPeak = isNight ? '#101828' : isSunset ? '#261e2e' : '#2c394a';
       const midPeak = isNight ? '#162034' : isSunset ? '#342636' : '#3a4a5c';
@@ -1821,10 +2870,11 @@
         }
       }
     } else if (biome === 'ruins') {
-      // Quiet Ruins: misty rolling hills, weathered broken stone arches, solitary warm streetlamp
+      // Quiet Ruins: misty rolling hills, ivy-draped broken stone arches, solitary warm streetlamp
       const hillFar = isNight ? '#1b202c' : isSunset ? '#4c4654' : '#6c7684';
       const hillNear = isNight ? '#242b3a' : isSunset ? '#5e5662' : '#58626e';
       const stoneCol = isNight ? '#2c3444' : isSunset ? '#4c4450' : '#4a525e';
+      const ivyCol = isNight ? '#243c34' : isSunset ? '#3f5246' : '#4a6e54';
 
       ctx.fillStyle = hillFar;
       ctx.beginPath();
@@ -1849,11 +2899,11 @@
       ctx.fill();
 
       ctx.save();
-      ctx.fillStyle = stoneCol;
       for (let i = 0; i < 4; i++) {
         const ax = mod(i * 360 + 160 - camX * 0.28, 1440) - 180;
         if (ax < -140 || ax > vw + 140) continue;
         const pillarH = 92 + (i % 2) * 26;
+        ctx.fillStyle = stoneCol;
         ctx.fillRect(ax - 38, baseGroundY - pillarH, 16, pillarH + 6);
         ctx.fillRect(ax - 42, baseGroundY - pillarH - 6, 24, 8);
         const rightH = pillarH * (0.58 + (i % 2) * 0.14);
@@ -1870,6 +2920,18 @@
         ctx.beginPath();
         ctx.arc(ax, baseGroundY - pillarH, 30, Math.PI, Math.PI * 1.56);
         ctx.stroke();
+
+        // Hanging ivy & tiny resilient white blossom
+        ctx.strokeStyle = ivyCol;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ax - 24, baseGroundY - pillarH - 12);
+        ctx.quadraticCurveTo(ax - 20, baseGroundY - pillarH + 14, ax - 24, baseGroundY - pillarH + 28);
+        ctx.stroke();
+        ctx.fillStyle = isNight ? 'rgba(220,214,238,0.62)' : 'rgba(248,236,242,0.88)';
+        ctx.beginPath();
+        ctx.arc(ax - 24, baseGroundY - pillarH + 12, 2.4, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
 
@@ -1898,6 +2960,13 @@
         ctx.fill();
       }
     } else if (biome === 'gale') {
+      // Soft golden horizon light peeking beneath the ridge clouds
+      const gGlow = ctx.createLinearGradient(0, baseGroundY - 110, 0, baseGroundY);
+      gGlow.addColorStop(0, 'rgba(255,180,118,0)');
+      gGlow.addColorStop(1, isNight ? 'rgba(182,118,96,0.12)' : 'rgba(255,178,118,0.22)');
+      ctx.fillStyle = gGlow;
+      ctx.fillRect(0, baseGroundY - 110, vw, 110);
+
       // Headwind Ridge: steep layered cliffs, whipping prayer flags, sheltered campfire
       const farRidge = isNight ? '#1e1822' : isSunset ? '#422228' : '#4a3a3c';
       const midRidge = isNight ? '#281e28' : isSunset ? '#542a2c' : '#5a4440';
@@ -1987,7 +3056,7 @@
     const isSunset = time === 'sunset';
 
     if (biome === 'meadow') {
-      // 3-4 fluttering colorful tiny butterflies bobbing near flowers
+      // 3-4 fluttering colorful tiny butterflies bobbing near flowers + drifting dandelion seeds
       const bColors = ['#ffd97d', '#ffb5c8', '#a8e6ff', '#e4c2ff'];
       for (let i = 0; i < 4; i++) {
         const bx = mod(i * 290 + 120 - camX * 0.72 + Math.sin(elapsed * 0.9 + i * 1.7) * 38, vw + 160) - 80;
@@ -2003,6 +3072,22 @@
         ctx.fill();
         ctx.restore();
       }
+      ctx.save();
+      ctx.strokeStyle = isNight ? 'rgba(220,236,255,0.42)' : 'rgba(255,252,240,0.68)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 5; i++) {
+        const p = (elapsed * 0.045 + i * 0.21) % 1;
+        const dx = mod(p * (vw + 160) - camX * 0.4, vw + 160) - 80;
+        const dy = baseGroundY - 36 - (i % 3) * 28 + Math.sin(elapsed * 1.4 + i) * 14;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(dx + 1, dy + 6);
+        ctx.moveTo(dx - 3, dy - 2);
+        ctx.lineTo(dx, dy);
+        ctx.lineTo(dx + 3, dy - 2);
+        ctx.stroke();
+      }
+      ctx.restore();
     } else if (biome === 'desert') {
       // Subtle horizontal sand-wisp ribbons skimming above dune crests
       ctx.save();
@@ -2093,22 +3178,23 @@
       }
       ctx.restore();
     } else if (biome === 'asia') {
-      // Swaying bamboo stalks silhouette band in mid-far background
-      const bambooColor = isNight ? 'rgba(24,32,46,0.68)' : isSunset ? 'rgba(66,46,56,0.52)' : 'rgba(68,96,72,0.44)';
+      // Lush swaying jade bamboo stalks with delicate leaf clusters
+      const bambooColor = isNight ? 'rgba(28,44,44,0.72)' : isSunset ? 'rgba(62,68,54,0.56)' : 'rgba(64,108,68,0.52)';
+      const leafColor = isNight ? 'rgba(42,68,62,0.75)' : isSunset ? 'rgba(84,92,62,0.62)' : 'rgba(84,138,82,0.62)';
       ctx.save();
       ctx.strokeStyle = bambooColor;
       ctx.lineCap = 'round';
       for (let i = 0; i < 8; i++) {
         const bx = mod(i * 150 + 40 - camX * 0.38, 1200) - 120;
-        if (bx < -40 || bx > vw + 40) continue;
+        if (bx < -50 || bx > vw + 50) continue;
         const h = 115 + (i % 3) * 32;
         const sway = Math.sin(elapsed * 1.15 + i * 0.9) * 10;
-        ctx.lineWidth = 3.2 + (i % 2) * 1.2;
+        ctx.lineWidth = 3.6 + (i % 2) * 1.2;
         ctx.beginPath();
         ctx.moveTo(bx, baseGroundY + 6);
         ctx.quadraticCurveTo(bx + sway * 0.45, baseGroundY - h * 0.5, bx + sway, baseGroundY - h);
         ctx.stroke();
-        // Little bamboo nodes
+        // Little bamboo nodes & feathery leaf pairs
         ctx.lineWidth = 1.6;
         for (let n = 1; n <= 3; n++) {
           const t = n * 0.28;
@@ -2118,6 +3204,14 @@
           ctx.moveTo(nx - 4, ny);
           ctx.lineTo(nx + 4, ny);
           ctx.stroke();
+          if (n >= 2) {
+            const side = (i + n) % 2 === 0 ? 1 : -1;
+            ctx.fillStyle = leafColor;
+            ctx.beginPath();
+            ctx.ellipse(nx + side * 9, ny - 3, 8, 2.5, side * -0.4, 0, Math.PI * 2);
+            ctx.ellipse(nx + side * 7, ny + 2, 6.5, 2.1, side * 0.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
       ctx.restore();
@@ -2671,7 +3765,7 @@
       drawTiledStrip(
         getImage(PARALLAX_ASSETS.cloudRidge),
         -(camX * 0.06 + ridgeDrift),
-        baseGroundY - 120,
+        biome === 'coast' ? baseGroundY - 120 : baseGroundY - 24,
         614,
         240,
         240,
@@ -2720,38 +3814,49 @@
           0.92
         );
       } else if (biome === 'desert') {
+        const dFilter = getPropTimeFilter(time);
         drawTiledStrip(
-          getTintedStrip(PARALLAX_ASSETS.desertFar, '', 0.52),
+          getTintedStrip(PARALLAX_ASSETS.desertFar, dFilter, 0.52),
           -camX * 0.14,
           baseGroundY + 64,
           560,
           560,
           520,
-          isNight ? 0.56 : 0.9
+          isNight ? 0.62 : 0.9
         );
       } else if (biome === 'snow') {
+        const sFilter = getPropTimeFilter(time);
         drawTiledStrip(
-          getImage(PARALLAX_ASSETS.snowFar),
+          sFilter ? getTintedStrip(PARALLAX_ASSETS.snowFar, sFilter, 0) : getImage(PARALLAX_ASSETS.snowFar),
           -camX * 0.14,
           baseGroundY + 8,
           973,
           380,
           380,
-          isNight ? 0.62 : 0.88
+          isNight ? 0.68 : 0.88
         );
       } else if (biome === 'autumn') {
+        const aFilter = getPropTimeFilter(time);
         drawTiledStrip(
-          getTintedStrip(PARALLAX_ASSETS.autumnFar, '', 0.5),
+          getTintedStrip(PARALLAX_ASSETS.autumnFar, aFilter, 0.5),
           -camX * 0.14,
           baseGroundY + 8,
           560,
           560,
           520,
-          isNight ? 0.54 : 0.88
+          isNight ? 0.62 : 0.88
         );
       }
 
-      // 7b. Living Background Objects & Procedural Biome Scenery (ALL 7 Biomes)
+      // Soft horizon atmospheric bounce glow behind distant landmarks
+      const horGlow = ctx.createLinearGradient(0, baseGroundY - 140, 0, baseGroundY + 20);
+      horGlow.addColorStop(0, 'rgba(255,255,255,0)');
+      horGlow.addColorStop(0.7, theme.mistFar);
+      horGlow.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = horGlow;
+      ctx.fillRect(0, baseGroundY - 140, vw, 160);
+
+      // 7b. Living Background Objects & Procedural Biome Scenery (All 10 Biomes)
       drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme);
 
       drawSoftMistBand(baseGroundY - 12, 110, theme.mistMid);
@@ -2761,19 +3866,26 @@
         weather === 'storm' ? 3.5 : weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0;
       const windFreq =
         weather === 'storm' ? 3.2 : weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
+      const propTimeFilter = getPropTimeFilter(time);
 
-      // 8. Far Trees (0.64x depth parallax) with gentle canopy sway
+      // 8. Far Trees (0.64x depth parallax) with gentle canopy sway & time-of-day harmony
       const farCam = mod(camX * 0.64, worldWidth);
       ctx.save();
-      ctx.globalAlpha = isNight ? 0.48 : 0.78;
+      ctx.globalAlpha = isNight ? 0.62 : 0.82;
       for (let i = 0; i < farTrees.length; i++) {
         const t = farTrees[i];
         const dx = wrappedDelta(t.x, farCam, worldWidth);
         const sx = anchorX + dx - t.w * 0.5;
         if (sx + t.w < -40 || sx > vw + 40) continue;
-        const propMap = biomePropAssets[t.kind];
-        const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));
-        const img = getImage(src);
+        const slot = resolveBiomePropSlot(t.kind, biome, i);
+        let img = null;
+        if (slot.custom) {
+          img = getCustomPropEntry(slot.custom, time).canvas;
+        } else {
+          const propMap = biomePropAssets[t.kind];
+          const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));
+          img = (propTimeFilter ? getTintedStrip(src, propTimeFilter, 0) : null) || getImage(src);
+        }
         if (!img) continue;
         const phase = t.x * 0.017 + i * 0.9;
         const skew = Math.sin(elapsed * (windFreq * 0.82) + phase) * 0.022 * windSwayMult;
@@ -2800,7 +3912,7 @@
         ctx.restore();
       }
 
-      // 9. Mid-Ground Props (trees, bushes, flowers) with soft ground AO & wind sway
+      // 9. Mid-Ground Props (trees, bushes, flowers, lanterns, ruins) with soft ground AO, glow & wind sway
       for (let i = 0; i < midProps.length; i++) {
         const p = midProps[i];
         const dx = wrappedDelta(p.x, camX, worldWidth);
@@ -2809,23 +3921,72 @@
         const py = getBlockHeightAt(p.x, biome);
         const bottomY = baseGroundY - py + 3;
         drawShadowEllipse(sx + p.w * 0.5, bottomY - 1, p.w * 0.34, 6, theme.ao, 0.8);
-        const propMap = biomePropAssets[p.kind];
-        const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));
-        const img = getImage(src);
+
+        const slot = resolveBiomePropSlot(p.kind, biome, i);
+        let img = null;
+        let glowSpec = null;
+        let drawW = p.w;
+        let drawH = p.h;
+        if (slot.custom) {
+          const entry = getCustomPropEntry(slot.custom, time);
+          img = entry.canvas;
+          glowSpec = entry.glow;
+          if (p.kind === 'flower') {
+            if (glowSpec || slot.custom === 'stoneLantern' || slot.custom === 'snowLantern' || slot.custom === 'desertLantern') {
+              drawW = 86;
+              drawH = 92;
+            } else {
+              drawW = 70;
+              drawH = 66;
+            }
+          } else if (slot.custom === 'galeCairn') {
+            drawW = Math.min(p.w, 108);
+            drawH = Math.min(p.h, 112);
+          } else if (slot.custom === 'stormRefugeLantern' || slot.custom === 'ruinsAlcoveLamp' || slot.custom === 'galeWindbreakLantern') {
+            drawW = Math.max(p.w, 96);
+            drawH = Math.min(p.h, 150);
+          }
+        } else {
+          const propMap = biomePropAssets[p.kind];
+          const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));
+          img = (propTimeFilter ? getTintedStrip(src, propTimeFilter, 0) : null) || getImage(src);
+        }
         if (!img) continue;
+
+        const isLantern = !!(glowSpec);
         const phase = p.x * 0.021 + i * 1.1;
         const isSoft = p.kind === 'flower' || p.kind === 'bush';
-        const amp = isSoft ? 0.055 : 0.032;
+        const amp = isLantern ? 0.004 : isSoft ? 0.055 : 0.032;
         const freq = isSoft ? windFreq * 1.35 : windFreq;
         const sway = (Math.sin(elapsed * freq + phase) + 0.35 * Math.sin(elapsed * freq * 1.9 + phase * 0.7)) * amp * windSwayMult;
+
+        if (glowSpec) {
+          const natW = img.width || drawW;
+          const natH = img.height || drawH;
+          const sc = Math.min(drawW / natW, drawH / natH);
+          const dw = natW * sc;
+          const dh = natH * sc;
+          const gx = sx + p.w * 0.5 + (glowSpec.relX - 0.5) * dw;
+          const gy = bottomY - dh + glowSpec.relY * dh;
+          const pulse = 0.88 + 0.12 * Math.sin(elapsed * 2.4 + i * 1.3);
+          const gr = glowSpec.radius * pulse;
+          const lg = ctx.createRadialGradient(gx, gy, 2, gx, gy, gr);
+          lg.addColorStop(0, glowSpec.color);
+          lg.addColorStop(1, 'rgba(255,212,128,0)');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         ctx.save();
         ctx.translate(sx + p.w * 0.5, bottomY);
         ctx.transform(1, 0, sway, 1, 0, 0);
-        drawSpriteContain(img, -p.w * 0.5, 0, p.w, p.h);
+        drawSpriteContain(img, -drawW * 0.5, 0, drawW, drawH);
         ctx.restore();
       }
 
-      // 10. Curved Rolling Mountain / Hill Ground (CanvasPattern + AO + Cap + Rim)
+      // 10. Curved Rolling Mountain / Hill Ground (CanvasPattern + Calm Depth Fade + Cap + Living Rim Flora)
       const step = 28;
       const pts = [];
       for (let sx = -step; sx <= vw + step * 2; sx += step) {
@@ -2863,6 +4024,14 @@
         ctx.globalAlpha = 1;
       }
 
+      // Soft vertical ground depth fade so the lower HUD & controls rest over calm ground
+      const depthGrad = ctx.createLinearGradient(0, baseGroundY - 60, 0, vh);
+      depthGrad.addColorStop(0, 'rgba(14,20,30,0)');
+      depthGrad.addColorStop(0.55, isNight ? 'rgba(8,14,26,0.22)' : 'rgba(20,24,28,0.12)');
+      depthGrad.addColorStop(1, isNight ? 'rgba(6,10,20,0.44)' : 'rgba(18,22,26,0.28)');
+      ctx.fillStyle = depthGrad;
+      ctx.fill();
+
       // Cap shadow stroke
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
@@ -2890,36 +4059,20 @@
       ctx.stroke();
       ctx.restore();
 
-      // 11. One-Way Floating Ledges
+      // 10b. Living Swaying Rim Flora, Wildflowers, Petals, Shells & Snowdrifts
+      drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult);
+
+      // 11. One-Way Floating Ledges (biome-styled)
       for (let i = 0; i < ledges.length; i++) {
         const l = ledges[i];
         const dx = wrappedDelta(l.x + l.w * 0.5, camX, worldWidth);
         const sx = anchorX + dx - l.w * 0.5;
         if (sx + l.w < -40 || sx > vw + 40) continue;
         const sy = baseGroundY - l.y;
-        ctx.save();
-        ctx.fillStyle = 'rgba(0,0,0,0.12)';
-        ctx.beginPath();
-        ctx.roundRect(sx + 4, sy + 6, l.w - 8, 22, 10);
-        ctx.fill();
-        ctx.fillStyle = theme.capShadow;
-        ctx.beginPath();
-        ctx.roundRect(sx, sy + 6, l.w, 20, 10);
-        ctx.fill();
-        ctx.fillStyle = theme.cap;
-        ctx.beginPath();
-        ctx.roundRect(sx, sy, l.w, 16, 8);
-        ctx.fill();
-        ctx.strokeStyle = theme.rim;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(sx + 10, sy + 1.5);
-        ctx.lineTo(sx + l.w - 10, sy + 1.5);
-        ctx.stroke();
-        ctx.restore();
+        drawBiomeLedge(ctx, sx, sy, l.w, biome, theme, isNight);
       }
 
-      // 12. Gentle Thorns
+      // 12. Gentle Thorns (biome-matched natural tufts)
       for (let i = 0; i < thorns.length; i++) {
         const th = thorns[i];
         const center = th.x + th.w * 0.5;
@@ -2928,25 +4081,11 @@
         if (sx < -60 || sx > vw + 60) continue;
         const sy = baseGroundY - th.baseY + 4;
         const angle = (getSlopeAngleDeg(center, biome) * Math.PI) / 180;
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(angle);
-        ctx.fillStyle = isNight ? '#58443d' : '#7b5546';
-        const spikes = 3;
-        const sw = th.w / spikes;
-        for (let s = 0; s < spikes; s++) {
-          const lx = -th.w * 0.5 + s * sw;
-          ctx.beginPath();
-          ctx.moveTo(lx, 0);
-          ctx.lineTo(lx + sw * 0.5, -13);
-          ctx.lineTo(lx + sw, 0);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.restore();
+        drawBiomeThorn(ctx, sx, sy, th.w, angle, biome, isNight);
       }
 
-      // 13. Wooden Signposts
+      // 13. Wooden Signposts (harmonized with time-of-day lighting)
+      const signImg = (propTimeFilter ? getTintedStrip(signAsset, propTimeFilter, 0) : null) || getImage(signAsset);
       for (let i = 0; i < signposts.length; i++) {
         const s = signposts[i];
         const dx = wrappedDelta(s.x, camX, worldWidth);
@@ -2964,7 +4103,7 @@
           ctx.arc(sx + 39, bottomY - 40, 52, 0, Math.PI * 2);
           ctx.fill();
         }
-        drawSpriteContain(getImage(signAsset), sx, bottomY, 78, 86);
+        drawSpriteContain(signImg, sx, bottomY, 78, 86);
         // Subtle carved-wood icon on the signpost board
         drawSignIcon(ctx, biome, sx + 39, bottomY - 52, isNight);
       }
