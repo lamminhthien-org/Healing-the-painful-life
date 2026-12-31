@@ -35,6 +35,8 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [26-gpu-performance-optimization-log.md](./26-gpu-performance-optimization-log.md) — GPU/CPU performance optimization pass (paused hidden weather animations, removed heavy animated blur/drop-shadow/backdrop-filter, SVG ground memoization, off-screen culling, `visibilitychange` pause) and visual verification.
 - [27-canvas-2d-renderer-log.md](./27-canvas-2d-renderer-log.md) — Migrated the 2D world renderer to a single hardware-accelerated HTML5 Canvas 2D layer (`canvas-renderer.js`) with zero external dependencies, offscreen-cached tinting/masking, and headless Chrome verification.
 - [28-auto-walk-weather-and-interval-log.md](./28-auto-walk-weather-and-interval-log.md) — Auto-walk now randomly switches weather effects on each transition and extends the transition interval from 30s to 45s.
+- [29-readme-screenshots-refresh-log.md](./29-readme-screenshots-refresh-log.md) — Refreshed all 7 `README.md` screenshots via Orca browser to reflect the Canvas 2D renderer, parallax edge fixes, and minimal responsive HUD.
+- [30-visual-audio-living-biomes-plan.md](./30-visual-audio-living-biomes-plan.md) — Audit of existing screenshots/assets/audio and phased plan for emotion FX, living background objects, weather audio layering, and 3 new biomes (`forest`, `coast`, `asia`).
 
 ### Biome Asset Logs
 
