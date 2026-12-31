@@ -6,8 +6,17 @@
   <meta name="theme-color" content="#bfe4f7" />
   <title>Dạo bước yên bình — Thế giới 2D thư giãn</title>
   <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" as="image" href="assets/biomes/desert/tile-top.png" />
+  <link rel="preload" as="image" href="assets/biomes/desert/tile-fill.png" />
+  <link rel="preload" as="image" href="assets/biomes/desert/bg-far.png" />
+  <link rel="preload" as="image" href="assets/biomes/snow/tile-top.png" />
+  <link rel="preload" as="image" href="assets/biomes/snow/tile-fill.png" />
+  <link rel="preload" as="image" href="assets/biomes/snow/bg-far.png" />
+  <link rel="preload" as="image" href="assets/biomes/autumn/tile-top.png" />
+  <link rel="preload" as="image" href="assets/biomes/autumn/tile-fill.png" />
+  <link rel="preload" as="image" href="assets/biomes/autumn/bg-far.png" />
 </head>
-<body>
+<body data-biome="meadow">
   <div class="game-root" id="game-root">
     <!-- 2D Parallax World -->
     <main class="world-stage" id="world-stage" aria-label="Thế giới 2D cuộn ngang yên bình">
@@ -29,6 +38,9 @@
 
       <!-- Distant Horizon Cloud Ridge -->
       <div class="parallax-strip bg-cloud-ridge" id="bg-cloud-ridge" aria-hidden="true"></div>
+
+      <!-- Biome Far Backdrop (desert / snow / autumn) -->
+      <div class="parallax-strip bg-biome-far" id="bg-biome-far" aria-hidden="true"></div>
 
       <!-- Distant Mountain Range (aerial perspective) -->
       <div class="parallax-strip bg-mountains" id="bg-mountains" aria-hidden="true"></div>
@@ -76,15 +88,67 @@
         <div class="player-shadow" id="player-shadow"></div>
         <div class="player-wrap" id="player-wrap">
           <div class="player-flip" id="player-flip">
-            <img
-              id="player-sprite"
-              class="player-sprite"
-              src="assets/world/player-idle.png"
-              alt="Nhân vật đang dạo bước"
-              width="128"
-              height="256"
-              draggable="false"
-            />
+            <div class="player-sprite-wrap" id="player-sprite-wrap" data-pose="idle">
+              <img
+                class="player-sprite player-sprite--idle"
+                data-pose-frame="idle"
+                src="assets/world/player-idle.png"
+                alt="Nhân vật đang dạo bước"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--walk-1"
+                data-pose-frame="walk-1"
+                src="assets/world/player-walk-1.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--walk-2"
+                data-pose-frame="walk-2"
+                src="assets/world/player-walk-2.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--jump"
+                data-pose-frame="jump"
+                src="assets/world/player-jump.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+              <img
+                class="player-sprite player-sprite--rest"
+                data-pose-frame="rest"
+                src="assets/world/player-rest.png"
+                alt=""
+                aria-hidden="true"
+                width="128"
+                height="256"
+                loading="eager"
+                decoding="async"
+                draggable="false"
+              />
+            </div>
           </div>
           <span class="rest-zzz" id="rest-zzz" aria-hidden="true">z</span>
         </div>
@@ -262,6 +326,14 @@
     <div class="key-hint" id="key-hint" aria-hidden="true">
       ← → / A D: dạo bước · Shift: chạy nhẹ · Space: nhảy · S: nghỉ
     </div>
+
+    <!-- Bottom-Center Biome Switcher Dock -->
+    <nav class="biome-dock" aria-label="Chọn vùng đất">
+      <button type="button" class="biome-btn is-active" data-biome-btn="meadow" aria-pressed="true">Thảo nguyên</button>
+      <button type="button" class="biome-btn" data-biome-btn="desert" aria-pressed="false">Sa mạc</button>
+      <button type="button" class="biome-btn" data-biome-btn="snow" aria-pressed="false">Núi tuyết</button>
+      <button type="button" class="biome-btn" data-biome-btn="autumn" aria-pressed="false">Rừng thu</button>
+    </nav>
 
     <!-- Mobile / Touch Controls -->
     <div class="touch-controls" aria-label="Điều khiển chạm">

@@ -13,6 +13,10 @@ Thư mục này lưu toàn bộ ghi chú quá trình làm việc, kế hoạch �
 - [06-2d-world-plan.md](./06-2d-world-plan.md) — Kế hoạch xây dựng thế giới game 2D cuộn ngang yên bình (phong cách Mario/Sonic nhưng không chiến đấu).
 - [07-2d-world-implementation-log.md](./07-2d-world-implementation-log.md) — Nhật ký triển khai thế giới 2D cuộn ngang (world engine, parallax, sprite, biển gỗ, ngôi sao, Web Audio, tiện ích thư giãn).
 - [08-browser-test-and-deploy-log.md](./08-browser-test-and-deploy-log.md) — Nhật ký test trực quan 3 khung giờ/mobile và deploy GitHub Pages.
+- [09-bugfix-log.md](./09-bugfix-log.md) — Nhật ký sửa lỗi ảnh nhân vật/critter flicker và nút `i` bị cắt ở mép phải trên GitHub Pages.
+- [10-biomes-integration-log.md](./10-biomes-integration-log.md) — Nhật ký tích hợp 4 vùng đất (`meadow`, `desert`, `snow`, `autumn`), biome switcher dock, lời nhắn biển gỗ và hiệu ứng hạt theo vùng.
+- [11-qa-round-1.md](./11-qa-round-1.md) — Báo cáo QA & đánh giá trực quan vòng 1 trên trình duyệt (`1280×720`, `1024×768`, `390×844`), điểm số và danh sách lỗi ưu tiên (`NEEDS_POLISH`).
+- [12-polish-round-1-log.md](./12-polish-round-1-log.md) — Nhật ký sửa lỗi và tinh chỉnh mỹ thuật vòng 1 (P0 mobile dock, P1 khe núi tuyết, P2 tỉ lệ landmark & ánh sáng).
 
 ## Quy ước
 

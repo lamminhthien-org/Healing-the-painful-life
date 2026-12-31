@@ -14,40 +14,66 @@
 
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const PLAYER_FRAMES = {
-    idle: 'assets/world/player-idle.png',
-    walk1: 'assets/world/player-walk-1.png',
-    walk2: 'assets/world/player-walk-2.png',
-    jump: 'assets/world/player-jump.png',
-    rest: 'assets/world/player-rest.png',
-  };
-
   const CRITTER_FRAMES = {
     snail: ['assets/world/critter-snail-1.png', 'assets/world/critter-snail-2.png'],
     bee: ['assets/world/critter-bee-1.png', 'assets/world/critter-bee-2.png'],
     frog: ['assets/world/critter-frog-1.png', 'assets/world/critter-frog-2.png'],
   };
 
-  // Preload player & critter sprites to prevent frame flicker
-  [
-    ...Object.values(PLAYER_FRAMES),
-    ...CRITTER_FRAMES.snail,
-    ...CRITTER_FRAMES.bee,
-    ...CRITTER_FRAMES.frog,
-  ].forEach((src) => {
-    const img = new Image();
-    img.src = src;
-  });
+  const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn'];
+
+  const BIOME_SIGNPOSTS = {
+    meadow: [
+      'Bạn không cần phải ổn ngay lúc này.',
+      'Có những ngày chỉ cần thở qua được cũng đã là rất nhiều rồi.',
+      'Cứ đi chậm thôi, chẳng ai giục bạn đâu.',
+      'Mệt thì ngồi nghỉ một chút dưới tán cây nhé.',
+      'Không cần phải mạnh mẽ suốt cả ngày.',
+      'Chỉ cần đi qua hôm nay thôi là đủ rồi.',
+      'Bạn không nợ ai một nụ cười gượng gạo cả.',
+      'Cứ để mọi thứ trôi qua nhẹ nhàng như mây nhé.',
+    ],
+    desert: [
+      'Khoảng trống rộng rãi cũng có thể dịu dàng với bạn.',
+      'Đi qua những ngày khô ráo vẫn có quyền chậm lại.',
+      'Không cần tìm ốc đảo ngay lập tức, cứ đi từng bước nhỏ.',
+      'Hơi ấm ở đây đủ nhẹ để bạn ngồi xuống nghỉ ngơi.',
+      'Cát vẫn giữ dấu chân rất khẽ, rồi gió sẽ san bằng.',
+      'Không ai bắt bạn phải đi nhanh hơn hơi thở của mình.',
+      'Một chút yên tĩnh giữa trời rộng cũng đủ làm lòng nhẹ đi.',
+      'Chỉ cần ở đây lúc này, chưa cần lo đến cuối đường.',
+    ],
+    snow: [
+      'Im lặng không có nghĩa là trống rỗng, đôi khi chỉ là nghỉ ngơi.',
+      'Cả ngọn núi cũng cho phép mình ngủ yên dưới lớp tuyết trắng.',
+      'Hít một hơi thật khẽ, giữ ấm cho lòng mình trước đã.',
+      'Bạn không cần phải rực rỡ trong những ngày thấy lạnh.',
+      'Tuyết rơi rất chậm, chẳng vội vàng chạm đất.',
+      'Nếu hôm nay chỉ muốn ngồi yên nhìn trời, như vậy cũng ổn.',
+      'Mọi thứ ồn ào có thể tạm đặt xuống bên ngoài khoảng trắng này.',
+      'Chậm thôi, từng dấu chân trên tuyết đều đáng được trân trọng.',
+    ],
+    autumn: [
+      'Chiếc lá buông tay khỏi cành chẳng vì nó yếu đuối.',
+      'Có những điều đã đến lúc được đặt xuống nhẹ nhàng.',
+      'Đổi mùa không phải là mất đi, chỉ là bớt nặng lòng hơn thôi.',
+      'Cứ để những chuyện cũ rơi chậm như lá vàng ngoài kia.',
+      'Bạn không cần phải giữ chặt mọi thứ đã làm mình mỏi mệt.',
+      'Chiều thu vẫn ấm ngay cả khi trời bắt đầu se lạnh.',
+      'Thở ra một hơi dài, cho phép mình tha thứ cho hôm qua.',
+      'Chẳng sao đâu nếu hôm nay bạn chỉ muốn buông bớt một chút.',
+    ],
+  };
 
   const SIGNPOSTS = [
-    { x: 340, message: 'Bạn không cần phải ổn ngay lúc này.' },
-    { x: 780, message: 'Có những ngày chỉ cần thở qua được cũng đã là rất nhiều rồi.' },
-    { x: 1240, message: 'Cứ đi chậm thôi, chẳng ai giục bạn đâu.' },
-    { x: 1690, message: 'Mệt thì ngồi nghỉ một chút dưới tán cây nhé.' },
-    { x: 2140, message: 'Không cần phải mạnh mẽ suốt cả ngày.' },
-    { x: 2590, message: 'Chỉ cần đi qua hôm nay thôi là đủ rồi.' },
-    { x: 3030, message: 'Bạn không nợ ai một nụ cười gượng gạo cả.' },
-    { x: 3430, message: 'Cứ để mọi thứ trôi qua nhẹ nhàng như mây nhé.' },
+    { x: 340, message: BIOME_SIGNPOSTS.meadow[0] },
+    { x: 780, message: BIOME_SIGNPOSTS.meadow[1] },
+    { x: 1240, message: BIOME_SIGNPOSTS.meadow[2] },
+    { x: 1690, message: BIOME_SIGNPOSTS.meadow[3] },
+    { x: 2140, message: BIOME_SIGNPOSTS.meadow[4] },
+    { x: 2590, message: BIOME_SIGNPOSTS.meadow[5] },
+    { x: 3030, message: BIOME_SIGNPOSTS.meadow[6] },
+    { x: 3430, message: BIOME_SIGNPOSTS.meadow[7] },
   ];
 
   // Background far trees (0.64x parallax)
@@ -87,6 +113,33 @@
     bush: 'assets/world/prop-bush.png',
     flower: 'assets/world/prop-flower.png',
     sign: 'assets/world/prop-sign.png',
+  };
+
+  const BIOME_PROP_ASSETS = {
+    farTree: {
+      meadow: 'assets/world/prop-tree.png',
+      desert: 'assets/biomes/desert/prop-big-2.png',
+      snow: 'assets/biomes/snow/prop-big-2.png',
+      autumn: 'assets/biomes/autumn/prop-big-2.png',
+    },
+    tree: {
+      meadow: 'assets/world/prop-tree.png',
+      desert: 'assets/biomes/desert/prop-big-1.png',
+      snow: 'assets/biomes/snow/prop-big-1.png',
+      autumn: 'assets/biomes/autumn/prop-big-1.png',
+    },
+    bush: {
+      meadow: 'assets/world/prop-bush.png',
+      desert: 'assets/biomes/desert/prop-bush.png',
+      snow: 'assets/biomes/snow/prop-bush.png',
+      autumn: 'assets/biomes/autumn/prop-bush.png',
+    },
+    flower: {
+      meadow: 'assets/world/prop-flower.png',
+      desert: 'assets/biomes/desert/prop-small.png',
+      snow: 'assets/biomes/snow/prop-small.png',
+      autumn: 'assets/biomes/autumn/prop-small.png',
+    },
   };
 
   // Peaceful background critters (zero collision, pure living world)
@@ -138,6 +191,7 @@
   const htmlEl = document.documentElement;
   const cloudsLayer = document.getElementById('clouds-layer');
   const bgCloudRidge = document.getElementById('bg-cloud-ridge');
+  const bgBiomeFar = document.getElementById('bg-biome-far');
   const bgMountains = document.getElementById('bg-mountains');
   const bgHillsLarge = document.getElementById('bg-hills-large');
   const bgForest = document.getElementById('bg-forest');
@@ -153,7 +207,7 @@
 
   const playerWrap = document.getElementById('player-wrap');
   const playerFlip = document.getElementById('player-flip');
-  const playerSprite = document.getElementById('player-sprite');
+  const playerSpriteWrap = document.getElementById('player-sprite-wrap');
   const playerShadow = document.getElementById('player-shadow');
 
   const signBanner = document.getElementById('sign-banner');
@@ -192,21 +246,52 @@
     return { ...c, el: img };
   });
 
+  function appendBiomePropImages(wrap, slotType, extraClass) {
+    const assets = BIOME_PROP_ASSETS[slotType];
+    BIOME_KEYS.forEach((biome) => {
+      const img = document.createElement('img');
+      img.src = assets[biome];
+      img.className = `world-prop biome-prop biome-prop--${biome} ${extraClass}`;
+      img.alt = '';
+      img.loading = 'eager';
+      img.decoding = 'async';
+      img.draggable = false;
+      wrap.appendChild(img);
+    });
+  }
+
   const farTreeEls = FAR_TREES.map((t) => {
     const wrap = document.createElement('div');
-    wrap.className = 'world-prop-wrap';
+    wrap.className = 'world-prop-wrap world-prop-wrap--far';
     wrap.style.width = `${t.w}px`;
     wrap.style.height = `${t.h}px`;
 
-    const img = document.createElement('img');
-    img.src = PROP_ASSETS.tree;
-    img.className = 'world-prop world-prop--tree-far';
-    img.alt = '';
-    img.draggable = false;
-    wrap.appendChild(img);
+    const ao = document.createElement('div');
+    ao.className = 'prop-ao prop-ao--landmark';
+    ao.style.width = `${Math.round(t.w * 2.1)}px`;
+    wrap.appendChild(ao);
+
+    appendBiomePropImages(wrap, 'farTree', 'world-prop--tree-far');
     farPropsLayer.appendChild(wrap);
     return { ...t, el: wrap };
   });
+
+  function createBiomeGroundedProp(slotType, className, x, w, h, aoWidth) {
+    const wrap = document.createElement('div');
+    wrap.className = 'world-prop-wrap';
+    wrap.style.width = `${w}px`;
+    wrap.style.height = `${h}px`;
+
+    const ao = document.createElement('div');
+    ao.className = 'prop-ao';
+    ao.style.width = `${aoWidth}px`;
+    wrap.appendChild(ao);
+
+    appendBiomePropImages(wrap, slotType, className);
+
+    midPropsLayer.appendChild(wrap);
+    return { x, w, h, el: wrap };
+  }
 
   function createGroundedProp(src, className, x, w, h, aoWidth) {
     const wrap = document.createElement('div');
@@ -223,6 +308,8 @@
     img.src = src;
     img.className = `world-prop ${className}`;
     img.alt = '';
+    img.loading = 'eager';
+    img.decoding = 'async';
     img.draggable = false;
     wrap.appendChild(img);
 
@@ -231,13 +318,17 @@
   }
 
   const midPropEls = MID_PROPS.map((p) =>
-    createGroundedProp(PROP_ASSETS[p.type], `world-prop--${p.type}`, p.x, p.w, p.h, p.ao)
+    createBiomeGroundedProp(p.type, `world-prop--${p.type}`, p.x, p.w, p.h, p.ao)
   );
 
-  const signEls = SIGNPOSTS.map((s) => ({
-    ...s,
-    ...createGroundedProp(PROP_ASSETS.sign, 'world-prop--sign', s.x, 78, 78, 44),
-  }));
+  const signEls = SIGNPOSTS.map((s) => {
+    const prop = createGroundedProp(PROP_ASSETS.sign, 'world-prop--sign', s.x, 78, 78, 44);
+    prop.el.classList.add('world-prop-wrap--sign');
+    return {
+      ...s,
+      ...prop,
+    };
+  });
 
   // Build moving critters
   function createCritterEl(type, size, hasAo) {
@@ -256,17 +347,22 @@
 
     const flip = document.createElement('div');
     flip.className = 'critter-flip';
+    flip.dataset.frame = '0';
 
-    const img = document.createElement('img');
-    img.src = CRITTER_FRAMES[type][0];
-    img.className = 'critter-sprite';
-    img.alt = '';
-    img.draggable = false;
+    CRITTER_FRAMES[type].forEach((src, idx) => {
+      const img = document.createElement('img');
+      img.src = src;
+      img.className = `critter-sprite critter-frame critter-frame--${idx}`;
+      img.alt = '';
+      img.loading = 'eager';
+      img.decoding = 'async';
+      img.draggable = false;
+      flip.appendChild(img);
+    });
 
-    flip.appendChild(img);
     wrap.appendChild(flip);
     crittersLayer.appendChild(wrap);
-    return { wrap, flip, img, ao, frameIdx: 0 };
+    return { wrap, flip, ao, frameIdx: 0 };
   }
 
   const snailEls = SNAILS_DATA.map((s) => ({
@@ -302,8 +398,8 @@
     return { ...st, el: img, collected: false, respawnAt: 0 };
   });
 
-  // Build floating atmospheric dust motes / sunlit pollen / night fireflies
-  const MOTES_COUNT = 18;
+  // Build floating atmospheric dust motes / sunlit pollen / fireflies / sand / snow / leaves
+  const MOTES_COUNT = 26;
   for (let i = 0; i < MOTES_COUNT; i++) {
     const mote = document.createElement('div');
     mote.className = 'ambient-mote';
@@ -351,6 +447,7 @@
     currentSprite: 'idle',
     squashTimer: 0,
     elapsed: 0,
+    activeBiome: 'meadow',
     activeSignIdx: -1,
     hasInteracted: false,
     viewportW: window.innerWidth,
@@ -382,7 +479,7 @@
   function setSprite(name) {
     if (state.currentSprite !== name) {
       state.currentSprite = name;
-      playerSprite.src = PLAYER_FRAMES[name];
+      playerSpriteWrap.dataset.pose = name;
     }
   }
 
@@ -716,7 +813,7 @@
         state.walkTimer = 0;
         state.walkFrame = state.walkFrame === 0 ? 1 : 0;
       }
-      setSprite(state.walkFrame === 0 ? 'walk1' : 'walk2');
+      setSprite(state.walkFrame === 0 ? 'walk-1' : 'walk-2');
     } else {
       state.walkTimer = 0;
       setSprite('idle');
@@ -726,6 +823,7 @@
     const camX = state.worldX;
     const ridgeDrift = REDUCED_MOTION ? 0 : state.elapsed * 3.2;
     bgCloudRidge.style.backgroundPositionX = `${-(camX * 0.06 + ridgeDrift)}px`;
+    bgBiomeFar.style.backgroundPositionX = `${-camX * 0.14}px`;
     bgMountains.style.backgroundPositionX = `${-camX * 0.12}px`;
     bgHillsLarge.style.backgroundPositionX = `${-camX * 0.22}px`;
     bgForest.style.backgroundPositionX = `${-camX * 0.29}px`;
@@ -778,7 +876,8 @@
     if (closestIdx !== state.activeSignIdx) {
       state.activeSignIdx = closestIdx;
       if (closestIdx >= 0) {
-        signBannerText.textContent = SIGNPOSTS[closestIdx].message;
+        const messages = BIOME_SIGNPOSTS[state.activeBiome] || BIOME_SIGNPOSTS.meadow;
+        signBannerText.textContent = messages[closestIdx % messages.length];
         signBanner.classList.add('is-visible');
       } else {
         signBanner.classList.remove('is-visible');
@@ -802,7 +901,7 @@
         if (s.animTimer >= 0.42) {
           s.animTimer = 0;
           s.frameIdx = s.frameIdx === 0 ? 1 : 0;
-          s.img.src = CRITTER_FRAMES.snail[s.frameIdx];
+          s.flip.dataset.frame = String(s.frameIdx);
         }
       }
       const dx = wrappedDelta(s.x, camX);
@@ -825,7 +924,7 @@
         if (b.animTimer >= 0.11) {
           b.animTimer = 0;
           b.frameIdx = b.frameIdx === 0 ? 1 : 0;
-          b.img.src = CRITTER_FRAMES.bee[b.frameIdx];
+          b.flip.dataset.frame = String(b.frameIdx);
         }
       }
       const dx = wrappedDelta(b.x, camX);
@@ -843,7 +942,10 @@
           if (f.hopTimer <= 0) {
             f.vy = 210;
             f.hopTimer = f.hopInterval + Math.random() * 1.6;
-            f.img.src = CRITTER_FRAMES.frog[1];
+            if (f.frameIdx !== 1) {
+              f.frameIdx = 1;
+              f.flip.dataset.frame = '1';
+            }
           }
         } else {
           f.vy -= 920 * dt;
@@ -851,7 +953,10 @@
           if (f.y <= 0) {
             f.y = 0;
             f.vy = 0;
-            f.img.src = CRITTER_FRAMES.frog[0];
+            if (f.frameIdx !== 0) {
+              f.frameIdx = 0;
+              f.flip.dataset.frame = '0';
+            }
           }
         }
       }
@@ -990,6 +1095,26 @@
   touchJump.addEventListener('pointercancel', () => touchJump.classList.remove('is-pressed'));
 
   touchRest.addEventListener('click', () => toggleRest());
+
+  /* ---------- Biome Switcher ---------- */
+  const biomeButtons = document.querySelectorAll('[data-biome-btn]');
+  biomeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const biome = btn.dataset.biomeBtn;
+      if (!BIOME_KEYS.includes(biome)) return;
+      state.activeBiome = biome;
+      document.body.dataset.biome = biome;
+      biomeButtons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (state.activeSignIdx >= 0) {
+        const messages = BIOME_SIGNPOSTS[biome] || BIOME_SIGNPOSTS.meadow;
+        signBannerText.textContent = messages[state.activeSignIdx % messages.length];
+      }
+    });
+  });
 
   /* ---------- Time of Day & Top HUD Controls ---------- */
   const timeButtons = document.querySelectorAll('[data-time-btn]');
