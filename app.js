@@ -104,6 +104,8 @@
       dim: 'Dịu mắt',
       dimTitle: 'Chế độ dịu mắt',
       supportAria: 'Thông tin hỗ trợ',
+      supportShort: 'Hỗ trợ',
+      menuAria: 'Tiện ích khác',
       closeAria: 'Đóng',
       audioAria: 'Điều chỉnh nhạc nền',
       audioTitle: 'Nhạc nền theo cảnh',
@@ -465,6 +467,8 @@
       dim: 'Dim',
       dimTitle: 'Warm eye-comfort tint',
       supportAria: 'Support resources',
+      supportShort: 'Support',
+      menuAria: 'More tools',
       closeAria: 'Close',
       audioAria: 'Scene music controls',
       audioTitle: 'Scene soundtrack',
@@ -1054,9 +1058,25 @@
   const moodButtons = document.querySelectorAll('[data-mood-btn]');
   const btnRelease = document.getElementById('btn-release');
   const btnSupport = document.getElementById('btn-support');
+  const btnMenu = document.getElementById('btn-menu');
   const btnLang = document.getElementById('btn-lang');
   const langLabel = document.getElementById('lang-label');
   const btnMute = document.getElementById('btn-mute');
+  const sceneToast = document.getElementById('scene-toast');
+  let sceneToastTimer = null;
+
+  function showSceneToast(text) {
+    if (!sceneToast || !text) return;
+    sceneToast.textContent = text;
+    sceneToast.hidden = false;
+    sceneToast.style.animation = 'none';
+    void sceneToast.offsetWidth;
+    sceneToast.style.animation = '';
+    clearTimeout(sceneToastTimer);
+    sceneToastTimer = setTimeout(() => {
+      sceneToast.hidden = true;
+    }, 1700);
+  }
 
   const touchLeft = document.getElementById('touch-left');
   const touchRight = document.getElementById('touch-right');
@@ -1064,6 +1084,7 @@
   const touchRest = document.getElementById('touch-rest');
 
   const panelAudio = document.getElementById('panel-audio');
+  const panelMenu = document.getElementById('panel-menu');
   const panelBreath = document.getElementById('panel-breath');
   const panelStory = document.getElementById('panel-story');
   const panelMood = document.getElementById('panel-mood');
@@ -3184,7 +3205,9 @@
 
   weatherButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      setActiveWeather(btn.dataset.weatherBtn, { announce: true });
+      const weather = btn.dataset.weatherBtn;
+      setActiveWeather(weather, { announce: true });
+      showSceneToast(`${getBiomeLabel(state.activeBiome)} · ${getWeatherLabel(weather)}`);
     });
   });
 
@@ -3321,7 +3344,9 @@
 
   biomeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      setActiveBiome(btn.dataset.biomeBtn);
+      const biome = btn.dataset.biomeBtn;
+      setActiveBiome(biome);
+      showSceneToast(`${getBiomeLabel(biome)} · ${getWeatherLabel(state.activeWeather)}`);
     });
   });
 
@@ -3361,7 +3386,9 @@
 
   timeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      setActiveTime(btn.dataset.timeBtn);
+      const time = btn.dataset.timeBtn;
+      setActiveTime(time);
+      showSceneToast(`${getBiomeLabel(state.activeBiome)} · ${getTimeLabel(time)}`);
     });
   });
 
@@ -3377,6 +3404,7 @@
   /* ---------- Popover / Panel Manager ---------- */
   const panels = [
     { btn: btnAudio, panel: panelAudio },
+    { btn: btnMenu, panel: panelMenu },
     { btn: btnBreath, panel: panelBreath },
     { btn: btnStory, panel: panelStory },
     { btn: btnMood, panel: panelMood },

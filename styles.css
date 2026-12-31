@@ -1786,7 +1786,24 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   text-align: center;
 }
 
-/* ---------- Compact Translucent Top HUD ---------- */
+/* ---------- Compact Icon-First Translucent Top HUD ---------- */
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ui-icon--play {
+  width: 14px;
+  height: 14px;
+}
+
 .hud-top {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
@@ -1796,8 +1813,8 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 10px;
-  flex-wrap: wrap;
+  gap: 8px;
+  flex-wrap: nowrap;
   pointer-events: none;
 }
 
@@ -1805,9 +1822,8 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   min-width: 0;
-  max-width: 100%;
   pointer-events: auto;
 }
 
@@ -1820,14 +1836,15 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   background: var(--hud-bg);
   border: 1px solid var(--hud-border);
   box-shadow: var(--hud-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
@@ -1839,12 +1856,13 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   height: 8px;
   border-radius: 50%;
   background: #67bf8c;
+  flex: 0 0 auto;
 }
 
 .time-pills {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   padding: 3px;
   border-radius: 999px;
   background: var(--hud-bg);
@@ -1852,8 +1870,7 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   box-shadow: var(--hud-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  flex-wrap: wrap;
-  max-width: 100%;
+  flex-wrap: nowrap;
 }
 
 .pill-btn {
@@ -1862,14 +1879,16 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   background: var(--hud-bg);
   color: var(--hud-text);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 500;
   line-height: 1;
-  padding: 8px 11px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   white-space: nowrap;
   flex: 0 0 auto;
@@ -1879,13 +1898,34 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
   transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
 }
 
+.icon-only-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex: 0 0 34px;
+}
+
+.hud-right > .icon-only-btn {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+}
+
 .time-pills .pill-btn {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
   border-color: transparent;
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  padding: 6px 10px;
+  padding: 0;
+}
+
+.time-pills .pill-btn .ui-icon {
+  width: 17px;
+  height: 17px;
 }
 
 .pill-btn:hover {
@@ -1893,7 +1933,7 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
 }
 
 .pill-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.94);
 }
 
 .pill-btn:focus-visible,
@@ -1901,6 +1941,8 @@ html[data-time="night"] .npc-wrap--guide .npc-sprite {
 .primary-btn:focus-visible,
 .pattern-btn:focus-visible,
 .mood-btn:focus-visible,
+.menu-tile:focus-visible,
+.menu-sub-btn:focus-visible,
 .panel-close:focus-visible,
 .panel-mute-btn:focus-visible,
 textarea:focus-visible,
@@ -1911,38 +1953,14 @@ input[type="range"]:focus-visible {
 
 .pill-btn.is-active,
 .pill-btn[aria-pressed="true"],
-.pill-btn[aria-expanded="true"] {
+.pill-btn[aria-expanded="true"],
+.menu-tile.is-active,
+.menu-tile[aria-pressed="true"],
+.menu-tile[aria-expanded="true"],
+.menu-sub-btn[aria-expanded="true"] {
   background: var(--hud-active-bg);
   color: var(--hud-active-text);
   border-color: transparent;
-}
-
-.pill-icon {
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  flex: 0 0 30px;
-  justify-content: center;
-  font-weight: 700;
-  font-style: italic;
-}
-
-.pill-lang {
-  height: 30px;
-  min-width: 36px;
-  padding: 0 9px;
-  justify-content: center;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-
-.btn-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.45;
 }
 
 #btn-autowalk {
@@ -1956,8 +1974,8 @@ input[type="range"]:focus-visible {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.75);
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.8);
   transform-origin: left center;
   transform: scaleX(var(--auto-progress, 0));
   opacity: 0;
@@ -1969,9 +1987,93 @@ input[type="range"]:focus-visible {
   opacity: 1;
 }
 
-#btn-autowalk[aria-pressed="true"] .btn-indicator {
-  opacity: 1;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+/* ---------- More Tools Popover Menu ---------- */
+.panel-menu {
+  width: min(268px, calc(100vw - 24px));
+  padding: 12px;
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.menu-tile {
+  appearance: none;
+  border: 1px solid var(--hud-border);
+  background: rgba(127, 127, 127, 0.08);
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 12px 8px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+}
+
+.menu-tile:hover {
+  background: rgba(127, 127, 127, 0.16);
+}
+
+.menu-tile:active {
+  transform: scale(0.95);
+}
+
+.menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(127, 127, 127, 0.16);
+}
+
+.menu-sub-btn {
+  appearance: none;
+  border: 1px solid var(--hud-border);
+  background: rgba(127, 127, 127, 0.08);
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.menu-sub-btn:hover {
+  background: rgba(127, 127, 127, 0.16);
+}
+
+.menu-sub-btn:active {
+  transform: scale(0.95);
+}
+
+.menu-sub-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.4px solid currentColor;
+  font-size: 0.68rem;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* ---------- Collapsible Wellness Panels ---------- */
@@ -2319,7 +2421,35 @@ input[type="range"] {
   opacity: 0;
 }
 
-/* ---------- Bottom-Center Biome & Weather Switcher Docks ---------- */
+/* ---------- Subtle Transient Scene / Weather Toast ---------- */
+.scene-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 56px);
+  transform: translateX(-50%);
+  z-index: 29;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--hud-bg-strong);
+  border: 1px solid var(--hud-border);
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--hud-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ---------- Bottom-Center Unified Icon Dock ---------- */
 .dock-stack {
   position: fixed;
   left: 50%;
@@ -2329,18 +2459,15 @@ input[type="range"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   max-width: calc(100vw - 20px);
-  flex-wrap: nowrap;
   transition: bottom 0.3s ease, top 0.3s ease;
 }
 
-.biome-dock,
-.weather-dock {
+.unified-dock {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
+  gap: 6px;
+  padding: 4px 5px;
   max-width: calc(100vw - 20px);
   border-radius: 999px;
   background: var(--hud-bg);
@@ -2351,6 +2478,30 @@ input[type="range"] {
   transition: background var(--time-transition), border-color var(--time-transition);
 }
 
+.dock-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(100, 120, 130, 0.28);
+  flex: 0 0 1px;
+}
+
+html[data-time="night"] .dock-divider {
+  background: rgba(190, 212, 255, 0.26);
+}
+
+.biome-dock,
+.weather-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .biome-btn,
 .weather-btn {
   appearance: none;
@@ -2358,16 +2509,17 @@ input[type="range"] {
   background: transparent;
   color: var(--hud-text);
   font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 500;
-  line-height: 1;
-  padding: 7px 11px;
-  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  padding: 0;
+  border-radius: 50%;
   cursor: pointer;
-  white-space: nowrap;
-  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: background 0.22s ease, color 0.22s ease, opacity 0.2s ease, transform 0.15s ease;
-  opacity: 0.88;
+  opacity: 0.82;
 }
 
 .biome-btn:hover,
@@ -2378,7 +2530,7 @@ input[type="range"] {
 
 .biome-btn:active,
 .weather-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.92);
 }
 
 .biome-btn:focus-visible,
@@ -2894,7 +3046,7 @@ html[data-weather="windy"] .ambient-mote {
 @media (max-width: 1120px) {
   .key-hint {
     left: 50%;
-    bottom: 60px;
+    bottom: 62px;
     transform: translateX(-50%);
     white-space: nowrap;
   }
@@ -2902,7 +3054,7 @@ html[data-weather="windy"] .ambient-mote {
   .hud-top {
     left: max(12px, env(safe-area-inset-left));
     right: max(12px, env(safe-area-inset-right));
-    gap: 6px 8px;
+    gap: 6px;
   }
 
   .hud-group {
@@ -2910,30 +3062,23 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .brand-pill {
-    padding: 6px 10px;
+    height: 36px;
+    padding: 0 11px;
     font-size: 0.8rem;
   }
 
-  .pill-btn {
-    font-size: 0.78rem;
-    padding: 7px 9px;
+  /* Icon-only auto-walk and mood on iPad/tablet to guarantee 1 single row */
+  .pill-auto .btn-label,
+  .pill-mood .btn-label {
+    display: none;
   }
 
-  .time-pills .pill-btn {
-    padding: 5px 8px;
-  }
-
-  .pill-icon {
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
-  }
-
-  .pill-lang {
-    height: 28px;
-    min-width: 32px;
-    padding: 0 7px;
-    font-size: 0.7rem;
+  .pill-auto,
+  .pill-mood {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    flex: 0 0 36px;
   }
 }
 
@@ -2942,9 +3087,13 @@ html[data-weather="windy"] .ambient-mote {
     display: flex;
   }
 
+  /* On tablet/iPad touch viewports, dock sits cleanly centered between left & right touch buttons */
   .dock-stack {
-    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 64px);
-    flex-wrap: wrap;
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .scene-toast {
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + 52px);
   }
 
   .key-hint {
@@ -2959,49 +3108,94 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .hud-top {
-    top: max(8px, env(safe-area-inset-top));
+    top: max(10px, env(safe-area-inset-top));
     left: max(10px, env(safe-area-inset-left));
     right: max(10px, env(safe-area-inset-right));
     gap: 6px;
+    flex-wrap: nowrap;
   }
 
-  .hud-right {
-    justify-content: flex-start;
-    margin-left: 0;
+  .hud-group {
+    gap: 5px;
   }
 
+  /* Keep calm green brand dot only on mobile so top HUD stays strictly 1 clean row */
   .brand-pill {
-    padding: 5px 10px;
-    font-size: 0.78rem;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
   }
 
-  .pill-btn {
-    font-size: 0.75rem;
-    padding: 7px 9px;
+  .brand-name {
+    display: none;
+  }
+
+  .time-pills {
+    padding: 2px;
+    gap: 1px;
   }
 
   .time-pills .pill-btn {
-    padding: 5px 8px;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
   }
 
+  .hud-right > .pill-btn,
+  .hud-right > .icon-only-btn,
+  .pill-auto,
+  .pill-mood {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    padding: 0;
+  }
+
+  /* Kiểu A: 1 single compact row of 8 icons sitting neatly above touch controls */
   .dock-stack {
-    top: calc(max(8px, env(safe-area-inset-top)) + 146px);
-    bottom: auto;
-    flex-direction: column;
-    gap: 5px;
-    width: calc(100vw - 20px);
+    top: auto;
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px);
+    width: auto;
+    max-width: calc(100vw - 16px);
+  }
+
+  .unified-dock {
+    gap: 4px;
+    padding: 4px;
   }
 
   .biome-dock,
   .weather-dock {
-    gap: 2px;
-    padding: 3px;
+    gap: 1px;
   }
 
   .biome-btn,
   .weather-btn {
-    font-size: 0.7rem;
-    padding: 5px 8px;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+  }
+
+  .biome-btn .ui-icon,
+  .weather-btn .ui-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .scene-toast {
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 114px);
+  }
+
+  .touch-controls {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  .touch-btn {
+    width: 50px;
+    height: 50px;
   }
 
   body[data-biome="desert"] .biome-prop--desert.world-prop--tree-far {
@@ -3079,20 +3273,26 @@ html[data-weather="windy"] .ambient-mote {
   }
 
   .sign-banner {
-    top: calc(max(8px, env(safe-area-inset-top)) + 202px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 54px);
     max-width: 92vw;
-    padding: 10px 16px;
+    padding: 9px 14px;
   }
 
   .sign-banner-text {
-    font-size: 0.88rem;
+    font-size: 0.85rem;
   }
 
   .hud-panel {
-    top: calc(max(8px, env(safe-area-inset-top)) + 148px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 48px);
     right: 10px;
     left: 10px;
     width: auto;
+  }
+
+  .panel-menu {
+    left: auto;
+    right: 10px;
+    width: min(260px, calc(100vw - 20px));
   }
 
   .panel-breath {
@@ -3113,6 +3313,30 @@ html[data-weather="windy"] .ambient-mote {
   .mood-btn {
     padding: 8px 4px;
     font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .biome-btn,
+  .weather-btn {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+  }
+
+  .unified-dock {
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .hud-right > .pill-btn,
+  .hud-right > .icon-only-btn,
+  .pill-auto,
+  .pill-mood,
+  .brand-pill {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
   }
 }
 

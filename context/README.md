@@ -31,6 +31,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [23-living-world-implementation-and-qa-log.md](./23-living-world-implementation-and-qa-log.md) — Implementation, visual QA findings, layout fixes, and refreshed README screenshots for weather & stories.
 - [23-human-character-emotions-plan.md](./23-human-character-emotions-plan.md) — Plan for replacing capsule sprites with an expressive inline SVG human traveler and 5 emotional states.
 - [24-human-character-verification-log.md](./24-human-character-verification-log.md) — Multi-agent implementation, integration polish fixes, headless Chromium QA results, and refreshed screenshots.
+- [25-responsive-minimal-hud-plan.md](./25-responsive-minimal-hud-plan.md) — UI audit & measurements across Desktop, iPad, and Mobile, plus icon-first minimal HUD redesign plan.
 
 ### Biome Asset Logs
 
