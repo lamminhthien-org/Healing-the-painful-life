@@ -18,14 +18,14 @@
   const ACCENTS = {
     meadow: ['grab3d-cc0/oak-tree-light', 'grab3d-cc0/birch-tree-light', 'bush_1'],
     forest: ['grab3d-cc0/pine-tree', 'grab3d-cc0/oak-tree-light', 'tree_willow_1'],
-    desert: ['tree_dead_1', 'cactus_2', 'rock_2'],
+    desert: ['terraintale-cc0/tree-bare', 'cactus_2', 'rock_2'],
     snow: ['tree_pine_snow_1', 'tree_pine_snow_2', 'birch_snow'],
-    autumn: ['tree_autumn_1', 'tree_birch_autumn', 'willow_autumn'],
+    autumn: ['terraintale-cc0/tree-oak-autumn', 'terraintale-cc0/tree-bare', 'terraintale-cc0/tree-oak-autumn'],
     coast: ['grab3d-cc0/palm-tree-light', 'rock_2'],
     asia: ['bamboo_1', 'bamboo_2', 'grab3d-cc0/cherry-blossom-tree-light'],
-    storm: ['tree_dead_1', 'tree_dead_2', 'rock_2'],
+    storm: ['terraintale-cc0/tree-bare', 'rock_2'],
     ruins: ['column_broken2', 'tree_willow_1', 'rock_moss_2'],
-    gale: ['tree_dead_2', 'rock_2', 'wheat'],
+    gale: ['terraintale-cc0/tree-bare', 'rock_2', 'wheat'],
   };
   const mod = (n, m) => ((n % m) + m) % m;
   const random = (n) => mod(Math.sin(n * 127.1 + 31.7) * 43758.5453, 1);
@@ -94,8 +94,9 @@
         for (let i = 0; i < 18; i++) {
           const name = accents[i % accents.length];
           const x = 80 + i * worldWidth / 18 + random(i + 190) * 65;
+          const isTree = /(?:^|\/)(?:tree[-_]|willow_|birch_)/.test(name);
           add(name, x, -3.4 - random(i + 210) * 1.3,
-            name.startsWith('tree_') || name.startsWith('willow_') || name.startsWith('birch_') ? 2.2 + random(i + 220) * 1.25 : 1.05 + random(i + 220) * .7,
+            isTree ? 2.2 + random(i + 220) * 1.25 : 1.05 + random(i + 220) * .7,
             random(i + 230) * 6.28);
         }
         // Rest stops are spaced far enough apart to retain open views of the landscape.
@@ -161,7 +162,7 @@
       shadow.position.y = .028;
       root.add(shadow);
     }
-    let mixer = null, activeAction = null, lastElapsed = 0, headBone = null;
+    let mixer = null, activeAction = null, lastElapsed = null, headBone = null;
     const actions = {};
     loadTravelerAsset().then((gltf) => {
       const actor = cloneTravelerScene(gltf.scene);
@@ -191,19 +192,28 @@
     root.userData.updatePose = (elapsed, reducedMotion, playerDelta, speed = 0, emotion = 'calm') => {
       if (!mixer) return;
       const seated = role === 'rest';
-      const next = seated ? (actions.sit || actions.idle) : speed > 220 ? (actions.run || actions.walk || actions.idle) : speed > 12 ? (actions.walk || actions.idle) : (actions.idle || actions.stand);
+      const moving = Math.abs(speed) > 24;
+      const next = seated
+        ? (actions.sit || actions.idle || actions.stand)
+        : moving
+          ? (Math.abs(speed) > 205 ? (actions.run || actions.walk || actions.idle || actions.stand) : (actions.walk || actions.run || actions.idle || actions.stand))
+          : (actions.idle || actions.stand || actions.walk);
       if (next && next !== activeAction) {
         next.reset().fadeIn(.22).play();
         if (activeAction) activeAction.fadeOut(.22);
         activeAction = next;
       }
-      mixer.update(Math.max(0, Math.min(.08, elapsed - lastElapsed)));
+      const delta = lastElapsed === null ? 0 : Math.max(0, Math.min(.05, elapsed - lastElapsed));
+      mixer.update(reducedMotion ? 0 : delta);
       lastElapsed = elapsed;
       if (headBone) {
         headBone.rotation.y = Math.max(-.35, Math.min(.35, playerDelta * .01));
         headBone.rotation.x = emotion === 'sad' || emotion === 'crying' ? .13 : role === 'outlook' ? -.1 : 0;
       }
-      mixer.timeScale = reducedMotion ? 0 : 1;
+      if (activeAction) {
+        const speedScale = moving && !seated ? Math.max(.72, Math.min(1.35, Math.abs(speed) / (Math.abs(speed) > 205 ? 300 : 150))) : 1;
+        activeAction.timeScale = reducedMotion ? 0 : speedScale;
+      }
     };
     return root;
   };
