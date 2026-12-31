@@ -17,7 +17,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 | ![Snow at night](docs/screenshots/snow-night.png) | ![Autumn at sunset](docs/screenshots/autumn-sunset.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Snow biome at night" width="280" />
+  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Autumn biome at sunset" width="280" />
   <br />
   <sub><em>Mobile view (390×844) with touch controls</em></sub>
 </p>
@@ -27,12 +27,12 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 ## Features
 
 - **4 Peaceful Biomes** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, and **Autumn**, each with its own horizon backdrop, flora, terrain tiles, ambient particles, level layout, and contextual dialogue.
-- **Undulating Terrain, Ledges & Gentle Thorns** — Each biome features distinct stepped terraces (uphill/downhill), one-way stepping ledges, and biome-themed thorn patches (*brambles, cacti, frost crystals, autumn thorns*). Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
+- **Curved Mountain & Hill Terrain, Ledges & Gentle Thorns** — The walking path itself curves smoothly up and down like rolling hills, dunes, and mountain ridges (rendered via seamless SVG terrain with each biome's real tile texture), paired with floating one-way ledges and biome-themed thorn patches (*brambles, cacti, frost crystals, autumn thorns*). Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
 - **Contextual Companion NPCs & In-World Speech Bubbles** — Pass by snails, bees, frogs, signposts, or companion travelers (*Resting Traveler*, *Sky Watcher*, *Gentle Guide*) to trigger floating speech bubbles tailored to their situation, plus occasional quiet ambient whispers. Bubbles automatically space apart so they never overlap and update live when switching **VI ↔ EN**.
 - **3 Times of Day** — Shift the mood between **Dawn**, **Sunset**, and **Night** with smooth sky gradients, celestial lighting, fireflies/pollen motes, and an optional **Eye-Comfort (Soft)** warm overlay.
 - **Layered Parallax & Atmospheric Lighting** — Multi-depth scrolling hills, clouds, distant silhouettes, volumetric sunbeams/moonbeams, mist bands, ambient occlusion shadows, and soft horizon bounce light.
 - **Peaceful Critters** — Snails, bees, and frogs wander the world purely for gentle company and encouragement — no enemies, no score.
-- **Auto-Walk Mode with Smart Lookahead & Biome Transitions** — Toggle **Auto-Walk** to let your character stroll peacefully, automatically jump up terraces and over thorns, and crossfade gently into the next biome every 30 seconds.
+- **Auto-Walk Mode with Smart Lookahead & Biome Transitions** — Toggle **Auto-Walk** to let your character stroll smoothly up and down the hills, automatically jump over thorns, and crossfade gently into the next biome every 30 seconds.
 - **Pentatonic Star Chimes** — Brush past or tap floating stars along the path to hear soft synthesized wind chimes.
 - **Web Audio Ambient Mixer** — Built-in real-time procedural mixer for **Wind**, **Rain**, **Distant Waves**, and **Warm Pad**, plus a quick mute toggle.
 - **Guided Breathing Orb** — Expandable visual breathing guide with selectable **4-4-6** and **4-6** rhythms.
