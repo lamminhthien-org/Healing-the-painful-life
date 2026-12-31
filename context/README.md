@@ -32,6 +32,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [23-human-character-emotions-plan.md](./23-human-character-emotions-plan.md) — Plan for replacing capsule sprites with an expressive inline SVG human traveler and 5 emotional states.
 - [24-human-character-verification-log.md](./24-human-character-verification-log.md) — Multi-agent implementation, integration polish fixes, headless Chromium QA results, and refreshed screenshots.
 - [25-responsive-minimal-hud-plan.md](./25-responsive-minimal-hud-plan.md) — UI audit & measurements across Desktop, iPad, and Mobile, plus icon-first minimal HUD redesign plan.
+- [26-gpu-performance-optimization-log.md](./26-gpu-performance-optimization-log.md) — GPU/CPU performance optimization pass (paused hidden weather animations, removed heavy animated blur/drop-shadow/backdrop-filter, SVG ground memoization, off-screen culling, `visibilitychange` pause) and visual verification.
 
 ### Biome Asset Logs
 

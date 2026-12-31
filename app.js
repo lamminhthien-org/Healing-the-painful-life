@@ -1423,30 +1423,50 @@
     return getBlockHeightAt(l.x + l.w * 0.5, biome) + (l.offsetY || 74);
   }
 
+  let lastGroundKey = '';
   function renderCurvedGround(camX) {
     const vw = state.viewportW;
-    const vh = window.innerHeight;
+    const vh = state.viewportH || window.innerHeight;
+    const biome = state.activeBiome;
+    const key = `${Math.round(camX * 2)}|${biome}|${vw}|${vh}`;
+    if (key === lastGroundKey) return;
+    lastGroundKey = key;
+
     const baseGroundY = vh - getGroundOffsetPx();
-    const step = 28;
-    const pts = [];
+    const step = 32;
+    const count = Math.ceil((vw + step * 3) / step) + 1;
 
-    for (let sx = -step; sx <= vw + step * 2; sx += step) {
+    let lineD = '';
+    let aoD = '';
+    let capShadowD = '';
+    let capD = '';
+    let lastX = 0;
+
+    for (let i = 0; i < count; i++) {
+      const sx = -step + i * step;
       const wx = camX + (sx - state.playerAnchorX);
-      const h = getBlockHeightAt(wx, state.activeBiome);
-      const sy = baseGroundY - h;
-      pts.push({ x: sx, y: sy });
+      const sy = baseGroundY - getBlockHeightAt(wx, biome);
+      const sxStr = sx.toFixed(1);
+      const syStr = sy.toFixed(1);
+      if (i === 0) {
+        lineD = `M ${sxStr} ${syStr}`;
+        aoD = `M ${sxStr} ${syStr}`;
+        capShadowD = `M ${sxStr} ${syStr}`;
+        capD = `M ${sxStr} ${syStr}`;
+      } else {
+        lineD += ` L ${sxStr} ${syStr}`;
+        aoD += ` L ${sxStr} ${(sy + 18).toFixed(1)}`;
+        capShadowD += ` L ${sxStr} ${(sy + 10).toFixed(1)}`;
+        capD += ` L ${sxStr} ${(sy + 7).toFixed(1)}`;
+      }
+      lastX = sx;
     }
 
-    let lineD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-    for (let i = 1; i < pts.length; i++) {
-      lineD += ` L ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
-    }
-
-    const fillD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${vh + 40} L ${pts[0].x.toFixed(1)} ${vh + 40} Z`;
+    const fillD = `${lineD} L ${lastX.toFixed(1)} ${vh + 40} L ${(-step).toFixed(1)} ${vh + 40} Z`;
     groundFillPath.setAttribute('d', fillD);
-    groundAoPath.setAttribute('d', lineD.replace(/L (-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `L ${x} ${(Number(y) + 18).toFixed(1)}`));
-    groundCapShadowPath.setAttribute('d', lineD.replace(/L (-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `L ${x} ${(Number(y) + 10).toFixed(1)}`));
-    groundCapPath.setAttribute('d', lineD.replace(/L (-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `L ${x} ${(Number(y) + 7).toFixed(1)}`));
+    groundAoPath.setAttribute('d', aoD);
+    groundCapShadowPath.setAttribute('d', capShadowD);
+    groundCapPath.setAttribute('d', capD);
     groundRimPath.setAttribute('d', lineD);
 
     const tileShiftX = -mod(camX - state.playerAnchorX, 96);
@@ -1910,9 +1930,11 @@
 
   function updateViewportMetrics() {
     state.viewportW = window.innerWidth;
+    state.viewportH = window.innerHeight;
     state.playerAnchorX = Math.round(
       Math.max(72, Math.min(state.viewportW * 0.34, 460))
     );
+    state.playerWidth = playerWrap.offsetWidth || 104;
   }
   updateViewportMetrics();
   window.addEventListener('resize', updateViewportMetrics);
@@ -2578,8 +2600,28 @@
 
   /* ---------- Main Animation Loop ---------- */
   let lastTime = performance.now();
+  let rafId = null;
+  let lastParallaxCamX = -Infinity;
+  let lastCloudRidgeX = -Infinity;
+
+  function setEntityTransform(item, sx, width, transformStr) {
+    const pad = 160;
+    const isOff = sx + width < -pad || sx > state.viewportW + pad;
+    if (isOff) {
+      if (!item._offscreen) {
+        item._offscreen = true;
+        item.el.style.transform = transformStr;
+      }
+      return false;
+    }
+    item._offscreen = false;
+    item.el.style.transform = transformStr;
+    return true;
+  }
 
   function tick(now) {
+    rafId = null;
+    if (document.hidden) return;
     const dt = Math.min(MAX_DT, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
     state.elapsed += dt;
@@ -2696,15 +2738,22 @@
       setSprite('idle');
     }
 
-    // 4. Multi-Layer Parallax Backgrounds
+    // 4. Multi-Layer Parallax Backgrounds (skip redundant writes when stationary)
     const camX = state.worldX;
     const ridgeDrift = REDUCED_MOTION ? 0 : state.elapsed * 3.2;
-    bgCloudRidge.style.backgroundPositionX = `${-(camX * 0.06 + ridgeDrift)}px`;
-    bgBiomeFar.style.backgroundPositionX = `${-camX * 0.14}px`;
-    bgMountains.style.backgroundPositionX = `${-camX * 0.12}px`;
-    bgHillsLarge.style.backgroundPositionX = `${-camX * 0.22}px`;
-    bgForest.style.backgroundPositionX = `${-camX * 0.29}px`;
-    hillsLayer.style.backgroundPositionX = `${-camX * 0.36}px`;
+    const ridgeX = -(camX * 0.06 + ridgeDrift);
+    if (Math.abs(ridgeX - lastCloudRidgeX) >= 0.4) {
+      lastCloudRidgeX = ridgeX;
+      bgCloudRidge.style.backgroundPositionX = `${ridgeX.toFixed(1)}px`;
+    }
+    if (Math.abs(camX - lastParallaxCamX) >= 0.25) {
+      lastParallaxCamX = camX;
+      bgBiomeFar.style.backgroundPositionX = `${(-camX * 0.14).toFixed(1)}px`;
+      bgMountains.style.backgroundPositionX = `${(-camX * 0.12).toFixed(1)}px`;
+      bgHillsLarge.style.backgroundPositionX = `${(-camX * 0.22).toFixed(1)}px`;
+      bgForest.style.backgroundPositionX = `${(-camX * 0.29).toFixed(1)}px`;
+      hillsLayer.style.backgroundPositionX = `${(-camX * 0.36).toFixed(1)}px`;
+    }
     renderCurvedGround(camX);
 
     // 5. Drifting Fluffy Clouds (speed reacts gently to weather)
@@ -2724,13 +2773,13 @@
       c.el.style.transform = `translate3d(${sx}px, 0, 0)`;
     }
 
-    // 6. Far Trees (0.64x depth parallax)
+    // 6. Far Trees (0.64x depth parallax, culled off-screen)
     const farCam = mod(camX * 0.64, WORLD_WIDTH);
     for (let i = 0; i < farTreeEls.length; i++) {
       const t = farTreeEls[i];
       const dx = wrappedDelta(t.x, farCam);
       const sx = state.playerAnchorX + dx - t.w * 0.5;
-      t.el.style.transform = `translate3d(${sx}px, 0, 0)`;
+      setEntityTransform(t, sx, t.w, `translate3d(${sx.toFixed(1)}px, 0, 0)`);
     }
 
     // 7. Ground Props (trees, bushes, flowers) seated flush on terrain terraces
@@ -2738,8 +2787,17 @@
       const p = midPropEls[i];
       const dx = wrappedDelta(p.x, camX);
       const sx = state.playerAnchorX + dx - p.w * 0.5;
+      if (sx + p.w < -160 || sx > state.viewportW + 160) {
+        if (!p._offscreen) {
+          p._offscreen = true;
+          const py = getBlockHeightAt(p.x, state.activeBiome);
+          p.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${-py}px, 0)`;
+        }
+        continue;
+      }
+      p._offscreen = false;
       const py = getBlockHeightAt(p.x, state.activeBiome);
-      p.el.style.transform = `translate3d(${sx}px, ${-py}px, 0)`;
+      p.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${-py}px, 0)`;
     }
 
     // 7b. Elevated Terrain Blocks, One-Way Ledges & Gentle Thorns
@@ -2747,14 +2805,14 @@
       const b = levelBlocks[i];
       const dx = wrappedDelta(b.x + b.w * 0.5, camX);
       const sx = state.playerAnchorX + dx - b.w * 0.5;
-      b.el.style.transform = `translate3d(${sx}px, 0, 0)`;
+      setEntityTransform(b, sx, b.w, `translate3d(${sx.toFixed(1)}px, 0, 0)`);
     }
 
     for (let i = 0; i < levelLedges.length; i++) {
       const l = levelLedges[i];
       const dx = wrappedDelta(l.x + l.w * 0.5, camX);
       const sx = state.playerAnchorX + dx - l.w * 0.5;
-      l.el.style.transform = `translate3d(${sx}px, ${-(l.y - 28)}px, 0)`;
+      setEntityTransform(l, sx, l.w, `translate3d(${sx.toFixed(1)}px, ${-(l.y - 28)}px, 0)`);
     }
 
     for (let i = 0; i < levelThorns.length; i++) {
@@ -3043,7 +3101,7 @@
     updateBubbles(now, camX);
 
     // 11. Render Player + Dynamic AO Contact Shadow
-    const playerWidth = playerWrap.offsetWidth || 104;
+    const playerWidth = state.playerWidth || 104;
     let scaleX = 1;
     let scaleY = 1;
     if (state.squashTimer > 0 && !REDUCED_MOTION) {
@@ -3066,10 +3124,31 @@
     playerShadow.style.transform = `translate3d(${state.playerAnchorX - 32}px, ${-shadowBaseY}px, 0) rotate(${shadowSlopeDeg.toFixed(1)}deg) scaleX(${shadowScale})`;
     playerShadow.style.opacity = String(shadowAlpha);
 
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   }
 
-  requestAnimationFrame(tick);
+  function startLoop() {
+    if (rafId !== null || document.hidden) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    const hidden = document.hidden;
+    document.documentElement.classList.toggle('is-tab-hidden', hidden);
+    if (hidden) {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    } else {
+      lastGroundKey = '';
+      lastParallaxCamX = -Infinity;
+      startLoop();
+    }
+  });
+
+  startLoop();
 
   /* ---------- Keyboard Controls ---------- */
   function isTypingInField(target) {
