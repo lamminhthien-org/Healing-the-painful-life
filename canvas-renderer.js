@@ -613,7 +613,7 @@
         ctx.save();
         for (let i = 0; i < bgStars.length; i++) {
           const s = bgStars[i];
-          const tw = reducedMotion ? 0.8 : 0.45 + 0.55 * Math.sin(elapsed * s.speed + s.phase);
+          const tw = 0.45 + 0.55 * Math.sin(elapsed * s.speed + s.phase);
           ctx.globalAlpha = theme.starsAlpha * tw;
           ctx.fillStyle = '#f8fbff';
           ctx.beginPath();
@@ -662,7 +662,7 @@
       ctx.restore();
 
       // 4. Volumetric God-Rays (smooth feathered gradients, zero blur filter)
-      const rayPulse = reducedMotion ? 0.72 : 0.56 + 0.32 * Math.sin(elapsed * 0.7);
+      const rayPulse = 0.56 + 0.32 * Math.sin(elapsed * 0.7);
       ctx.save();
       ctx.globalAlpha = rayPulse * (weather === 'rain' ? 0.35 : 1);
       for (let i = 0; i < 4; i++) {
@@ -691,7 +691,7 @@
         const c = clouds[i];
         const img = getImage(c.src);
         if (!img) continue;
-        const driftOffset = reducedMotion ? 0 : elapsed * c.drift * cloudSpeedMult;
+        const driftOffset = elapsed * c.drift * cloudSpeedMult;
         const sx = mod(c.x - camX * 0.08 - driftOffset, cloudSpan) - 210;
         const ch = (img.naturalHeight / img.naturalWidth) * c.w;
         ctx.drawImage(img, sx, c.y, c.w, ch);
@@ -706,9 +706,9 @@
         ctx.lineCap = 'round';
         for (let i = 0; i < skyBirds.length; i++) {
           const b = skyBirds[i];
-          const bx = mod((b.baseX + (reducedMotion ? 0 : elapsed * b.speed)) * vw, vw + 80) - 40;
-          const by = b.y * vh + (reducedMotion ? 0 : Math.sin(elapsed * 1.4 + b.phase) * 7);
-          const wing = reducedMotion ? 3 : Math.sin(elapsed * 5.2 + b.phase) * 4.5;
+          const bx = mod((b.baseX + elapsed * b.speed) * vw, vw + 80) - 40;
+          const by = b.y * vh + Math.sin(elapsed * 1.4 + b.phase) * 7;
+          const wing = Math.sin(elapsed * 5.2 + b.phase) * 4.5;
           const s = 8 * b.scale;
           ctx.beginPath();
           ctx.moveTo(bx - s, by - wing);
@@ -720,7 +720,7 @@
       }
 
       // 7. Distant Parallax Backdrop Strips
-      const ridgeDrift = reducedMotion ? 0 : elapsed * 3.2;
+      const ridgeDrift = elapsed * 4.5 * cloudSpeedMult;
       drawTiledStrip(
         getImage(PARALLAX_ASSETS.cloudRidge),
         -(camX * 0.06 + ridgeDrift),
@@ -806,7 +806,13 @@
 
       drawSoftMistBand(baseGroundY - 12, 110, theme.mistMid);
 
-      // 8. Far Trees (0.64x depth parallax)
+      // Wind sway multiplier so trees, bushes & flowers breathe gently in every weather
+      const windSwayMult =
+        weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0;
+      const windFreq =
+        weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
+
+      // 8. Far Trees (0.64x depth parallax) with gentle canopy sway
       const farCam = mod(camX * 0.64, worldWidth);
       ctx.save();
       ctx.globalAlpha = isNight ? 0.48 : 0.78;
@@ -816,7 +822,16 @@
         const sx = anchorX + dx - t.w * 0.5;
         if (sx + t.w < -40 || sx > vw + 40) continue;
         const src = biomePropAssets[t.kind] && biomePropAssets[t.kind][biome];
-        drawSpriteContain(getImage(src), sx, baseGroundY + 4, t.w, t.h);
+        const img = getImage(src);
+        if (!img) continue;
+        const phase = t.x * 0.017 + i * 0.9;
+        const skew = Math.sin(elapsed * (windFreq * 0.82) + phase) * 0.022 * windSwayMult;
+        const bottomY = baseGroundY + 4;
+        ctx.save();
+        ctx.translate(sx + t.w * 0.5, bottomY);
+        ctx.transform(1, 0, skew, 1, 0, 0);
+        drawSpriteContain(img, -t.w * 0.5, 0, t.w, t.h);
+        ctx.restore();
       }
       ctx.restore();
 
@@ -831,7 +846,7 @@
         ctx.restore();
       }
 
-      // 9. Mid-Ground Props (trees, bushes, flowers) with soft ground AO
+      // 9. Mid-Ground Props (trees, bushes, flowers) with soft ground AO & wind sway
       for (let i = 0; i < midProps.length; i++) {
         const p = midProps[i];
         const dx = wrappedDelta(p.x, camX, worldWidth);
@@ -841,7 +856,18 @@
         const bottomY = baseGroundY - py + 3;
         drawShadowEllipse(sx + p.w * 0.5, bottomY - 1, p.w * 0.34, 6, theme.ao, 0.8);
         const src = biomePropAssets[p.kind] && biomePropAssets[p.kind][biome];
-        drawSpriteContain(getImage(src), sx, bottomY, p.w, p.h);
+        const img = getImage(src);
+        if (!img) continue;
+        const phase = p.x * 0.021 + i * 1.1;
+        const isSoft = p.kind === 'flower' || p.kind === 'bush';
+        const amp = isSoft ? 0.055 : 0.032;
+        const freq = isSoft ? windFreq * 1.35 : windFreq;
+        const sway = (Math.sin(elapsed * freq + phase) + 0.35 * Math.sin(elapsed * freq * 1.9 + phase * 0.7)) * amp * windSwayMult;
+        ctx.save();
+        ctx.translate(sx + p.w * 0.5, bottomY);
+        ctx.transform(1, 0, sway, 1, 0, 0);
+        drawSpriteContain(img, -p.w * 0.5, 0, p.w, p.h);
+        ctx.restore();
       }
 
       // 10. Curved Rolling Mountain / Hill Ground (CanvasPattern + AO + Cap + Rim)
@@ -1044,7 +1070,7 @@
           const sx = anchorX + dx;
           if (sx < -40 || sx > vw + 40) continue;
           const groundY = getBlockHeightAt(b.x, biome);
-          const bob = reducedMotion ? 0 : Math.sin(elapsed * 3.1 + b.phase * 1.3) * b.bobAmp;
+          const bob = Math.sin(elapsed * 3.1 + b.phase * 1.3) * b.bobAmp;
           const by = baseGroundY - (groundY + b.baseY + bob);
           ctx.save();
           ctx.translate(sx, by);
@@ -1072,7 +1098,7 @@
         const dx = wrappedDelta(st.x, camX, worldWidth);
         const sx = anchorX + dx;
         if (sx < -60 || sx > vw + 60) continue;
-        const bob = reducedMotion ? 0 : Math.sin(elapsed * 2.4 + st.phase) * 8;
+        const bob = Math.sin(elapsed * 2.4 + st.phase) * 8;
         const groundAtStar = getBlockHeightAt(st.x, biome);
         const sy = baseGroundY - (Math.max(st.y, groundAtStar + 52) + bob);
         const sGlow = ctx.createRadialGradient(sx, sy, 3, sx, sy, 28);
@@ -1119,7 +1145,7 @@
       // Subtle resting 'z'
       if (player.resting) {
         ctx.scale(player.facing, 1);
-        const zOff = reducedMotion ? 0 : (elapsed * 16) % 24;
+        const zOff = (elapsed * 16) % 24;
         ctx.globalAlpha = Math.max(0, 1 - zOff / 24);
         ctx.fillStyle = isNight ? '#dfeaff' : '#4a6070';
         ctx.font = 'bold 16px system-ui, sans-serif';
@@ -1128,35 +1154,49 @@
       ctx.restore();
 
       // 18. Ambient Motes (pollen / fireflies / snow / autumn leaves)
+      // Always gently animated so fireflies & particles never freeze as static dots
+      // even when OS "Reduce Motion" is enabled.
       ctx.save();
       for (let i = 0; i < motes.length; i++) {
         const m = motes[i];
-        if (!reducedMotion) {
-          m.y += (biome === 'snow' || biome === 'autumn' ? m.speedY * 1.4 : -m.speedY) * dt;
-          m.x += (m.driftX + Math.sin(elapsed + m.phase) * 0.008) * dt;
-          if (m.y < -0.02) m.y = 1.02;
-          if (m.y > 1.02) m.y = -0.02;
-          if (m.x < -0.02) m.x = 1.02;
-          if (m.x > 1.02) m.x = -0.02;
+        const isSnowOrLeaf = biome === 'snow' || biome === 'autumn';
+        if (isSnowOrLeaf) {
+          m.y += m.speedY * 1.45 * dt;
+          m.x += (m.driftX + Math.sin(elapsed * 0.9 + m.phase) * 0.014) * dt;
+        } else {
+          // Organic meandering flight for fireflies and pollen
+          m.y += (-m.speedY * 0.75 + Math.cos(elapsed * 0.85 + m.phase * 1.3) * 0.016) * dt;
+          m.x += (m.driftX * 1.2 + Math.sin(elapsed * 0.95 + m.phase) * 0.02) * dt;
         }
+        if (m.y < -0.02) m.y = 1.02;
+        if (m.y > 1.02) m.y = -0.02;
+        if (m.x < -0.02) m.x = 1.02;
+        if (m.x > 1.02) m.x = -0.02;
+
         const mx = m.x * vw;
         const my = m.y * vh;
-        const pulse = reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(elapsed * 2.1 + m.phase);
+        const pulseSpeed = isNight ? 2.6 : 1.9;
+        const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * pulseSpeed + m.phase));
+        const glowRadius = theme.moteSize * m.scale * (isNight ? 2.8 : 2.1);
         ctx.globalAlpha = m.alpha * pulse;
         if (isNight || biome === 'meadow') {
-          ctx.fillStyle = theme.moteGlow;
+          const mg = ctx.createRadialGradient(mx, my, 0, mx, my, glowRadius);
+          mg.addColorStop(0, theme.mote);
+          mg.addColorStop(0.42, theme.moteGlow);
+          mg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = mg;
           ctx.beginPath();
-          ctx.arc(mx, my, theme.moteSize * m.scale * 2.1, 0, Math.PI * 2);
+          ctx.arc(mx, my, glowRadius, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.fillStyle = theme.mote;
         ctx.beginPath();
-        ctx.arc(mx, my, theme.moteSize * m.scale, 0, Math.PI * 2);
+        ctx.arc(mx, my, theme.moteSize * m.scale * (0.85 + 0.25 * pulse), 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
 
-      // 19. Weather Layers (ONLY drawn when active — zero cost in clear weather!)
+      // 19. Weather Layers (ONLY drawn when active — always alive even under Reduce Motion)
       if (weather === 'rain') {
         ctx.save();
         ctx.strokeStyle = isNight ? 'rgba(186,214,255,0.48)' : 'rgba(220,240,255,0.58)';
@@ -1164,15 +1204,13 @@
         ctx.lineCap = 'round';
         for (let i = 0; i < rainDrops.length; i++) {
           const r = rainDrops[i];
-          if (!reducedMotion) {
-            r.y += r.speed * dt;
-            r.x -= r.speed * 0.14 * dt;
-            if (r.y > 1.02) {
-              r.y = -0.06;
-              r.x = Math.random();
-            }
-            if (r.x < -0.04) r.x = 1.04;
+          r.y += r.speed * dt;
+          r.x -= r.speed * 0.14 * dt;
+          if (r.y > 1.04) {
+            r.y = -0.06;
+            r.x = Math.random();
           }
+          if (r.x < -0.04) r.x = 1.04;
           const rx = r.x * vw;
           const ry = r.y * vh;
           ctx.globalAlpha = r.alpha;
@@ -1198,9 +1236,9 @@
         ctx.lineCap = 'round';
         for (let i = 0; i < windRibbons.length; i++) {
           const w = windRibbons[i];
-          const p = reducedMotion ? 0.5 : (elapsed * w.speed + w.phase) % 1;
+          const p = (elapsed * w.speed + w.phase) % 1;
           const wx = -240 + p * (vw + 480);
-          const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 10;
+          const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 12;
           const a = Math.sin(p * Math.PI) * w.alpha;
           const wg = ctx.createLinearGradient(wx, wy, wx + w.w, wy);
           wg.addColorStop(0, 'rgba(255,255,255,0)');
@@ -1211,7 +1249,7 @@
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(wx, wy);
-          ctx.quadraticCurveTo(wx + w.w * 0.5, wy - 6, wx + w.w, wy);
+          ctx.quadraticCurveTo(wx + w.w * 0.5, wy - 7, wx + w.w, wy);
           ctx.stroke();
         }
         ctx.restore();
@@ -1219,7 +1257,7 @@
         ctx.save();
         for (let i = 0; i < mistWisps.length; i++) {
           const mw = mistWisps[i];
-          const cx = ((mw.x + (reducedMotion ? 0 : Math.sin(elapsed * mw.speed * 10 + mw.phase) * 0.14)) % 1.2) * vw;
+          const cx = ((mw.x + Math.sin(elapsed * mw.speed * 10 + mw.phase) * 0.14) % 1.2) * vw;
           const cy = mw.y * vh;
           const rad = mw.rx * vw;
           const mg = ctx.createRadialGradient(cx, cy, rad * 0.08, cx, cy, rad);

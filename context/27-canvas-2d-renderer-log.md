@@ -52,3 +52,33 @@ Migrate the 2D side-scrolling world renderer from dozens of DOM + CSS-filter com
 - **Check:**
   - `node --check canvas-renderer.js` → **PASS**.
   - Headless Google Chrome CDP screenshots (`1280×720`) for `desert-dawn`, `desert-sunset`, `autumn-dawn`, `autumn-sunset` → **PASS**: zero boxy horizon edge, zero vertical tile seam, clean atmospheric blending in both dawn and sunset.
+
+## 2026-12-31 14:35
+
+### Fix: Rain, Wind, Mist & Fireflies Frozen Under macOS Reduce Motion
+- **Root cause:** `defaults read com.apple.universalaccess reduceMotion` is `1` on this Mac, so `window.matchMedia('(prefers-reduced-motion: reduce)').matches` evaluated to `true`. In [canvas-renderer.js](../canvas-renderer.js), all three effects were directly frozen when `reducedMotion` was `true`:
+  - **Ambient motes / fireflies**: `if (!reducedMotion)` skipped position updates and locked `pulse = 1`, leaving them as static colored dots.
+  - **Raindrops**: `if (!reducedMotion)` skipped falling updates (only ripples animated).
+  - **Wind ribbons**: `const p = reducedMotion ? 0.5 : ...` pinned every ribbon motionless at mid-screen.
+  - **Mist wisps**: `reducedMotion ? 0 : ...` stopped horizontal drift.
+- **Fix:**
+  - Removed the `reducedMotion` freeze guards for ambient motes/fireflies, raindrops, wind ribbons, and mist wisps in [canvas-renderer.js](../canvas-renderer.js).
+  - Upgraded fireflies/motes with organic multi-frequency meandering flight (`sin`/`cos` drift + bobbing) and a soft radial-gradient breathing glow pulse (`0.35–1.0`, faster twinkle at night).
+  - Bumped `canvas-renderer.js?v=20261231k` → `?v=20261231l` in [index.html](../index.html) to bust browser cache.
+- **Check:** `node --check canvas-renderer.js && node --check app.js` → **PASS**.
+
+## 2026-12-31 14:37
+
+### Enhancement: Living World Motion for Birds, Clouds, Stars, Foliage & Critters
+- **Root cause:** Same macOS `Reduce Motion` flag (`prefers-reduced-motion: reduce` = `true`) also froze:
+  - Sky birds (position, vertical bob, wing flap)
+  - Clouds (`clouds` PNGs and distant `cloudRidge` parallax strip)
+  - Night stars twinkling, god-ray breathing, bee bobbing, collectible star bobbing, resting `z`
+  - Snails, bees, and frogs movement in [app.js](../app.js)
+  - Additionally, `farTrees` and `midProps` (trees, bushes, flowers) in [canvas-renderer.js](../canvas-renderer.js) had no wind-sway animation at all.
+- **Fix:**
+  - Unfroze sky birds, clouds, cloud ridge, stars twinkling, god-rays, bee bobbing, collectible stars, and resting `z` in [canvas-renderer.js](../canvas-renderer.js).
+  - Added grounded horizontal-shear wind sway (`ctx.transform(1, 0, sway, 1, 0, 0)`) to both `farTrees` and `midProps` (trees, bushes, flowers) scaling dynamically with weather (`clear` 1.0x, `mist` 0.85x, `rain` 1.65x, `windy` 2.6x) and giving flowers/bushes softer, livelier sway than trunks.
+  - Unfroze snails, bees, and frogs updates in [app.js](../app.js).
+  - Bumped cache-bust query strings in [index.html](../index.html) to `?v=20261231m` for both `canvas-renderer.js` and `app.js`.
+- **Check:** `node --check canvas-renderer.js && node --check app.js` → **PASS**.

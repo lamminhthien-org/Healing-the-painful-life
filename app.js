@@ -2971,7 +2971,7 @@
     // 9a. Snails gliding slowly across grass (sprite naturally faces left)
     for (let i = 0; i < snailEls.length; i++) {
       const s = snailEls[i];
-      if (!REDUCED_MOTION) {
+      {
         s.x += s.dir * s.speed * dt;
         if (s.x > s.baseX + s.range) {
           s.x = s.baseX + s.range;
@@ -3013,7 +3013,7 @@
     for (let i = 0; i < beeEls.length; i++) {
       const b = beeEls[i];
       let by = b.baseY;
-      if (!REDUCED_MOTION) {
+      {
         const wave = Math.sin(state.elapsed * (b.speed / 100) + b.phase);
         const prevX = b.x;
         b.x = b.baseX + wave * b.rangeX;
@@ -3051,7 +3051,7 @@
     // 9c. Calm frogs resting with occasional cute tiny hop
     for (let i = 0; i < frogEls.length; i++) {
       const f = frogEls[i];
-      if (!REDUCED_MOTION) {
+      {
         if (f.y === 0 && f.vy === 0) {
           f.hopTimer -= dt;
           if (f.hopTimer <= 0) {
