@@ -13,6 +13,7 @@
    * - Smooth textured EZ-Tree rock1/2/3 (1.3k-1.7k tris) & flower GLBs
    * - Atmospheric multi-layer hazy mountain ridges + dreamy soft clouds
    * - Calibrated ACESFilmic lighting (zero blown-out neon white decks!)
+   * - Articulated 3D travelers and biome-specific local GLB habitat details
    * - Exact grounding (pWorldX = 0, feet at y = 0.00, sleek ~18% cliff)
    * ========================================================================= */
 
@@ -745,20 +746,25 @@
       const denom = byMax ? Math.max(0.01, size.x, size.y, size.z) : Math.max(0.01, size.y);
       const scale = targetS / denom;
       const wrap = new THREE.Group();
-      clone.scale.setScalar(scale);
-      clone.position.set(-center.x * scale, -minY * scale, -center.z * scale);
+      // Preserve exporter unit conversions and root transforms (some GLBs use cm).
+      clone.scale.multiplyScalar(scale);
+      clone.position.set((clone.position.x - center.x) * scale,
+        (clone.position.y - minY) * scale, (clone.position.z - center.z) * scale);
       clone.traverse((child) => {
         if (!child.isMesh || !child.material) return;
         if (opts2.smoothStone && child.geometry) {
           child.geometry = child.geometry.clone();
           smoothStoneNormals(child.geometry, 52);
         }
-        const mat = child.material.clone();
-        if ('roughness' in mat) mat.roughness = opts2.roughness !== undefined ? opts2.roughness : 0.88;
-        if ('metalness' in mat) mat.metalness = 0.0;
-        if (opts2.tint && mat.color) mat.color.multiply(hex(opts2.tint));
-        if (opts2.liftAlbedo && mat.color) mat.color.lerp(new THREE.Color('#ffffff'), opts2.liftAlbedo);
-        child.material = mat;
+        const cloneMaterial = (source) => {
+          const mat = source.clone();
+          if ('roughness' in mat) mat.roughness = opts2.roughness !== undefined ? opts2.roughness : 0.88;
+          if ('metalness' in mat) mat.metalness = 0.0;
+          if (opts2.tint && mat.color) mat.color.multiply(hex(opts2.tint));
+          if (opts2.liftAlbedo && mat.color) mat.color.lerp(new THREE.Color('#ffffff'), opts2.liftAlbedo);
+          return mat;
+        };
+        child.material = Array.isArray(child.material) ? child.material.map(cloneMaterial) : cloneMaterial(child.material);
       });
       wrap.add(clone);
       return wrap;
@@ -1239,6 +1245,8 @@
       );
     }
 
+    const trailDetails = window.createTrailDetails({ scene, loadTemplate, instantiateModel,
+      worldWidth, getBlockHeightAt, shadowMaterial: shadowMatShared, unitScale: PX, groundBase: GROUND_Y_BASE });
     const propShadowGeo = new THREE.PlaneGeometry(2.8, 1.4);
     function rebuildBiomeProps(biome, midProps, farTrees) {
       while (propsGroup.children.length) propsGroup.remove(propsGroup.children[0]);
@@ -1363,10 +1371,10 @@
     playerShadow.rotation.x = -Math.PI * 0.5;
     scene.add(playerShadow);
 
-    const playerMat = new THREE.MeshBasicMaterial({ map: getSpriteTex(playerAssets.idle), transparent: true, alphaTest: 0.08, side: THREE.DoubleSide });
-    const playerMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.8), playerMat);
-    playerMesh.position.y = 1.9;
-    playerMesh.renderOrder = 3;
+    const playerStanding = window.createTrailTraveler('guide', 3);
+    const playerResting = window.createTrailTraveler('rest', 3);
+    playerStanding.scale.setScalar(1.2);
+    playerResting.scale.setScalar(1.2);
 
     const moodHaloMat = new THREE.MeshBasicMaterial({
       map: makeGlowTexture('rgba(255,244,194,0.34)', 'rgba(255,220,160,0.0)'),
@@ -1377,7 +1385,7 @@
     moodHalo.renderOrder = 2;
 
     const playerPivot = new THREE.Group();
-    playerPivot.add(moodHalo, playerMesh);
+    playerPivot.add(moodHalo, playerStanding, playerResting);
     scene.add(playerPivot);
 
     // ================ POOLS: LEDGES, THORNS, SIGNS, NPCS, STARS, CRITTERS ================
@@ -1441,21 +1449,24 @@
       return signPool[i];
     }
 
-    function ensureNpcMesh(i) {
+    function ensureNpcMesh(i, role) {
+      if (npcPool[i] && npcPool[i].userData.role !== role) {
+        const old = npcPool[i];
+        scene.remove(old);
+        const geometries = new Set(), materials = new Set();
+        old.traverse((child) => {
+          if (!child.isMesh) return;
+          geometries.add(child.geometry);
+          for (const mat of (Array.isArray(child.material) ? child.material : [child.material])) materials.add(mat);
+        });
+        geometries.forEach((geo) => geo.dispose());
+        materials.forEach((mat) => mat.dispose());
+        npcPool[i] = null;
+      }
       if (!npcPool[i]) {
-        const g = new THREE.Group();
-        const mat = new THREE.MeshBasicMaterial({ map: getSpriteTex(playerAssets.idle), transparent: true, alphaTest: 0.08, side: THREE.DoubleSide, color: '#e6f5ec' });
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.68, 3.36), mat);
-        mesh.position.y = 1.68; mesh.renderOrder = 3;
-        const halo = new THREE.Mesh(
-          new THREE.PlaneGeometry(2.5, 2.5),
-          new THREE.MeshBasicMaterial({
-            map: makeGlowTexture('rgba(190,235,255,0.4)', 'rgba(170,220,255,0.0)'),
-            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-          })
-        );
-        halo.position.set(0, 1.0, -0.05); halo.renderOrder = 2;
-        g.add(halo, mesh);
+        const g = window.createTrailTraveler(role, i, shadowMatShared);
+        g.userData.role = role;
+        scene.add(g);
         npcPool[i] = g;
       }
       return npcPool[i];
@@ -1805,6 +1816,8 @@
       }
 
       updateTerrain(camX, biome);
+      deckMat.roughness = isRain || isStorm ? .58 : .92;
+      trailDetails.update({ biome, camX, elapsed, reducedMotion, weather });
       updateTrailPlants(camX, biome, elapsed, isStorm ? 0.19 : isWindy ? 0.15 : 0.07, reducedMotion);
 
       const swayAmp = isStorm ? 0.085 : isWindy ? 0.055 : 0.024;
@@ -1861,12 +1874,13 @@
 
       for (let i = 0; i < npcs.length; i++) {
         const npc = npcs[i];
-        const m = ensureNpcMesh(i);
+        const m = ensureNpcMesh(i, npc.type);
         const lx = wrappedDelta(npc.x, camX, worldWidth) * PX;
         if (Math.abs(lx) > 24) { m.visible = false; continue; }
         m.visible = true;
         m.position.set(lx, worldToY(npc.baseY), -0.15);
-        m.scale.x = npc.facing || 1;
+        m.rotation.y = (npc.facing || 1) < 0 ? -.45 : .35;
+        m.userData.updatePose(elapsed, reducedMotion, -wrappedDelta(npc.x, camX, worldWidth));
       }
       for (let i = npcs.length; i < npcPool.length; i++) npcPool[i].visible = false;
 
@@ -1904,12 +1918,15 @@
       }
       for (let i = cIdx; i < critterPool.length; i++) critterPool[i].visible = false;
 
-      const pTex = getSpriteTex(playerAssets[player.sprite || 'idle'] || playerAssets.idle);
-      if (playerMat.map !== pTex) playerMat.map = pTex;
       const pWorldY = worldToY(player.y || 0);
       playerPivot.position.set(0, pWorldY, 0.2);
       playerPivot.rotation.z = -(player.slopeDeg || 0) * (Math.PI / 180) * 0.65;
-      playerMesh.scale.set((player.facing || 1) * (player.scaleX || 1), player.scaleY || 1, 1);
+      playerStanding.visible = !player.resting;
+      playerResting.visible = Boolean(player.resting);
+      const playerModel = player.resting ? playerResting : playerStanding;
+      playerModel.rotation.y = (player.facing || 1) * 1.02;
+      playerModel.userData.updatePose(elapsed, reducedMotion, 0, Math.abs(frame.playerVx || 0), player.emotion);
+      playerModel.scale.set(1.2 * (player.scaleX || 1), 1.2 * (player.scaleY || 1), 1.2);
       const emoColors = { calm: '#fff4c8', happy: '#ffe66d', sad: '#8ecfff', angry: '#ff7d70', crying: '#6bd8ff' };
       moodHaloMat.color.set(emoColors[player.emotion] || '#fff4c8');
       moodHaloMat.opacity = time === 'night' ? 0.42 : 0.2;

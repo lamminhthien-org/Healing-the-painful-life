@@ -16,6 +16,8 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Screenshots
 
+![3D coastal trail with clothed travelers, botanical palms, benches, and clustered trail details](docs/screenshots/3d-travelers-coast.png)
+
 | Meadow · Dawn · Clear | Meadow · Dawn · Rain |
 | :---: | :---: |
 | ![Meadow at dawn with clear sky](docs/screenshots/meadow-dawn.png) | ![Meadow at dawn with light rain](docs/screenshots/meadow-rain.png) |
@@ -46,6 +48,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Features
 
+- **Detailed 3D World** — Use the `2D / 3D` toggle to explore 10 landscapes with botanical trees, clustered mushrooms, flowers, mossy rocks, fallen branches, tents and benches. The player and companion travelers have rounded 3D models, backpacks, scarves, walking and breathing motion, blinking, and seated rest poses. Trail details respond to terrain and weather; nearby objects are culled and small stones use GPU instancing. All models load from local files.
 - **Original Cozy Sprites & 5 Emotional States** — Keeps the charming original CC0 traveler and companion NPC sprites paired with a full **Emotion Engine** and subtle animated FX overlays (**Calm / Bình yên**, **Happy / Vui** sparkles, **Sad / Buồn** sigh drop, **Angry / Giận** cross-pop & steam, **Crying / Khóc** falling teardrops). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
 - **7 Peaceful Biomes with Living Landmarks** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, and **Zen Garden (Asia)** — each with its own palette, carved signpost icons, contextual dialogue/stories, and subtle animated background landmarks (spinning windmill, hopping rabbits, camel caravan, snow spindrift & aurora, leaping forest deer, ocean waves & sailboat & rotating lighthouse beam, Mt. Fuji peak with curling mist, sakura petals & floating night paper lanterns).
 - **4 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, and **Mist**. Trees, bushes, and flowers sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and subtle ground ripples; wind sweeps translucent gust ribbons and speeds up drifting clouds/leaves; mist drifts soft fog wisps across the horizon; distant sky birds glide quietly during clear and windy daylight.
@@ -80,7 +83,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Architecture Highlights
 
-- **Zero `<canvas>`** — Built purely with semantic HTML, layered CSS transforms/gradients, and vanilla JavaScript DOM orchestration.
+- **Canvas 2D and Three.js 3D** — Shared world simulation with separate renderers, a semantic HTML interface, and local Three.js dependencies. `three-world-details.js` handles habitat arrangements and articulated travelers.
 - **Zero Build Step & Zero External CDNs** — No bundlers, frameworks, or third-party network calls. Just `index.html`, `styles.css`, `app.js`, and local assets.
 - **100% Offline-Safe** — Runs directly from any static server (or GitHub Pages) with all textures and sprites bundled locally.
 - **CC0 Art Assets** — Lightweight, optimized PNG sprites and tiles licensed under Creative Commons Zero.
