@@ -65,6 +65,7 @@
       timeNight: 'Đêm trăng',
       auto: 'Tự dạo',
       autoTitle: 'Tự động đi dạo, lần lượt qua bình minh, hoàng hôn, đêm trăng rồi chuyển vùng đất và đổi ngẫu nhiên thời tiết (45 giây mỗi khung giờ)',
+      viewModeTitle: 'Chuyển góc nhìn 2D / 2.5D (prototype)',
       sound: 'Âm thanh',
       breathe: 'Nhịp thở',
       story: 'Chuyện ngắn',
@@ -589,6 +590,7 @@
       timeNight: 'Moonlight',
       auto: 'Auto',
       autoTitle: 'Walk gently through dawn, sunset, and moonlight with random weather before switching landscape (45s each)',
+      viewModeTitle: 'Toggle 2D / 2.5D view (prototype)',
       sound: 'Sound',
       breathe: 'Breathe',
       story: 'Stories',
@@ -1502,6 +1504,8 @@
   const keyHint = document.getElementById('key-hint');
   const biomeVeil = document.getElementById('biome-veil');
 
+  const btnViewMode = document.getElementById('btn-view-mode');
+  const viewModeLabel = document.getElementById('view-mode-label');
   const btnAutowalk = document.getElementById('btn-autowalk');
   const btnSoft = document.getElementById('btn-soft');
   const btnTextBoxes = document.getElementById('btn-text-boxes');
@@ -2440,6 +2444,13 @@
     grounded: true,
     resting: false,
     autoWalk: false,
+    viewMode: (() => {
+      try {
+        return window.localStorage.getItem('peacefulWalkViewMode') === '25d' ? '25d' : '2d';
+      } catch (_) {
+        return '2d';
+      }
+    })(),
     autoBiomeTimer: 0,
     walkTimer: 0,
     walkFrame: 0,
@@ -3880,6 +3891,8 @@
         biome: state.activeBiome,
         time: getActiveTime(),
         weather: state.activeWeather,
+        viewMode: state.viewMode,
+        playerVx: state.vx,
         softComfort: htmlEl.dataset.soft === 'true',
         reducedMotion: REDUCED_MOTION,
         camX,
@@ -4744,6 +4757,33 @@
       }
     }
   }
+
+  function syncViewModeBtn() {
+    if (!btnViewMode) return;
+    const is25D = state.viewMode === '25d';
+    btnViewMode.setAttribute('aria-pressed', String(is25D));
+    htmlEl.dataset.viewMode = state.viewMode;
+    if (viewModeLabel) {
+      viewModeLabel.textContent = is25D ? '2.5D' : '2D';
+    }
+  }
+
+  if (btnViewMode) {
+    btnViewMode.addEventListener('click', () => {
+      state.viewMode = state.viewMode === '25d' ? '2d' : '25d';
+      try {
+        window.localStorage.setItem('peacefulWalkViewMode', state.viewMode);
+      } catch (_) {
+        // ignore storage errors
+      }
+      syncViewModeBtn();
+      if (canvasRenderer && typeof canvasRenderer.triggerBiomeVeil === 'function') {
+        canvasRenderer.triggerBiomeVeil();
+      }
+    });
+  }
+
+  syncViewModeBtn();
 
   btnLang.addEventListener('click', () => {
     const nextLang = currentLang === 'vi' ? 'en' : 'vi';

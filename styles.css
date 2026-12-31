@@ -2005,6 +2005,26 @@ input[type="range"]:focus-visible {
   opacity: 1;
 }
 
+#btn-view-mode {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  width: auto !important;
+  min-width: 44px;
+  padding-inline: 10px;
+}
+
+#btn-view-mode .btn-label {
+  display: inline !important;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+#btn-view-mode[aria-pressed="true"] {
+  background: var(--hud-active-bg);
+  color: var(--hud-active-text);
+  border-color: transparent;
+}
+
 /* ---------- More Tools Popover Menu ---------- */
 .panel-menu {
   width: min(268px, calc(100vw - 24px));

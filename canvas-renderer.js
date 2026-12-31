@@ -2184,6 +2184,9 @@
       signAsset,
     } = config;
 
+    // Optional isolated 2.5D Sonic Rivals-inspired camera & perspective extension
+    const view25d = typeof window.createView25D === 'function' ? window.createView25D() : null;
+
     // Preload image cache (all PNGs are tiny ~0.22 MB total)
     const imgCache = new Map();
     const patternCache = new Map();
@@ -2538,6 +2541,10 @@
       const theme = (SKY_THEMES[biome] && SKY_THEMES[biome][time]) || SKY_THEMES.meadow.dawn;
       const groundOffset = groundOffsetFn();
       const baseGroundY = vh - groundOffset;
+      const is25D = frame.viewMode === '25d' && Boolean(view25d);
+      if (is25D) {
+        view25d.updateCamera(dt, frame, { getSlopeAngleDeg, getBlockHeightAt });
+      }
 
       if (lastBiomeSeen && lastBiomeSeen !== biome) {
         veilAlpha = Math.max(veilAlpha, 0.58);
@@ -2800,6 +2807,30 @@
         ctx.restore();
       }
 
+      // Optional 2.5D Sonic Rivals camera transform (wraps playfield only; sky remains full-bleed)
+      if (is25D) {
+        ctx.save();
+        view25d.applyCameraTransform(ctx, vw, vh, anchorX, baseGroundY);
+        view25d.drawMidPropsBackLayer(ctx, {
+          midProps,
+          camX,
+          worldWidth,
+          anchorX,
+          vw,
+          baseGroundY,
+          biome,
+          elapsed,
+          windFreq,
+          windSwayMult,
+          theme,
+          biomePropAssets,
+          getImage,
+          getBlockHeightAt,
+          drawSpriteContain,
+          drawShadowEllipse,
+        });
+      }
+
       // 9. Mid-Ground Props (trees, bushes, flowers) with soft ground AO & wind sway
       for (let i = 0; i < midProps.length; i++) {
         const p = midProps[i];
@@ -2807,7 +2838,7 @@
         const sx = anchorX + dx - p.w * 0.5;
         if (sx + p.w < -60 || sx > vw + 60) continue;
         const py = getBlockHeightAt(p.x, biome);
-        const bottomY = baseGroundY - py + 3;
+        const bottomY = baseGroundY - py - (is25D ? 30 : -3);
         drawShadowEllipse(sx + p.w * 0.5, bottomY - 1, p.w * 0.34, 6, theme.ao, 0.8);
         const propMap = biomePropAssets[p.kind];
         const src = propMap && (propMap[biome] || (biome === 'forest' ? propMap.meadow : null));
@@ -2826,69 +2857,84 @@
       }
 
       // 10. Curved Rolling Mountain / Hill Ground (CanvasPattern + AO + Cap + Rim)
-      const step = 28;
-      const pts = [];
-      for (let sx = -step; sx <= vw + step * 2; sx += step) {
-        const wx = camX + (sx - anchorX);
-        pts.push({ x: sx, y: baseGroundY - getBlockHeightAt(wx, biome) });
-      }
-
       const groundPat = getPattern(biomeGroundAssets[biome] || biomeGroundAssets.meadow);
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i].x, pts[i].y);
-      }
-      ctx.lineTo(pts[pts.length - 1].x, vh + 10);
-      ctx.lineTo(pts[0].x, vh + 10);
-      ctx.closePath();
-
-      if (groundPat) {
-        const tileShiftX = -mod(camX - anchorX, 96);
-        ctx.save();
-        ctx.translate(tileShiftX, 0);
-        ctx.fillStyle = groundPat;
-        ctx.fill();
-        ctx.restore();
+      if (is25D) {
+        view25d.drawRibbonTerrain(ctx, {
+          vw,
+          vh,
+          camX,
+          anchorX,
+          baseGroundY,
+          biome,
+          isNight,
+          theme,
+          groundPat,
+          getBlockHeightAt,
+        });
       } else {
-        ctx.fillStyle = '#9d744f';
-        ctx.fill();
+        const step = 28;
+        const pts = [];
+        for (let sx = -step; sx <= vw + step * 2; sx += step) {
+          const wx = camX + (sx - anchorX);
+          pts.push({ x: sx, y: baseGroundY - getBlockHeightAt(wx, biome) });
+        }
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.lineTo(pts[pts.length - 1].x, vh + 10);
+        ctx.lineTo(pts[0].x, vh + 10);
+        ctx.closePath();
+
+        if (groundPat) {
+          const tileShiftX = -mod(camX - anchorX, 96);
+          ctx.save();
+          ctx.translate(tileShiftX, 0);
+          ctx.fillStyle = groundPat;
+          ctx.fill();
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#9d744f';
+          ctx.fill();
+        }
+
+        if (theme.tintAlpha > 0.01) {
+          ctx.fillStyle = theme.tintColor;
+          ctx.globalAlpha = theme.tintAlpha * 0.65;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Cap shadow stroke
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y + 11);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 11);
+        ctx.strokeStyle = theme.capShadow;
+        ctx.lineWidth = 22;
+        ctx.stroke();
+
+        // Main grass/sand/snow/autumn cap stroke
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y + 6);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 6);
+        ctx.strokeStyle = theme.cap;
+        ctx.lineWidth = 17;
+        ctx.stroke();
+
+        // Top rim highlight
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.strokeStyle = theme.rim;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
       }
-
-      if (theme.tintAlpha > 0.01) {
-        ctx.fillStyle = theme.tintColor;
-        ctx.globalAlpha = theme.tintAlpha * 0.65;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-
-      // Cap shadow stroke
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y + 11);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 11);
-      ctx.strokeStyle = theme.capShadow;
-      ctx.lineWidth = 22;
-      ctx.stroke();
-
-      // Main grass/sand/snow/autumn cap stroke
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y + 6);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 6);
-      ctx.strokeStyle = theme.cap;
-      ctx.lineWidth = 17;
-      ctx.stroke();
-
-      // Top rim highlight
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.strokeStyle = theme.rim;
-      ctx.lineWidth = 3.5;
-      ctx.stroke();
-      ctx.restore();
 
       // 11. One-Way Floating Ledges
       for (let i = 0; i < ledges.length; i++) {
@@ -2897,6 +2943,11 @@
         const sx = anchorX + dx - l.w * 0.5;
         if (sx + l.w < -40 || sx > vw + 40) continue;
         const sy = baseGroundY - l.y;
+        if (is25D) {
+          const groundYBelow = baseGroundY - getBlockHeightAt(l.x + l.w * 0.5, biome);
+          view25d.drawLedge3D(ctx, { sx, sy, w: l.w, vw, theme, groundOffsetY: groundYBelow });
+          continue;
+        }
         ctx.save();
         ctx.fillStyle = 'rgba(0,0,0,0.12)';
         ctx.beginPath();
@@ -3406,6 +3457,24 @@
         ctx.arc(pt.x, pt.y, pt.r * (pt.kind === 'release' ? 1 + t * 0.8 : 1 - t * 0.4), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+      }
+
+      // End 2.5D playfield transform & add foreground framing silhouettes
+      if (is25D) {
+        ctx.restore();
+        view25d.drawForegroundLayer(ctx, {
+          vw,
+          vh,
+          camX,
+          biome,
+          elapsed,
+          windFreq,
+          windSwayMult,
+          biomePropAssets,
+          getImage,
+          drawSpriteContain,
+        });
+        view25d.drawDepthOverlay(ctx, vw, vh);
       }
 
       // 21. Subtle Cinema Vignette & Top HUD AO
