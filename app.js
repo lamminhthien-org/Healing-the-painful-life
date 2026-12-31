@@ -6,7 +6,7 @@
   const WALK_SPEED = 195;
   const JOG_SPEED = 320;
   const AUTO_WALK_SPEED = 118;
-  const AUTO_BIOME_INTERVAL = 30;
+  const AUTO_BIOME_INTERVAL = 45;
   const AUTO_BIOME_FADE_IN_MS = 900;
   const AUTO_BIOME_HOLD_MS = 180;
   const TIME_CROSSFADE_MS = 2200;
@@ -56,7 +56,7 @@
       timeSunset: 'Hoàng hôn',
       timeNight: 'Đêm trăng',
       auto: 'Tự dạo',
-      autoTitle: 'Tự động đi dạo, lần lượt qua bình minh, hoàng hôn, đêm trăng rồi chuyển vùng đất (30 giây mỗi khung giờ)',
+      autoTitle: 'Tự động đi dạo, lần lượt qua bình minh, hoàng hôn, đêm trăng rồi chuyển vùng đất và đổi ngẫu nhiên thời tiết (45 giây mỗi khung giờ)',
       sound: 'Âm thanh',
       breathe: 'Nhịp thở',
       story: 'Chuyện ngắn',
@@ -419,7 +419,7 @@
       timeSunset: 'Sunset',
       timeNight: 'Moonlight',
       auto: 'Auto',
-      autoTitle: 'Walk gently through dawn, sunset, and moonlight before switching landscape (30s each)',
+      autoTitle: 'Walk gently through dawn, sunset, and moonlight with random weather before switching landscape (45s each)',
       sound: 'Sound',
       breathe: 'Breathe',
       story: 'Stories',
@@ -2710,17 +2710,23 @@
       state.playerY = slopeAtNewX;
     }
 
-    // 1c. Gentle auto-cycle time of day (dawn -> sunset -> night), then next landscape
+    // 1c. Gentle auto-cycle time of day (dawn -> sunset -> night), then next landscape, with random weather
     if (state.autoWalk && !state.resting && !keys.left && !keys.right) {
       state.autoBiomeTimer += dt;
       if (state.autoBiomeTimer >= AUTO_BIOME_INTERVAL) {
         state.autoBiomeTimer = 0;
         const currentTimeIdx = TIME_KEYS.indexOf(getActiveTime());
+        const nextWeather = pickRandomWeather();
         if (currentTimeIdx < TIME_KEYS.length - 1) {
           setActiveTime(TIME_KEYS[currentTimeIdx + 1], { withTransition: true });
+          setActiveWeather(nextWeather, { announce: false });
         } else {
           const nextIdx = (BIOME_KEYS.indexOf(state.activeBiome) + 1) % BIOME_KEYS.length;
-          setActiveBiome(BIOME_KEYS[nextIdx], { withTransition: true, nextTime: TIME_KEYS[0] });
+          setActiveBiome(BIOME_KEYS[nextIdx], {
+            withTransition: true,
+            nextTime: TIME_KEYS[0],
+            nextWeather,
+          });
         }
       }
       updateAutoProgress();
@@ -3344,6 +3350,12 @@
     }
   }
 
+  function pickRandomWeather() {
+    const candidates = WEATHER_KEYS.filter((w) => w !== state.activeWeather);
+    const pool = candidates.length ? candidates : WEATHER_KEYS;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   function setActiveWeather(weather, { announce = true } = {}) {
     if (!WEATHER_KEYS.includes(weather)) return;
     state.activeWeather = weather;
@@ -3477,9 +3489,13 @@
     }
   }
 
-  function setActiveBiome(biome, { withTransition = true, nextTime = null } = {}) {
+  function setActiveBiome(biome, { withTransition = true, nextTime = null, nextWeather = null } = {}) {
     if (!BIOME_KEYS.includes(biome)) return;
-    if (biome === state.activeBiome && (!nextTime || nextTime === getActiveTime())) {
+    if (
+      biome === state.activeBiome &&
+      (!nextTime || nextTime === getActiveTime()) &&
+      (!nextWeather || nextWeather === state.activeWeather)
+    ) {
       state.autoBiomeTimer = 0;
       updateAutoProgress();
       return;
@@ -3491,6 +3507,7 @@
     const applyNext = () => {
       applyBiome(biome);
       if (nextTime) applyTime(nextTime, { animate: false });
+      if (nextWeather) setActiveWeather(nextWeather, { announce: false });
     };
 
     if (withTransition) {

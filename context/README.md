@@ -34,6 +34,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [25-responsive-minimal-hud-plan.md](./25-responsive-minimal-hud-plan.md) — UI audit & measurements across Desktop, iPad, and Mobile, plus icon-first minimal HUD redesign plan.
 - [26-gpu-performance-optimization-log.md](./26-gpu-performance-optimization-log.md) — GPU/CPU performance optimization pass (paused hidden weather animations, removed heavy animated blur/drop-shadow/backdrop-filter, SVG ground memoization, off-screen culling, `visibilitychange` pause) and visual verification.
 - [27-canvas-2d-renderer-log.md](./27-canvas-2d-renderer-log.md) — Migrated the 2D world renderer to a single hardware-accelerated HTML5 Canvas 2D layer (`canvas-renderer.js`) with zero external dependencies, offscreen-cached tinting/masking, and headless Chrome verification.
+- [28-auto-walk-weather-and-interval-log.md](./28-auto-walk-weather-and-interval-log.md) — Auto-walk now randomly switches weather effects on each transition and extends the transition interval from 30s to 45s.
 
 ### Biome Asset Logs
 
