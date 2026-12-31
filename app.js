@@ -64,7 +64,7 @@
       timeSunset: 'Hoàng hôn',
       timeNight: 'Đêm trăng',
       auto: 'Tự dạo',
-      autoTitle: 'Tự động đi dạo, lần lượt qua bình minh, hoàng hôn, đêm trăng rồi chuyển vùng đất và đổi ngẫu nhiên thời tiết (45 giây mỗi khung giờ)',
+      autoTitle: 'Tự động đi dạo, phát hết bài nhạc hiện tại rồi mới chuyển sang cảnh vật, khung giờ và thời tiết khác (nếu tắt tiếng sẽ đổi sau 45 giây)',
       sound: 'Âm thanh',
       breathe: 'Nhịp thở',
       story: 'Chuyện ngắn',
@@ -588,7 +588,7 @@
       timeSunset: 'Sunset',
       timeNight: 'Moonlight',
       auto: 'Auto',
-      autoTitle: 'Walk gently through dawn, sunset, and moonlight with random weather before switching landscape (45s each)',
+      autoTitle: 'Walk gently and let the current music track finish before switching to another landscape, time of day, and weather (45s fallback when muted)',
       sound: 'Sound',
       breathe: 'Breathe',
       story: 'Stories',
@@ -2449,6 +2449,7 @@
     resting: false,
     autoWalk: false,
     autoBiomeTimer: 0,
+    autoTrackEnded: false,
     walkTimer: 0,
     walkFrame: 0,
     currentSprite: 'idle',
@@ -2748,10 +2749,58 @@
   let biomeTransitionTimer = null;
   let biomeHoldTimer = null;
 
+  function isAutoMusicActive() {
+    const deck = audio.activeDeck;
+    return Boolean(
+      audio.unlocked &&
+      !audio.muted &&
+      audio.volume > 0 &&
+      deck &&
+      !deck.error &&
+      (!deck.paused || deck.ended)
+    );
+  }
+
+  function syncMusicLoopMode() {
+    if (audio.activeDeck) {
+      audio.activeDeck.loop = !state.autoWalk;
+    }
+  }
+
+  function advanceAutoScene() {
+    state.autoBiomeTimer = 0;
+    state.autoTrackEnded = false;
+    const currentTimeIdx = TIME_KEYS.indexOf(getActiveTime());
+    const nextTimeIdx = (currentTimeIdx + 1) % TIME_KEYS.length;
+    const nextBiomeIdx = (BIOME_KEYS.indexOf(state.activeBiome) + 1) % BIOME_KEYS.length;
+    const nextWeather = pickRandomWeather();
+    setActiveBiome(BIOME_KEYS[nextBiomeIdx], {
+      withTransition: true,
+      nextTime: TIME_KEYS[nextTimeIdx],
+      nextWeather,
+    });
+  }
+
+  function handleAutoTrackEnded() {
+    if (!state.autoWalk) return;
+    if (state.resting || keys.left || keys.right) {
+      state.autoTrackEnded = true;
+      return;
+    }
+    advanceAutoScene();
+  }
+
   function updateAutoProgress() {
-    const ratio = state.autoWalk
-      ? Math.max(0, Math.min(1, state.autoBiomeTimer / AUTO_BIOME_INTERVAL))
-      : 0;
+    let ratio = 0;
+    if (state.autoWalk) {
+      const deck = audio.activeDeck;
+      if (isAutoMusicActive() && deck && Number.isFinite(deck.duration) && deck.duration > 0) {
+        ratio = deck.currentTime / deck.duration;
+      } else if (!isAutoMusicActive()) {
+        ratio = state.autoBiomeTimer / AUTO_BIOME_INTERVAL;
+      }
+      ratio = Math.max(0, Math.min(1, ratio));
+    }
     btnAutowalk.style.setProperty('--auto-progress', ratio.toFixed(3));
   }
 
@@ -2771,14 +2820,18 @@
     markInteracted();
     state.autoWalk = !state.autoWalk;
     state.autoBiomeTimer = 0;
+    state.autoTrackEnded = false;
     btnAutowalk.setAttribute('aria-pressed', String(state.autoWalk));
-    if (state.autoWalk && state.resting) {
-      state.resting = false;
-      touchRest.setAttribute('aria-pressed', 'false');
-    }
-    if (!state.autoWalk) {
+    if (state.autoWalk) {
+      if (state.resting) {
+        state.resting = false;
+        touchRest.setAttribute('aria-pressed', 'false');
+      }
+      ensureAudio();
+    } else {
       clearBiomeTransition();
     }
+    syncMusicLoopMode();
     updateAutoProgress();
   }
 
@@ -3150,12 +3203,19 @@
     }
   }
 
-  function createAudioDeck(src) {
+  function createAudioDeck(src, { loop = true } = {}) {
     const el = new Audio(src);
-    el.loop = true;
+    el.loop = loop;
     el.preload = 'auto';
     el.volume = 0;
     return el;
+  }
+
+  function attachMusicDeckEndHandler(deck) {
+    deck.addEventListener('ended', () => {
+      if (deck !== audio.activeDeck) return;
+      handleAutoTrackEnded();
+    });
   }
 
   function cancelAudioFade() {
@@ -3261,7 +3321,8 @@
 
     const oldDeck = audio.activeDeck;
     const oldAmb = audio.activeAmbDeck;
-    const newDeck = createAudioDeck(track.src);
+    const newDeck = createAudioDeck(track.src, { loop: !state.autoWalk });
+    attachMusicDeckEndHandler(newDeck);
     const newAmb = createAudioDeck(getAmbSrc(key));
     audio.currentKey = key;
     audio.activeDeck = newDeck;
@@ -3452,23 +3513,16 @@
       state.playerY = slopeAtNewX;
     }
 
-    // 1c. Gentle auto-cycle time of day (dawn -> sunset -> night), then next landscape, with random weather
+    // 1c. Auto-walk waits for the current music track to finish before switching biome, time, and weather
     if (state.autoWalk && !state.resting && !keys.left && !keys.right) {
-      state.autoBiomeTimer += dt;
-      if (state.autoBiomeTimer >= AUTO_BIOME_INTERVAL) {
+      if (state.autoTrackEnded || (audio.activeDeck && audio.activeDeck.ended)) {
+        advanceAutoScene();
+      } else if (isAutoMusicActive()) {
         state.autoBiomeTimer = 0;
-        const currentTimeIdx = TIME_KEYS.indexOf(getActiveTime());
-        const nextWeather = pickRandomWeather();
-        if (currentTimeIdx < TIME_KEYS.length - 1) {
-          setActiveTime(TIME_KEYS[currentTimeIdx + 1], { withTransition: true });
-          setActiveWeather(nextWeather, { announce: false });
-        } else {
-          const nextIdx = (BIOME_KEYS.indexOf(state.activeBiome) + 1) % BIOME_KEYS.length;
-          setActiveBiome(BIOME_KEYS[nextIdx], {
-            withTransition: true,
-            nextTime: TIME_KEYS[0],
-            nextWeather,
-          });
+      } else {
+        state.autoBiomeTimer += dt;
+        if (state.autoBiomeTimer >= AUTO_BIOME_INTERVAL) {
+          advanceAutoScene();
         }
       }
       updateAutoProgress();
@@ -4289,10 +4343,12 @@
       (!nextWeather || nextWeather === state.activeWeather)
     ) {
       state.autoBiomeTimer = 0;
+      state.autoTrackEnded = false;
       updateAutoProgress();
       return;
     }
     state.autoBiomeTimer = 0;
+    state.autoTrackEnded = false;
     updateAutoProgress();
     clearBiomeTransition();
 
@@ -4367,6 +4423,7 @@
   function setActiveTime(time) {
     if (!TIME_KEYS.includes(time)) return;
     state.autoBiomeTimer = 0;
+    state.autoTrackEnded = false;
     updateAutoProgress();
     clearBiomeTransition();
     applyTime(time, { animate: true });
