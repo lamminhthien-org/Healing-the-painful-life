@@ -50,6 +50,9 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [37-iphone-responsive-fix-log.md](./37-iphone-responsive-fix-log.md) — iPhone landscape safe-area, speech bubble overlap, and 10-viewport responsive verification log.
 - [39-random-initial-scene-and-weather-log.md](./39-random-initial-scene-and-weather-log.md) — Randomized initial biome, time of day, and weather on each app load and synced HUD button states.
 - [40-25d-prototype-log.md](./40-25d-prototype-log.md) — Modular Sonic Rivals-inspired 2.5D prototype (`view-25d.js`) with `2D`/`2.5D` HUD toggle, full 2D asset reuse, and headless Chrome verification.
+- [41-threejs-3d-world-log.md](./41-threejs-3d-world-log.md) — Initial Three.js 2.5D/3D WebGL world engine (`three-renderer.js`) with Sonic Rivals angled camera.
+- [42-threejs-real-glb-assets-log.md](./42-threejs-real-glb-assets-log.md) — Quaternius/Kenney GLB asset swap and exact terrain grounding/cliff-height fixes.
+- [43-threejs-high-detail-botanical-upgrade-log.md](./43-threejs-high-detail-botanical-upgrade-log.md) — Replaced flat low-poly foliage with high-detail smooth `ez-tree` branching trees, AmbientCG CC0 bark PBR maps, botanical alpha-cutout leaf sprites (incl. sakura & palm), soft painterly clouds, atmospheric ridges, and ACESFilmic lighting.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).
