@@ -29,6 +29,7 @@
   };
 
   const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn'];
+  const TIME_KEYS = ['dawn', 'sunset', 'night'];
 
   /* ---------- Bilingual i18n (EN / VI, zero-tracking local detection) ---------- */
   const LANG_STORAGE_KEY = 'calm_world_lang';
@@ -44,7 +45,7 @@
       timeSunset: 'Hoàng hôn',
       timeNight: 'Đêm trăng',
       auto: 'Tự dạo',
-      autoTitle: 'Tự động đi dạo và chuyển vùng đất sau mỗi 30 giây',
+      autoTitle: 'Tự động đi dạo, lần lượt qua bình minh, hoàng hôn, đêm trăng rồi chuyển vùng đất (30 giây mỗi khung giờ)',
       sound: 'Âm thanh',
       breathe: 'Nhịp thở',
       letGo: 'Buông bỏ',
@@ -214,7 +215,7 @@
       timeSunset: 'Sunset',
       timeNight: 'Moonlight',
       auto: 'Auto',
-      autoTitle: 'Walk gently and switch landscape every 30 seconds',
+      autoTitle: 'Walk gently through dawn, sunset, and moonlight before switching landscape (30s each)',
       sound: 'Sound',
       breathe: 'Breathe',
       letGo: 'Let go',
@@ -1647,13 +1648,18 @@
       state.playerY = slopeAtNewX;
     }
 
-    // 1c. Gentle auto-switch landscape while auto-walking
+    // 1c. Gentle auto-cycle time of day (dawn -> sunset -> night), then next landscape
     if (state.autoWalk && !state.resting && !keys.left && !keys.right) {
       state.autoBiomeTimer += dt;
       if (state.autoBiomeTimer >= AUTO_BIOME_INTERVAL) {
         state.autoBiomeTimer = 0;
-        const nextIdx = (BIOME_KEYS.indexOf(state.activeBiome) + 1) % BIOME_KEYS.length;
-        setActiveBiome(BIOME_KEYS[nextIdx], { withTransition: true });
+        const currentTimeIdx = TIME_KEYS.indexOf(getActiveTime());
+        if (currentTimeIdx < TIME_KEYS.length - 1) {
+          setActiveTime(TIME_KEYS[currentTimeIdx + 1], { withTransition: true });
+        } else {
+          const nextIdx = (BIOME_KEYS.indexOf(state.activeBiome) + 1) % BIOME_KEYS.length;
+          setActiveBiome(BIOME_KEYS[nextIdx], { withTransition: true, nextTime: TIME_KEYS[0] });
+        }
       }
       updateAutoProgress();
     }
@@ -2170,21 +2176,34 @@
     }
   }
 
-  function setActiveBiome(biome, { withTransition = false } = {}) {
+  function runAutoTransition(applyNext) {
+    if (biomeVeil && !REDUCED_MOTION) {
+      biomeVeil.classList.add('is-active');
+      biomeTransitionTimer = setTimeout(() => {
+        applyNext();
+        biomeVeil.classList.remove('is-active');
+        biomeTransitionTimer = null;
+      }, AUTO_BIOME_FADE_MS);
+    } else {
+      applyNext();
+    }
+  }
+
+  function setActiveBiome(biome, { withTransition = false, nextTime = null } = {}) {
     if (!BIOME_KEYS.includes(biome)) return;
     state.autoBiomeTimer = 0;
     updateAutoProgress();
     clearBiomeTransition();
 
-    if (withTransition && biomeVeil && !REDUCED_MOTION) {
-      biomeVeil.classList.add('is-active');
-      biomeTransitionTimer = setTimeout(() => {
-        applyBiome(biome);
-        biomeVeil.classList.remove('is-active');
-        biomeTransitionTimer = null;
-      }, AUTO_BIOME_FADE_MS);
-    } else {
+    const applyNext = () => {
       applyBiome(biome);
+      if (nextTime) applyTime(nextTime);
+    };
+
+    if (withTransition) {
+      runAutoTransition(applyNext);
+    } else {
+      applyNext();
     }
   }
 
@@ -2196,15 +2215,38 @@
 
   /* ---------- Time of Day & Top HUD Controls ---------- */
   const timeButtons = document.querySelectorAll('[data-time-btn]');
+
+  function getActiveTime() {
+    const current = htmlEl.getAttribute('data-time');
+    return TIME_KEYS.includes(current) ? current : TIME_KEYS[0];
+  }
+
+  function applyTime(time) {
+    if (!TIME_KEYS.includes(time)) return;
+    htmlEl.setAttribute('data-time', time);
+    timeButtons.forEach((b) => {
+      const active = b.dataset.timeBtn === time;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function setActiveTime(time, { withTransition = false } = {}) {
+    if (!TIME_KEYS.includes(time)) return;
+    state.autoBiomeTimer = 0;
+    updateAutoProgress();
+    clearBiomeTransition();
+
+    if (withTransition) {
+      runAutoTransition(() => applyTime(time));
+    } else {
+      applyTime(time);
+    }
+  }
+
   timeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const time = btn.dataset.timeBtn;
-      htmlEl.setAttribute('data-time', time);
-      timeButtons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
+      setActiveTime(btn.dataset.timeBtn);
     });
   });
 

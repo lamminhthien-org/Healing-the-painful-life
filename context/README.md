@@ -24,6 +24,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [17-curved-mountain-terrain-log.md](./17-curved-mountain-terrain-log.md) — Replaced flat stepped blocks with a smooth, periodic SVG-curved rolling mountain/hill ground path and slope tilting.
 - [18-live-cache-and-console-fix-log.md](./18-live-cache-and-console-fix-log.md) — Cache-busting query strings, inline SVG favicon, and removal of unused biome preload tags.
 - [19-thorn-balance-improvement-log.md](./19-thorn-balance-improvement-log.md) — Reduced thorn density (3 → 1 gentle patch per biome), tightened hitbox, soft forward hop instead of bounce-back, and softer spike proportions.
+- [20-auto-walk-time-cycle-log.md](./20-auto-walk-time-cycle-log.md) — Auto-walk now cycles dawn → sunset → night within each biome before advancing to the next landscape.
 
 ### Biome Asset Logs
 
