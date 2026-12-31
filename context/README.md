@@ -27,6 +27,8 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [20-auto-walk-time-cycle-log.md](./20-auto-walk-time-cycle-log.md) — Auto-walk now cycles dawn → sunset → night within each biome before advancing to the next landscape.
 - [21-real-music-and-sfx-log.md](./21-real-music-and-sfx-log.md) — Replaced all code-generated Web Audio with 12 real free music tracks (Incompetech CC BY 4.0) and per-biome / per-time ambient loops, footsteps, jump/land, voice, and chime SFX (OpenGameArt CC0 / CC-BY 3.0).
 - [21-smooth-scene-transitions-log.md](./21-smooth-scene-transitions-log.md) — Smooth gradient crossfades for dawn/sunset/night, GPU-composited celestial disk crossfade, and blur-free misty biome veil transitions.
+- [22-living-world-and-weather-plan.md](./22-living-world-and-weather-plan.md) — Plan for weather moods, living foliage/wind/rain/mist animations, sky birds, and contextual quotes/short stories.
+- [23-living-world-implementation-and-qa-log.md](./23-living-world-implementation-and-qa-log.md) — Implementation, visual QA findings, layout fixes, and refreshed README screenshots for weather & stories.
 
 ### Biome Asset Logs
 

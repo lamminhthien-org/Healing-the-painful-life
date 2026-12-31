@@ -32,6 +32,15 @@
 
   const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn'];
   const TIME_KEYS = ['dawn', 'sunset', 'night'];
+  const WEATHER_KEYS = ['clear', 'rain', 'windy', 'mist'];
+  const EMOTION_KEYS = ['calm', 'happy', 'sad', 'angry', 'crying'];
+  const EMOTION_ICONS = {
+    calm: '😌',
+    happy: '😊',
+    sad: '😔',
+    angry: '😠',
+    crying: '😢',
+  };
 
   /* ---------- Bilingual i18n (EN / VI, zero-tracking local detection) ---------- */
   const LANG_STORAGE_KEY = 'calm_world_lang';
@@ -50,6 +59,47 @@
       autoTitle: 'Tự động đi dạo, lần lượt qua bình minh, hoàng hôn, đêm trăng rồi chuyển vùng đất (30 giây mỗi khung giờ)',
       sound: 'Âm thanh',
       breathe: 'Nhịp thở',
+      story: 'Chuyện ngắn',
+      storyAria: 'Câu chuyện ngắn theo cảnh',
+      storyTitle: 'Chuyện ngắn bên đường',
+      storyNext: 'Câu chuyện khác',
+      storyTagWeather: 'Cảm hứng từ thời tiết',
+      storyTagTime: 'Cảm hứng từ thời gian',
+      storyTagBiome: 'Cảm hứng từ khung cảnh',
+      moodAria: 'Cảm xúc nhân vật',
+      moodTitle: 'Cảm xúc hiện tại',
+      moodNavAria: 'Chọn cảm xúc nhân vật',
+      moodNote: 'Nhân vật tự cảm nhận theo khung cảnh, thời tiết, câu chuyện và từng bước đi của bạn. Bạn cũng có thể tự chọn cảm xúc.',
+      moodAuto: 'Tự động',
+      moodCalm: 'Bình yên',
+      moodHappy: 'Vui nhẹ',
+      moodSad: 'Buồn lắng',
+      moodAngry: 'Khó chịu',
+      moodCrying: 'Xúc động',
+      moodReason: {
+        manual: 'Bạn đang chọn giữ cảm xúc này.',
+        sceneRainNight: 'Mưa rơi giữa đêm khuya khiến lòng dễ rưng rưng.',
+        sceneRain: 'Cơn mưa nhẹ mang theo một chút buồn lắng.',
+        sceneMist: 'Làn sương lạnh khiến khung cảnh có vẻ cô đơn hơn.',
+        sceneWindyDesert: 'Gió cát thổi gắt làm bước chân thấy hơi bực dọc.',
+        sceneDawnHappy: 'Nắng sớm trong lành mang lại niềm vui nhẹ nhàng.',
+        sceneSunsetHappy: 'Hoàng hôn ấm áp trên thảo nguyên khiến lòng mỉm cười.',
+        sceneCalm: 'Khung cảnh yên ả giúp hơi thở chậm và dịu lại.',
+        star: 'Chạm vào một ngôi sao nhỏ làm lòng thấy vui hơn.',
+        thornAngry: 'Vấp phải gai nhói lên một chút, hơi giật mình bực bội.',
+        thornCry: 'Đau nhẹ rồi rưng rưng một chút — cứ thở ra cho qua nhé.',
+        rest: 'Đang ngồi nghỉ thư thả, buông lỏng hai vai.',
+        npc: 'Lời chào ấm áp bên đường làm lòng thấy nhẹ nhàng.',
+        releaseCry: 'Buông ra điều nặng lòng khiến nước mắt khẽ rơi.',
+        releaseCalm: 'Hít sâu một hơi, lồng ngực dần lắng lại.',
+        releaseHappy: 'Nhẹ nhõm rồi, mọi thứ đang thoáng hơn rất nhiều.',
+        story: 'Đang đồng cảm với câu chuyện ngắn bên đường.',
+      },
+      weatherNavAria: 'Chọn thời tiết',
+      weatherClear: 'Quang',
+      weatherRain: 'Mưa nhẹ',
+      weatherWindy: 'Gió lá',
+      weatherMist: 'Sương mù',
       letGo: 'Buông bỏ',
       dim: 'Dịu mắt',
       dimTitle: 'Chế độ dịu mắt',
@@ -151,6 +201,9 @@
           sign: 'Bảng gỗ',
           thorn: 'Gai nhỏ nhắc bạn',
           ambient: 'Lời thì thầm',
+          weather: 'Nhịp thời tiết',
+          time: 'Khúc thời gian',
+          biome: 'Lời của vùng đất',
         },
         snail: [
           'Mình đi chậm nhất khu vườn, nhưng vẫn luôn tới nơi.',
@@ -205,6 +258,154 @@
           'Chậm cũng được, nghỉ cũng được — miễn là bạn còn ở đây.',
         ],
       },
+      weatherQuotes: {
+        clear: [
+          'Trời quang thế này, cho phép lòng mình cũng thoáng ra một chút nhé.',
+          'Ánh sáng hôm nay dịu lắm, cứ bước đi theo nhịp riêng của bạn.',
+          'Những ngày yên ả cũng xứng đáng được ngồi lại và tận hưởng.',
+          'Một khoảng trời trong không cần lời giải thích nào cả.',
+        ],
+        rain: [
+          'Cơn mưa nhẹ đang rửa trôi bụi bặm — bạn cũng có quyền nghỉ ngơi.',
+          'Nghe tiếng mưa rơi chậm lại, nỗi buồn không còn phải gồng lên nữa.',
+          'Mưa không làm con đường xấu đi, nó chỉ giúp mọi thứ dịu xuống.',
+          'Có những ngày chỉ cần đứng dưới mưa nhìn lá xanh là đủ ấm lòng.',
+        ],
+        windy: [
+          'Gió thổi qua tán cây, mang theo cả những điều bạn chẳng còn muốn giữ.',
+          'Cành cây biết cúi nhẹ theo gió nên không bao giờ gãy.',
+          'Để gió hong khô một chút mệt mỏi trên vai bạn nhé.',
+          'Gió mạnh thế này cũng là lúc thả nhẹ vài suy nghĩ cũ đi.',
+        ],
+        mist: [
+          'Trong màn sương mờ, không cần nhìn xa quá — chỉ cần thấy bước tiếp theo.',
+          'Sương mù che bớt những ồn ào ngoài kia, giữ lại khoảng yên cho bạn.',
+          'Chưa rõ đường cũng không sao, cứ đi khẽ thôi rồi sương sẽ tan.',
+          'Đôi khi mọi thứ mờ đi một chút để bạn nghe rõ lòng mình hơn.',
+        ],
+      },
+      timeQuotes: {
+        dawn: [
+          'Bình minh đến rất khẽ, không hề ép bạn phải vội vàng.',
+          'Mỗi sáng mới là một tờ giấy còn thơm, chẳng cần viết đẹp ngay.',
+          'Ánh sáng đầu ngày đủ ấm để bạn bắt đầu lại từ điều nhỏ nhất.',
+        ],
+        sunset: [
+          'Hoàng hôn nhắc mình rằng khép lại một ngày cũng có thể rất đẹp.',
+          'Dù hôm nay ra sao, mặt trời vẫn hạ xuống dịu dàng như thế.',
+          'Cảm ơn bản thân vì đã đi hết đến buổi chiều này.',
+        ],
+        night: [
+          'Đêm trăng ở đây rất yên, bạn không cần phải thức cùng mọi nỗi lo.',
+          'Ngay cả những vì sao xa cũng biết cách nghỉ ngơi trong bóng tối.',
+          'Buông điện thoại xuống, hít sâu một hơi, để đêm ôm lấy bạn.',
+        ],
+      },
+      stories: {
+        weather: {
+          clear: [
+            {
+              title: 'Khoảng trời không vội',
+              emotion: 'calm',
+              body: 'Sáng nay không có đám mây nào giục giã. Con đường nhỏ mở ra dưới ánh nắng nhạt, và bạn nhận ra mình không cần phải chạy để theo kịp bất cứ ai. Chỉ cần nghe tiếng lá khẽ cọ nhau, hôm nay đã đủ dịu rồi.',
+            },
+            {
+              title: 'Món quà của sự bình thường',
+              emotion: 'happy',
+              body: 'Người lữ hành từng nghĩ hạnh phúc phải là điều gì thật rực rỡ. Cho đến một hôm ngồi dưới trời quang, anh thấy ánh nắng ấm lên đầu ngón tay và mỉm cười vì một ngày bình thường không có sóng gió.',
+            },
+          ],
+          rain: [
+            {
+              title: 'Bài học của lá cỏ',
+              emotion: 'sad',
+              body: 'Khi cơn mưa bất chợt đổ xuống, bông hoa không trách trời. Nó chỉ khẽ khép cánh lại, hứng từng giọt nước mát rồi chờ nắng trở về. Hôm nay nếu lòng bạn thấy ướt, cứ yên tâm trú lại một chút nhé.',
+            },
+            {
+              title: 'Tách trà bên hiên',
+              emotion: 'crying',
+              body: 'Tiếng mưa gõ đều lên tán cây như một khúc nhạc ru rất chậm. Có người ngồi bên hiên lắng nghe suốt nửa buổi, bỗng thấy những chuyện từng làm mình mất ngủ trở nên nhỏ bé như giọt nước tan vào đất.',
+            },
+          ],
+          windy: [
+            {
+              title: 'Cành cây mềm dẻo',
+              emotion: 'angry',
+              body: 'Gió lớn tràn qua thung lũng làm những hàng cây nghiêng mình thật sâu. Chẳng cây nào cố gồng mình đứng cứng đơ cả — chúng nhún theo nhịp gió rồi lại thẳng lưng khi chiều lắng xuống. Dịu dàng với chính mình cũng là một dạng sức mạnh.',
+            },
+            {
+              title: 'Điều gửi theo gió',
+              emotion: 'sad',
+              body: 'Một cậu bé từng viết hết nỗi buồn lên những chiếc lá khô rồi thả cho gió cuốn đi. Cậu không biết lá bay tới đâu, chỉ thấy lồng ngực mình nhẹ hẫng ngay khi buông tay ra.',
+            },
+          ],
+          mist: [
+            {
+              title: 'Chỉ cần một bước trước mặt',
+              emotion: 'calm',
+              body: 'Buổi sáng nọ sương phủ kín con dốc đến mức chẳng thấy đỉnh núi. Người dẫn đường chỉ mỉm cười bảo: “Mình đâu cần nhìn thấy cả con đường cùng lúc, chỉ cần thấy chỗ bàn chân sắp đặt xuống là đủ đi rồi.”',
+            },
+            {
+              title: 'Khoảng nghỉ giữa mây',
+              emotion: 'sad',
+              body: 'Sương mù làm mọi âm thanh trở nên êm ái lạ thường. Giữa làn mây mỏng ấy, bạn có thể tạm gác lại những câu hỏi chưa có lời đáp và chỉ đơn giản là thở thật đều.',
+            },
+          ],
+        },
+        time: {
+          dawn: [
+            {
+              title: 'Ánh sáng đầu tiên',
+              emotion: 'happy',
+              body: 'Bình minh không bật sáng đột ngột như công tắc đèn. Nó tô từng vệt xanh nhạt, rồi hồng phớt, rồi mới vàng ấm lên. Sự hồi phục của lòng người cũng dịu dàng và kiên nhẫn như thế.',
+            },
+          ],
+          sunset: [
+            {
+              title: 'Chiều không trách móc',
+              emotion: 'calm',
+              body: 'Khi mặt trời chạm đường chân trời, nó không hỏi bạn hôm nay đã làm được bao nhiêu việc. Nó chỉ lặng lẽ tặng bạn một bầu trời màu cam ấm và thì thầm: “Nghỉ thôi, bạn đã vất vả rồi.”',
+            },
+          ],
+          night: [
+            {
+              title: 'Người gác trăng',
+              emotion: 'crying',
+              body: 'Đêm xuống không phải để bắt bạn nghĩ lại mọi sai lầm trong ngày. Ánh trăng trắng mềm chỉ đứng yên trên cao, giữ cho khu vườn yên tĩnh để bạn được phép đặt chiếc ba lô nặng xuống và ngủ ngon.',
+            },
+          ],
+        },
+        biome: {
+          meadow: [
+            {
+              title: 'Con đường cỏ mềm',
+              emotion: 'happy',
+              body: 'Dưới lớp cỏ xanh này là hàng nghìn rễ nhỏ âm thầm nâng đỡ nhau qua bao mùa mưa nắng. Bạn cũng không bao giờ thực sự đi một mình trên con đường của mình đâu.',
+            },
+          ],
+          desert: [
+            {
+              title: 'Dấu chân trên cát',
+              emotion: 'angry',
+              body: 'Giữa sa mạc mênh mông, gió chiều từ từ xóa đi những dấu chân cũ. Điều đó nhắc ta rằng mọi mệt mỏi hôm nay cũng chẳng ở lại mãi; chỉ cần bước tiếp thật khẽ là đủ.',
+            },
+          ],
+          snow: [
+            {
+              title: 'Ngọn núi đang ngủ',
+              emotion: 'calm',
+              body: 'Cả mùa đông dài, ngọn núi tuyết không cố gắng nở hoa. Nó chỉ yên lặng giữ ấm bên dưới lớp tuyết trắng, chờ đến ngày thích hợp. Nghỉ ngơi chưa bao giờ là lãng phí thời gian.',
+            },
+          ],
+          autumn: [
+            {
+              title: 'Chiếc lá cuối cùng',
+              emotion: 'sad',
+              body: 'Cây không tiếc khi thả những chiếc lá vàng rơi xuống, vì nó hiểu có buông bớt thì mùa xuân sau mới có chỗ cho chồi non. Buông đi một chút cũng là cách thương lấy mình.',
+            },
+          ],
+        },
+      },
     },
     en: {
       pageTitle: 'Peaceful Walk — Calm 2D World',
@@ -219,6 +420,47 @@
       autoTitle: 'Walk gently through dawn, sunset, and moonlight before switching landscape (30s each)',
       sound: 'Sound',
       breathe: 'Breathe',
+      story: 'Stories',
+      storyAria: 'Short story for this scene',
+      storyTitle: 'A quiet story',
+      storyNext: 'Another story',
+      storyTagWeather: 'Inspired by the weather',
+      storyTagTime: 'Inspired by the hour',
+      storyTagBiome: 'Inspired by the landscape',
+      moodAria: 'Character mood',
+      moodTitle: 'Current mood',
+      moodNavAria: 'Choose character mood',
+      moodNote: 'The traveler reacts gently to weather, hour, stories, and steps along the trail. You can also choose a mood yourself.',
+      moodAuto: 'Auto',
+      moodCalm: 'Calm',
+      moodHappy: 'Happy',
+      moodSad: 'Sad',
+      moodAngry: 'Irked',
+      moodCrying: 'Tearful',
+      moodReason: {
+        manual: 'You chose to keep this mood for now.',
+        sceneRainNight: 'Rain falling through the night stirs up soft tears.',
+        sceneRain: 'Gentle rain carries a quiet touch of sadness.',
+        sceneMist: 'Cold mist makes the path feel a little lonely.',
+        sceneWindyDesert: 'Harsh desert wind ruffles the traveler’s temper.',
+        sceneDawnHappy: 'Fresh dawn light brings a quiet smile.',
+        sceneSunsetHappy: 'Warm sunset over the meadow lifts the heart.',
+        sceneCalm: 'Peaceful scenery keeps the breath slow and calm.',
+        star: 'Touching a drifting star sparked a warm smile.',
+        thornAngry: 'A sudden thorn brush felt startling and sharp.',
+        thornCry: 'It stung for a second — letting a tear out helps it pass.',
+        rest: 'Sitting quietly to rest and drop the shoulders.',
+        npc: 'A kind greeting along the trail warmed the heart.',
+        releaseCry: 'Letting go of something heavy brings soft tears.',
+        releaseCalm: 'Taking a deep breath as the chest begins to settle.',
+        releaseHappy: 'Feeling lighter now that the weight has drifted away.',
+        story: 'Feeling the quiet story along the path.',
+      },
+      weatherNavAria: 'Choose weather',
+      weatherClear: 'Clear',
+      weatherRain: 'Rain',
+      weatherWindy: 'Windy',
+      weatherMist: 'Mist',
       letGo: 'Let go',
       dim: 'Dim',
       dimTitle: 'Warm eye-comfort tint',
@@ -320,6 +562,9 @@
           sign: 'Signpost',
           thorn: 'Gentle Reminder',
           ambient: 'Quiet Whisper',
+          weather: 'Weather Note',
+          time: 'Hour Whisper',
+          biome: 'Land Whisper',
         },
         snail: [
           'I am the slowest in the garden, and I still get there.',
@@ -373,6 +618,154 @@
           'The sky is wide, and the wind is softening around you.',
           'Slow is okay. Resting is okay. Being here is enough.',
         ],
+      },
+      weatherQuotes: {
+        clear: [
+          'The sky is wide and clear — let your chest open up a little too.',
+          'Soft daylight today; walk at whatever pace feels kindest.',
+          'Quiet, ordinary moments deserve to be savored too.',
+          'A clear sky asks nothing from you except to breathe under it.',
+        ],
+        rain: [
+          'Gentle rain washes the dust away — you are allowed to pause too.',
+          'Listen to the steady drops; you do not have to hold everything tightly.',
+          'Rain does not ruin the path; it simply softens the world around you.',
+          'Some days, watching green leaves drink the rain is comfort enough.',
+        ],
+        windy: [
+          'The breeze moves through the branches, carrying away what you no longer need.',
+          'Trees bend gently with the wind so they never have to break.',
+          'Let the wind brush a little fatigue off your shoulders.',
+          'A brisk wind is a good moment to release an old worry.',
+        ],
+        mist: [
+          'In the mist, you do not need to see far — just the next soft step.',
+          'Fog hushes the noise outside, leaving a pocket of quiet for you.',
+          'It is okay if things feel unclear right now; the mist will thin in time.',
+          'Sometimes the horizon blurs just so you can hear yourself clearly.',
+        ],
+      },
+      timeQuotes: {
+        dawn: [
+          'Dawn arrives softly, never demanding that you hurry.',
+          'A fresh morning is a clean page — you do not have to fill it all at once.',
+          'First light is warm enough to begin again with one small step.',
+        ],
+        sunset: [
+          'Sunset reminds us that closing a chapter can be gentle and warm.',
+          'No matter how today went, the sun still sets with kindness.',
+          'Thank yourself for making it all the way to this evening.',
+        ],
+        night: [
+          'The moonlit sky is quiet; you do not need to stay awake with every worry.',
+          'Even distant stars know how to rest inside the dark.',
+          'Let your shoulders drop and allow the night to hold you gently.',
+        ],
+      },
+      stories: {
+        weather: {
+          clear: [
+            {
+              title: 'An Unhurried Sky',
+              emotion: 'calm',
+              body: 'Not a single cloud hurried across the morning sky. The trail opened beneath soft daylight, and you realized you do not need to race anyone. Just hearing leaves brush quietly against each other is already enough for today.',
+            },
+            {
+              title: 'The Gift of an Ordinary Day',
+              emotion: 'happy',
+              body: 'A traveler once thought happiness had to arrive with fireworks. Then one clear afternoon, he felt sunlight warm his fingertips and smiled simply because nothing was hurting at that moment.',
+            },
+          ],
+          rain: [
+            {
+              title: 'What the Flower Knows',
+              emotion: 'sad',
+              body: 'When rain arrives unexpectedly, a flower does not blame the clouds. It folds its petals lightly, drinks what it needs, and waits for the sun. If today feels heavy or gray, it is alright to take shelter for a while.',
+            },
+            {
+              title: 'Rain on the Canopy',
+              emotion: 'crying',
+              body: 'Drops tapped softly against the leaves like a slow lullaby. Sitting quietly to listen, the traveler noticed how worries that felt gigantic earlier had shrunk to the size of ripples fading into soil.',
+            },
+          ],
+          windy: [
+            {
+              title: 'Flexible Branches',
+              emotion: 'angry',
+              body: 'A lively gust swept across the valley and bowed the treetops deep. None of them tried to stay rigid — they swayed with the rhythm of the wind and rose smoothly once it passed. Being gentle with yourself is strength too.',
+            },
+            {
+              title: 'Carried Away',
+              emotion: 'sad',
+              body: 'A child once wrote every heavy thought on fallen leaves and let the breeze scatter them. He never knew where they landed, only that his chest felt lighter the moment he let go.',
+            },
+          ],
+          mist: [
+            {
+              title: 'Only the Next Step',
+              emotion: 'calm',
+              body: 'One morning, mist hid the ridge completely. The guide only smiled and said, “We do not need to see the entire road at once. Seeing where your foot lands next is more than enough to keep going.”',
+            },
+            {
+              title: 'Hushed Between Clouds',
+              emotion: 'sad',
+              body: 'Fog wraps every sound in cotton. Inside that quiet silver layer, you are allowed to set down unanswered questions and simply breathe slowly.',
+            },
+          ],
+        },
+        time: {
+          dawn: [
+            {
+              title: 'The First Glow',
+              emotion: 'happy',
+              body: 'Dawn never flips on like a harsh switch. It paints pale blue first, then soft rose, and only later warm gold. Healing moves with the very same patience.',
+            },
+          ],
+          sunset: [
+            {
+              title: 'An Evening Without Blame',
+              emotion: 'calm',
+              body: 'As the sun touches the horizon, it never asks how much you finished today. It only offers a warm amber sky and whispers, “You worked hard enough. It is time to rest.”',
+            },
+          ],
+          night: [
+            {
+              title: 'Keeper of the Moon',
+              emotion: 'crying',
+              body: 'Night did not come to replay every mistake of the day. The soft silver moon hangs quietly above, keeping the garden calm so you can set your heavy bag down and sleep.',
+            },
+          ],
+        },
+        biome: {
+          meadow: [
+            {
+              title: 'Soft Ground Beneath',
+              emotion: 'happy',
+              body: 'Beneath this green meadow, thousands of tiny roots quietly steady one another through storms and sun alike. You are never as alone on this path as fatigue sometimes claims.',
+            },
+          ],
+          desert: [
+            {
+              title: 'Footprints in the Sand',
+              emotion: 'angry',
+              body: 'Across the wide dunes, evening wind gently smooths away old tracks. It reminds us that today’s exhaustion is not permanent; moving slowly forward is enough.',
+            },
+          ],
+          snow: [
+            {
+              title: 'The Sleeping Peak',
+              emotion: 'calm',
+              body: 'All winter long, the mountain does not force itself to bloom. It stays quietly warm beneath the snow until the right season arrives. Resting is never wasted time.',
+            },
+          ],
+          autumn: [
+            {
+              title: 'Letting the Leaf Go',
+              emotion: 'sad',
+              body: 'A tree does not grieve the leaves it releases, because it trusts that letting go makes room for spring. Setting down a little weight today is how you care for yourself.',
+            },
+          ],
+        },
       },
     },
   };
@@ -625,6 +1018,11 @@
   const crittersLayer = document.getElementById('critters-layer');
   const starsLayer = document.getElementById('stars-layer');
   const ambientMotesLayer = document.getElementById('ambient-motes');
+  const weatherRainLayer = document.getElementById('weather-rain');
+  const weatherWindLayer = document.getElementById('weather-wind');
+  const weatherMistLayer = document.getElementById('weather-mist');
+  const rainRipplesLayer = document.getElementById('rain-ripples-layer');
+  const skyBirdsLayer = document.getElementById('sky-birds-layer');
   const effectsLayer = document.getElementById('effects-layer');
   const groundFillPath = document.getElementById('ground-fill-path');
   const groundAoPath = document.getElementById('ground-ao-path');
@@ -648,6 +1046,12 @@
   const btnSoft = document.getElementById('btn-soft');
   const btnAudio = document.getElementById('btn-audio');
   const btnBreath = document.getElementById('btn-breath');
+  const btnStory = document.getElementById('btn-story');
+  const btnMood = document.getElementById('btn-mood');
+  const moodIconEl = document.getElementById('mood-icon');
+  const moodLabelEl = document.getElementById('mood-label');
+  const moodReasonEl = document.getElementById('mood-reason');
+  const moodButtons = document.querySelectorAll('[data-mood-btn]');
   const btnRelease = document.getElementById('btn-release');
   const btnSupport = document.getElementById('btn-support');
   const btnLang = document.getElementById('btn-lang');
@@ -661,6 +1065,8 @@
 
   const panelAudio = document.getElementById('panel-audio');
   const panelBreath = document.getElementById('panel-breath');
+  const panelStory = document.getElementById('panel-story');
+  const panelMood = document.getElementById('panel-mood');
   const panelRelease = document.getElementById('panel-release');
   const panelSupport = document.getElementById('panel-support');
 
@@ -678,12 +1084,17 @@
     return { ...c, el: img };
   });
 
-  function appendBiomePropImages(wrap, slotType, extraClass) {
+  function appendBiomePropImages(wrap, slotType, extraClass, swaySeed = 0) {
     const assets = BIOME_PROP_ASSETS[slotType];
+    const baseDur = slotType === 'flower' ? 4.2 : slotType === 'bush' ? 5.6 : 7.0;
+    const dur = baseDur + (swaySeed % 5) * 0.45;
+    const delay = -((swaySeed * 1.37) % 6);
     BIOME_KEYS.forEach((biome) => {
       const img = document.createElement('img');
       img.src = assets[biome];
       img.className = `world-prop biome-prop biome-prop--${biome} ${extraClass}`;
+      img.style.setProperty('--sway-dur', `${dur.toFixed(2)}s`);
+      img.style.setProperty('--sway-delay', `${delay.toFixed(2)}s`);
       img.alt = '';
       img.loading = 'eager';
       img.decoding = 'async';
@@ -692,7 +1103,7 @@
     });
   }
 
-  const farTreeEls = FAR_TREES.map((t) => {
+  const farTreeEls = FAR_TREES.map((t, idx) => {
     const wrap = document.createElement('div');
     wrap.className = 'world-prop-wrap world-prop-wrap--far';
     wrap.style.width = `${t.w}px`;
@@ -703,12 +1114,12 @@
     ao.style.width = `${Math.round(t.w * 2.1)}px`;
     wrap.appendChild(ao);
 
-    appendBiomePropImages(wrap, 'farTree', 'world-prop--tree-far');
+    appendBiomePropImages(wrap, 'farTree', 'world-prop--tree-far', idx);
     farPropsLayer.appendChild(wrap);
     return { ...t, el: wrap };
   });
 
-  function createBiomeGroundedProp(slotType, className, x, w, h, aoWidth) {
+  function createBiomeGroundedProp(slotType, className, x, w, h, aoWidth, swaySeed = 0) {
     const wrap = document.createElement('div');
     wrap.className = 'world-prop-wrap';
     wrap.style.width = `${w}px`;
@@ -719,7 +1130,7 @@
     ao.style.width = `${aoWidth}px`;
     wrap.appendChild(ao);
 
-    appendBiomePropImages(wrap, slotType, className);
+    appendBiomePropImages(wrap, slotType, className, swaySeed);
 
     midPropsLayer.appendChild(wrap);
     return { x, w, h, el: wrap };
@@ -749,8 +1160,8 @@
     return { x, w, h, el: wrap };
   }
 
-  const midPropEls = MID_PROPS.map((p) =>
-    createBiomeGroundedProp(p.type, `world-prop--${p.type}`, p.x, p.w, p.h, p.ao)
+  const midPropEls = MID_PROPS.map((p, idx) =>
+    createBiomeGroundedProp(p.type, `world-prop--${p.type}`, p.x, p.w, p.h, p.ao, idx + 3)
   );
 
   const signEls = SIGNPOSTS.map((s) => {
@@ -850,6 +1261,94 @@
     mote.style.setProperty('--dy', `${dy.toFixed(0)}px`);
     mote.style.setProperty('--alpha', alpha.toFixed(2));
     ambientMotesLayer.appendChild(mote);
+  }
+
+  // Build living weather elements (Raindrops, Ripples, Wind Ribbons, Mist Wisps, Sky Birds)
+  if (weatherRainLayer) {
+    const RAIN_COUNT = 48;
+    for (let i = 0; i < RAIN_COUNT; i++) {
+      const drop = document.createElement('div');
+      drop.className = 'rain-drop';
+      drop.style.left = `${(Math.random() * 108 - 2).toFixed(1)}%`;
+      drop.style.setProperty('--drop-static-y', `${(8 + Math.random() * 78).toFixed(1)}%`);
+      drop.style.setProperty('--drop-len', `${(18 + Math.random() * 20).toFixed(0)}px`);
+      drop.style.setProperty('--drop-dur', `${(0.72 + Math.random() * 0.45).toFixed(2)}s`);
+      drop.style.setProperty('--drop-delay', `${(-Math.random() * 1.4).toFixed(2)}s`);
+      drop.style.setProperty('--drop-alpha', `${(0.45 + Math.random() * 0.4).toFixed(2)}`);
+      weatherRainLayer.appendChild(drop);
+    }
+  }
+
+  if (rainRipplesLayer) {
+    const RIPPLE_COUNT = 10;
+    for (let i = 0; i < RIPPLE_COUNT; i++) {
+      const ripple = document.createElement('div');
+      ripple.className = 'rain-ripple';
+      ripple.style.left = `${(6 + i * 9 + (Math.random() - 0.5) * 4).toFixed(1)}%`;
+      ripple.style.setProperty('--ripple-y', `${(Math.random() * 18).toFixed(0)}px`);
+      ripple.style.setProperty('--ripple-dur', `${(1.4 + Math.random() * 1.2).toFixed(2)}s`);
+      ripple.style.setProperty('--ripple-delay', `${(-Math.random() * 2.2).toFixed(2)}s`);
+      rainRipplesLayer.appendChild(ripple);
+    }
+  }
+
+  if (weatherWindLayer) {
+    const RIBBON_COUNT = 11;
+    for (let i = 0; i < RIBBON_COUNT; i++) {
+      const ribbon = document.createElement('div');
+      ribbon.className = 'wind-ribbon';
+      ribbon.style.top = `${(16 + Math.random() * 58).toFixed(1)}%`;
+      ribbon.style.setProperty('--ribbon-static-x', `${(8 + Math.random() * 72).toFixed(1)}%`);
+      ribbon.style.setProperty('--ribbon-w', `${(130 + Math.random() * 150).toFixed(0)}px`);
+      ribbon.style.setProperty('--ribbon-dur', `${(3.6 + Math.random() * 3.0).toFixed(2)}s`);
+      ribbon.style.setProperty('--ribbon-delay', `${(-Math.random() * 6).toFixed(2)}s`);
+      ribbon.style.setProperty('--ribbon-dy', `${((Math.random() - 0.5) * 32).toFixed(0)}px`);
+      ribbon.style.setProperty('--ribbon-alpha', `${(0.32 + Math.random() * 0.34).toFixed(2)}`);
+      weatherWindLayer.appendChild(ribbon);
+    }
+  }
+
+  if (weatherMistLayer) {
+    const WISPS = [
+      { top: '34%', h: '220px', dur: '28s', delay: '-4s' },
+      { top: '46%', h: '250px', dur: '34s', delay: '-14s' },
+      { top: '58%', h: '210px', dur: '24s', delay: '-9s' },
+      { top: '66%', h: '180px', dur: '30s', delay: '-19s' },
+      { top: '50%', h: '240px', dur: '38s', delay: '-2s' },
+    ];
+    WISPS.forEach((w) => {
+      const wisp = document.createElement('div');
+      wisp.className = 'mist-wisp';
+      wisp.style.top = w.top;
+      wisp.style.setProperty('--wisp-h', w.h);
+      wisp.style.setProperty('--wisp-dur', w.dur);
+      wisp.style.setProperty('--wisp-delay', w.delay);
+      weatherMistLayer.appendChild(wisp);
+    });
+  }
+
+  if (skyBirdsLayer) {
+    const BIRDS = [
+      { top: '16%', x: '22%', scale: 0.9, dur: '30s', delay: '-6s', bob: '-20px', flap: '0.85s' },
+      { top: '19%', x: '26%', scale: 0.72, dur: '30s', delay: '-7.2s', bob: '-16px', flap: '0.96s' },
+      { top: '26%', x: '62%', scale: 1.05, dur: '36s', delay: '-19s', bob: '-26px', flap: '0.78s' },
+      { top: '23%', x: '68%', scale: 0.65, dur: '34s', delay: '-24s', bob: '-14px', flap: '1.05s' },
+      { top: '13%', x: '44%', scale: 0.8, dur: '40s', delay: '-12s', bob: '-12px', flap: '0.9s' },
+    ];
+    BIRDS.forEach((b, idx) => {
+      const bird = document.createElement('div');
+      bird.className = 'sky-bird';
+      bird.style.top = b.top;
+      bird.style.setProperty('--bird-static-x', b.x);
+      bird.style.setProperty('--bird-scale', String(b.scale));
+      bird.style.setProperty('--bird-dur', b.dur);
+      bird.style.setProperty('--bird-delay', b.delay);
+      bird.style.setProperty('--bird-bob', b.bob);
+      bird.style.setProperty('--flap-dur', b.flap);
+      bird.style.setProperty('--flap-delay', `${(-idx * 0.25).toFixed(2)}s`);
+      bird.innerHTML = '<svg viewBox="0 0 28 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 10C6.5 4 11 4 14 9C17 4 21.5 4 26 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      skyBirdsLayer.appendChild(bird);
+    });
   }
 
   /* ---------- Utilities ---------- */
@@ -1041,6 +1540,80 @@
     return { ...th, baseY, el };
   }
 
+  function buildNpcHumanSvg(type) {
+    if (type === 'rest') {
+      return `
+        <svg class="npc-human" viewBox="0 0 120 200" aria-hidden="true">
+          <g class="npc-human__body">
+            <!-- scarf tail -->
+            <path d="M52 96 C38 106, 26 116, 22 132 C30 132, 38 124, 52 110 Z" fill="var(--npc-scarf, #d99b66)"/>
+            <!-- seated pants & boots -->
+            <path d="M46 144 C46 138, 72 138, 78 148 L96 168 L84 182 L64 166 L48 168 Z" fill="var(--npc-pants, #4b5563)"/>
+            <ellipse cx="90" cy="182" rx="13" ry="7" fill="#3a2f2a"/>
+            <ellipse cx="76" cy="184" rx="12" ry="6.5" fill="#463932"/>
+            <!-- coat torso -->
+            <path d="M44 98 C44 88, 76 88, 78 104 L82 146 C68 156, 48 154, 40 144 Z" fill="var(--npc-coat, #6d8b9c)"/>
+            <path d="M58 100 L60 150" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round"/>
+            <!-- relaxed resting arm -->
+            <path d="M64 112 C74 124, 80 136, 86 148" fill="none" stroke="var(--npc-coat, #6d8b9c)" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="88" cy="150" r="6" fill="#f3cfb2"/>
+            <!-- scarf collar -->
+            <path d="M44 92 C48 84, 72 84, 76 92 C78 100, 44 102, 44 92 Z" fill="var(--npc-scarf, #d99b66)"/>
+            <!-- head & face -->
+            <circle cx="60" cy="68" r="21" fill="#f3cfb2"/>
+            <path d="M39 66 C39 48, 52 42, 63 43 C77 44, 83 54, 81 68 C75 58, 66 55, 56 56 C48 57, 44 62, 39 66 Z" fill="var(--npc-hair, #4a3b32)"/>
+            <path d="M63 70 Q67 73 71 70" fill="none" stroke="#4a3b32" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="69" cy="76" rx="4" ry="2.2" fill="rgba(229,138,125,0.45)"/>
+            <path d="M60 80 Q65 83 69 80" fill="none" stroke="#6f4e42" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    const isGuide = type === 'guide';
+    const isOutlook = type === 'outlook';
+    const headTilt = isOutlook ? -5 : 0;
+    const staffMarkup = isGuide
+      ? `<path d="M92 86 L88 190" stroke="#7c5c43" stroke-width="4.5" stroke-linecap="round"/>
+         <circle cx="92" cy="86" r="4" fill="var(--npc-scarf, #d99b66)"/>`
+      : '';
+    const bagMarkup = isOutlook
+      ? `<rect x="35" y="102" width="14" height="32" rx="6" fill="var(--npc-scarf, #d99b66)" opacity="0.85"/>`
+      : '';
+
+    return `
+      <svg class="npc-human" viewBox="0 0 120 200" aria-hidden="true">
+        <g class="npc-human__body">
+          ${staffMarkup}
+          ${bagMarkup}
+          <!-- scarf tail -->
+          <path d="M52 84 C38 96, 26 112, 24 128 C34 126, 44 112, 54 96 Z" fill="var(--npc-scarf, #d99b66)"/>
+          <!-- legs & boots -->
+          <rect x="46" y="138" width="12" height="44" rx="5" fill="var(--npc-pants, #4b5563)"/>
+          <rect x="62" y="138" width="12" height="44" rx="5" fill="var(--npc-pants, #4b5563)"/>
+          <ellipse cx="52" cy="186" rx="11" ry="6.5" fill="#3a2f2a"/>
+          <ellipse cx="70" cy="186" rx="12" ry="6.5" fill="#463932"/>
+          <!-- coat body -->
+          <path d="M40 84 C42 74, 78 74, 80 84 L86 144 C70 150, 50 150, 34 144 Z" fill="var(--npc-coat, #6d8b9c)"/>
+          <path d="M60 82 L60 146" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round"/>
+          <!-- arm -->
+          <path d="${isGuide ? 'M76 92 C86 98, 90 108, 92 120' : 'M74 92 C80 106, 80 120, 76 130'}" fill="none" stroke="var(--npc-coat, #6d8b9c)" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="${isGuide ? 92 : 76}" cy="${isGuide ? 122 : 132}" r="5.5" fill="#f3cfb2"/>
+          <!-- scarf collar -->
+          <path d="M42 78 C46 70, 74 70, 78 78 C80 86, 42 88, 42 78 Z" fill="var(--npc-scarf, #d99b66)"/>
+          <!-- head & hair -->
+          <g transform="rotate(${headTilt} 60 56)">
+            <circle cx="60" cy="54" r="21" fill="#f3cfb2"/>
+            <path d="M39 52 C39 34, 52 28, 63 29 C77 30, 83 40, 81 54 C75 44, 66 41, 56 42 C48 43, 44 48, 39 52 Z" fill="var(--npc-hair, #4a3b32)"/>
+            <circle cx="68" cy="55" r="2.3" fill="#4a3b32"/>
+            <ellipse cx="69" cy="62" rx="3.8" ry="2" fill="rgba(229,138,125,0.45)"/>
+            <path d="M61 66 Q65 69 70 66" fill="none" stroke="#6f4e42" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    `;
+  }
+
   function createNpcEl(npc, biome) {
     const wrap = document.createElement('div');
     wrap.className = `npc-wrap npc-wrap--${npc.type}`;
@@ -1049,15 +1622,15 @@
     ao.className = 'npc-ao';
     wrap.appendChild(ao);
 
-    const img = document.createElement('img');
-    img.src = npc.type === 'rest' ? 'assets/world/player-rest.png' : 'assets/world/player-idle.png';
-    img.className = 'npc-sprite';
-    img.alt = '';
-    img.loading = 'eager';
-    img.decoding = 'async';
-    img.draggable = false;
-    img.style.transform = `scaleX(${npc.facing || 1})`;
-    wrap.appendChild(img);
+    const holder = document.createElement('div');
+    holder.className = 'npc-svg-holder';
+    holder.innerHTML = buildNpcHumanSvg(npc.type);
+    const svg = holder.firstElementChild;
+    if (svg) {
+      svg.style.transform = `scaleX(${npc.facing || 1})`;
+      svg.style.transformOrigin = 'center bottom';
+      wrap.appendChild(svg);
+    }
 
     npcsLayer.appendChild(wrap);
     const baseY = getBlockHeightAt(npc.x, biome);
@@ -1113,6 +1686,9 @@
     category,
     fixedText,
     signIndex,
+    contextPool = null,
+    contextKey = null,
+    contextIndex = 0,
     worldX,
     worldY = 120,
     variant = 'default',
@@ -1155,10 +1731,15 @@
 
     const speakers = I18N[currentLang].dialogue.speakers;
     const speakerLabel = speakers[speakerKey] || '';
-    const lineIndex = category
-      ? (speakerLineCounters.get(category) || 0) % (I18N[currentLang].dialogue[category]?.length || 1)
-      : 0;
-    const text = fixedText || (category ? pickDialogueLine(category) : '');
+    let lineIndex = 0;
+    let text = fixedText || '';
+    if (!text && category) {
+      const pool = I18N[currentLang].dialogue[category];
+      lineIndex = Array.isArray(pool) && pool.length
+        ? (speakerLineCounters.get(category) || 0) % pool.length
+        : 0;
+      text = pickDialogueLine(category);
+    }
     if (!text) return false;
 
     const el = document.createElement('div');
@@ -1185,6 +1766,9 @@
       id,
       speakerKey,
       category,
+      contextKey,
+      contextPool,
+      contextIndex,
       lineIndex,
       signIndex,
       worldX,
@@ -1247,6 +1831,11 @@
         const signMap = I18N[currentLang].signposts;
         const msgs = signMap[state.activeBiome] || signMap.meadow;
         b.textEl.textContent = msgs[b.signIndex % msgs.length];
+      } else if (b.contextPool && b.contextKey) {
+        const list = I18N[currentLang][b.contextPool]?.[b.contextKey];
+        if (Array.isArray(list) && list.length) {
+          b.textEl.textContent = list[b.contextIndex % list.length];
+        }
       } else if (b.category && Array.isArray(dict[b.category])) {
         const list = dict[b.category];
         b.textEl.textContent = list[b.lineIndex % list.length];
@@ -1272,8 +1861,17 @@
     stumbleTimer: 0,
     thornCooldown: 0,
     ambientWhisperTimer: 9.5,
+    whisperTurn: 0,
     elapsed: 0,
     activeBiome: 'meadow',
+    activeWeather: 'clear',
+    manualMood: null,
+    currentEmotion: 'calm',
+    currentMoodReason: 'sceneCalm',
+    emotionOverride: null,
+    lastAppliedEmotion: null,
+    lastAppliedMoodReason: null,
+    lastAppliedManualMood: undefined,
     activeSignIdx: -1,
     hasInteracted: false,
     viewportW: window.innerWidth,
@@ -1310,6 +1908,150 @@
       state.currentSprite = name;
       playerSpriteWrap.dataset.pose = name;
     }
+  }
+
+  /* ---------- Emotion Engine ---------- */
+  function getEmotionLabel(emotion) {
+    const keyMap = {
+      calm: 'moodCalm',
+      happy: 'moodHappy',
+      sad: 'moodSad',
+      angry: 'moodAngry',
+      crying: 'moodCrying',
+    };
+    return t(keyMap[emotion] || 'moodCalm');
+  }
+
+  function getMoodReasonText(reasonKey) {
+    const dict = I18N[currentLang].moodReason;
+    if (dict && dict[reasonKey]) return dict[reasonKey];
+    const fallback = I18N.en.moodReason;
+    return (fallback && fallback[reasonKey]) || '';
+  }
+
+  function getSceneBaseEmotion() {
+    const time = getActiveTime();
+    const weather = state.activeWeather;
+    const biome = state.activeBiome;
+    if (weather === 'rain' && time === 'night') {
+      return { emotion: 'crying', reason: 'sceneRainNight' };
+    }
+    if (weather === 'rain') {
+      return { emotion: 'sad', reason: 'sceneRain' };
+    }
+    if (weather === 'mist' && (biome === 'snow' || time === 'night')) {
+      return { emotion: 'sad', reason: 'sceneMist' };
+    }
+    if (weather === 'windy' && biome === 'desert') {
+      return { emotion: 'angry', reason: 'sceneWindyDesert' };
+    }
+    if (weather === 'clear' && time === 'dawn' && (biome === 'meadow' || biome === 'autumn')) {
+      return { emotion: 'happy', reason: 'sceneDawnHappy' };
+    }
+    if (weather === 'clear' && time === 'sunset' && biome === 'meadow') {
+      return { emotion: 'happy', reason: 'sceneSunsetHappy' };
+    }
+    return { emotion: 'calm', reason: 'sceneCalm' };
+  }
+
+  function setEmotionOverride(emotion, reasonKey, durationSec, queue = [], priority = 2) {
+    if (!EMOTION_KEYS.includes(emotion)) return;
+    if (state.manualMood) return;
+    const current = state.emotionOverride;
+    if (current && current.priority > priority) return;
+    state.emotionOverride = {
+      emotion,
+      reason: reasonKey,
+      remaining: Math.max(0.2, durationSec),
+      priority,
+      queue: Array.isArray(queue) ? queue.slice() : [],
+    };
+    syncEmotionState();
+  }
+
+  function triggerNpcHappyEmotion() {
+    if (state.manualMood) return;
+    const current = state.emotionOverride;
+    if (
+      current &&
+      (current.emotion === 'angry' || current.emotion === 'crying' || current.reason === 'story')
+    ) {
+      return;
+    }
+    setEmotionOverride('happy', 'npc', 2.8, [], 1);
+  }
+
+  function computeActiveEmotion() {
+    if (state.manualMood && EMOTION_KEYS.includes(state.manualMood)) {
+      return { emotion: state.manualMood, reason: 'manual' };
+    }
+    if (state.emotionOverride) {
+      return {
+        emotion: state.emotionOverride.emotion,
+        reason: state.emotionOverride.reason,
+      };
+    }
+    if (state.resting) {
+      return { emotion: 'calm', reason: 'rest' };
+    }
+    return getSceneBaseEmotion();
+  }
+
+  function updateMoodHud(emotion, reasonKey, force = false) {
+    const activeChoice = state.manualMood || 'auto';
+    if (
+      !force &&
+      state.lastAppliedEmotion === emotion &&
+      state.lastAppliedMoodReason === reasonKey &&
+      state.lastAppliedManualMood === activeChoice
+    ) {
+      return;
+    }
+    state.lastAppliedEmotion = emotion;
+    state.lastAppliedMoodReason = reasonKey;
+    state.lastAppliedManualMood = activeChoice;
+
+    if (playerWrap) playerWrap.dataset.emotion = emotion;
+    if (playerSpriteWrap) playerSpriteWrap.dataset.emotion = emotion;
+    if (moodIconEl) moodIconEl.textContent = EMOTION_ICONS[emotion] || EMOTION_ICONS.calm;
+    if (moodLabelEl) moodLabelEl.textContent = getEmotionLabel(emotion);
+    if (moodReasonEl) moodReasonEl.textContent = getMoodReasonText(reasonKey);
+    if (moodButtons && moodButtons.length) {
+      moodButtons.forEach((btn) => {
+        const isActive = btn.dataset.moodBtn === activeChoice;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    }
+  }
+
+  function syncEmotionState(force = false) {
+    const next = computeActiveEmotion();
+    state.currentEmotion = next.emotion;
+    state.currentMoodReason = next.reason;
+    updateMoodHud(next.emotion, next.reason, force);
+  }
+
+  function stepEmotionOverride(dt) {
+    const ov = state.emotionOverride;
+    if (ov && !state.manualMood) {
+      ov.remaining -= dt;
+      if (ov.remaining <= 0) {
+        if (ov.queue && ov.queue.length > 0) {
+          const nextStep = ov.queue.shift();
+          state.emotionOverride = {
+            emotion: nextStep.emotion,
+            reason: nextStep.reason,
+            remaining: Math.max(0.2, nextStep.duration),
+            priority: typeof nextStep.priority === 'number' ? nextStep.priority : ov.priority,
+            queue: ov.queue,
+          };
+        } else {
+          state.emotionOverride = null;
+        }
+      }
+    }
+    syncEmotionState();
   }
 
   function triggerJump() {
@@ -1541,6 +2283,103 @@
       night: 'timeNight',
     };
     return t(keyMap[time] || 'timeDawn');
+  }
+
+  function getWeatherLabel(weather = state.activeWeather) {
+    const keyMap = {
+      clear: 'weatherClear',
+      rain: 'weatherRain',
+      windy: 'weatherWindy',
+      mist: 'weatherMist',
+    };
+    return t(keyMap[weather] || 'weatherClear');
+  }
+
+  /* ---------- Contextual Quote & Short Story Helpers ---------- */
+  function showContextualWhisper(preferredMode = null, force = false) {
+    const modes = ['weather', 'time', 'biome', 'ambient'];
+    const mode = preferredMode || modes[state.whisperTurn % modes.length];
+    state.whisperTurn += 1;
+
+    if (mode === 'weather') {
+      const w = state.activeWeather;
+      const list = I18N[currentLang].weatherQuotes?.[w] || [];
+      if (list.length) {
+        const cKey = `weather-${w}`;
+        const idx = speakerLineCounters.get(cKey) || 0;
+        speakerLineCounters.set(cKey, idx + 1);
+        return showSpeechBubble({
+          id: `ctx-weather-${w}`,
+          speakerKey: 'weather',
+          fixedText: list[idx % list.length],
+          contextPool: 'weatherQuotes',
+          contextKey: w,
+          contextIndex: idx % list.length,
+          variant: 'ambient',
+          followPlayer: true,
+          durationMs: 5400,
+          cooldownMs: 7000,
+          force,
+        });
+      }
+    }
+
+    if (mode === 'time') {
+      const tm = getActiveTime();
+      const list = I18N[currentLang].timeQuotes?.[tm] || [];
+      if (list.length) {
+        const cKey = `time-${tm}`;
+        const idx = speakerLineCounters.get(cKey) || 0;
+        speakerLineCounters.set(cKey, idx + 1);
+        return showSpeechBubble({
+          id: `ctx-time-${tm}`,
+          speakerKey: 'time',
+          fixedText: list[idx % list.length],
+          contextPool: 'timeQuotes',
+          contextKey: tm,
+          contextIndex: idx % list.length,
+          variant: 'ambient',
+          followPlayer: true,
+          durationMs: 5400,
+          cooldownMs: 7000,
+          force,
+        });
+      }
+    }
+
+    if (mode === 'biome') {
+      const b = state.activeBiome;
+      const list = I18N[currentLang].signposts?.[b] || [];
+      if (list.length) {
+        const cKey = `biome-${b}`;
+        const idx = speakerLineCounters.get(cKey) || 0;
+        speakerLineCounters.set(cKey, idx + 1);
+        return showSpeechBubble({
+          id: `ctx-biome-${b}`,
+          speakerKey: 'biome',
+          fixedText: list[idx % list.length],
+          contextPool: 'signposts',
+          contextKey: b,
+          contextIndex: idx % list.length,
+          variant: 'ambient',
+          followPlayer: true,
+          durationMs: 5400,
+          cooldownMs: 7000,
+          force,
+        });
+      }
+    }
+
+    return showSpeechBubble({
+      id: 'ambient-whisper',
+      speakerKey: 'ambient',
+      category: 'ambient',
+      variant: 'ambient',
+      followPlayer: true,
+      durationMs: 5200,
+      cooldownMs: 8000,
+      force,
+    });
   }
 
   function updateAudioMeta(key = getSceneTrackKey()) {
@@ -1815,6 +2654,7 @@
     if (state.thornCooldown > 0) {
       state.thornCooldown = Math.max(0, state.thornCooldown - dt);
     }
+    stepEmotionOverride(dt);
 
     // 3. Player sprite selection
     if (!state.grounded) {
@@ -1846,11 +2686,19 @@
     hillsLayer.style.backgroundPositionX = `${-camX * 0.36}px`;
     renderCurvedGround(camX);
 
-    // 5. Drifting Fluffy Clouds
+    // 5. Drifting Fluffy Clouds (speed reacts gently to weather)
+    const cloudSpeedMult =
+      state.activeWeather === 'windy'
+        ? 1.95
+        : state.activeWeather === 'rain'
+          ? 1.25
+          : state.activeWeather === 'mist'
+            ? 0.55
+            : 1.0;
     const cloudSpan = Math.max(state.viewportW + 420, 1800);
     for (let i = 0; i < cloudEls.length; i++) {
       const c = cloudEls[i];
-      const driftOffset = REDUCED_MOTION ? 0 : state.elapsed * c.drift;
+      const driftOffset = REDUCED_MOTION ? 0 : state.elapsed * c.drift * cloudSpeedMult;
       const sx = mod(c.x - camX * 0.08 - driftOffset, cloudSpan) - 210;
       c.el.style.transform = `translate3d(${sx}px, 0, 0)`;
     }
@@ -1912,6 +2760,13 @@
           void th.el.offsetWidth;
           th.el.classList.add('is-brushed');
           playThornSfx();
+          setEmotionOverride(
+            'angry',
+            'thornAngry',
+            1.5,
+            [{ emotion: 'crying', reason: 'thornCry', duration: 2.4, priority: 3 }],
+            3
+          );
           showSpeechBubble({
             id: `thorn-${state.activeBiome}-${i}`,
             speakerKey: 'thorn',
@@ -1935,7 +2790,7 @@
 
       const absDx = Math.abs(dx);
       if (absDx < NPC_TRIGGER_DIST && Math.abs(state.playerY - npc.baseY) < 130) {
-        showSpeechBubble({
+        const showedNpc = showSpeechBubble({
           id: `npc-${npc.id}`,
           speakerKey: npc.type,
           category: npc.type,
@@ -1945,6 +2800,7 @@
           cooldownMs: 18000,
           sourceEl: npc.el,
         });
+        if (showedNpc) triggerNpcHappyEmotion();
       }
     }
 
@@ -2018,7 +2874,7 @@
       s.flip.style.transform = `scaleX(${s.dir === 1 ? -1 : 1})`;
 
       if (crittersVisible && Math.abs(dx) < CRITTER_TRIGGER_DIST) {
-        showSpeechBubble({
+        const showedSnail = showSpeechBubble({
           id: `snail-${i}`,
           speakerKey: 'snail',
           category: 'snail',
@@ -2028,6 +2884,7 @@
           cooldownMs: 18000,
           sourceEl: s.wrap,
         });
+        if (showedSnail) triggerNpcHappyEmotion();
       }
     }
 
@@ -2056,7 +2913,7 @@
       b.flip.style.transform = `scaleX(${b.dir === 1 ? -1 : 1})`;
 
       if (crittersVisible && Math.abs(dx) < CRITTER_TRIGGER_DIST) {
-        showSpeechBubble({
+        const showedBee = showSpeechBubble({
           id: `bee-${i}`,
           speakerKey: 'bee',
           category: 'bee',
@@ -2066,6 +2923,7 @@
           cooldownMs: 19000,
           sourceEl: b.wrap,
         });
+        if (showedBee) triggerNpcHappyEmotion();
       }
     }
 
@@ -2107,7 +2965,7 @@
       }
 
       if (crittersVisible && Math.abs(dx) < CRITTER_TRIGGER_DIST) {
-        showSpeechBubble({
+        const showedFrog = showSpeechBubble({
           id: `frog-${i}`,
           speakerKey: 'frog',
           category: 'frog',
@@ -2117,6 +2975,7 @@
           cooldownMs: 18000,
           sourceEl: f.wrap,
         });
+        if (showedFrog) triggerNpcHappyEmotion();
       }
     }
 
@@ -2144,23 +3003,16 @@
           st.el.classList.add('is-collected');
           spawnStarBurst(sx, sy);
           playChimeSfx();
+          setEmotionOverride('happy', 'star', 4.0, [], 2);
         }
       }
     }
 
-    // 10b. Occasional calm ambient whisper while wandering
+    // 10b. Occasional calm contextual whisper (weather × time × biome) while wandering
     state.ambientWhisperTimer -= dt;
     if (state.ambientWhisperTimer <= 0) {
       if (activeBubbles.length === 0) {
-        showSpeechBubble({
-          id: 'ambient-whisper',
-          speakerKey: 'ambient',
-          category: 'ambient',
-          variant: 'ambient',
-          followPlayer: true,
-          durationMs: 5200,
-          cooldownMs: 8000,
-        });
+        showContextualWhisper();
       }
       state.ambientWhisperTimer =
         AMBIENT_WHISPER_MIN + Math.random() * (AMBIENT_WHISPER_MAX - AMBIENT_WHISPER_MIN);
@@ -2275,6 +3127,73 @@
 
   /* ---------- Biome Switcher ---------- */
   const biomeButtons = document.querySelectorAll('[data-biome-btn]');
+  const weatherButtons = document.querySelectorAll('[data-weather-btn]');
+  const storyContextPill = document.getElementById('story-context-pill');
+  const storyHeadingEl = document.getElementById('story-heading');
+  const storyBodyEl = document.getElementById('story-body');
+  const storySourceEl = document.getElementById('story-source');
+  const btnStoryNext = document.getElementById('btn-story-next');
+  let storyIndex = 0;
+
+  function getContextualStories() {
+    const stories = I18N[currentLang].stories;
+    const pool = [];
+    (stories.weather?.[state.activeWeather] || []).forEach((s) => {
+      pool.push({ ...s, tagKey: 'storyTagWeather' });
+    });
+    (stories.time?.[getActiveTime()] || []).forEach((s) => {
+      pool.push({ ...s, tagKey: 'storyTagTime' });
+    });
+    (stories.biome?.[state.activeBiome] || []).forEach((s) => {
+      pool.push({ ...s, tagKey: 'storyTagBiome' });
+    });
+    return pool;
+  }
+
+  function renderCurrentStory({ applyEmotion = false } = {}) {
+    const pool = getContextualStories();
+    if (!pool.length) return;
+    const item = pool[storyIndex % pool.length];
+    if (storyContextPill) {
+      storyContextPill.textContent = `${getBiomeLabel(state.activeBiome)} · ${getTimeLabel(getActiveTime())} · ${getWeatherLabel(state.activeWeather)}`;
+    }
+    if (storyHeadingEl) storyHeadingEl.textContent = item.title;
+    if (storyBodyEl) storyBodyEl.textContent = item.body;
+    if (storySourceEl) storySourceEl.textContent = t(item.tagKey);
+    if (applyEmotion && item.emotion && EMOTION_KEYS.includes(item.emotion)) {
+      setEmotionOverride(item.emotion, 'story', 9.0, [], 2);
+    }
+  }
+
+  function setActiveWeather(weather, { announce = true } = {}) {
+    if (!WEATHER_KEYS.includes(weather)) return;
+    state.activeWeather = weather;
+    htmlEl.setAttribute('data-weather', weather);
+    weatherButtons.forEach((b) => {
+      const active = b.dataset.weatherBtn === weather;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    storyIndex = 0;
+    if (panelStory && !panelStory.hidden) renderCurrentStory();
+    if (announce) {
+      state.ambientWhisperTimer = AMBIENT_WHISPER_MIN;
+      showContextualWhisper('weather', true);
+    }
+  }
+
+  weatherButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setActiveWeather(btn.dataset.weatherBtn, { announce: true });
+    });
+  });
+
+  if (btnStoryNext) {
+    btnStoryNext.addEventListener('click', () => {
+      storyIndex += 1;
+      renderCurrentStory({ applyEmotion: true });
+    });
+  }
 
   function applyBiome(biome) {
     state.activeBiome = biome;
@@ -2282,6 +3201,8 @@
     rebuildLevel(biome);
     clearAllBubbles();
     speakerCooldowns.clear();
+    storyIndex = 0;
+    if (panelStory && !panelStory.hidden) renderCurrentStory();
     const blockUnderPlayer = getBlockHeightAt(state.worldX, biome);
     if (state.playerY < blockUnderPlayer) {
       state.playerY = blockUnderPlayer;
@@ -2426,6 +3347,7 @@
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    if (panelStory && !panelStory.hidden) renderCurrentStory();
     syncAudioTrack();
   }
 
@@ -2456,9 +3378,11 @@
   const panels = [
     { btn: btnAudio, panel: panelAudio },
     { btn: btnBreath, panel: panelBreath },
+    { btn: btnStory, panel: panelStory },
+    { btn: btnMood, panel: panelMood },
     { btn: btnRelease, panel: panelRelease },
     { btn: btnSupport, panel: panelSupport },
-  ];
+  ].filter((item) => item.btn && item.panel);
 
   function closeAllPanels() {
     panels.forEach(({ btn, panel }) => {
@@ -2475,6 +3399,8 @@
       targetPanel.hidden = false;
       targetBtn.setAttribute('aria-expanded', 'true');
       if (targetPanel === panelAudio) ensureAudio();
+      if (targetPanel === panelStory) renderCurrentStory({ applyEmotion: true });
+      if (targetPanel === panelMood) syncEmotionState(true);
       if (targetPanel === panelRelease) {
         setTimeout(() => document.getElementById('release-input').focus(), 40);
       }
@@ -2651,6 +3577,21 @@
     });
   });
 
+  if (moodButtons && moodButtons.length) {
+    moodButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.moodBtn;
+        if (chosen === 'auto') {
+          state.manualMood = null;
+        } else if (EMOTION_KEYS.includes(chosen)) {
+          state.manualMood = chosen;
+          state.emotionOverride = null;
+        }
+        syncEmotionState(true);
+      });
+    });
+  }
+
   /* ---------- Release / Let-Go Form (Zero Storage) ---------- */
   const releaseForm = document.getElementById('release-form');
   const releaseInput = document.getElementById('release-input');
@@ -2665,6 +3606,16 @@
     ensureAudio();
     spawnReleaseMotes();
     playChimeSfx();
+    setEmotionOverride(
+      'crying',
+      'releaseCry',
+      1.8,
+      [
+        { emotion: 'calm', reason: 'releaseCalm', duration: 2.5, priority: 3 },
+        { emotion: 'happy', reason: 'releaseHappy', duration: 3.2, priority: 3 },
+      ],
+      3
+    );
     releaseInput.value = '';
     releaseStatus.textContent = t('releaseSent');
 
@@ -2716,6 +3667,8 @@
     }
 
     refreshActiveBubbleLanguage();
+    renderCurrentStory();
+    syncEmotionState(true);
 
     if (persist) {
       try {
