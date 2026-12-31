@@ -549,9 +549,7 @@
         { x: 2860, w: 152, offsetY: 78 },
       ],
       thorns: [
-        { x: 1120, w: 68 },
-        { x: 2640, w: 72 },
-        { x: 3180, w: 64 },
+        { x: 2620, w: 46 },
       ],
       npcs: [
         { id: 'meadow-rest', type: 'rest', x: 700, facing: -1 },
@@ -567,9 +565,7 @@
         { x: 1840, w: 132, offsetY: 74 },
       ],
       thorns: [
-        { x: 1200, w: 64 },
-        { x: 2120, w: 76 },
-        { x: 3160, w: 68 },
+        { x: 2140, w: 46 },
       ],
       npcs: [
         { id: 'desert-rest', type: 'rest', x: 700, facing: -1 },
@@ -585,9 +581,7 @@
         { x: 1930, w: 128, offsetY: 78 },
       ],
       thorns: [
-        { x: 1330, w: 70 },
-        { x: 2240, w: 68 },
-        { x: 3200, w: 64 },
+        { x: 2260, w: 46 },
       ],
       npcs: [
         { id: 'snow-outlook', type: 'outlook', x: 855, facing: 1 },
@@ -603,9 +597,7 @@
         { x: 2880, w: 160, offsetY: 80 },
       ],
       thorns: [
-        { x: 1160, w: 68 },
-        { x: 2620, w: 74 },
-        { x: 3240, w: 66 },
+        { x: 2620, w: 46 },
       ],
       npcs: [
         { id: 'autumn-rest', type: 'rest', x: 700, facing: -1 },
@@ -1036,7 +1028,7 @@
     ao.className = 'terrain-thorn__ao';
     el.appendChild(ao);
 
-    const spikeCount = Math.max(4, Math.round(th.w / 14));
+    const spikeCount = Math.max(3, Math.round(th.w / 15));
     for (let i = 0; i < spikeCount; i++) {
       const spike = document.createElement('span');
       spike.className = 'terrain-thorn__spike';
@@ -1776,16 +1768,16 @@
       th.el.style.transform = tf;
       th.el.style.setProperty('--thorn-tf', tf);
 
-      // Gentle non-punishing thorn brush (soft hop + comforting bubble)
+      // Gentle non-punishing thorn brush (tighter hitbox, soft forward hop + comforting bubble)
       if (state.thornCooldown <= 0 && !state.resting) {
-        const horizHit = Math.abs(dx) < th.w * 0.5 + 10;
-        const vertHit = state.playerY >= th.baseY - 4 && state.playerY < th.baseY + 20;
+        const horizHit = Math.abs(dx) < Math.max(10, th.w * 0.34);
+        const vertHit = state.playerY >= th.baseY - 4 && state.playerY < th.baseY + 14;
         if (horizHit && vertHit) {
-          state.thornCooldown = 1.6;
-          state.stumbleTimer = 0.5;
+          state.thornCooldown = 2.8;
+          state.stumbleTimer = 0.45;
           state.grounded = false;
-          state.vy = 290;
-          state.vx = -(state.facing || 1) * 165;
+          state.vy = 250;
+          state.vx = (state.facing || 1) * 90;
           th.el.classList.remove('is-brushed');
           void th.el.offsetWidth;
           th.el.classList.add('is-brushed');

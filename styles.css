@@ -1324,22 +1324,22 @@ body[data-biome="autumn"] .terrain-ledge__top {
 
 .terrain-thorn__spike {
   display: block;
-  width: 14px;
-  height: 24px;
+  width: 12px;
+  height: 20px;
   background: linear-gradient(160deg, #6f4c3d 0%, #463128 65%, #2f201a 100%);
   clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
   border-radius: 2px;
 }
 
 .terrain-thorn__spike:nth-child(even) {
-  height: 18px;
-  width: 12px;
+  height: 15px;
+  width: 11px;
   background: linear-gradient(160deg, #825b47 0%, #523a2f 65%, #34241d 100%);
 }
 
 .terrain-thorn__spike:nth-child(3n) {
-  height: 27px;
-  width: 15px;
+  height: 22px;
+  width: 13px;
 }
 
 body[data-biome="desert"] .terrain-thorn__spike {
