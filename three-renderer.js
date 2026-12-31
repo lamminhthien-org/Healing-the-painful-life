@@ -88,11 +88,11 @@
       night: { skyTop: '#0d121c', skyMid: '#1c2433', skyHor: '#333d4f', fog: '#1f2836', fogD: 0.021, sun: '#ccd8e6', amb: '#48566a', gnd: '#1a202c', dir: '#a8bad0', dirI: 0.62, stars: 0.85 },
     },
     gale: {
-      deck: '#574a3f', deckFar: '#726152', path: '#826b57', cliff: '#352a22', lip: '#8a735e',
-      mountainFar: '#5d4745', mountainMid: '#453536', mountainNear: '#352728', particle: '#d9ae8a', ocean: null,
-      dawn: { skyTop: '#292c38', skyMid: '#52444d', skyHor: '#b3755a', fog: '#6c5450', fogD: 0.017, sun: '#f2c49c', amb: '#987c76', gnd: '#3f3028', dir: '#f0bc94', dirI: 0.9, stars: 0 },
-      sunset: { skyTop: '#241a2e', skyMid: '#643440', skyHor: '#d6744c', fog: '#7e4846', fogD: 0.018, sun: '#ffba7c', amb: '#a86c68', gnd: '#452b28', dir: '#ffad70', dirI: 0.92, stars: 0.15 },
-      night: { skyTop: '#0b0c18', skyMid: '#1c1b2c', skyHor: '#3d303c', fog: '#201c2c', fogD: 0.019, sun: '#d4c4c0', amb: '#463b4d', gnd: '#1c1722', dir: '#bda8a6', dirI: 0.6, stars: 0.7 },
+      deck: '#a48b6a', deckFar: '#b39777', path: '#b49a7c', cliff: '#84694f', lip: '#a28a6d',
+      mountainFar: '#9d908e', mountainMid: '#877265', mountainNear: '#705a4a', particle: '#e0bb98', ocean: null,
+      dawn: { skyTop: '#7f98b3', skyMid: '#acb8ca', skyHor: '#e9bca0', fog: '#c4a99c', fogD: 0.015, sun: '#fff0d0', amb: '#ded5cd', gnd: '#a5856a', dir: '#ffe3bb', dirI: 0.95, stars: 0 },
+      sunset: { skyTop: '#715e84', skyMid: '#aa7e88', skyHor: '#efb18a', fog: '#bc8d83', fogD: 0.016, sun: '#ffcf9e', amb: '#e4c4c3', gnd: '#93705b', dir: '#ffd0a4', dirI: 0.92, stars: 0.15 },
+      night: { skyTop: '#232742', skyMid: '#43445f', skyHor: '#786272', fog: '#554956', fogD: 0.018, sun: '#ecd6c8', amb: '#9088a1', gnd: '#5e5264', dir: '#d2bdcc', dirI: 0.66, stars: 0.7 },
     },
   };
 
@@ -220,7 +220,7 @@
     renderer.setSize(vw, vh, false);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMappingExposure = 1.02;
     renderer.shadowMap.enabled = vw >= 700;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -231,9 +231,12 @@
     const camera = new THREE.PerspectiveCamera(40, vw / vh, 0.5, 220);
     camera.position.set(2.2, 1.3, 16.5);
 
-    // Balanced serene lighting (rich shadows & highlights, ZERO neon glare!)
+    // Broad sky and fill lighting keep shaded surfaces readable.
     const hemiLight = new THREE.HemisphereLight('#dceeff', '#6b8c58', 0.95);
     scene.add(hemiLight);
+    const fillLight = new THREE.DirectionalLight('#e4edff', 0.28);
+    fillLight.position.set(-7, 7, 18);
+    scene.add(fillLight);
     const dirLight = new THREE.DirectionalLight('#fff1d2', 1.05);
     dirLight.position.set(14, 22, 16);
     dirLight.castShadow = true;
@@ -413,9 +416,9 @@
     // The distant landscape uses actual meshes at several depths.
     const scenicTreeModels = {
       meadow: ['grab3d-cc0/oak-tree-light', 'grab3d-cc0/birch-tree-light'], forest: ['grab3d-cc0/pine-tree', 'grab3d-cc0/oak-tree-light'],
-      snow: ['tree_pine_snow_1', 'birch_snow'], autumn: ['tree_autumn_1', 'tree_birch_autumn'],
-      asia: ['grab3d-cc0/cherry-blossom-tree-light', 'bamboo_1'], storm: ['tree_dead_1', 'tree_pine_1'],
-      ruins: ['tree_dead_2', 'tree_common_1'], gale: ['tree_dead_1', 'willow_dead_1'],
+      snow: ['tree_pine_snow_1', 'birch_snow'], autumn: ['terraintale-cc0/tree-oak-autumn', 'terraintale-cc0/tree-bare'],
+      asia: ['grab3d-cc0/cherry-blossom-tree-light', 'bamboo_1'], storm: ['terraintale-cc0/tree-bare', 'tree_pine_1'],
+      ruins: ['terraintale-cc0/tree-bare', 'tree_common_1'], gale: ['terraintale-cc0/tree-bare', 'terraintale-cc0/tree-oak-autumn'],
     };
     function scenicModel(name, size) {
       const group = new THREE.Group();
@@ -619,7 +622,7 @@
     }
 
     const shadowTex = makeShadowTexture();
-    const shadowMatShared = new THREE.MeshBasicMaterial({ map: shadowTex, color: '#101820', transparent: true, depthWrite: false, opacity: 0.62 });
+    const shadowMatShared = new THREE.MeshBasicMaterial({ map: shadowTex, color: '#101820', transparent: true, depthWrite: false, opacity: 0.42 });
 
     // Dynamic entity groups
     const propsGroup = new THREE.Group();
@@ -633,7 +636,7 @@
 
     // Preload smooth textured EZ-Tree rock/flower GLBs + ruins architecture GLBs
     const sharedModels = {};
-    const preloadFiles = ['grab3d-cc0/oak-tree-light.glb', 'grab3d-cc0/birch-tree-light.glb', 'grab3d-cc0/pine-tree.glb', 'grab3d-cc0/palm-tree-light.glb', 'grab3d-cc0/cherry-blossom-tree-light.glb', 'ez_rock1.glb', 'ez_rock2.glb', 'ez_rock3.glb', 'ez_flower_blue.glb', 'ez_flower_white.glb', 'ez_flower_yellow.glb', 'arch.glb', 'column.glb', 'column_broken2.glb', 'bonfire.glb', 'torch.glb', 'tree_common_1.glb', 'tree_common_2.glb', 'tree_birch_1.glb', 'tree_pine_1.glb', 'tree_pine_2.glb', 'tree_autumn_1.glb', 'tree_autumn_2.glb', 'tree_birch_autumn.glb', 'tree_pine_snow_1.glb', 'tree_pine_snow_2.glb', 'tree_palm_1.glb', 'tree_palm_2.glb', 'tree_dead_1.glb', 'tree_dead_2.glb', 'bamboo_1.glb', 'bamboo_2.glb', 'cactus_1.glb', 'cactus_2.glb', 'bush_1.glb', 'bush_2.glb', 'bush_snow_1.glb'];
+    const preloadFiles = ['grab3d-cc0/oak-tree-light.glb', 'grab3d-cc0/birch-tree-light.glb', 'grab3d-cc0/pine-tree.glb', 'grab3d-cc0/palm-tree-light.glb', 'grab3d-cc0/cherry-blossom-tree-light.glb', 'ez_rock1.glb', 'ez_rock2.glb', 'ez_rock3.glb', 'ez_flower_blue.glb', 'ez_flower_white.glb', 'ez_flower_yellow.glb', 'arch.glb', 'column.glb', 'column_broken2.glb', 'bonfire.glb', 'torch.glb', 'tree_common_1.glb', 'tree_common_2.glb', 'tree_birch_1.glb', 'tree_pine_1.glb', 'tree_pine_2.glb', 'terraintale-cc0/tree-oak-autumn.glb', 'terraintale-cc0/tree-bare.glb', 'tree_pine_snow_1.glb', 'tree_pine_snow_2.glb', 'tree_palm_1.glb', 'tree_palm_2.glb', 'bamboo_1.glb', 'bamboo_2.glb', 'cactus_1.glb', 'cactus_2.glb', 'bush_1.glb', 'bush_2.glb', 'bush_snow_1.glb'];
     const preloadPromise = Promise.all(preloadFiles.map((f) => loadTemplate(f).then((tpl) => { if (tpl) sharedModels[f] = tpl; })));
 
     let builtPropsBiome = null;
@@ -649,18 +652,18 @@
       builtPropsBiome = biome;
       const token = ++builtPropsToken;
 
-      // Downloaded CC0 Quaternius models provide the visible vegetation in each habitat.
+      // Local CC0 models provide the visible vegetation in each habitat.
       const treesByBiome = {
         meadow: ['grab3d-cc0/oak-tree-light.glb', 'grab3d-cc0/birch-tree-light.glb'],
         forest: ['grab3d-cc0/pine-tree.glb', 'grab3d-cc0/oak-tree-light.glb'],
-        autumn: ['tree_autumn_1.glb', 'tree_autumn_2.glb', 'tree_birch_autumn.glb'],
+        autumn: ['terraintale-cc0/tree-oak-autumn.glb', 'terraintale-cc0/tree-bare.glb'],
         snow: ['tree_pine_snow_1.glb', 'tree_pine_snow_2.glb'],
         desert: ['grab3d-cc0/palm-tree-light.glb'],
         coast: ['grab3d-cc0/palm-tree-light.glb'],
         asia: ['grab3d-cc0/cherry-blossom-tree-light.glb', 'bamboo_1.glb', 'bamboo_2.glb'],
-        storm: ['tree_dead_1.glb', 'tree_dead_2.glb'],
-        gale: ['tree_dead_1.glb', 'tree_autumn_1.glb'],
-        ruins: ['grab3d-cc0/oak-tree-light.glb', 'tree_dead_1.glb'],
+        storm: ['terraintale-cc0/tree-bare.glb'],
+        gale: ['terraintale-cc0/tree-bare.glb', 'terraintale-cc0/tree-oak-autumn.glb'],
+        ruins: ['grab3d-cc0/oak-tree-light.glb', 'terraintale-cc0/tree-bare.glb'],
       };
 
       preloadPromise.then(() => {
@@ -1042,11 +1045,14 @@
             overrideVisibility();
             scene.traverse((object) => {
               const materials = object.material ? (Array.isArray(object.material) ? object.material : [object.material]) : [];
-              if (object.isSprite || materials.some((material) => material.transparent || material.alphaTest > 0)) object.visible = false;
+              if (object === skyDome || object.isSprite || materials.some((material) => material.transparent || material.alphaTest > 0)) object.visible = false;
             });
           };
           ssaoPass.renderToScreen = true;
-          ssaoPass.kernelRadius = 8;
+          ssaoPass.kernelRadius = 1.5;
+          ssaoPass.minDistance = 0.0005;
+          ssaoPass.maxDistance = 0.008;
+          ssaoPass.intensity = 0.35;
         } catch (error) {
           console.warn('Ambient occlusion unavailable:', error);
           ssaoPass = null;
@@ -1133,7 +1139,8 @@
 
       hemiLight.color.set(tPal.amb);
       hemiLight.groundColor.set(tPal.gnd);
-      hemiLight.intensity = isStorm ? 0.58 : time === 'night' ? 0.68 : 0.74;
+      hemiLight.intensity = isStorm ? 0.8 : time === 'night' ? 0.96 : 1.05;
+      fillLight.intensity = time === 'night' || isStorm ? 0.2 : 0.28;
       dirLight.color.set(tPal.dir);
       dirLight.intensity = dirI * (isStorm ? 0.85 : 1.08);
       starMat.opacity = starsOp; skyStars.rotation.y = elapsed * 0.004;
@@ -1354,7 +1361,7 @@
       playerShadow.position.set(0, shadowY + 0.03, 0.2);
       playerShadow.rotation.set(-Math.PI * 0.5, 0, -(player.shadowSlopeDeg || 0) * (Math.PI / 180));
       playerShadow.scale.setScalar(Math.max(0.38, 1 - heightOff / 180));
-      playerShadow.material.opacity = Math.max(0.14, 0.62 - heightOff / 180);
+      playerShadow.material.opacity = Math.max(0.12, 0.45 - heightOff / 180);
 
       rainLines.visible = isRain || isStorm;
       ripplesGroup.visible = isRain || isStorm;

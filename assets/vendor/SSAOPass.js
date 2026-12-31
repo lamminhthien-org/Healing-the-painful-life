@@ -17,6 +17,7 @@
 			this.output = 0;
 			this.minDistance = 0.005;
 			this.maxDistance = 0.1;
+			this.intensity = 1;
 			this._visibilityCache = new Map();
 
 			//
@@ -115,6 +116,18 @@
 				blendDstAlpha: THREE.ZeroFactor,
 				blendEquationAlpha: THREE.AddEquation
 			} );
+			this.compositeMaterial = this.copyMaterial.clone();
+			this.compositeMaterial.uniforms.intensity = { value: this.intensity };
+			this.compositeMaterial.fragmentShader = `
+				uniform sampler2D tDiffuse;
+				uniform float intensity;
+				varying vec2 vUv;
+				void main() {
+					float visibility = texture2D(tDiffuse, vUv).r;
+					gl_FragColor = vec4(vec3(mix(1.0, visibility, intensity)), 1.0);
+				}
+			`;
+			this.compositeMaterial.blending = THREE.CustomBlending;
 			this.fsQuad = new THREE.FullScreenQuad( null );
 			this.originalClearColor = new THREE.Color();
 
@@ -133,6 +146,7 @@
 			this.normalMaterial.dispose();
 			this.blurMaterial.dispose();
 			this.copyMaterial.dispose();
+			this.compositeMaterial.dispose();
 			this.depthRenderMaterial.dispose();
 
 			// dipsose full screen quad
@@ -146,15 +160,29 @@
 
 			// render beauty
 
-			renderer.setRenderTarget( this.beautyRenderTarget );
-			renderer.clear();
-			renderer.render( this.scene, this.camera );
+			if ( this.output === SSAOPass.OUTPUT.Beauty ) {
+
+				renderer.setRenderTarget( this.beautyRenderTarget );
+				renderer.clear();
+				renderer.render( this.scene, this.camera );
+
+			}
 
 			// render normals and depth (honor only meshes, points and lines do not contribute to SSAO)
 
 			this.overrideVisibility();
-			this.renderOverride( renderer, this.normalMaterial, this.normalRenderTarget, 0x7777ff, 1.0 );
-			this.restoreVisibility();
+			const shadowsEnabled = renderer.shadowMap.enabled;
+			renderer.shadowMap.enabled = false;
+			try {
+
+				this.renderOverride( renderer, this.normalMaterial, this.normalRenderTarget, 0x7777ff, 1.0 );
+
+			} finally {
+
+				renderer.shadowMap.enabled = shadowsEnabled;
+				this.restoreVisibility();
+
+			}
 
 			// render SSAO
 
@@ -195,12 +223,12 @@
 					this.renderPass( renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer );
 					break;
 				case SSAOPass.OUTPUT.Default:
-					this.copyMaterial.uniforms[ 'tDiffuse' ].value = this.beautyRenderTarget.texture;
-					this.copyMaterial.blending = THREE.NoBlending;
-					this.renderPass( renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer );
-					this.copyMaterial.uniforms[ 'tDiffuse' ].value = this.blurRenderTarget.texture;
-					this.copyMaterial.blending = THREE.CustomBlending;
-					this.renderPass( renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer );
+					// Render the scene to its destination so the canvas uses the same tone mapping and encoding as a normal frame.
+					renderer.setRenderTarget( this.renderToScreen ? null : writeBuffer );
+					renderer.render( this.scene, this.camera );
+					this.compositeMaterial.uniforms.tDiffuse.value = this.blurRenderTarget.texture;
+					this.compositeMaterial.uniforms.intensity.value = this.intensity;
+					this.renderPass( renderer, this.compositeMaterial, this.renderToScreen ? null : writeBuffer );
 					break;
 				default:
 					console.warn( 'THREE.SSAOPass: Unknown output type.' );
