@@ -2444,14 +2444,7 @@
     grounded: true,
     resting: false,
     autoWalk: false,
-    viewMode: (() => {
-      try {
-        const saved = window.localStorage.getItem('peacefulWalkViewMode');
-        return saved === '2d' ? '2d' : '3d';
-      } catch (_) {
-        return '3d';
-      }
-    })(),
+    viewMode: '2d',
     autoBiomeTimer: 0,
     walkTimer: 0,
     walkFrame: 0,
@@ -2459,7 +2452,7 @@
     squashTimer: 0,
     stumbleTimer: 0,
     thornCooldown: 0,
-    textBoxesEnabled: false,
+    textBoxesEnabled: true,
     ambientWhisperTimer: 22,
     whisperTurn: 0,
     elapsed: 0,
