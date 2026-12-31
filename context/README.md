@@ -29,6 +29,8 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [21-smooth-scene-transitions-log.md](./21-smooth-scene-transitions-log.md) — Smooth gradient crossfades for dawn/sunset/night, GPU-composited celestial disk crossfade, and blur-free misty biome veil transitions.
 - [22-living-world-and-weather-plan.md](./22-living-world-and-weather-plan.md) — Plan for weather moods, living foliage/wind/rain/mist animations, sky birds, and contextual quotes/short stories.
 - [23-living-world-implementation-and-qa-log.md](./23-living-world-implementation-and-qa-log.md) — Implementation, visual QA findings, layout fixes, and refreshed README screenshots for weather & stories.
+- [23-human-character-emotions-plan.md](./23-human-character-emotions-plan.md) — Plan for replacing capsule sprites with an expressive inline SVG human traveler and 5 emotional states.
+- [24-human-character-verification-log.md](./24-human-character-verification-log.md) — Multi-agent implementation, integration polish fixes, headless Chromium QA results, and refreshed screenshots.
 
 ### Biome Asset Logs
 

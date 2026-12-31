@@ -6,6 +6,14 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ---
 
+## Character Emotions
+
+<p align="center">
+  <img src="docs/screenshots/emotions-sheet.png" alt="Human traveler emotional states: Calm, Happy, Sad, Angry, and Crying" width="100%" />
+  <br />
+  <sub><em>Expressive inline SVG human traveler across 5 moods: Calm, Happy, Sad, Angry, and Crying — reacting to scenery, weather, stories, and events.</em></sub>
+</p>
+
 ## Screenshots
 
 | Meadow · Dawn · Clear | Meadow · Dawn · Rain |
@@ -30,6 +38,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ## Features
 
+- **Expressive Human Traveler & 5 Emotional States** — Replaced the placeholder capsule sprites for the playable character and companion NPCs with a cozy, layered inline SVG human traveler featuring 5 locomotion poses (*idle, walk-1, walk-2, jump, rest*), a wind-reactive fluttering scarf, and 5 dynamic emotions (**Calm / Bình yên**, **Happy / Vui**, **Sad / Buồn**, **Angry / Giận**, **Crying / Khóc**). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
 - **4 Peaceful Biomes** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, and **Autumn**, each with its own horizon backdrop, flora, terrain tiles, ambient particles, level layout, and contextual dialogue.
 - **4 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, and **Mist**. Trees, bushes, and flowers sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and subtle ground ripples; wind sweeps translucent gust ribbons and speeds up drifting clouds/leaves; mist drifts soft fog wisps across the horizon; distant sky birds glide quietly during clear and windy daylight.
 - **Contextual Quotes & Short Stories (Biome × Time × Weather)** — Ambient whispers rotate intelligently across the active **weather**, **time of day**, and **biome**. Open the **Stories / Chuyện ngắn** card in the top HUD to read a calming 2–3 sentence short story tailored to the exact mood you are in, with instant **VI ↔ EN** switching.
