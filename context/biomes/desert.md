@@ -1,6 +1,6 @@
-# Biome Asset Provenance: Sa Mạc Ấm Áp (`desert`)
+# Biome Asset Provenance: Warm Desert (`desert` — `Sa Mạc Ấm Áp`)
 
-Cohesive CC0 2D flat-vector PNG assets sourced from Kenney (`ETdoFresh/kenney.nl` mirror) for the **Sa Mạc Ấm Áp (`desert`)** stage.
+Cohesive CC0 2D flat-vector PNG assets sourced from Kenney (`ETdoFresh/kenney.nl` mirror) for the **Warm Desert (`desert`)** stage.
 
 ## License
 - **CC0 1.0 Universal (Public Domain Dedication)** — Kenney (`https://kenney.nl`), mirrored at `https://github.com/ETdoFresh/kenney.nl`.
@@ -27,7 +27,7 @@ Cohesive CC0 2D flat-vector PNG assets sourced from Kenney (`ETdoFresh/kenney.nl
 - `pyramid.png` matches the distant pyramid silhouettes inside `backgroundColorDesert.png`.
 
 ## Recommended Sky & Lighting Palette
-For **Sa Mạc Ấm Áp** (warm, calm, healing desert ambiance):
+For **Warm Desert** (`Sa Mạc Ấm Áp`, warm, calm, healing desert ambiance):
 - **Sky gradient (top → horizon):**
   - Top: `#BFE8FA` (soft clear sky blue — matches `backgroundColorDesert.png` zenith)
   - Mid: `#E6F4F9` (sun-bleached airy blue)

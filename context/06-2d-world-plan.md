@@ -2,37 +2,37 @@
 
 **Timestamp:** 2026-12-31 12:11 (+07:00)
 
-## 1. Ý tưởng cốt lõi
-Chuyển từ chỉ xem ảnh nền tĩnh sang trải nghiệm **thế giới game 2D cuộn ngang (side-scrolling)** mang cảm giác thân thuộc như Mario / Sonic — **nhưng hoàn toàn yên bình**:
-- **Không** quái vật, **không** đánh đấm, **không** máu/mạng, **không** game over, **không** đếm điểm hay áp lực thời gian.
-- Chỉ là **đi dạo, chạy nhẹ, nhảy vui, dừng lại nghỉ hoặc uống cà phê/nằm ngủ** cùng chú capybara xuyên qua những vùng cảnh thiên nhiên parallax nhiều lớp.
+## 1. Core Idea
+Transition from static background photos to a **2D side-scrolling game world** evoking the familiar feel of Mario / Sonic — **but completely peaceful**:
+- **No** enemies, **no** combat, **no** HP/lives, **no** game over, **no** scoring or time pressure.
+- Just **walking, gentle jogging, playful jumping, and stopping to rest or sip coffee/sleep** alongside the capybara across multi-layered parallax natural worlds.
 
-## 2. Nguyên tắc kỹ thuật (giữ đúng ràng buộc)
-- **Không dùng code vẽ đồ họa nặng / không Canvas procedural**: Toàn bộ nhân vật, nền trời, núi, cây, mặt đất đều **tải từ nguồn asset game 2D mở miễn phí** (MIT / CC0):
-  - **Nhân vật**: Có sẵn sprite sheet MIT từ `JuKaCo/capibara-pet-for-VSC`:
+## 2. Technical Principles (Preserving All Constraints)
+- **No heavy code-drawn graphics / no procedural Canvas**: Every character, sky, mountain, tree, and ground tile is **downloaded from free open 2D game asset sources** (MIT / CC0):
+  - **Character**: MIT sprite sheets available from `JuKaCo/capibara-pet-for-VSC`:
     - `walk_sheet.png`, `run_sheet.png`, `jump_sheet.png`, `sleep_sheet.png`, `coffee_sheet.png`, `celebrate_sheet.png`
-    - Bạn chim condor bay phía trên (nếu muốn): `media/condor/fly_sheet.png`, `sunbathe_sheet.png`
-  - **Cảnh parallax & mặt đất**: Tải các layer PNG CC0/MIT (bầu trời, mây, núi xa, đồi, hàng cây, mặt cỏ/đường đất) từ OpenGameArt / Kenney.nl / GitHub MIT.
-- **Render mượt 60fps siêu nhẹ**: Dùng DOM/CSS GPU-composited (`transform: translate3d(...)`, `image-rendering: pixelated`, `steps(...)`).
-- **Tích hợp nhẹ nhàng với bộ công cụ thư giãn hiện có**: Vẫn giữ âm thanh Web Audio API, vòng tròn nhịp thở, chế độ dịu mắt, và thông điệp ngắn dọc đường (ví dụ mỗi đoạn đi xa sẽ gặp một biển gỗ/đèn lồng nhỏ có câu nói dịu dàng).
+    - Optional flying condor friend overhead: `media/condor/fly_sheet.png`, `sunbathe_sheet.png`
+  - **Parallax scenery & ground**: CC0/MIT PNG layers (sky, clouds, distant mountains, hills, tree lines, grass/dirt ground) from OpenGameArt / Kenney.nl / GitHub MIT.
+- **Smooth, ultra-light 60fps rendering**: GPU-composited DOM/CSS (`transform: translate3d(...)`, `image-rendering: pixelated`, `steps(...)`).
+- **Gentle integration with existing relaxation tools**: Retain the Web Audio API ambient mixer, breathing orb, dim/night mode, and short roadside messages (e.g., wooden signposts/lanterns carrying gentle notes as you walk past).
 
-## 3. Điều khiển đơn giản (cả máy tính & điện thoại)
-- `← / →` hoặc `A / D`: đi bộ trái / phải (giữ `Shift` để chạy bon bon kiểu Sonic nhẹ).
-- `Space` / `↑` / `W`: nhảy nhẹ vui mắt (không phạt khi rớt).
-- `S` / `↓`: nằm ngủ nghỉ hoặc ngồi uống tách trà/cà phê ấm.
-- Trên điện thoại: cụm nút chạm mờ tối giản ở 2 góc dưới (`◀`, `▶`, `↑`, `☾`).
-- Chế độ **Tự dạo (Auto-walk)**: bật lên để chỉ cần ngồi ngắm thế giới trôi qua như màn hình nền sống.
+## 3. Simple Controls (Desktop & Mobile)
+- `← / →` or `A / D`: walk left / right (hold `Shift` for a gentle Sonic-style jog).
+- `Space` / `↑` / `W`: playful soft jump (no fall penalty).
+- `S` / `↓`: rest / sleep or pause with a warm drink.
+- On mobile: minimal translucent touch buttons in the bottom corners (`◀`, `▶`, `↑`, `☾`).
+- **Auto-walk (`Tự dạo`) mode**: toggle on to simply sit back and watch the world drift by like a living wallpaper.
 
-## 4. Điểm nhấn không khí (tuỳ chọn theo sở thích)
-- Nhặt những **đom đóm / lá vàng / ngôi sao** lơ lửng dọc đường (chỉ phát sáng và tạo tiếng chuông gió rất khẽ — không ép buộc, không tính điểm kỷ lục).
-- Đổi khung giờ / bối cảnh: Bình minh hồ rừng, Chiều hoàng hôn đồng cỏ, Đêm trăng bờ biển.
+## 4. Atmospheric Touches (Optional)
+- Collect floating **fireflies / autumn leaves / stars** along the path (they simply glow and trigger a very soft wind-chime sound — optional, no high scores).
+- Switch time of day / mood: Dawn forest lake, Sunset meadow, Moonlit ocean night.
 
-## 5. Quyết định đã xác nhận (2026-12-31 12:12 +07:00)
-1. **Thay thế hoàn toàn `index.html`** bằng Thế giới 2D cuộn ngang yên bình.
-2. **Phong cách đồ họa**: **Cartoon / Vector phẳng sáng kiểu Mario**, tải bộ tài nguyên CC0 miễn phí từ **Kenney.nl** (hoặc mirror CC0/MIT trên GitHub / OpenGameArt). Không vẽ đồ họa nặng bằng code / Canvas procedural.
-3. **Tính năng đã chọn đầy đủ cả 4**:
-   - **Tự dạo (Auto-walk)** khi người dùng mệt chỉ muốn ngồi ngắm cảnh.
-   - **Đom đóm / ngôi sao lơ lửng** chạm vào phát sáng + chuông gió nhẹ Web Audio (không tính điểm).
-   - **Biển gỗ / đèn lồng dọc đường** hiện câu nói ngắn dịu dàng khi đi ngang qua.
-   - **Đổi khung giờ**: Bình minh / Hoàng hôn / Đêm trăng.
-4. Giữ lại gọn gàng các tiện ích thư giãn: Bộ trộn âm thanh nền Web Audio API, Vòng tròn nhịp thở (`4-4-6` / `4-6`), Gửi đi nỗi nặng lòng (`Buông bỏ`), nút Dịu mắt và nút Hỗ trợ kín đáo (`i`).
+## 5. Confirmed Decisions (2026-12-31 12:12 +07:00)
+1. **Fully replace `index.html`** with the peaceful 2D side-scrolling world.
+2. **Art style**: **Bright flat-vector Cartoon / Mario-style**, downloaded from **Kenney.nl** CC0 asset packs (or CC0/MIT mirrors on GitHub / OpenGameArt). No heavy code-drawn graphics or procedural Canvas.
+3. **All 4 selected features included**:
+   - **Auto-walk (`Tự dạo`)** for tired days when the user just wants to watch the scenery.
+   - **Floating fireflies / stars** that burst into soft light + gentle Web Audio chime on touch (no scoring).
+   - **Roadside wooden signposts / lanterns** displaying short, compassionate notes when walking nearby.
+   - **Time-of-day switcher**: Dawn / Sunset / Moonlit Night.
+4. Keep the relaxation utilities tucked neatly in the UI: Web Audio API ambient mixer, breathing orb (`4-4-6` / `4-6`), thought release (`Buông bỏ`), dim/night toggle, and discreet support info button (`i`).

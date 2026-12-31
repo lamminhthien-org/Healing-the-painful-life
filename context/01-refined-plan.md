@@ -2,8 +2,8 @@
 
 **Timestamp:** 2026-12-31 11:54 (+07:00)
 
-## 1. Kiến trúc tổng thể
-Ứng dụng web tĩnh thuần (Vanilla HTML/CSS/JS, không framework nặng, không build step) sử dụng **tài nguyên hình ảnh tải từ nguồn mở trên mạng** và **chuyển động CSS nhẹ nhàng GPU-accelerated**.
+## 1. Overall Architecture
+A pure static web app (Vanilla HTML/CSS/JS, no heavy frameworks, no build step) using **image assets downloaded from open online sources** and **lightweight GPU-accelerated CSS animations**.
 
 ```text
 Healing-the-painful-life/
@@ -12,9 +12,9 @@ Healing-the-painful-life/
 ├── app.js
 ├── assets/
 │   └── images/
-│       ├── scene-ocean-night.jpg    # Đêm biển yên bình (ánh trăng / biển đêm)
-│       ├── scene-forest-lake.jpg    # Hồ nước trong rừng sáng sớm (sương mờ / ánh nắng)
-│       └── scene-rain-window.jpg    # Mưa rơi bên khung cửa ấm áp
+│       ├── scene-ocean-night.jpg    # Calm ocean night (moonlight / night sea)
+│       ├── scene-forest-lake.jpg    # Early morning forest lake (mist / soft sunlight)
+│       └── scene-rain-window.jpg    # Rain falling against a warm window
 ├── context/
 │   ├── README.md
 │   ├── 00-initial-analysis.md
@@ -28,40 +28,40 @@ Healing-the-painful-life/
             └── SKILL.md
 ```
 
-## 2. Ba không gian cảnh sắc (ảnh thật tải từ mạng)
-- Chuyển cảnh mượt bằng CSS `opacity` crossfade (`1.4s ease`) — không vẽ lại bằng Canvas.
-- Chuyển động siêu nhẹ (slow ambient Ken Burns `scale(1.0) -> scale(1.06)` trong ~45s) có hỗ trợ `prefers-reduced-motion`.
-- Lớp phủ màu/vignette dịu mắt bằng CSS gradient tĩnh để chữ dễ đọc và không chói vào ban đêm.
-- Đảm bảo 3 file ảnh tối ưu dung lượng (mỗi ảnh nên ≤ ~400–800 KB, độ phân giải ~1600–1920px ngang, không watermark, giấy phép mở như Unsplash/Pexels/Wikimedia Commons).
+## 2. Three Scenic Spaces (Real Downloaded Photos)
+- Smooth scene transitions using CSS `opacity` crossfade (`1.4s ease`) — no Canvas redraws.
+- Ultra-light motion (slow ambient Ken Burns `scale(1.0) -> scale(1.06)` over ~45s) with `prefers-reduced-motion` support.
+- Soothing static CSS gradient overlays/vignettes so text stays readable and never glares at night.
+- Keep all 3 images lightweight (~400–800 KB max each, ~1600–1920px wide, no watermarks, open licenses such as Unsplash/Pexels/Wikimedia Commons).
 
-## 3. Tính năng chính (nhẹ, không gây áp lực)
-1. **Chuyển đổi 3 bối cảnh**:
-   - Đêm biển yên bình (`ocean`)
-   - Hồ rừng sáng sớm (`forest`)
-   - Mưa bên khung cửa (`rain`)
-2. **Vòng tròn nhịp thở đồng bộ**:
-   - Quả cầu ánh sáng CSS (chỉ animate `transform` & `opacity`), hai chế độ `4-4-6` và `4-6`, bật/tắt tùy ý, không đếm điểm hay chuỗi ngày.
-3. **Gửi đi nỗi nặng lòng (Tương tác buông bỏ)**:
-   - Ô nhập ngắn tùy chọn, khi bấm nút, câu chữ và vài đốm sáng CSS nhẹ bay lên rồi tan biến (`DOM` tạm thời, tự dọn sau animation).
-   - Không lưu trữ, không gửi dữ liệu ra ngoài (privacy-first 100% local).
-4. **Thông điệp đồng hành tối giản**:
-   - Hiện thưa thớt ở góc màn hình khi người dùng bật, giọng văn chân thành, thực tế, tiếng Việt tự nhiên.
-5. **Bộ trộn âm thanh nền (Web Audio API)**:
-   - 4 thanh trượt độc lập: Sóng biển, Mưa nhẹ, Gió lùa, Drone ấm áp.
-   - Nút bật/tắt âm thanh nhanh (mute/unmute mượt bằng `setTargetAtTime`).
-   - Lưu ý: chỉ khởi tạo `AudioContext` sau tương tác người dùng để tuân thủ autoplay policy của trình duyệt.
-6. **Chế độ màn hình tối dịu mắt (Dim / Night mode)** và nút ẩn gọn bảng điều khiển (`Hide UI`) để toàn màn hình chỉ còn cảnh sắc.
-7. **Tương tác chạm nhẹ**: Chạm/click lên nền tạo một vòng sóng CSS rất mờ rồi tự tắt (không dùng Canvas loop).
-8. **Nhắc hỗ trợ an toàn tinh tế**: Một nút/liên kết nhỏ kín đáo ở phần thông tin (không đập vào mắt hay gây hoảng) gợi ý tìm đến người thân hoặc chuyên gia nếu thấy quá sức chịu đựng.
+## 3. Core Features (Gentle, Zero Pressure)
+1. **Switch between 3 scenes**:
+   - Calm ocean night (`ocean`)
+   - Early morning forest lake (`forest`)
+   - Rain by the window (`rain`)
+2. **Synchronized breathing orb**:
+   - CSS light orb (animating only `transform` & `opacity`), two rhythms `4-4-6` and `4-6`, optional toggle, no scores or streaks.
+3. **Release a heavy thought (Letting-go interaction)**:
+   - Optional short text input; on submit, the text and a few soft CSS light motes drift upward and fade away (ephemeral `DOM`, auto-cleaned after animation).
+   - No storage, no external network requests (100% local privacy-first).
+4. **Minimal companion messages**:
+   - Shown sparsely in the corner when enabled; honest, grounded tone.
+5. **Ambient sound mixer (Web Audio API)**:
+   - 4 independent sliders: Ocean waves, Soft rain, Gentle wind, Warm drone.
+   - Quick mute/unmute toggle (smooth fade via `setTargetAtTime`).
+   - Note: initialize `AudioContext` strictly after user interaction to comply with browser autoplay policies.
+6. **Dim / Night mode** and a **Hide UI** toggle for a distraction-free full-screen view.
+7. **Gentle tap interaction**: Clicking/tapping the background spawns a faint self-cleaning CSS ripple (no Canvas loop).
+8. **Discreet safety/support note**: A small, unobtrusive button/link inside the info popover gently suggests reaching out to trusted loved ones or professionals if things feel overwhelming.
 
-## 4. Phân công subagent
+## 4. Subagent Assignment
 1. **Asset Downloader Subagent (`self`)**:
-   - Tìm và tải 3 ảnh nền chất lượng tốt, đúng chủ đề, không watermark từ nguồn miễn phí hợp pháp (Unsplash / Pexels / Wikimedia Commons).
-   - Tối ưu dung lượng ảnh (nếu cần dùng `sips` có sẵn trên macOS để resize về max 1920px & nén JPEG chất lượng hợp lý).
-   - Xác minh file là ảnh hợp lệ (`file`, kích thước, byte size) và ghi đầy đủ nguồn/giấy phép vào `context/02-assets-log.md`.
+   - Search and download 3 high-quality, on-theme, watermark-free photos from legal free sources (Unsplash / Pexels / Wikimedia Commons).
+   - Optimize file sizes (using macOS `sips` if needed to cap width at 1920px and compress JPEG).
+   - Verify each image (`file`, dimensions, byte size) and log complete provenance/licenses in `context/02-assets-log.md`.
 2. **Frontend Builder Subagent (`self`)**:
-   - Xây dựng `index.html`, `styles.css`, `app.js` theo đúng đường dẫn `assets/images/scene-*.jpg`.
-   - Đảm bảo responsive trên cả desktop & mobile, không lỗi console, không có code procedural canvas drawing nào.
-   - Ghi lại toàn bộ quyết định kỹ thuật & suy luận trong `context/03-implementation-log.md`.
-3. **Orchestrator (mình)**:
-   - Kiểm tra file thực tế sau khi 2 subagent hoàn thành, test chạy static server cục bộ, rà soát JS syntax/HTML/assets và cập nhật `context/04-verification-log.md`.
+   - Build `index.html`, `styles.css`, and `app.js` referencing `assets/images/scene-*.jpg`.
+   - Ensure desktop & mobile responsiveness, zero console errors, and zero procedural canvas drawing.
+   - Record all technical decisions and reasoning in `context/03-implementation-log.md`.
+3. **Orchestrator**:
+   - Verify the actual files once both subagents finish, test with a local static server, check JS syntax/HTML/assets, and update `context/04-verification-log.md`.

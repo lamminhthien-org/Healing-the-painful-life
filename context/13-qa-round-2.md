@@ -1,68 +1,68 @@
 # 13 — QA & Visual Evaluation Report (Round 2)
 
-**Ngày:** 2026-12-31  
-**Phạm vi:** Ứng dụng web 2D side-scrolling 4 biome (`meadow`, `desert`, `snow`, `autumn`) sau đợt sửa lỗi [12-polish-round-1-log.md](./12-polish-round-1-log.md), chạy trên server local `http://127.0.0.1:8792` trong Orca built-in browser.  
-**Verdict:** **`PASS`** — toàn bộ lỗi P0, P1 và các cải tiến P2 từ [11-qa-round-1.md](./11-qa-round-1.md) đã được khắc phục sạch sẽ.
+**Date:** 2026-12-31  
+**Scope:** 4-biome 2D side-scrolling web app (`meadow`, `desert`, `snow`, `autumn`) after [12-polish-round-1-log.md](./12-polish-round-1-log.md), running on local server `http://127.0.0.1:8792` in the Orca built-in browser.  
+**Verdict:** **`PASS`** — all P0, P1, and P2 items from [11-qa-round-1.md](./11-qa-round-1.md) have been cleanly resolved.
 
 ---
 
-## 1. Kiểm tra kỹ thuật (Console, Ảnh, Layout)
+## 1. Technical Checks (Console, Images, Layout)
 
-| Hạng mục | Kết quả | Chi tiết |
+| Check | Result | Details |
 | --- | --- | --- |
-| Console errors (đầu & cuối phiên) | **PASS (0)** | `entries: []`, không có lỗi JS hay tài nguyên lỗi |
-| Toàn bộ `<img>` DOM (`1280×720` & `390×844`) | **PASS (149/149)** | `brokenCount: 0`, 100% ảnh `complete === true && naturalWidth > 0` |
+| Console errors (start & end of session) | **PASS (0)** | `entries: []`, no JS errors or failed resources |
+| All DOM `<img>` elements (`1280×720` & `390×844`) | **PASS (149/149)** | `brokenCount: 0`, 100% `complete === true && naturalWidth > 0` |
 | Horizontal overflow (`1280×720`) | **PASS** | `scrollWidth: 1280 <= innerWidth: 1280` |
-| Nút `i` (`#btn-support`) ở `1280×720` | **PASS** | `left: 1236, right: 1266, top: 15, bottom: 45` (`inVp: true`, cách mép phải 14px) |
+| Info button `i` (`#btn-support`) at `1280×720` | **PASS** | `left: 1236, right: 1266, top: 15, bottom: 45` (`inVp: true`, 14px from right edge) |
 | Horizontal overflow (`1024×768`) | **PASS** | `scrollWidth: 1024 <= innerWidth: 1024` |
-| Nút `i` (`#btn-support`) ở `1024×768` | **PASS** | `left: 984, right: 1012, top: 14, bottom: 42` (`inVp: true`, cách mép phải 12px) |
-| `.key-hint` vs `.biome-dock` (`1024×768`) | **PASS** | `keyHint.bottom: 708`, `biomeDock.top: 718` (cách nhau 10px, không chồng) |
+| Info button `i` (`#btn-support`) at `1024×768` | **PASS** | `left: 984, right: 1012, top: 14, bottom: 42` (`inVp: true`, 12px from right edge) |
+| `.key-hint` vs `.biome-dock` (`1024×768`) | **PASS** | `keyHint.bottom: 708`, `biomeDock.top: 718` (10px clearance, no overlap) |
 | Horizontal overflow (`390×844` mobile) | **PASS** | `scrollWidth: 390 <= innerWidth: 390` |
-| Nút `i` (`#btn-support`) ở `390×844` | **PASS** | `left: 79, right: 107, top: 111, bottom: 139` (`inVp: true`, không bị cắt) |
-| `.biome-dock` vs `.hud-top` (`390×844`) | **PASS** | `hudTop.bottom: 139`, `biomeDock.top: 154` (cách nhau 15px) |
-| `.biome-dock` vs `.player-wrap` (`390×844`) | **PASS** | `biomeDock.bottom: 186`, `playerWrap.top: 582` (trống 396px, hết hẳn overlap) |
-| `.player-wrap` vs `.touch-controls` (`390×844`) | **PASS** | `playerWrap.bottom: 754`, `touchControls.top: 772` (cách nhau 18px) |
+| Info button `i` (`#btn-support`) at `390×844` | **PASS** | `left: 79, right: 107, top: 111, bottom: 139` (`inVp: true`, not clipped) |
+| `.biome-dock` vs `.hud-top` (`390×844`) | **PASS** | `hudTop.bottom: 139`, `biomeDock.top: 154` (15px gap) |
+| `.biome-dock` vs `.player-wrap` (`390×844`) | **PASS** | `biomeDock.bottom: 186`, `playerWrap.top: 582` (396px clear sky, zero overlap) |
+| `.player-wrap` vs `.touch-controls` (`390×844`) | **PASS** | `playerWrap.bottom: 754`, `touchControls.top: 772` (18px gap) |
 
 ---
 
-## 2. Xác minh từng lỗi Round 1
+## 2. Verification of Round 1 Issues
 
-| Mức | Vấn đề Round 1 | Trạng thái Round 2 | Ghi chú trực quan |
+| Priority | Round 1 Issue | Round 2 Status | Visual Notes |
 | --- | --- | --- | --- |
-| **P0** | Mobile `390×844`: `.biome-dock` đè kín thân/chân nhân vật | **RESOLVED** | `.biome-dock` nằm gọn dưới `.hud-top` (15px khoảng cách) giữa vùng trời trống; nhân vật, cây, biển gỗ và cụm nút chạm hoàn toàn thông thoáng. |
-| **P1** | `snow`: Khe hở ngang màu xanh đậm ~12px dưới chân dãy núi | **RESOLVED** | Khe hở 12px đã **biến mất hoàn toàn**; chân núi tuyết ăn khít liền mạch vào mặt đất tuyết. |
-| **P2** | Tỉ lệ landmark `prop-big-2` quá nhỏ | **RESOLVED** | Kim tự tháp (`desert`), lâu đài băng (`snow`) và lâu đài ấm (`autumn`) giờ có tỉ lệ landmark nổi bật, cân xứng bên cạnh cây cối và biển gỗ, đứng sát mặt đất với bóng tiếp xúc AO. |
-| **P2** | `autumn/tile-top.png` hơi lạnh xám-be | **RESOLVED** | Mặt trên tile đất đã ấm hơn và hòa hợp hơn với đồi cam đất & lá thu (vẫn hơi sáng nhẹ theo chất màu be cát, dễ chịu). |
-| **P2** | Làm dịu viền trắng nhân vật vào `night` | **RESOLVED** | Bộ lọc tối/dịu (`brightness(0.86) contrast(0.96)`) giúp nhân vật hòa hơn vào ánh trăng. Vòng trắng baked trong PNG sprite gốc Kenney là đặc tính tài nguyên. |
-| **P2** | `desert` dải màu kem phẳng ở đáy `bg-far.png` | **RESOLVED** | Hạ `background-position-y` kết hợp gradient cồn cát nhẹ giúp chuyển tiếp êm vào mặt đất, hết mảng trơn cứng. |
-| **P2** | Biển gỗ chưa có vạch chữ tượng trưng | **RESOLVED** | Hai vạch sơn tối trên mặt biển gỗ nhìn rõ, dễ thương và đồng nhất ở cả 4 biome. |
+| **P0** | Mobile `390×844`: `.biome-dock` covered player torso/legs | **RESOLVED** | `.biome-dock` sits neatly beneath `.hud-top` (15px gap) in open sky; player, trees, signposts, and touch controls are completely unobstructed. |
+| **P1** | `snow`: ~12px dark blue gap under mountain range | **RESOLVED** | The 12px gap is **completely gone**; snow mountain bases sit flush and seamlessly against the snow ground. |
+| **P2** | `prop-big-2` landmark scale too small | **RESOLVED** | The pyramid (`desert`), ice castle (`snow`), and warm castle (`autumn`) now read as prominent, well-proportioned landmarks grounded with AO contact shadows. |
+| **P2** | `autumn/tile-top.png` slightly cool grey-beige | **RESOLVED** | The top ground tile is noticeably warmer and blends nicely with terracotta hills and autumn leaves (retaining a pleasant light sand tone). |
+| **P2** | Soften player white rim outline at `night` | **RESOLVED** | Dimming/softening filter (`brightness(0.86) contrast(0.96)`) helps the player blend under moonlight. The baked white outline remains a trait of the original Kenney PNG sprite. |
+| **P2** | `desert` flat cream band at bottom of `bg-far.png` | **RESOLVED** | Lowering `background-position-y` plus the soft dune gradient blends smoothly into the ground with no harsh flat strip. |
+| **P2** | Signposts lacked subtle painted lines | **RESOLVED** | Two dark painted lines on each wooden signpost look clear, cute, and consistent across all 4 biomes. |
 
 ---
 
-## 3. Đánh giá trực quan từng màn hình (Screenshots)
+## 3. Visual Evaluation by Scene (Screenshots)
 
-- **`desert` / `sunset` (`1280×720`):** Kim tự tháp phía sau xương rồng và biển gỗ trông đúng tầm landmark, dải cồn cát đáy hòa mượt vào dải đất, màu hoàng hôn ấm áp và dịu mắt.
-- **`snow` / `night` (`1280×720`):** Không còn khe xanh đậm dưới chân núi. Lâu đài băng cân đối giữa rừng thông tuyết, ánh trăng bạc dịu, nhân vật có độ dịu hơn dưới đêm trăng.
-- **`autumn` / `sunset` (`1280×720`):** Lâu đài mái đỏ đứng vững và nổi bật, làm nền đẹp cho ong/ốc sên/nấm/ếch. Mặt đất đã ấm màu hơn rõ rệt, biển gỗ có nét gạch gỗ rõ ràng.
-- **Mobile `390×844` (`meadow` / `dawn`):** Bố cục rất gọn và cân đối: `.hud-top` phía trên cùng, `.biome-dock` nổi nhẹ bên dưới trên nền mây, khoảng trời rộng thoáng ở giữa, nhân vật và cây/biển gỗ ở dưới không bị che khuất, cụm `.touch-controls` rõ ràng ở đáy.
+- **`desert` / `sunset` (`1280×720`):** The pyramid behind cacti and signposts reads at true landmark scale, lower dune band blends smoothly into the sand ground, and sunset colors feel warm and calming.
+- **`snow` / `night` (`1280×720`):** No dark blue gap beneath the mountains. Ice castle sits balanced among snowy pines, silver moonlight feels gentle, and the character softens comfortably into the night.
+- **`autumn` / `sunset` (`1280×720`):** Red-roofed castle anchors the horizon cleanly behind bees, snails, mushrooms, and frogs. Ground tone is noticeably warmer and signpost strokes read crisply.
+- **Mobile `390×844` (`meadow` / `dawn`):** Very clean and balanced layout: `.hud-top` at the top, `.biome-dock` floating lightly below against clouds, wide open sky in the middle, completely clear character/trees/signposts below, and crisp `.touch-controls` at the bottom.
 
 ---
 
-## 4. Điểm số cập nhật (1–10)
+## 4. Updated Scores (1–10)
 
-| Tiêu chí | Round 1 | Round 2 | Nhận xét ngắn |
+| Criterion | Round 1 | Round 2 | Brief Note |
 | --- | :---: | :---: | --- |
-| **Visual depth & lighting polish** | 8.0 | **8.8 / 10** | Hết khe núi tuyết, hết dải kem phẳng ở sa mạc, tỉ lệ landmark tạo chiều sâu tốt hơn hẳn. |
-| **Prop grounding & seam cleanliness** | 7.0 | **9.0 / 10** | Toàn bộ prop và landmark đứng sát đất có bóng tiếp xúc, biển gỗ có nét vẽ nhỏ đồng bộ, `snow` liền mạch. |
-| **Character & critter rendering** | 8.0 | **8.4 / 10** | 149/149 ảnh sắc nét, 0 broken; lọc dịu ban đêm giúp hòa mắt hơn (giới hạn nhỏ duy nhất là vòng trắng baked trong PNG gốc). |
-| **HUD clarity & responsiveness** | 6.5 | **9.4 / 10** | Desktop `1280×720`, laptop `1024×768` và mobile `390×844` đều sạch sẽ, 0 overflow, 0 overlap, nút `i` luôn trong viewport. |
-| **Zero-combat calm mood & copy** | 9.5 | **9.5 / 10** | Giữ trọn tinh thần chữa lành, nhẹ nhàng, không áp lực. |
+| **Visual depth & lighting polish** | 8.0 | **8.8 / 10** | Snow seam gone, flat desert band smoothed out, landmark proportions dramatically improved depth. |
+| **Prop grounding & seam cleanliness** | 7.0 | **9.0 / 10** | All props and landmarks sit flush with AO shadows, signposts have cohesive painted lines, `snow` is seamless. |
+| **Character & critter rendering** | 8.0 | **8.4 / 10** | 149/149 sharp images, 0 broken; night dimming helps eye comfort (only minor limitation is the baked white rim in the original PNG). |
+| **HUD clarity & responsiveness** | 6.5 | **9.4 / 10** | Desktop `1280×720`, laptop `1024×768`, and mobile `390×844` are all clean, 0 overflow, 0 overlap, `i` button always in viewport. |
+| **Zero-combat calm mood & copy** | 9.5 | **9.5 / 10** | Preserves the gentle, healing, zero-pressure spirit throughout. |
 
-**Điểm trung bình tổng thể:** **9.0 / 10** (tăng từ **7.8 / 10**)
+**Overall average score:** **9.0 / 10** (up from **7.8 / 10**)
 
 ---
 
-## 5. Ghi chú nhỏ không chặn phát hành (Optional Future Polish)
+## 5. Non-Blocking Optional Future Polish
 
-- Trên mobile `390×844`, khoảng cách dọc giữa `.biome-dock` (`bottom: 186`) và `.sign-banner` (`top: 188`) chỉ là `2px`. Khi bật banner gần biển gỗ có thể tăng thêm khoảng `6–10px` cho thoáng hơn.
-- Nếu muốn thay hẳn vòng trắng quanh mũ nhân vật ở `night`/`desert`, có thể cân nhắc dùng sprite biến thể không viền mũ trong tương lai (không bắt buộc cho bản hiện tại).
+- On mobile `390×844`, the vertical gap between `.biome-dock` (`bottom: 186`) and `.sign-banner` (`top: 188`) is only `2px`. Increasing it by `6–10px` when a signpost banner appears would give slightly more breathing room.
+- Replacing the baked white helmet outline around the character at `night`/`desert` would require a custom/variant sprite in the future (optional; not required for the current release).

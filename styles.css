@@ -1377,6 +1377,16 @@ input[type="range"]:focus-visible {
   font-style: italic;
 }
 
+.pill-lang {
+  height: 30px;
+  min-width: 36px;
+  padding: 0 9px;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
 .btn-indicator {
   width: 7px;
   height: 7px;
@@ -1526,7 +1536,14 @@ input[type="range"] {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 6px;
+}
+
+.breath-pattern-desc {
+  margin: 0 0 12px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--hud-muted);
 }
 
 .pattern-btn {
@@ -1827,6 +1844,13 @@ input[type="range"] {
     height: 28px;
     flex: 0 0 28px;
   }
+
+  .pill-lang {
+    height: 28px;
+    min-width: 32px;
+    padding: 0 7px;
+    font-size: 0.7rem;
+  }
 }
 
 @media (max-width: 900px), (pointer: coarse) {
@@ -1951,7 +1975,7 @@ input[type="range"] {
   }
 
   .sign-banner {
-    top: calc(max(8px, env(safe-area-inset-top)) + 190px);
+    top: calc(max(8px, env(safe-area-inset-top)) + 202px);
     max-width: 92vw;
     padding: 10px 16px;
   }

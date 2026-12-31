@@ -1,4 +1,4 @@
-# Autumn Biome Assets (`autumn` — Rừng Thu Vàng)
+# Autumn Biome Assets (`autumn` — Golden Autumn Forest / `Rừng Thu Vàng`)
 
 All assets are **CC0 (Public Domain)** 2D flat-vector PNG sprites by Kenney, sourced from the `ETdoFresh/kenney.nl` GitHub mirror.
 

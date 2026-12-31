@@ -1,0 +1,77 @@
+# Peaceful Walk · Dạo bước yên bình
+
+A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space to slow down, wander, and let heavy thoughts drift away.
+
+**[Open the Live Demo →](https://lamminhthien-org.github.io/Healing-the-painful-life/)**
+
+---
+
+## Screenshots
+
+| Meadow · Dawn | Desert · Sunset |
+| :---: | :---: |
+| ![Meadow at dawn](docs/screenshots/meadow-dawn.png) | ![Desert at sunset](docs/screenshots/desert-sunset.png) |
+
+| Snow · Night | Autumn · Sunset |
+| :---: | :---: |
+| ![Snow at night](docs/screenshots/snow-night.png) | ![Autumn at sunset](docs/screenshots/autumn-sunset.png) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Snow biome at night" width="280" />
+  <br />
+  <sub><em>Mobile view (390×844) with touch controls</em></sub>
+</p>
+
+---
+
+## Features
+
+- **4 Peaceful Biomes** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, and **Autumn**, each with its own horizon backdrop, flora, terrain tiles, ambient particles, and signpost messages.
+- **3 Times of Day** — Shift the mood between **Dawn**, **Sunset**, and **Night** with smooth sky gradients, celestial lighting, fireflies/pollen motes, and an optional **Eye-Comfort (Soft)** warm overlay.
+- **Layered Parallax & Atmospheric Lighting** — Multi-depth scrolling hills, clouds, distant silhouettes, volumetric sunbeams/moonbeams, mist bands, ambient occlusion shadows, and soft horizon bounce light.
+- **Peaceful Critters** — Snails, bees, frogs, and other gentle creatures wander the world purely for company — no enemies, no collisions, no score.
+- **Auto-Walk Mode** — Toggle **Auto-Walk** to let your character stroll quietly while you watch the scenery or practice breathing.
+- **Pentatonic Star Chimes** — Brush past or tap floating stars along the path to hear soft synthesized wind chimes.
+- **Comforting Signposts** — Wooden signposts scattered across each biome share brief, grounded reminders when you walk past them.
+- **Web Audio Ambient Mixer** — Built-in real-time procedural mixer for **Wind**, **Rain**, **Distant Waves**, and **Warm Pad**, plus a quick mute toggle.
+- **Guided Breathing Orb** — Expandable visual breathing guide with selectable **4-4-6** and **4-6** rhythms.
+- **Private Thought Release** — Write down whatever feels heavy and release it upward into the sky. Nothing is saved or sent anywhere.
+- **EN / VI Auto-Detect Toggle** — Supports both English and Vietnamese with automatic language detection and instant switching *(in active development / available per build)*.
+
+---
+
+## Controls
+
+### Desktop Keyboard
+- **`←` / `→`** or **`A` / `D`** — Walk left or right
+- **`Shift`** — Gentle jog
+- **`Space`** — Soft jump
+- **`S`** — Sit down and rest
+
+### Mobile & Touch
+- On-screen buttons at the bottom provide **Left (`◀`)**, **Right (`▶`)**, **Rest (`☾`)**, and **Jump (`↑`)**.
+- Tap any floating star along the trail to trigger its chime.
+
+---
+
+## Architecture Highlights
+
+- **Zero `<canvas>`** — Built purely with semantic HTML, layered CSS transforms/gradients, and vanilla JavaScript DOM orchestration.
+- **Zero Build Step & Zero External CDNs** — No bundlers, frameworks, or third-party network calls. Just `index.html`, `styles.css`, `app.js`, and local assets.
+- **100% Offline-Safe** — Runs directly from any static server (or GitHub Pages) with all textures and sprites bundled locally.
+- **CC0 Art Assets** — Lightweight, optimized PNG sprites and tiles licensed under Creative Commons Zero.
+
+---
+
+## Credits
+
+- **Visual Assets** — [Kenney.nl](https://kenney.nl/) (CC0 1.0 Universal public domain assets). See [`context/02-assets-log.md`](context/02-assets-log.md) for source details, dimensions, and licensing notes.
+- **Design, Plans & QA Logs** — Full development notes, refined plans, biome integration logs, and visual QA reports live in [`context/`](context/README.md).
+
+---
+
+## Privacy & Well-Being Note
+
+This project is a quiet digital resting place, not a medical or crisis service. Everything stays **100% private in your browser** — there are no accounts, no analytics, no tracking, and anything written in the **Let Go / Release** card is discarded immediately after floating away.
+
+If things ever feel too heavy to carry alone, please consider reaching out to a trusted friend, family member, healthcare professional, or a local crisis support line.

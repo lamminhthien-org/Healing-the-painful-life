@@ -1,25 +1,25 @@
-# 09 — Nhật ký sửa lỗi (Live GitHub Pages)
+# 09 — Bugfix Log (Live GitHub Pages)
 
-## Các lỗi được báo cáo
+## Reported Issues
 
-1. **Nhân vật hiện biểu tượng ảnh vỡ và alt text (`Nhân vật đang dạo bước`)**
-   - **Nguyên nhân gốc**: `app.js` thay đổi trực tiếp `playerSprite.src` khi chuyển tư thế (`idle`, `walk-1`, `walk-2`, `jump`, `rest`), và tương tự thay đổi `img.src` cho các sinh vật nền (`snail`, `bee`, `frog`). Trên mạng thực tế / GitHub Pages, khi frame mới chưa kịp cache hoặc đang swap giữa chừng, trình duyệt có thể hiển thị icon ảnh lỗi và alt text.
-   - **Cách sửa**:
-     - Gắn sẵn toàn bộ 5 thẻ `<img>` của nhân vật vào trong `.player-sprite-wrap[data-pose="idle"]` trong `index.html` với `loading="eager"`, `decoding="async"`, xếp chồng tuyệt đối (`position: absolute; inset: 0`).
-     - Chuyển tư thế hoàn toàn bằng CSS (`opacity` / `visibility`) thông qua thuộc tính `data-pose` (`idle` | `walk-1` | `walk-2` | `jump` | `rest`), không còn mutate `img.src`.
-     - Áp dụng cùng cơ chế pre-mounted frame stacking (`data-frame="0" | "1"`) cho toàn bộ `snail`, `bee`, `frog` trong `app.js` và `styles.css`.
-     - Giữ `alt="Nhân vật đang dạo bước"` trên frame `idle` và `alt=""` + `aria-hidden="true"` trên các frame còn lại để tránh lặp alt text.
-     - Đã đối chiếu chính xác tên file và chữ hoa/thường của 25 tài nguyên `assets/world/*.png` trong `index.html`, `styles.css`, `app.js` với ổ đĩa: 25/25 khớp, 0 thiếu, 0 dư.
+1. **Player character showed a broken-image icon and alt text (`Nhân vật đang dạo bước`)**
+   - **Root cause**: `app.js` directly mutated `playerSprite.src` when switching poses (`idle`, `walk-1`, `walk-2`, `jump`, `rest`), and similarly mutated `img.src` for background critters (`snail`, `bee`, `frog`). On live networks / GitHub Pages, if a new frame was not yet cached or was mid-swap, browsers could briefly display a broken-image icon and alt text.
+   - **Fix**:
+     - Pre-mounted all 5 player `<img>` tags inside `.player-sprite-wrap[data-pose="idle"]` in `index.html` with `loading="eager"`, `decoding="async"`, stacked absolutely (`position: absolute; inset: 0`).
+     - Switched poses purely via CSS (`opacity` / `visibility`) controlled by the `data-pose` attribute (`idle` | `walk-1` | `walk-2` | `jump` | `rest`), eliminating all `img.src` mutations.
+     - Applied the same pre-mounted frame stacking (`data-frame="0" | "1"`) to all `snail`, `bee`, and `frog` critters in `app.js` and `styles.css`.
+     - Kept `alt="Nhân vật đang dạo bước"` on the `idle` frame and `alt=""` + `aria-hidden="true"` on the remaining frames to avoid duplicate alt text.
+     - Verified exact filenames and casing for all 25 `assets/world/*.png` assets referenced in `index.html`, `styles.css`, and `app.js` against disk: 25/25 matched, 0 missing, 0 unused.
 
-2. **Nút thông tin `i` ở góc trên bên phải bị cắt khỏi mép phải màn hình**
-   - **Nguyên nhân gốc**: Tại màn hình laptop/trung bình (khoảng `1024px` trở xuống), hai nhóm `.hud-left` và `.hud-right` có tổng độ rộng sát hoặc vượt viewport, thiếu `min-width: 0; max-width: 100%` trên `.hud-group`, thiếu `white-space: nowrap; flex: 0 0 auto` trên nút và chưa co gọn hợp lý ở breakpoint `<= 1120px`.
-   - **Cách sửa**:
-     - Thêm `min-width: 0; max-width: 100%` cho `.hud-group`, `flex-wrap: wrap; max-width: 100%` cho `.time-pills`, `white-space: nowrap; flex: 0 0 auto` cho `.brand-pill` / `.pill-btn`, `flex: 0 0 30px` cho `.pill-icon`.
-     - Căn phải gọn gàng cho `.hud-right` trên desktop (`justify-content: flex-end; margin-left: auto`) và căn trái khi xuống dòng trên mobile (`<= 760px`).
-     - Thêm breakpoint `@media (max-width: 1120px)` để thu gọn nhẹ khoảng cách/padding của top HUD, đảm bảo mọi nút (bao gồm `i`) nằm trọn trong viewport ở `1024px`, `1280px`, `1440px` và `390px`.
+2. **Info button (`i`) in the top-right corner was clipped off the right viewport edge**
+   - **Root cause**: On laptop/medium screens (around `1024px` and below), the combined width of `.hud-left` and `.hud-right` matched or exceeded the viewport, lacking `min-width: 0; max-width: 100%` on `.hud-group`, lacking `white-space: nowrap; flex: 0 0 auto` on buttons, and lacking compact spacing at the `<= 1120px` breakpoint.
+   - **Fix**:
+     - Added `min-width: 0; max-width: 100%` to `.hud-group`, `flex-wrap: wrap; max-width: 100%` to `.time-pills`, `white-space: nowrap; flex: 0 0 auto` to `.brand-pill` / `.pill-btn`, and `flex: 0 0 30px` to `.pill-icon`.
+     - Right-aligned `.hud-right` on desktop (`justify-content: flex-end; margin-left: auto`) and left-aligned when wrapped on mobile (`<= 760px`).
+     - Added an `@media (max-width: 1120px)` breakpoint tightening top HUD spacing/padding so every button (including `i`) remains fully inside the viewport at `1024px`, `1280px`, `1440px`, and `390px`.
 
-## Xác minh
+## Verification
 
-- `node --check app.js` — PASS (không lỗi cú pháp).
-- Kiểm tra đường dẫn tài nguyên `assets/world/*.png` trên `index.html`, `styles.css`, `app.js` — PASS (`Checked unique assets: 25, Missing: 0, Unused on disk: []`).
-- Chưa chạy kiểm tra screenshot trình duyệt trong phiên sửa lỗi này (cần kiểm tra lại trực quan trên `1024px`, `1280px`, `1440px`, `390px` sau khi deploy hoặc mở local server).
+- `node --check app.js` — PASS (no syntax errors).
+- Verified `assets/world/*.png` asset paths across `index.html`, `styles.css`, and `app.js` — PASS (`Checked unique assets: 25, Missing: 0, Unused on disk: []`).
+- Browser screenshot checks were not executed in this bugfix session (re-verify visually at `1024px`, `1280px`, `1440px`, and `390px` after deploy or on a local server).

@@ -22,58 +22,264 @@
 
   const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn'];
 
-  const BIOME_SIGNPOSTS = {
-    meadow: [
-      'Bạn không cần phải ổn ngay lúc này.',
-      'Có những ngày chỉ cần thở qua được cũng đã là rất nhiều rồi.',
-      'Cứ đi chậm thôi, chẳng ai giục bạn đâu.',
-      'Mệt thì ngồi nghỉ một chút dưới tán cây nhé.',
-      'Không cần phải mạnh mẽ suốt cả ngày.',
-      'Chỉ cần đi qua hôm nay thôi là đủ rồi.',
-      'Bạn không nợ ai một nụ cười gượng gạo cả.',
-      'Cứ để mọi thứ trôi qua nhẹ nhàng như mây nhé.',
-    ],
-    desert: [
-      'Khoảng trống rộng rãi cũng có thể dịu dàng với bạn.',
-      'Đi qua những ngày khô ráo vẫn có quyền chậm lại.',
-      'Không cần tìm ốc đảo ngay lập tức, cứ đi từng bước nhỏ.',
-      'Hơi ấm ở đây đủ nhẹ để bạn ngồi xuống nghỉ ngơi.',
-      'Cát vẫn giữ dấu chân rất khẽ, rồi gió sẽ san bằng.',
-      'Không ai bắt bạn phải đi nhanh hơn hơi thở của mình.',
-      'Một chút yên tĩnh giữa trời rộng cũng đủ làm lòng nhẹ đi.',
-      'Chỉ cần ở đây lúc này, chưa cần lo đến cuối đường.',
-    ],
-    snow: [
-      'Im lặng không có nghĩa là trống rỗng, đôi khi chỉ là nghỉ ngơi.',
-      'Cả ngọn núi cũng cho phép mình ngủ yên dưới lớp tuyết trắng.',
-      'Hít một hơi thật khẽ, giữ ấm cho lòng mình trước đã.',
-      'Bạn không cần phải rực rỡ trong những ngày thấy lạnh.',
-      'Tuyết rơi rất chậm, chẳng vội vàng chạm đất.',
-      'Nếu hôm nay chỉ muốn ngồi yên nhìn trời, như vậy cũng ổn.',
-      'Mọi thứ ồn ào có thể tạm đặt xuống bên ngoài khoảng trắng này.',
-      'Chậm thôi, từng dấu chân trên tuyết đều đáng được trân trọng.',
-    ],
-    autumn: [
-      'Chiếc lá buông tay khỏi cành chẳng vì nó yếu đuối.',
-      'Có những điều đã đến lúc được đặt xuống nhẹ nhàng.',
-      'Đổi mùa không phải là mất đi, chỉ là bớt nặng lòng hơn thôi.',
-      'Cứ để những chuyện cũ rơi chậm như lá vàng ngoài kia.',
-      'Bạn không cần phải giữ chặt mọi thứ đã làm mình mỏi mệt.',
-      'Chiều thu vẫn ấm ngay cả khi trời bắt đầu se lạnh.',
-      'Thở ra một hơi dài, cho phép mình tha thứ cho hôm qua.',
-      'Chẳng sao đâu nếu hôm nay bạn chỉ muốn buông bớt một chút.',
-    ],
+  /* ---------- Bilingual i18n (EN / VI, zero-tracking local detection) ---------- */
+  const LANG_STORAGE_KEY = 'calm_world_lang';
+
+  const I18N = {
+    vi: {
+      pageTitle: 'Dạo bước yên bình — Thế giới 2D thư giãn',
+      stageAria: 'Thế giới 2D cuộn ngang yên bình',
+      playerAlt: 'Nhân vật đang dạo bước',
+      brand: 'Dạo bước yên bình',
+      timeNavAria: 'Chọn khung giờ',
+      timeDawn: 'Bình minh',
+      timeSunset: 'Hoàng hôn',
+      timeNight: 'Đêm trăng',
+      auto: 'Tự dạo',
+      autoTitle: 'Tự động đi dạo nhẹ nhàng',
+      sound: 'Âm thanh',
+      breathe: 'Nhịp thở',
+      letGo: 'Buông bỏ',
+      dim: 'Dịu mắt',
+      dimTitle: 'Chế độ dịu mắt',
+      supportAria: 'Thông tin hỗ trợ',
+      closeAria: 'Đóng',
+      audioAria: 'Điều chỉnh âm thanh nền',
+      audioTitle: 'Âm thanh thiên nhiên',
+      mute: 'Tắt tiếng',
+      unmute: 'Bật tiếng',
+      sliderWind: 'Gió nhẹ',
+      sliderRain: 'Mưa khẽ',
+      sliderWaves: 'Sóng xa',
+      sliderPad: 'Nền ấm',
+      audioNote: 'Chạm vào các ngôi sao dọc đường để nghe tiếng chuông gió rất khẽ.',
+      breathAria: 'Vòng tròn nhịp thở',
+      breathTitle: 'Nhịp thở nhẹ',
+      breathPatternsAria: 'Chọn nhịp thở',
+      breathDesc446: 'Hít vào 4s · Giữ nhẹ 4s · Thở ra 6s',
+      breathDesc46: 'Hít vào 4s · Thở ra 6s',
+      breathReady: 'Sẵn sàng',
+      breathInhale: 'Hít vào...',
+      breathHold: 'Giữ nhẹ...',
+      breathExhale: 'Thở ra...',
+      breathStart: 'Bắt đầu',
+      breathPause: 'Tạm dừng',
+      releaseAria: 'Buông bỏ nỗi nặng lòng',
+      releaseTitle: 'Buông bỏ',
+      releaseDesc: 'Viết ra điều đang làm bạn nặng lòng, rồi thả nó bay tan lên bầu trời.',
+      releasePlaceholder: 'Hôm nay có điều gì khiến bạn mệt mỏi...',
+      releaseInputAria: 'Nội dung muốn buông bỏ',
+      releaseSubmit: 'Gửi lên trời',
+      releaseSent: 'Đã gửi đi nhẹ nhàng.',
+      releasePrivacy: 'Riêng tư tuyệt đối: không lưu lại, không gửi đi đâu cả.',
+      supportTitle: 'Nếu bạn cần ai đó lắng nghe',
+      supportDesc: 'Trang này chỉ là một khoảng nghỉ nhỏ để bạn thở chậm lại. Khi cảm xúc trở nên quá nặng nề, bạn không cần phải tự chịu đựng một mình.',
+      supportItem1: 'Nhắn tin hoặc gọi cho một người bạn, người thân mà bạn tin tưởng.',
+      supportItem2: 'Chia sẻ với bác sĩ hoặc chuyên gia tâm lý gần bạn.',
+      supportItem3: 'Nếu đang ở trong tình huống khẩn cấp, hãy liên hệ đường dây hỗ trợ khủng hoảng hoặc cơ sở y tế địa phương ngay lúc này.',
+      keyHint: '← → / A D: dạo bước · Shift: chạy nhẹ · Space: nhảy · S: nghỉ',
+      biomeNavAria: 'Chọn vùng đất',
+      biomeMeadow: 'Thảo nguyên',
+      biomeDesert: 'Sa mạc',
+      biomeSnow: 'Núi tuyết',
+      biomeAutumn: 'Rừng thu',
+      touchNavAria: 'Điều khiển chạm',
+      touchLeftAria: 'Đi sang trái',
+      touchRightAria: 'Đi sang phải',
+      touchRestAria: 'Ngồi nghỉ',
+      touchJumpAria: 'Nhảy nhẹ',
+      signposts: {
+        meadow: [
+          'Bạn không cần phải ổn ngay lúc này.',
+          'Có những ngày chỉ cần thở qua được cũng đã là rất nhiều rồi.',
+          'Cứ đi chậm thôi, chẳng ai giục bạn đâu.',
+          'Mệt thì ngồi nghỉ một chút dưới tán cây nhé.',
+          'Không cần phải mạnh mẽ suốt cả ngày.',
+          'Chỉ cần đi qua hôm nay thôi là đủ rồi.',
+          'Bạn không nợ ai một nụ cười gượng gạo cả.',
+          'Cứ để mọi thứ trôi qua nhẹ nhàng như mây nhé.',
+        ],
+        desert: [
+          'Khoảng trống rộng rãi cũng có thể dịu dàng với bạn.',
+          'Đi qua những ngày khô ráo vẫn có quyền chậm lại.',
+          'Không cần tìm ốc đảo ngay lập tức, cứ đi từng bước nhỏ.',
+          'Hơi ấm ở đây đủ nhẹ để bạn ngồi xuống nghỉ ngơi.',
+          'Cát vẫn giữ dấu chân rất khẽ, rồi gió sẽ san bằng.',
+          'Không ai bắt bạn phải đi nhanh hơn hơi thở của mình.',
+          'Một chút yên tĩnh giữa trời rộng cũng đủ làm lòng nhẹ đi.',
+          'Chỉ cần ở đây lúc này, chưa cần lo đến cuối đường.',
+        ],
+        snow: [
+          'Im lặng không có nghĩa là trống rỗng, đôi khi chỉ là nghỉ ngơi.',
+          'Cả ngọn núi cũng cho phép mình ngủ yên dưới lớp tuyết trắng.',
+          'Hít một hơi thật khẽ, giữ ấm cho lòng mình trước đã.',
+          'Bạn không cần phải rực rỡ trong những ngày thấy lạnh.',
+          'Tuyết rơi rất chậm, chẳng vội vàng chạm đất.',
+          'Nếu hôm nay chỉ muốn ngồi yên nhìn trời, như vậy cũng ổn.',
+          'Mọi thứ ồn ào có thể tạm đặt xuống bên ngoài khoảng trắng này.',
+          'Chậm thôi, từng dấu chân trên tuyết đều đáng được trân trọng.',
+        ],
+        autumn: [
+          'Chiếc lá buông tay khỏi cành chẳng vì nó yếu đuối.',
+          'Có những điều đã đến lúc được đặt xuống nhẹ nhàng.',
+          'Đổi mùa không phải là mất đi, chỉ là bớt nặng lòng hơn thôi.',
+          'Cứ để những chuyện cũ rơi chậm như lá vàng ngoài kia.',
+          'Bạn không cần phải giữ chặt mọi thứ đã làm mình mỏi mệt.',
+          'Chiều thu vẫn ấm ngay cả khi trời bắt đầu se lạnh.',
+          'Thở ra một hơi dài, cho phép mình tha thứ cho hôm qua.',
+          'Chẳng sao đâu nếu hôm nay bạn chỉ muốn buông bớt một chút.',
+        ],
+      },
+    },
+    en: {
+      pageTitle: 'Peaceful Walk — Calm 2D World',
+      stageAria: 'Calm side-scrolling 2D world',
+      playerAlt: 'Walking character',
+      brand: 'Peaceful Walk',
+      timeNavAria: 'Choose time of day',
+      timeDawn: 'Dawn',
+      timeSunset: 'Sunset',
+      timeNight: 'Moonlight',
+      auto: 'Auto',
+      autoTitle: 'Walk forward gently on its own',
+      sound: 'Sound',
+      breathe: 'Breathe',
+      letGo: 'Let go',
+      dim: 'Dim',
+      dimTitle: 'Warm eye-comfort tint',
+      supportAria: 'Support resources',
+      closeAria: 'Close',
+      audioAria: 'Ambient sound mixer',
+      audioTitle: 'Ambient sound',
+      mute: 'Mute',
+      unmute: 'Unmute',
+      sliderWind: 'Soft wind',
+      sliderRain: 'Light rain',
+      sliderWaves: 'Distant waves',
+      sliderPad: 'Warm drone',
+      audioNote: 'Walk through the floating stars for a very soft wind chime.',
+      breathAria: 'Breathing guide',
+      breathTitle: 'Gentle breathing',
+      breathPatternsAria: 'Choose breathing pattern',
+      breathDesc446: 'Inhale 4s · Hold gently 4s · Exhale 6s',
+      breathDesc46: 'Inhale 4s · Exhale 6s',
+      breathReady: 'Ready',
+      breathInhale: 'Breathe in...',
+      breathHold: 'Hold gently...',
+      breathExhale: 'Breathe out...',
+      breathStart: 'Start',
+      breathPause: 'Pause',
+      releaseAria: 'Let go of a heavy thought',
+      releaseTitle: 'Let go',
+      releaseDesc: 'Write down whatever feels heavy, then let it drift away into the sky.',
+      releasePlaceholder: 'What is weighing on you today...',
+      releaseInputAria: 'Thought you want to let go of',
+      releaseSubmit: 'Release',
+      releaseSent: 'Let go gently.',
+      releasePrivacy: 'Completely private: nothing is saved or sent anywhere.',
+      supportTitle: 'If you need someone to listen',
+      supportDesc: 'This page is just a quiet pause to slow your breathing. When things feel too heavy, you do not have to carry them alone.',
+      supportItem1: 'Text or call a friend or family member you trust.',
+      supportItem2: 'Talk with a doctor or mental health professional near you.',
+      supportItem3: 'If you are in immediate distress or danger, please reach out to a local crisis line or emergency care right now.',
+      keyHint: '← → / A D: walk · Shift: jog · Space: jump · S: rest',
+      biomeNavAria: 'Choose landscape',
+      biomeMeadow: 'Meadow',
+      biomeDesert: 'Desert',
+      biomeSnow: 'Snow',
+      biomeAutumn: 'Autumn',
+      touchNavAria: 'Touch controls',
+      touchLeftAria: 'Walk left',
+      touchRightAria: 'Walk right',
+      touchRestAria: 'Sit and rest',
+      touchJumpAria: 'Gentle jump',
+      signposts: {
+        meadow: [
+          'You do not have to be okay right now.',
+          'Some days, simply breathing through them is already enough.',
+          'Take your time. Nobody is rushing you here.',
+          'If you are tired, sit under the trees for a while.',
+          'You do not need to stay strong every hour of the day.',
+          'Making it through today is plenty.',
+          'You do not owe anyone a forced smile.',
+          'Let things drift by lightly, like clouds overhead.',
+        ],
+        desert: [
+          'Wide open quiet can be gentle too.',
+          'On dry, difficult days, you are still allowed to slow down.',
+          'You do not need to find the oasis right away. Just small steps.',
+          'The warmth here is soft enough to sit down and rest in.',
+          'The sand holds footprints lightly, and the wind smooths them out.',
+          'Nobody requires you to move faster than your own breath.',
+          'A little stillness under an open sky can lighten the chest.',
+          'Just be here for this moment; the far horizon can wait.',
+        ],
+        snow: [
+          'Quiet does not mean empty. Sometimes it is simply rest.',
+          'Even the mountains let themselves sleep under the snow.',
+          'Take a soft breath and keep yourself warm first.',
+          'You do not have to shine brightly on cold days.',
+          'Snow falls slowly, in no hurry to reach the ground.',
+          'If all you can do today is sit still and watch the sky, that is okay.',
+          'You can set the noise down outside this quiet stretch of white.',
+          'Slowly now. Every step through the snow still counts.',
+        ],
+        autumn: [
+          'A leaf does not let go of its branch because it is weak.',
+          'Some things are simply ready to be set down gently.',
+          'Changing seasons is not losing everything — it can be carrying less.',
+          'Let old worries fall slowly, like leaves outside.',
+          'You do not have to keep holding everything that wears you out.',
+          'An autumn afternoon still holds warmth even when the air turns cool.',
+          'Exhale slowly and give yourself permission to leave yesterday behind.',
+          'It is alright if today is just about carrying a little less.',
+        ],
+      },
+    },
   };
 
+  function detectInitialLang() {
+    try {
+      const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+      if (saved === 'vi' || saved === 'en') return saved;
+    } catch (_) {
+      // Private browsing or blocked storage — continue silently
+    }
+
+    const locales = Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || ''];
+    if (locales.some((loc) => typeof loc === 'string' && loc.toLowerCase().startsWith('vi'))) {
+      return 'vi';
+    }
+
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz === 'Asia/Ho_Chi_Minh' || tz === 'Asia/Saigon') {
+        return 'vi';
+      }
+    } catch (_) {
+      // Intl unavailable — fall through to English
+    }
+
+    return 'en';
+  }
+
+  let currentLang = detectInitialLang();
+
+  function t(key) {
+    return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+  }
+
   const SIGNPOSTS = [
-    { x: 340, message: BIOME_SIGNPOSTS.meadow[0] },
-    { x: 780, message: BIOME_SIGNPOSTS.meadow[1] },
-    { x: 1240, message: BIOME_SIGNPOSTS.meadow[2] },
-    { x: 1690, message: BIOME_SIGNPOSTS.meadow[3] },
-    { x: 2140, message: BIOME_SIGNPOSTS.meadow[4] },
-    { x: 2590, message: BIOME_SIGNPOSTS.meadow[5] },
-    { x: 3030, message: BIOME_SIGNPOSTS.meadow[6] },
-    { x: 3430, message: BIOME_SIGNPOSTS.meadow[7] },
+    { x: 340 },
+    { x: 780 },
+    { x: 1240 },
+    { x: 1690 },
+    { x: 2140 },
+    { x: 2590 },
+    { x: 3030 },
+    { x: 3430 },
   ];
 
   // Background far trees (0.64x parallax)
@@ -220,6 +426,8 @@
   const btnBreath = document.getElementById('btn-breath');
   const btnRelease = document.getElementById('btn-release');
   const btnSupport = document.getElementById('btn-support');
+  const btnLang = document.getElementById('btn-lang');
+  const langLabel = document.getElementById('lang-label');
   const btnMute = document.getElementById('btn-mute');
 
   const touchLeft = document.getElementById('touch-left');
@@ -876,7 +1084,8 @@
     if (closestIdx !== state.activeSignIdx) {
       state.activeSignIdx = closestIdx;
       if (closestIdx >= 0) {
-        const messages = BIOME_SIGNPOSTS[state.activeBiome] || BIOME_SIGNPOSTS.meadow;
+        const signMap = I18N[currentLang].signposts;
+        const messages = signMap[state.activeBiome] || signMap.meadow;
         signBannerText.textContent = messages[closestIdx % messages.length];
         signBanner.classList.add('is-visible');
       } else {
@@ -1110,7 +1319,8 @@
         b.setAttribute('aria-pressed', String(active));
       });
       if (state.activeSignIdx >= 0) {
-        const messages = BIOME_SIGNPOSTS[biome] || BIOME_SIGNPOSTS.meadow;
+        const signMap = I18N[currentLang].signposts;
+        const messages = signMap[biome] || signMap.meadow;
         signBannerText.textContent = messages[state.activeSignIdx % messages.length];
       }
     });
@@ -1210,7 +1420,7 @@
     ensureAudio();
     audio.muted = !audio.muted;
     btnMute.setAttribute('aria-pressed', String(audio.muted));
-    btnMute.textContent = audio.muted ? 'Bật tiếng' : 'Tắt tiếng';
+    btnMute.textContent = audio.muted ? t('unmute') : t('mute');
     if (audio.master) {
       audio.master.gain.setTargetAtTime(audio.muted ? 0 : 0.72, audio.ctx.currentTime, 0.08);
     }
@@ -1224,18 +1434,19 @@
   const breathOrb = document.getElementById('breath-orb');
   const breathPhaseEl = document.getElementById('breath-phase');
   const breathCountEl = document.getElementById('breath-count');
+  const breathPatternDescEl = document.getElementById('breath-pattern-desc');
   const btnBreathToggle = document.getElementById('btn-breath-toggle');
   const patternBtns = document.querySelectorAll('.pattern-btn');
 
   const BREATH_PATTERNS = {
     '4-4-6': [
-      { label: 'Hít vào', secs: 4, scale: 1.56 },
-      { label: 'Giữ nhẹ', secs: 4, scale: 1.56 },
-      { label: 'Thở ra', secs: 6, scale: 1.0 },
+      { key: 'breathInhale', secs: 4, scale: 1.56 },
+      { key: 'breathHold', secs: 4, scale: 1.56 },
+      { key: 'breathExhale', secs: 6, scale: 1.0 },
     ],
     '4-6': [
-      { label: 'Hít vào', secs: 4, scale: 1.56 },
-      { label: 'Thở ra', secs: 6, scale: 1.0 },
+      { key: 'breathInhale', secs: 4, scale: 1.56 },
+      { key: 'breathExhale', secs: 6, scale: 1.0 },
     ],
   };
 
@@ -1245,10 +1456,16 @@
   let breathStep = 0;
   let breathRemaining = 0;
 
+  function updateBreathPatternDesc() {
+    breathPatternDescEl.textContent = breathPatternKey === '4-4-6'
+      ? t('breathDesc446')
+      : t('breathDesc46');
+  }
+
   function runBreathStep() {
     const steps = BREATH_PATTERNS[breathPatternKey];
     const current = steps[breathStep];
-    breathPhaseEl.textContent = current.label;
+    breathPhaseEl.textContent = t(current.key);
     breathCountEl.textContent = String(breathRemaining);
     if (!REDUCED_MOTION) {
       breathOrb.style.transitionDuration = `${breathRemaining === current.secs ? current.secs : 0.8}s`;
@@ -1258,7 +1475,7 @@
 
   function startBreath() {
     breathRunning = true;
-    btnBreathToggle.textContent = 'Tạm dừng';
+    btnBreathToggle.textContent = t('breathPause');
     breathStep = 0;
     breathRemaining = BREATH_PATTERNS[breathPatternKey][0].secs;
     runBreathStep();
@@ -1280,8 +1497,8 @@
       breathTimer = null;
     }
     breathRunning = false;
-    btnBreathToggle.textContent = 'Bắt đầu';
-    breathPhaseEl.textContent = 'Sẵn sàng';
+    btnBreathToggle.textContent = t('breathStart');
+    breathPhaseEl.textContent = t('breathReady');
     breathCountEl.textContent = '';
     breathOrb.style.transitionDuration = '0.5s';
     breathOrb.style.transform = 'scale(1)';
@@ -1300,6 +1517,7 @@
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-pressed', String(active));
       });
+      updateBreathPatternDesc();
       if (breathRunning) {
         stopBreath();
         startBreath();
@@ -1322,11 +1540,67 @@
     spawnReleaseMotes();
     playChime(0.06);
     releaseInput.value = '';
-    releaseStatus.textContent = 'Đã gửi đi nhẹ nhàng.';
+    releaseStatus.textContent = t('releaseSent');
 
     clearTimeout(statusTimeout);
     statusTimeout = setTimeout(() => {
       releaseStatus.textContent = '';
     }, 3400);
   });
+
+  /* ---------- Apply Language & Switcher ---------- */
+  function applyLanguage(lang, persist = false) {
+    currentLang = lang === 'vi' ? 'vi' : 'en';
+    htmlEl.lang = currentLang;
+    document.title = t('pageTitle');
+    langLabel.textContent = currentLang.toUpperCase();
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.setAttribute('title', t(el.dataset.i18nTitle));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach((el) => {
+      el.setAttribute('alt', t(el.dataset.i18nAlt));
+    });
+
+    btnMute.textContent = audio.muted ? t('unmute') : t('mute');
+    updateBreathPatternDesc();
+    if (breathRunning) {
+      btnBreathToggle.textContent = t('breathPause');
+      const steps = BREATH_PATTERNS[breathPatternKey];
+      breathPhaseEl.textContent = t(steps[breathStep].key);
+    } else {
+      btnBreathToggle.textContent = t('breathStart');
+      breathPhaseEl.textContent = t('breathReady');
+    }
+
+    if (state.activeSignIdx >= 0) {
+      const signMap = I18N[currentLang].signposts;
+      const messages = signMap[state.activeBiome] || signMap.meadow;
+      signBannerText.textContent = messages[state.activeSignIdx % messages.length];
+    }
+
+    if (persist) {
+      try {
+        window.localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      } catch (_) {
+        // Private browsing or blocked storage — ignore silently
+      }
+    }
+  }
+
+  btnLang.addEventListener('click', () => {
+    const nextLang = currentLang === 'vi' ? 'en' : 'vi';
+    applyLanguage(nextLang, true);
+  });
+
+  applyLanguage(currentLang, false);
 })();

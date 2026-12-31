@@ -19,7 +19,7 @@
 <body data-biome="meadow">
   <div class="game-root" id="game-root">
     <!-- 2D Parallax World -->
-    <main class="world-stage" id="world-stage" aria-label="Thế giới 2D cuộn ngang yên bình">
+    <main class="world-stage" id="world-stage" aria-label="Thế giới 2D cuộn ngang yên bình" data-i18n-aria="stageAria">
       <!-- Sky & Atmosphere -->
       <div class="sky-layer" aria-hidden="true"></div>
       <div class="sky-stars" aria-hidden="true"></div>
@@ -91,9 +91,11 @@
             <div class="player-sprite-wrap" id="player-sprite-wrap" data-pose="idle">
               <img
                 class="player-sprite player-sprite--idle"
+                id="player-sprite-idle"
                 data-pose-frame="idle"
                 src="assets/world/player-idle.png"
                 alt="Nhân vật đang dạo bước"
+                data-i18n-alt="playerAlt"
                 width="128"
                 height="256"
                 loading="eager"
@@ -177,57 +179,61 @@
     <!-- Minimal Translucent Top HUD -->
     <header class="hud-top">
       <div class="hud-group hud-left">
-        <div class="brand-pill" aria-label="Dạo bước yên bình">
+        <div class="brand-pill" aria-label="Dạo bước yên bình" data-i18n-aria="brand">
           <span class="brand-dot" aria-hidden="true"></span>
-          <span class="brand-name">Dạo bước yên bình</span>
+          <span class="brand-name" data-i18n="brand">Dạo bước yên bình</span>
         </div>
 
-        <nav class="time-pills" aria-label="Chọn khung giờ">
-          <button type="button" class="pill-btn is-active" data-time-btn="dawn" aria-pressed="true">Bình minh</button>
-          <button type="button" class="pill-btn" data-time-btn="sunset" aria-pressed="false">Hoàng hôn</button>
-          <button type="button" class="pill-btn" data-time-btn="night" aria-pressed="false">Đêm trăng</button>
+        <nav class="time-pills" aria-label="Chọn khung giờ" data-i18n-aria="timeNavAria">
+          <button type="button" class="pill-btn is-active" data-time-btn="dawn" data-i18n="timeDawn" aria-pressed="true">Bình minh</button>
+          <button type="button" class="pill-btn" data-time-btn="sunset" data-i18n="timeSunset" aria-pressed="false">Hoàng hôn</button>
+          <button type="button" class="pill-btn" data-time-btn="night" data-i18n="timeNight" aria-pressed="false">Đêm trăng</button>
         </nav>
       </div>
 
       <div class="hud-group hud-right">
-        <button type="button" class="pill-btn" id="btn-autowalk" aria-pressed="false" title="Tự động đi dạo nhẹ nhàng">
+        <button type="button" class="pill-btn" id="btn-autowalk" aria-pressed="false" title="Tự động đi dạo nhẹ nhàng" data-i18n-title="autoTitle">
           <span class="btn-indicator" aria-hidden="true"></span>
-          <span>Tự dạo</span>
+          <span data-i18n="auto">Tự dạo</span>
         </button>
 
         <button type="button" class="pill-btn" id="btn-audio" aria-expanded="false" aria-controls="panel-audio">
-          <span>Âm thanh</span>
+          <span data-i18n="sound">Âm thanh</span>
         </button>
 
         <button type="button" class="pill-btn" id="btn-breath" aria-expanded="false" aria-controls="panel-breath">
-          <span>Nhịp thở</span>
+          <span data-i18n="breathe">Nhịp thở</span>
         </button>
 
         <button type="button" class="pill-btn" id="btn-release" aria-expanded="false" aria-controls="panel-release">
-          <span>Buông bỏ</span>
+          <span data-i18n="letGo">Buông bỏ</span>
         </button>
 
-        <button type="button" class="pill-btn" id="btn-soft" aria-pressed="false" title="Chế độ dịu mắt">
-          <span>Dịu mắt</span>
+        <button type="button" class="pill-btn" id="btn-soft" aria-pressed="false" title="Chế độ dịu mắt" data-i18n-title="dimTitle">
+          <span data-i18n="dim">Dịu mắt</span>
         </button>
 
-        <button type="button" class="pill-btn pill-icon" id="btn-support" aria-expanded="false" aria-controls="panel-support" aria-label="Thông tin hỗ trợ">
+        <button type="button" class="pill-btn pill-icon" id="btn-support" aria-expanded="false" aria-controls="panel-support" aria-label="Thông tin hỗ trợ" data-i18n-aria="supportAria">
           <span>i</span>
+        </button>
+
+        <button type="button" class="pill-btn pill-lang" id="btn-lang" aria-label="Switch language / Đổi ngôn ngữ" title="Switch language / Đổi ngôn ngữ">
+          <span id="lang-label">VI</span>
         </button>
       </div>
     </header>
 
     <!-- Audio Mixer Popover -->
-    <section class="hud-panel panel-audio" id="panel-audio" role="dialog" aria-label="Điều chỉnh âm thanh nền" hidden>
+    <section class="hud-panel panel-audio" id="panel-audio" role="dialog" aria-label="Điều chỉnh âm thanh nền" data-i18n-aria="audioAria" hidden>
       <div class="panel-header">
-        <h2>Âm thanh thiên nhiên</h2>
+        <h2 data-i18n="audioTitle">Âm thanh thiên nhiên</h2>
         <button type="button" class="panel-mute-btn" id="btn-mute" aria-pressed="false">Tắt tiếng</button>
       </div>
 
       <div class="slider-list">
         <label class="slider-row">
           <span class="slider-label">
-            <span>Gió nhẹ</span>
+            <span data-i18n="sliderWind">Gió nhẹ</span>
             <output id="val-wind" for="vol-wind">30%</output>
           </span>
           <input id="vol-wind" type="range" min="0" max="100" value="30" />
@@ -235,7 +241,7 @@
 
         <label class="slider-row">
           <span class="slider-label">
-            <span>Mưa khẽ</span>
+            <span data-i18n="sliderRain">Mưa khẽ</span>
             <output id="val-rain" for="vol-rain">0%</output>
           </span>
           <input id="vol-rain" type="range" min="0" max="100" value="0" />
@@ -243,7 +249,7 @@
 
         <label class="slider-row">
           <span class="slider-label">
-            <span>Sóng xa</span>
+            <span data-i18n="sliderWaves">Sóng xa</span>
             <output id="val-waves" for="vol-waves">20%</output>
           </span>
           <input id="vol-waves" type="range" min="0" max="100" value="20" />
@@ -251,27 +257,29 @@
 
         <label class="slider-row">
           <span class="slider-label">
-            <span>Nền ấm</span>
+            <span data-i18n="sliderPad">Nền ấm</span>
             <output id="val-pad" for="vol-pad">22%</output>
           </span>
           <input id="vol-pad" type="range" min="0" max="100" value="22" />
         </label>
       </div>
 
-      <p class="panel-note">Chạm vào các ngôi sao dọc đường để nghe tiếng chuông gió rất khẽ.</p>
+      <p class="panel-note" data-i18n="audioNote">Chạm vào các ngôi sao dọc đường để nghe tiếng chuông gió rất khẽ.</p>
     </section>
 
     <!-- Breathing Orb Overlay -->
-    <section class="hud-panel panel-breath" id="panel-breath" role="dialog" aria-label="Vòng tròn nhịp thở" hidden>
+    <section class="hud-panel panel-breath" id="panel-breath" role="dialog" aria-label="Vòng tròn nhịp thở" data-i18n-aria="breathAria" hidden>
       <div class="panel-header">
-        <h2>Nhịp thở nhẹ</h2>
-        <button type="button" class="panel-close" data-close-panel="panel-breath" aria-label="Đóng">×</button>
+        <h2 data-i18n="breathTitle">Nhịp thở nhẹ</h2>
+        <button type="button" class="panel-close" data-close-panel="panel-breath" aria-label="Đóng" data-i18n-aria="closeAria">×</button>
       </div>
 
-      <div class="breath-patterns" role="group" aria-label="Chọn nhịp thở">
+      <div class="breath-patterns" role="group" aria-label="Chọn nhịp thở" data-i18n-aria="breathPatternsAria">
         <button type="button" class="pattern-btn is-active" data-pattern="4-4-6" aria-pressed="true">4 - 4 - 6</button>
         <button type="button" class="pattern-btn" data-pattern="4-6" aria-pressed="false">4 - 6</button>
       </div>
+
+      <p class="breath-pattern-desc" id="breath-pattern-desc">Hít vào 4s · Giữ nhẹ 4s · Thở ra 6s</p>
 
       <div class="breath-stage">
         <div class="breath-halo" aria-hidden="true"></div>
@@ -287,63 +295,66 @@
     </section>
 
     <!-- Release / Let-Go Floating Card -->
-    <section class="hud-panel panel-release" id="panel-release" role="dialog" aria-label="Buông bỏ nỗi nặng lòng" hidden>
+    <section class="hud-panel panel-release" id="panel-release" role="dialog" aria-label="Buông bỏ nỗi nặng lòng" data-i18n-aria="releaseAria" hidden>
       <div class="panel-header">
-        <h2>Buông bỏ</h2>
-        <button type="button" class="panel-close" data-close-panel="panel-release" aria-label="Đóng">×</button>
+        <h2 data-i18n="releaseTitle">Buông bỏ</h2>
+        <button type="button" class="panel-close" data-close-panel="panel-release" aria-label="Đóng" data-i18n-aria="closeAria">×</button>
       </div>
-      <p class="panel-desc">Viết ra điều đang làm bạn nặng lòng, rồi thả nó bay tan lên bầu trời. Không lưu lại, không gửi đi đâu cả.</p>
+      <p class="panel-desc" data-i18n="releaseDesc">Viết ra điều đang làm bạn nặng lòng, rồi thả nó bay tan lên bầu trời. Không lưu lại, không gửi đi đâu cả.</p>
       <form id="release-form">
         <textarea
           id="release-input"
           rows="3"
           maxlength="280"
           placeholder="Hôm nay có điều gì khiến bạn mệt mỏi..."
+          data-i18n-placeholder="releasePlaceholder"
           aria-label="Nội dung muốn buông bỏ"
+          data-i18n-aria="releaseInputAria"
         ></textarea>
         <div class="panel-actions">
           <span class="release-status" id="release-status" aria-live="polite"></span>
-          <button type="submit" class="primary-btn">Gửi lên trời</button>
+          <button type="submit" class="primary-btn" data-i18n="releaseSubmit">Gửi lên trời</button>
         </div>
       </form>
+      <p class="panel-note" data-i18n="releasePrivacy">Riêng tư tuyệt đối: nội dung chỉ ở trong bộ nhớ tạm khi bạn gõ và biến mất ngay khi thả đi.</p>
     </section>
 
     <!-- Discreet Support Popover -->
-    <section class="hud-panel panel-support" id="panel-support" role="dialog" aria-label="Thông tin hỗ trợ" hidden>
+    <section class="hud-panel panel-support" id="panel-support" role="dialog" aria-label="Thông tin hỗ trợ" data-i18n-aria="supportAria" hidden>
       <div class="panel-header">
-        <h2>Nếu bạn cần ai đó lắng nghe</h2>
-        <button type="button" class="panel-close" data-close-panel="panel-support" aria-label="Đóng">×</button>
+        <h2 data-i18n="supportTitle">Nếu bạn cần ai đó lắng nghe</h2>
+        <button type="button" class="panel-close" data-close-panel="panel-support" aria-label="Đóng" data-i18n-aria="closeAria">×</button>
       </div>
-      <p class="panel-desc">Trang này chỉ là một khoảng nghỉ nhỏ để bạn thở chậm lại. Khi cảm xúc trở nên quá nặng nề, bạn không cần phải tự chịu đựng một mình.</p>
+      <p class="panel-desc" data-i18n="supportDesc">Trang này chỉ là một khoảng nghỉ nhỏ để bạn thở chậm lại. Khi cảm xúc trở nên quá nặng nề, bạn không cần phải tự chịu đựng một mình.</p>
       <ul class="support-list">
-        <li>Nhắn tin hoặc gọi cho một người bạn, người thân mà bạn tin tưởng.</li>
-        <li>Chia sẻ với bác sĩ hoặc chuyên gia tâm lý gần bạn.</li>
-        <li>Nếu đang ở trong tình huống khẩn cấp, hãy liên hệ đường dây hỗ trợ khủng hoảng hoặc cơ sở y tế địa phương ngay lúc này.</li>
+        <li data-i18n="supportItem1">Nhắn tin hoặc gọi cho một người bạn, người thân mà bạn tin tưởng.</li>
+        <li data-i18n="supportItem2">Chia sẻ với bác sĩ hoặc chuyên gia tâm lý gần bạn.</li>
+        <li data-i18n="supportItem3">Nếu đang ở trong tình huống khẩn cấp, hãy liên hệ đường dây hỗ trợ khủng hoảng hoặc cơ sở y tế địa phương ngay lúc này.</li>
       </ul>
     </section>
 
     <!-- Subtle Desktop Key Hint -->
-    <div class="key-hint" id="key-hint" aria-hidden="true">
+    <div class="key-hint" id="key-hint" data-i18n="keyHint" aria-hidden="true">
       ← → / A D: dạo bước · Shift: chạy nhẹ · Space: nhảy · S: nghỉ
     </div>
 
     <!-- Bottom-Center Biome Switcher Dock -->
-    <nav class="biome-dock" aria-label="Chọn vùng đất">
-      <button type="button" class="biome-btn is-active" data-biome-btn="meadow" aria-pressed="true">Thảo nguyên</button>
-      <button type="button" class="biome-btn" data-biome-btn="desert" aria-pressed="false">Sa mạc</button>
-      <button type="button" class="biome-btn" data-biome-btn="snow" aria-pressed="false">Núi tuyết</button>
-      <button type="button" class="biome-btn" data-biome-btn="autumn" aria-pressed="false">Rừng thu</button>
+    <nav class="biome-dock" aria-label="Chọn vùng đất" data-i18n-aria="biomeNavAria">
+      <button type="button" class="biome-btn is-active" data-biome-btn="meadow" data-i18n="biomeMeadow" aria-pressed="true">Thảo nguyên</button>
+      <button type="button" class="biome-btn" data-biome-btn="desert" data-i18n="biomeDesert" aria-pressed="false">Sa mạc</button>
+      <button type="button" class="biome-btn" data-biome-btn="snow" data-i18n="biomeSnow" aria-pressed="false">Núi tuyết</button>
+      <button type="button" class="biome-btn" data-biome-btn="autumn" data-i18n="biomeAutumn" aria-pressed="false">Rừng thu</button>
     </nav>
 
     <!-- Mobile / Touch Controls -->
-    <div class="touch-controls" aria-label="Điều khiển chạm">
+    <div class="touch-controls" aria-label="Điều khiển chạm" data-i18n-aria="touchNavAria">
       <div class="touch-group">
-        <button type="button" class="touch-btn" id="touch-left" aria-label="Đi sang trái">◀</button>
-        <button type="button" class="touch-btn" id="touch-right" aria-label="Đi sang phải">▶</button>
+        <button type="button" class="touch-btn" id="touch-left" aria-label="Đi sang trái" data-i18n-aria="touchLeftAria">◀</button>
+        <button type="button" class="touch-btn" id="touch-right" aria-label="Đi sang phải" data-i18n-aria="touchRightAria">▶</button>
       </div>
       <div class="touch-group">
-        <button type="button" class="touch-btn" id="touch-rest" aria-label="Ngồi nghỉ" aria-pressed="false">☾</button>
-        <button type="button" class="touch-btn" id="touch-jump" aria-label="Nhảy nhẹ">↑</button>
+        <button type="button" class="touch-btn" id="touch-rest" aria-label="Ngồi nghỉ" data-i18n-aria="touchRestAria" aria-pressed="false">☾</button>
+        <button type="button" class="touch-btn" id="touch-jump" aria-label="Nhảy nhẹ" data-i18n-aria="touchJumpAria">↑</button>
       </div>
     </div>
   </div>

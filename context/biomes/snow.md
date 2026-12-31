@@ -1,6 +1,6 @@
-# Snow Biome (`snow`) — Đỉnh Núi Tuyết
+# Snow Biome (`snow` — Snow Peak / `Đỉnh Núi Tuyết`)
 
-Cohesive **CC0 Kenney** 2D flat-vector PNG assets sourced from `https://github.com/ETdoFresh/kenney.nl` (`master` branch) for the **Đỉnh Núi Tuyết (`snow`)** stage.
+Cohesive **CC0 Kenney** 2D flat-vector PNG assets sourced from `https://github.com/ETdoFresh/kenney.nl` (`master` branch) for the **Snow Peak (`snow`)** stage.
 
 ## License
 
