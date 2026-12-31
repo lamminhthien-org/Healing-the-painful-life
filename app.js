@@ -2421,6 +2421,15 @@
     }
   }
 
+  /* ---------- Initial Random Scene & Weather ---------- */
+  function pickRandomItem(items) {
+    return items[Math.floor(Math.random() * items.length)];
+  }
+
+  const initialBiome = pickRandomItem(BIOME_KEYS);
+  const initialTime = pickRandomItem(TIME_KEYS);
+  const initialWeather = pickRandomItem(WEATHER_KEYS);
+
   /* ---------- Game State ---------- */
   const state = {
     worldX: 160,
@@ -2442,8 +2451,8 @@
     ambientWhisperTimer: 22,
     whisperTurn: 0,
     elapsed: 0,
-    activeBiome: 'meadow',
-    activeWeather: 'clear',
+    activeBiome: initialBiome,
+    activeWeather: initialWeather,
     manualMood: null,
     currentEmotion: 'calm',
     currentMoodReason: 'sceneCalm',
@@ -2456,6 +2465,10 @@
     viewportW: window.innerWidth,
     playerAnchorX: Math.round(window.innerWidth * 0.34),
   };
+
+  document.body.dataset.biome = initialBiome;
+  htmlEl.setAttribute('data-time', initialTime);
+  htmlEl.setAttribute('data-weather', initialWeather);
 
   rebuildLevel(state.activeBiome);
   state.playerY = getBlockHeightAt(state.worldX, state.activeBiome);
@@ -4293,6 +4306,26 @@
     if (panelStory && !panelStory.hidden) renderCurrentStory();
     syncAudioTrack();
   }
+
+  function syncSceneSelectionButtons() {
+    const activeTime = getActiveTime();
+    biomeButtons.forEach((b) => {
+      const active = b.dataset.biomeBtn === state.activeBiome;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    weatherButtons.forEach((b) => {
+      const active = b.dataset.weatherBtn === state.activeWeather;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    timeButtons.forEach((b) => {
+      const active = b.dataset.timeBtn === activeTime;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+  }
+  syncSceneSelectionButtons();
 
   function setActiveTime(time) {
     if (!TIME_KEYS.includes(time)) return;

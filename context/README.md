@@ -48,6 +48,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 ### Biome Asset Logs
 
 - [37-iphone-responsive-fix-log.md](./37-iphone-responsive-fix-log.md) — iPhone landscape safe-area, speech bubble overlap, and 10-viewport responsive verification log.
+- [39-random-initial-scene-and-weather-log.md](./39-random-initial-scene-and-weather-log.md) — Randomized initial biome, time of day, and weather on each app load and synced HUD button states.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).
