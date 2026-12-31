@@ -69,12 +69,24 @@
       <!-- Ground Props: Trees, Bushes, Mushrooms, Wooden Signposts + AO shadows -->
       <div class="world-layer world-mid-props" id="mid-props-layer" aria-hidden="true"></div>
 
-      <!-- Seamless Tiled Ground -->
+      <!-- Seamless Curving Mountain / Hill Ground -->
       <div class="ground-layer" aria-hidden="true">
-        <div class="ground-rim-light"></div>
-        <div class="ground-grass" id="ground-grass"></div>
-        <div class="ground-seam-ao"></div>
-        <div class="ground-dirt" id="ground-dirt"></div>
+        <svg class="ground-svg" id="ground-svg" preserveAspectRatio="none">
+          <defs>
+            <pattern id="pat-ground-fill" patternUnits="userSpaceOnUse" width="96" height="96">
+              <image id="pat-ground-fill-img" href="assets/world/tile-dirt.png" width="96" height="96" />
+            </pattern>
+            <linearGradient id="grad-ground-ao" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="rgba(16, 30, 14, 0.22)" />
+              <stop offset="100%" stop-color="rgba(16, 30, 14, 0)" />
+            </linearGradient>
+          </defs>
+          <path id="ground-fill-path" fill="url(#pat-ground-fill)" />
+          <path id="ground-ao-path" fill="none" stroke="url(#grad-ground-ao)" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" />
+          <path id="ground-cap-shadow-path" fill="none" stroke="var(--ground-cap-shadow)" stroke-width="26" stroke-linejoin="round" stroke-linecap="round" />
+          <path id="ground-cap-path" fill="none" stroke="var(--ground-cap-color)" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" />
+          <path id="ground-rim-path" fill="none" stroke="var(--grass-rim)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
       </div>
 
       <!-- Elevated Terrain Terraces, Steps, Ledges & Gentle Thorns -->

@@ -531,22 +531,22 @@
     { src: 'assets/world/prop-cloud-2.png', x: 2020, y: 94, w: 154, drift: 10 },
   ];
 
-  // Per-biome undulating level geometry: raised terraces (up/down steps),
-  // one-way stepping ledges, gentle thorn/bramble patches, and contextual NPCs
+  const BIOME_GROUND_ASSETS = {
+    meadow: 'assets/world/tile-dirt.png',
+    desert: 'assets/biomes/desert/tile-fill.png',
+    snow: 'assets/biomes/snow/tile-fill.png',
+    autumn: 'assets/biomes/autumn/tile-fill.png',
+  };
+
+  // Per-biome curved mountain/hill terrain + floating ledges, gentle thorns & contextual NPCs
+  // Ledge heights are expressed as `offsetY` above the curved ground directly beneath the ledge center.
   const BIOME_LEVELS = {
     meadow: {
-      blocks: [
-        { x: 520, w: 150, h: 48 },
-        { x: 670, w: 180, h: 92 },
-        { x: 850, w: 140, h: 48 },
-        { x: 1960, w: 140, h: 52 },
-        { x: 2100, w: 220, h: 102 },
-        { x: 2320, w: 140, h: 52 },
-      ],
+      blocks: [],
       ledges: [
-        { x: 1290, w: 130, y: 74 },
-        { x: 1470, w: 130, y: 126 },
-        { x: 2860, w: 150, y: 76 },
+        { x: 1290, w: 136, offsetY: 74 },
+        { x: 1475, w: 136, offsetY: 128 },
+        { x: 2860, w: 152, offsetY: 78 },
       ],
       thorns: [
         { x: 1120, w: 68 },
@@ -554,24 +554,17 @@
         { x: 3180, w: 64 },
       ],
       npcs: [
-        { id: 'meadow-rest', type: 'rest', x: 718, facing: -1 },
+        { id: 'meadow-rest', type: 'rest', x: 700, facing: -1 },
         { id: 'meadow-guide', type: 'guide', x: 1025, facing: 1 },
         { id: 'meadow-outlook', type: 'outlook', x: 2210, facing: 1 },
       ],
     },
     desert: {
-      blocks: [
-        { x: 480, w: 180, h: 46 },
-        { x: 660, w: 240, h: 90 },
-        { x: 900, w: 160, h: 46 },
-        { x: 2440, w: 160, h: 54 },
-        { x: 2600, w: 240, h: 104 },
-        { x: 2840, w: 150, h: 54 },
-      ],
+      blocks: [],
       ledges: [
-        { x: 1410, w: 140, y: 72 },
-        { x: 1620, w: 160, y: 122 },
-        { x: 1840, w: 130, y: 72 },
+        { x: 1410, w: 142, offsetY: 74 },
+        { x: 1620, w: 158, offsetY: 124 },
+        { x: 1840, w: 132, offsetY: 74 },
       ],
       thorns: [
         { x: 1200, w: 64 },
@@ -579,26 +572,17 @@
         { x: 3160, w: 68 },
       ],
       npcs: [
-        { id: 'desert-rest', type: 'rest', x: 718, facing: -1 },
-        { id: 'desert-guide', type: 'guide', x: 1110, facing: 1 },
+        { id: 'desert-rest', type: 'rest', x: 700, facing: -1 },
+        { id: 'desert-guide', type: 'guide', x: 1105, facing: 1 },
         { id: 'desert-outlook', type: 'outlook', x: 2720, facing: 1 },
       ],
     },
     snow: {
-      blocks: [
-        { x: 440, w: 130, h: 54 },
-        { x: 570, w: 130, h: 108 },
-        { x: 700, w: 220, h: 160 },
-        { x: 920, w: 130, h: 108 },
-        { x: 1050, w: 130, h: 54 },
-        { x: 2500, w: 150, h: 56 },
-        { x: 2650, w: 240, h: 110 },
-        { x: 2890, w: 150, h: 56 },
-      ],
+      blocks: [],
       ledges: [
-        { x: 1540, w: 126, y: 76 },
-        { x: 1730, w: 140, y: 134 },
-        { x: 1930, w: 126, y: 76 },
+        { x: 1540, w: 128, offsetY: 78 },
+        { x: 1730, w: 142, offsetY: 134 },
+        { x: 1930, w: 128, offsetY: 78 },
       ],
       thorns: [
         { x: 1330, w: 70 },
@@ -606,24 +590,17 @@
         { x: 3200, w: 64 },
       ],
       npcs: [
-        { id: 'snow-outlook', type: 'outlook', x: 850, facing: 1 },
-        { id: 'snow-guide', type: 'guide', x: 1245, facing: 1 },
+        { id: 'snow-outlook', type: 'outlook', x: 855, facing: 1 },
+        { id: 'snow-guide', type: 'guide', x: 1235, facing: 1 },
         { id: 'snow-rest', type: 'rest', x: 2765, facing: -1 },
       ],
     },
     autumn: {
-      blocks: [
-        { x: 490, w: 150, h: 48 },
-        { x: 640, w: 200, h: 94 },
-        { x: 840, w: 140, h: 48 },
-        { x: 1900, w: 150, h: 50 },
-        { x: 2050, w: 240, h: 98 },
-        { x: 2290, w: 150, h: 50 },
-      ],
+      blocks: [],
       ledges: [
-        { x: 1380, w: 140, y: 72 },
-        { x: 1590, w: 140, y: 122 },
-        { x: 2880, w: 160, y: 78 },
+        { x: 1380, w: 142, offsetY: 74 },
+        { x: 1590, w: 142, offsetY: 126 },
+        { x: 2880, w: 160, offsetY: 80 },
       ],
       thorns: [
         { x: 1160, w: 68 },
@@ -631,8 +608,8 @@
         { x: 3240, w: 66 },
       ],
       npcs: [
-        { id: 'autumn-rest', type: 'rest', x: 718, facing: -1 },
-        { id: 'autumn-guide', type: 'guide', x: 1070, facing: 1 },
+        { id: 'autumn-rest', type: 'rest', x: 700, facing: -1 },
+        { id: 'autumn-guide', type: 'guide', x: 1065, facing: 1 },
         { id: 'autumn-outlook', type: 'outlook', x: 2170, facing: 1 },
       ],
     },
@@ -656,8 +633,13 @@
   const starsLayer = document.getElementById('stars-layer');
   const ambientMotesLayer = document.getElementById('ambient-motes');
   const effectsLayer = document.getElementById('effects-layer');
-  const groundGrass = document.getElementById('ground-grass');
-  const groundDirt = document.getElementById('ground-dirt');
+  const groundFillPath = document.getElementById('ground-fill-path');
+  const groundAoPath = document.getElementById('ground-ao-path');
+  const groundCapShadowPath = document.getElementById('ground-cap-shadow-path');
+  const groundCapPath = document.getElementById('ground-cap-path');
+  const groundRimPath = document.getElementById('ground-rim-path');
+  const patGroundFill = document.getElementById('pat-ground-fill');
+  const patGroundFillImg = document.getElementById('pat-ground-fill-img');
 
   const playerWrap = document.getElementById('player-wrap');
   const playerFlip = document.getElementById('player-flip');

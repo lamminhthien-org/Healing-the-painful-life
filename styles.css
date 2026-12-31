@@ -3,6 +3,8 @@
   --grass-tile-size: 96px;
   --ground-top-img: url("assets/world/tile-grass-top.png");
   --ground-fill-img: url("assets/world/tile-dirt.png");
+  --ground-cap-color: #8fd455;
+  --ground-cap-shadow: #6eb33b;
   --prop-ao-color: rgba(16, 36, 14, 0.34);
 
   /* Typography (100% offline system stack) */
@@ -129,6 +131,8 @@ html[data-time="night"] {
 body[data-biome="desert"] {
   --ground-top-img: url("assets/biomes/desert/tile-top.png");
   --ground-fill-img: url("assets/biomes/desert/tile-fill.png");
+  --ground-cap-color: #ecd6aa;
+  --ground-cap-shadow: #cfa972;
   --prop-ao-color: rgba(122, 74, 34, 0.3);
   --sky-gradient: linear-gradient(180deg, #9ed9f6 0%, #d8eff8 46%, #fcefd2 80%, #f8dfb3 100%);
   --ground-filter: brightness(1.0) saturate(0.96);
@@ -171,6 +175,8 @@ html[data-time="night"] body[data-biome="desert"] {
 body[data-biome="snow"] {
   --ground-top-img: url("assets/biomes/snow/tile-top.png");
   --ground-fill-img: url("assets/biomes/snow/tile-fill.png");
+  --ground-cap-color: #eef8ff;
+  --ground-cap-shadow: #bed8e8;
   --prop-ao-color: rgba(68, 96, 118, 0.28);
   --sky-gradient: linear-gradient(180deg, #6da2cc 0%, #9fd0ea 48%, #dff3fc 82%, #eef9ff 100%);
   --ground-filter: brightness(1.02) saturate(0.98);
@@ -213,6 +219,8 @@ html[data-time="night"] body[data-biome="snow"] {
 body[data-biome="autumn"] {
   --ground-top-img: url("assets/biomes/autumn/tile-top.png");
   --ground-fill-img: url("assets/biomes/autumn/tile-fill.png");
+  --ground-cap-color: #e4bc82;
+  --ground-cap-shadow: #bd8b52;
   --prop-ao-color: rgba(105, 58, 28, 0.3);
   --sky-gradient: linear-gradient(180deg, #9dd8f5 0%, #d8eff9 44%, #ffe8cc 78%, #ffd7ad 100%);
   --ground-filter: brightness(0.99) saturate(1.02);
@@ -1090,69 +1098,24 @@ html[data-time="night"] .player-sprite {
   }
 }
 
-/* ---------- Seamless Tiled Ground + AO Seam ---------- */
+/* ---------- Seamless Curving Mountain / Hill Ground ---------- */
 .ground-layer {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--ground-height);
+  top: 0;
   z-index: 15;
   pointer-events: none;
   filter: var(--ground-filter);
   transition: filter 0.9s ease;
 }
 
-.ground-rim-light {
-  position: absolute;
-  top: -1px;
-  left: 0;
-  right: 0;
-  height: 4px;
-  z-index: 3;
-  background: linear-gradient(180deg, var(--grass-rim) 0%, transparent 100%);
-  pointer-events: none;
-}
-
-.ground-grass {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--grass-tile-size);
-  background-image: var(--ground-top-img);
-  background-repeat: repeat-x;
-  background-position: 0px 0px;
-  background-size: var(--grass-tile-size) var(--grass-tile-size);
-  transition: background-image 0.4s ease, filter 0.45s ease;
-}
-
-body[data-biome="autumn"] .ground-grass {
-  filter: sepia(0.34) saturate(1.24) hue-rotate(-14deg) brightness(0.97);
-}
-
-.ground-seam-ao {
-  position: absolute;
-  top: 22px;
-  left: 0;
-  right: 0;
-  height: 16px;
-  z-index: 2;
-  background: linear-gradient(180deg, rgba(20, 34, 14, 0.16) 0%, rgba(20, 34, 14, 0) 100%);
-  pointer-events: none;
-}
-
-.ground-dirt {
-  position: absolute;
-  top: var(--grass-tile-size);
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-image: var(--ground-fill-img);
-  background-repeat: repeat;
-  background-position: 0px 0px;
-  background-size: var(--grass-tile-size) var(--grass-tile-size);
-  transition: background-image 0.4s ease;
+.ground-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 /* ---------- Subtle Cinema Vignette & Top HUD AO ---------- */
