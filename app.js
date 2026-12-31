@@ -2836,7 +2836,7 @@
           fixedText: msg,
           signIndex: closestIdx,
           worldX: signX,
-          worldY: signBaseY + 96,
+          worldY: signBaseY + 190,
           durationMs: 5000,
           cooldownMs: 14000,
           sourceEl: signEls[closestIdx].el,

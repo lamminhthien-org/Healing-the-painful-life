@@ -1175,61 +1175,72 @@ html[data-time="night"] .human-char {
   50% { transform: rotate(5deg); }
 }
 
-/* Walk frames: alternating stride, opposite arm swing & subtle vertical bounce */
-.player-sprite-wrap[data-pose="walk-1"] .hc-body {
-  transform: translateY(-2.5px);
+/* Walk cycle: smooth continuous @keyframes stride (no flip-jitter) */
+.player-sprite-wrap[data-pose^="walk-"] .hc-body {
+  animation: hcWalkBob 0.36s ease-in-out infinite;
 }
 
-.player-sprite-wrap[data-pose="walk-1"] .hc-leg-front {
-  transform: rotate(-20deg) translateY(-1.5px);
+.player-sprite-wrap[data-pose^="walk-"] .hc-leg-front {
+  animation: hcWalkLegFront 0.72s ease-in-out infinite;
 }
 
-.player-sprite-wrap[data-pose="walk-1"] .hc-leg-back {
-  transform: rotate(19deg);
+.player-sprite-wrap[data-pose^="walk-"] .hc-leg-back {
+  animation: hcWalkLegBack 0.72s ease-in-out infinite;
 }
 
-.player-sprite-wrap[data-pose="walk-1"] .hc-arm-front {
-  transform: rotate(22deg);
+.player-sprite-wrap[data-pose^="walk-"] .hc-arm-front {
+  animation: hcWalkArmFront 0.72s ease-in-out infinite;
 }
 
-.player-sprite-wrap[data-pose="walk-1"] .hc-arm-back {
-  transform: rotate(-20deg);
+.player-sprite-wrap[data-pose^="walk-"] .hc-arm-back {
+  animation: hcWalkArmBack 0.72s ease-in-out infinite;
 }
 
-.player-sprite-wrap[data-pose="walk-1"] .hc-scarf-tail {
-  transform: rotate(12deg);
+.player-sprite-wrap[data-pose^="walk-"] .hc-scarf-tail {
+  animation: hcWalkScarf 0.56s ease-in-out infinite;
 }
 
-.player-sprite-wrap[data-pose="walk-1"] .hc-backpack {
-  transform: rotate(-2deg) translateY(-1px);
+.player-sprite-wrap[data-pose^="walk-"] .hc-backpack {
+  animation: hcWalkPack 0.36s ease-in-out infinite;
 }
 
-.player-sprite-wrap[data-pose="walk-2"] .hc-body {
-  transform: translateY(0.5px);
+@keyframes hcWalkBob {
+  0%, 100% { transform: translateY(0.5px) rotate(1.8deg); }
+  50% { transform: translateY(-4.5px) rotate(2.8deg); }
 }
 
-.player-sprite-wrap[data-pose="walk-2"] .hc-leg-front {
-  transform: rotate(18deg);
+@keyframes hcWalkLegFront {
+  0%, 100% { transform: rotate(-27deg) translateY(-2.5px); }
+  25% { transform: rotate(0deg) translateY(-3.5px); }
+  50% { transform: rotate(25deg) translateY(0); }
+  75% { transform: rotate(0deg) translateY(-1px); }
 }
 
-.player-sprite-wrap[data-pose="walk-2"] .hc-leg-back {
-  transform: rotate(-19deg) translateY(-1.5px);
+@keyframes hcWalkLegBack {
+  0%, 100% { transform: rotate(25deg) translateY(0); }
+  25% { transform: rotate(0deg) translateY(-1px); }
+  50% { transform: rotate(-27deg) translateY(-2.5px); }
+  75% { transform: rotate(0deg) translateY(-3.5px); }
 }
 
-.player-sprite-wrap[data-pose="walk-2"] .hc-arm-front {
-  transform: rotate(-20deg);
+@keyframes hcWalkArmFront {
+  0%, 100% { transform: rotate(28deg); }
+  50% { transform: rotate(-26deg); }
 }
 
-.player-sprite-wrap[data-pose="walk-2"] .hc-arm-back {
-  transform: rotate(22deg);
+@keyframes hcWalkArmBack {
+  0%, 100% { transform: rotate(-26deg); }
+  50% { transform: rotate(28deg); }
 }
 
-.player-sprite-wrap[data-pose="walk-2"] .hc-scarf-tail {
-  transform: rotate(7deg);
+@keyframes hcWalkScarf {
+  0%, 100% { transform: rotate(10deg); }
+  50% { transform: rotate(22deg); }
 }
 
-.player-sprite-wrap[data-pose="walk-2"] .hc-backpack {
-  transform: rotate(1.5deg) translateY(0.8px);
+@keyframes hcWalkPack {
+  0%, 100% { transform: rotate(-3deg) translateY(-1.2px); }
+  50% { transform: rotate(2.2deg) translateY(1px); }
 }
 
 /* Jump: tucked legs, lifted cheerful arms, scarf trailing down */

@@ -34,3 +34,15 @@ Replaced the yellow capsule placeholder sprites (`assets/world/player-*.png`) fo
   - Weather/time/biome transitions: `desert` + `sunset` + `windy` → `angry`; `snow` + `night` + `rain` → `crying`
   - Story popover & live `VI ↔ EN` switching verified (`Calm` / `Feeling the quiet story along the path.`)
   - Refreshed screenshots in `docs/screenshots/`: `meadow-dawn.png`, `desert-sunset.png`, `snow-night.png`, `autumn-sunset.png`, `mobile-view.png`, and new `emotions-sheet.png`.
+
+## 2026-12-31 13:47 — Smooth Walk Cycle Upgrade & Orca Browser Verification
+- **Walk animation upgrade (`styles.css`):** Replaced the frame-flipping `walk-1`/`walk-2` transition (`0.24s` vs `0.19s` flip jitter) with a continuous synchronized CSS `@keyframes` walk cycle (`[data-pose^="walk-"]`):
+  - `hcWalkBob` (`0.36s`): smooth double vertical bounce + gentle forward lean
+  - `hcWalkLegFront` / `hcWalkLegBack` (`0.72s`): wide natural stride (`-27°` to `+25°`) with subtle passing foot lift
+  - `hcWalkArmFront` / `hcWalkArmBack` (`0.72s`): opposite arm swing (`+28°` to `-26°`)
+  - `hcWalkScarf` (`0.56s`) & `hcWalkPack` (`0.36s`): flowing scarf and backpack bob
+- **Signpost speech-bubble fix (`app.js`):** Raised signpost bubble anchor from `signBaseY + 96` to `signBaseY + 190` after Orca browser visual testing caught it overlapping the walking traveler's face.
+- **Orca built-in browser test:**
+  - Zero console errors (`entries: []`).
+  - Confirmed live `hcWalkLegFront`, `hcWalkBob`, `walk-1` active during Auto-Walk.
+  - Updated `docs/screenshots/meadow-dawn.png` and `docs/screenshots/desert-sunset.png` with live mid-stride walking screenshots captured directly in Orca browser.
