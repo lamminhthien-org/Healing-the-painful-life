@@ -312,16 +312,22 @@
         uHaze: { value: hex(hazeHex) },
         uRim: { value: rimStrength },
       },
-      vertexShader: `varying float vH; void main() { vH = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      vertexShader: `varying float vH; varying float vX; void main() { vH = uv.y; vX = position.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `
         uniform vec3 uColor;
         uniform vec3 uHaze;
         uniform float uRim;
         varying float vH;
+        varying float vX;
         void main() {
           // Soft misty blend at base, rich serene mountain tone toward crest, crisp soft rim at very top
           float t = smoothstep(0.28, 0.96, vH);
           vec3 col = mix(uHaze, uColor, t * 0.85 + 0.15);
+          // Irregular ridgelines and bands suggest gullies and wooded slopes.
+          float folds = sin(vX * 0.42 + vH * 9.0) + 0.48 * sin(vX * 1.05 - vH * 13.0);
+          float gullies = smoothstep(0.55, 1.3, folds) * smoothstep(0.28, 0.9, vH);
+          col *= 1.0 - gullies * 0.07;
+          col += uHaze * 0.045 * sin(vX * 0.7 + vH * 35.0);
           float rim = smoothstep(0.955, 1.0, vH) * uRim;
           col = mix(col, vec3(1.0), rim);
           gl_FragColor = vec4(col, 1.0);
@@ -898,13 +904,21 @@
     sunOrb.add(sunHalo);
 
     // Coastal animated shimmering ocean
-    const oceanGeo = new THREE.PlaneGeometry(140, 28, 48, 8);
+    const oceanGeo = new THREE.PlaneGeometry(140, 36, 48, 12);
     oceanGeo.rotateX(-Math.PI * 0.5);
-    const oceanMat = new THREE.MeshStandardMaterial({ color: '#2287b2', roughness: 0.22, metalness: 0.18, transparent: true, opacity: 0.9 });
+    const oceanMat = new THREE.MeshStandardMaterial({ color: '#2287b2', roughness: 0.22, metalness: 0.18, transparent: true, opacity: 0.68 });
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
-    oceanMesh.position.set(0, -1.85, -18);
+    oceanMesh.position.set(0, -1.85, -20);
     oceanMesh.visible = false;
     scene.add(oceanMesh);
+    const oceanGlints = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(1, 8, 4),
+      new THREE.MeshBasicMaterial({ color: '#e8ffff', transparent: true, opacity: .4, depthWrite: false }), 48
+    );
+    oceanGlints.frustumCulled = false;
+    oceanGlints.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const oceanGlintDummy = new THREE.Object3D();
+    scene.add(oceanGlints);
 
     // 3-layer atmospheric hazy mountain ridges (gradient mist base + soft sunlit rim!)
     const ridgeFar = makeAtmosphericRidge(140, 5.4, 2.2, 1.0, 0.4, '#7fb0aa', '#cfe8ed', 0.16);
@@ -914,6 +928,14 @@
     const ridgeNear = makeAtmosphericRidge(140, 0.9, 1.0, 0.45, 4.3, '#477e54', '#cfe8ed', 0.05);
     ridgeNear.position.set(0, 0, -14);
     scene.add(ridgeFar, ridgeMid, ridgeNear);
+
+    // The distant landscape uses actual meshes at several depths.
+    const sceneryPalmBark = new THREE.MeshStandardMaterial({ map: barkSets.Bark003.color, normalMap: barkSets.Bark003.normal, color: '#b8a288', roughness: 0.9 });
+    const scenicWorld = typeof window.createScenicWorld === 'function'
+      ? window.createScenicWorld(scene,
+        (i, biome) => { const trees = makeTreeVariantsForBiome(biome); return trees.length ? spawnEzTreeInstance(trees[i % trees.length]) : null; },
+        (i) => buildSmoothPalmTree(sceneryPalmBark, leafTextures.palm, i * 17 + 3, 4.0, 9))
+      : null;
 
     // Soft Painterly Dreamy Clouds (NO faceted clay lumps!)
     const cloudTextures = [makePainterlyCloudTexture(0), makePainterlyCloudTexture(1), makePainterlyCloudTexture(2)];
@@ -933,6 +955,32 @@
       cloudSlots.push({ sp, mat, baseY, baseZ, speed: 0.32 + (i % 4) * 0.15, span: 72 });
     }
     scene.add(cloudsGroup);
+
+    // Wide, feathered shafts tint the atmosphere without obscuring the path.
+    const shaftCanvas = document.createElement('canvas');
+    shaftCanvas.width = 128; shaftCanvas.height = 256;
+    const shaftCtx = shaftCanvas.getContext('2d');
+    const shaftGradient = shaftCtx.createLinearGradient(0, 0, 128, 0);
+    shaftGradient.addColorStop(0, 'rgba(255,255,255,0)');
+    shaftGradient.addColorStop(0.5, 'rgba(255,255,255,0.7)');
+    shaftGradient.addColorStop(1, 'rgba(255,255,255,0)');
+    shaftCtx.fillStyle = shaftGradient; shaftCtx.fillRect(0, 0, 128, 256);
+    shaftCtx.globalCompositeOperation = 'destination-in';
+    const shaftFade = shaftCtx.createLinearGradient(0, 0, 0, 256);
+    shaftFade.addColorStop(0, 'rgba(0,0,0,0)'); shaftFade.addColorStop(.24, 'rgba(0,0,0,1)');
+    shaftFade.addColorStop(.7, 'rgba(0,0,0,1)'); shaftFade.addColorStop(1, 'rgba(0,0,0,0)');
+    shaftCtx.fillStyle = shaftFade; shaftCtx.fillRect(0, 0, 128, 256);
+    const shaftTexture = new THREE.CanvasTexture(shaftCanvas);
+    const shafts = [];
+    for (let i = 0; i < 4; i++) {
+      const material = new THREE.SpriteMaterial({ map: shaftTexture, color: '#fff0ca', transparent: true, opacity: 0.08, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(2.3 + i * 0.65, 17, 1);
+      sprite.material.rotation = -0.32;
+      scene.add(sprite);
+      shafts.push(sprite);
+    }
+
 
     // Ambient Sky Birds
     const birdsGroup = new THREE.Group();
@@ -973,6 +1021,99 @@
     const cliffMat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0.0 });
     scene.add(new THREE.Mesh(cliffGeo, cliffMat));
 
+    // Small, instanced plants give the shoulders of the trail actual depth.
+    // The open middle lane keeps the player and interactable objects readable.
+    const plantGeo = new THREE.BufferGeometry();
+    const grassVertices = [];
+    // Bent, narrow blades with varied heights replace the old triangular spikes.
+    for (let i = 0; i < 7; i++) {
+      const angle = i * Math.PI / 3.5;
+      const lean = 0.10 + (i % 3) * 0.055;
+      const height = 0.32 + (i % 4) * 0.065;
+      const dx = Math.cos(angle), dz = Math.sin(angle), width = 0.024;
+      const ax = -dz * width, az = dx * width;
+      grassVertices.push(-ax, 0, -az, ax, 0, az, dx * lean * .55 + ax * .5, height * .65, dz * lean * .55 + az * .5);
+      grassVertices.push(-ax, 0, -az, dx * lean * .55 + ax * .5, height * .65, dz * lean * .55 + az * .5, dx * lean * .55 - ax * .5, height * .65, dz * lean * .55 - az * .5);
+      grassVertices.push(dx * lean * .55 - ax * .5, height * .65, dz * lean * .55 - az * .5, dx * lean * .55 + ax * .5, height * .65, dz * lean * .55 + az * .5, dx * lean, height, dz * lean);
+    }
+    plantGeo.setAttribute('position', new THREE.Float32BufferAttribute(grassVertices, 3));
+    plantGeo.computeVertexNormals();
+    const plantMat = new THREE.MeshLambertMaterial({ color: '#80b95d', side: THREE.DoubleSide });
+    const plantCount = 300;
+    const plants = new THREE.InstancedMesh(plantGeo, plantMat, plantCount);
+    plants.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    plants.frustumCulled = false;
+    scene.add(plants);
+
+    const flowerCanvas = document.createElement('canvas');
+    flowerCanvas.width = 96; flowerCanvas.height = 128;
+    const flowerCtx = flowerCanvas.getContext('2d');
+    flowerCtx.strokeStyle = '#6a9c56'; flowerCtx.lineWidth = 4;
+    flowerCtx.beginPath(); flowerCtx.moveTo(48, 126); flowerCtx.quadraticCurveTo(43, 78, 49, 46); flowerCtx.stroke();
+    flowerCtx.fillStyle = '#80ad6c';
+    flowerCtx.beginPath(); flowerCtx.ellipse(37, 91, 13, 5, .55, 0, Math.PI * 2); flowerCtx.ellipse(58, 76, 12, 5, -.6, 0, Math.PI * 2); flowerCtx.fill();
+    flowerCtx.fillStyle = '#fffaf0';
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      flowerCtx.beginPath(); flowerCtx.ellipse(48 + Math.cos(a) * 13, 39 + Math.sin(a) * 13, 8, 12, a + Math.PI / 2, 0, Math.PI * 2); flowerCtx.fill();
+    }
+    flowerCtx.fillStyle = '#edbd5c'; flowerCtx.beginPath(); flowerCtx.arc(48, 39, 7, 0, Math.PI * 2); flowerCtx.fill();
+    const flowerTexture = new THREE.CanvasTexture(flowerCanvas);
+    flowerTexture.encoding = THREE.sRGBEncoding;
+    const flowerGeo = new THREE.PlaneGeometry(0.42, 0.57);
+    flowerGeo.translate(0, 0.285, 0);
+    const flowerMat = new THREE.MeshBasicMaterial({ map: flowerTexture, color: '#fff4bf', transparent: true, alphaTest: 0.15, side: THREE.DoubleSide, depthWrite: true });
+    const flowers = new THREE.InstancedMesh(flowerGeo, flowerMat, 75);
+    flowers.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    flowers.frustumCulled = false;
+    scene.add(flowers);
+    const plantDummy = new THREE.Object3D();
+    const plantColors = {
+      meadow: '#83c65b', forest: '#68a75c', autumn: '#d79b52', asia: '#95bc77',
+      ruins: '#839c70', coast: '#b5b679', desert: '#b6a66d', snow: '#d9e7dc',
+      storm: '#728473', gale: '#a28d6b',
+    };
+    const flowerColors = { meadow: '#fff0af', forest: '#e5d8f3', autumn: '#f5bd6a', asia: '#ffd5e4', ruins: '#d7d9bd', coast: '#fff1d4' };
+
+    function updateTrailPlants(camX, biome, elapsed, wind, reducedMotion) {
+      plantMat.color.set(plantColors[biome] || plantColors.meadow).multiplyScalar(0.72);
+      const hasFlowers = Boolean(flowerColors[biome]);
+      flowers.visible = hasFlowers;
+      if (hasFlowers) flowerMat.color.set(flowerColors[biome]);
+      const spacing = 0.33;
+      const first = Math.floor((camX * PX - 25) / spacing);
+      let flowerIndex = 0;
+      for (let i = 0; i < plantCount; i++) {
+        const slot = first + Math.floor(i / 2);
+        const lane = i % 2;
+        const seed = mod(Math.sin(slot * 127.1 + lane * 311.7) * 43758.5453, 1);
+        const wx = (slot * spacing + seed * 0.22) / PX;
+        const x = wx * PX - camX * PX;
+        const z = lane ? 0.50 + seed * 0.26 : -2.22 + seed * 0.50;
+        const height = worldToY(getBlockHeightAt(wx, biome));
+        const sparse = biome === 'desert' || biome === 'snow' || biome === 'storm' || biome === 'gale';
+        const scale = sparse && seed < 0.6 ? 0.001 : (sparse ? 0.45 : 0.65) + seed * (sparse ? 0.3 : 0.55);
+        const sway = reducedMotion ? 0 : Math.sin(elapsed * 1.6 + slot * 0.46 + lane) * wind;
+        plantDummy.position.set(x, height - 0.025, z);
+        plantDummy.rotation.set(0, seed * Math.PI, sway);
+        plantDummy.scale.setScalar(scale);
+        plantDummy.updateMatrix();
+        plants.setMatrixAt(i, plantDummy.matrix);
+        if (hasFlowers && lane === 0 && slot % 2 === 0 && flowerIndex < 75) {
+          plantDummy.position.y += 0.02;
+          plantDummy.rotation.y = 0;
+          plantDummy.scale.setScalar(0.55 + seed * 0.45);
+          plantDummy.updateMatrix();
+          flowers.setMatrixAt(flowerIndex++, plantDummy.matrix);
+        }
+      }
+      plants.instanceMatrix.needsUpdate = true;
+      if (hasFlowers) {
+        flowers.count = flowerIndex;
+        flowers.instanceMatrix.needsUpdate = true;
+      }
+    }
+
     const deckTexCache = {};
     const cliffTexCache = {};
     let activeTexBiome = null;
@@ -981,6 +1122,7 @@
       activeTexBiome = biome;
       const pal = BIOME_PALETTES[biome] || BIOME_PALETTES.meadow;
       const useGrass = ['meadow', 'forest', 'asia', 'ruins'].includes(biome);
+      if (deckTexCache[biome]) deckTexCache[biome].dispose();
       deckTexCache[biome] = makeDeckTexture(pal, groundGrassImg, groundDirtImg, useGrass);
       if (!cliffTexCache[biome]) cliffTexCache[biome] = makeCliffTexture(pal);
       deckMat.map = deckTexCache[biome]; deckMat.needsUpdate = true;
@@ -1581,15 +1723,41 @@
       sunHaloMat.opacity = isStorm ? 0.16 : isMist ? 0.28 : isRain ? 0.35 : 0.85;
       skyDome.position.y = groundHereY;
       skyStars.position.y = groundHereY;
+      for (let i = 0; i < shafts.length; i++) {
+        const shaft = shafts[i];
+        shaft.position.set(-9 + i * 6.2 - mod(camX * PX * 0.08, 6.2), groundHereY + 5, -10 - i * 0.4);
+        shaft.material.color.set(time === 'night' ? '#b3d2ff' : time === 'sunset' ? '#ffd2a2' : '#fff0c7');
+        const atmosphere = isStorm ? 0.008 : isRain ? 0.018 : isMist ? 0.025 : time === 'night' ? 0.025 : 0.065;
+        shaft.material.opacity = atmosphere * (reducedMotion ? 1 : 0.85 + 0.15 * Math.sin(elapsed * 0.45 + i));
+      }
 
       ridgeFar.position.set(-mod(camX * 0.035 * PX, 28), groundHereY + 0.3, -38);
       ridgeMid.position.set(-mod(camX * 0.08 * PX, 28), groundHereY - 0.15, -25);
       ridgeNear.position.set(-mod(camX * 0.16 * PX, 28), groundHereY - 0.65, -14);
+      if (scenicWorld) {
+        const hasScenicTerrain = Boolean(BIOME_PALETTES[biome]);
+        ridgeFar.visible = !hasScenicTerrain;
+        ridgeMid.visible = !hasScenicTerrain;
+        ridgeNear.visible = !hasScenicTerrain && !pal.ocean;
+        scenicWorld.update(biome, camX, groundHereY, elapsed, isStorm ? .08 : isWindy ? .055 : .018, reducedMotion);
+      }
+      oceanGlints.visible = oceanMesh.visible;
       if (oceanMesh.visible) {
         oceanMesh.position.y = groundHereY - 0.25;
+        const waveTime = reducedMotion ? 0 : elapsed;
+        const waveHeight = (x, z) => Math.sin(x * 0.18 + waveTime * 1.6 + z * 0.25) * 0.14 + Math.cos(x * .36 - z * .3 + waveTime) * .055;
         const op = oceanGeo.attributes.position;
-        for (let i = 0; i < op.count; i++) op.setY(i, Math.sin(op.getX(i) * 0.18 + elapsed * 1.6 + op.getZ(i) * 0.25) * 0.14);
+        for (let i = 0; i < op.count; i++) op.setY(i, waveHeight(op.getX(i), op.getZ(i)));
         op.needsUpdate = true;
+        oceanGeo.computeVertexNormals();
+        for (let i = 0; i < oceanGlints.count; i++) {
+          const x = -24 + mod(i * 13.7 - camX * PX * .12, 48);
+          const z = -5 - (i % 8) * 3.5;
+          oceanGlintDummy.position.set(x, oceanMesh.position.y + waveHeight(x, z - oceanMesh.position.z) + .07, z);
+          oceanGlintDummy.scale.set(.25 + (i % 4) * .12, .018, .035);
+          oceanGlintDummy.updateMatrix(); oceanGlints.setMatrixAt(i, oceanGlintDummy.matrix);
+        }
+        oceanGlints.instanceMatrix.needsUpdate = true;
       }
 
       const windMult = isStorm ? 3.2 : isWindy ? 2.4 : isRain ? 1.45 : 1.0;
@@ -1615,8 +1783,9 @@
       }
 
       updateTerrain(camX, biome);
+      updateTrailPlants(camX, biome, elapsed, isStorm ? 0.19 : isWindy ? 0.15 : 0.07, reducedMotion);
 
-      const swayAmp = isStorm ? 0.085 : isWindy ? 0.055 : 0.011;
+      const swayAmp = isStorm ? 0.085 : isWindy ? 0.055 : 0.024;
       const swayFreq = isStorm ? 3.8 : isWindy ? 2.8 : 1.15;
       for (let i = 0; i < builtPropEntries.length; i++) {
         const e = builtPropEntries[i];
