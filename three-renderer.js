@@ -115,48 +115,33 @@
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
     const g = c.getContext('2d');
-    const grad = g.createLinearGradient(0, 0, 0, 512);
-    grad.addColorStop(0, palette.deckFar);
-    grad.addColorStop(0.50, palette.deck);
-    grad.addColorStop(0.55, palette.path);
-    grad.addColorStop(0.84, palette.path);
-    grad.addColorStop(0.88, palette.deck);
-    grad.addColorStop(1, palette.lip);
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 512, 512);
-
-    // Multiply subtle real photographic surface grain if available
-    if (useGrass && grassImg && grassImg.complete) {
-      g.save();
-      g.globalAlpha = 0.22;
-      g.globalCompositeOperation = 'overlay';
-      g.drawImage(grassImg, 0, 0, 512, 512);
-      g.restore();
-    } else if (dirtImg && dirtImg.complete) {
-      g.save();
-      g.globalAlpha = 0.18;
-      g.globalCompositeOperation = 'overlay';
-      g.drawImage(dirtImg, 0, 0, 512, 512);
-      g.restore();
+    // A mottled surface and a softly worn, irregular footpath replace the
+    // perfectly straight colour bands on the old track.
+    g.fillStyle = palette.deck; g.fillRect(0, 0, 512, 512);
+    const image = useGrass ? grassImg : dirtImg;
+    if (image && image.complete && image.naturalWidth) {
+      g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .58;
+      g.drawImage(image, 0, 0, 512, 512); g.restore();
     }
-
-    // Fine organic speckle & soft blades
-    for (let i = 0; i < 650; i++) {
-      const px = (i * 97 + (i % 7) * 31) % 512;
-      const py = (i * 193 + (i % 5) * 19) % 512;
-      g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
-      g.fillRect(px, py, 2 + (i % 5), 1 + (i % 3));
+    g.save(); g.globalAlpha = .66; g.fillStyle = palette.path; g.beginPath();
+    for (let x = 0; x <= 512; x += 8) {
+      const y = 286 + 7 * Math.sin(x * Math.PI * 2 / 512) + 3 * Math.sin(x * Math.PI * 6 / 512);
+      if (!x) g.moveTo(x, y); else g.lineTo(x, y);
     }
-
-    // Gentle worn footpath lines (Sonic Rivals depth cues without neon glare)
-    g.fillStyle = 'rgba(255,255,255,0.11)';
-    g.fillRect(0, 282, 512, 5);
-    g.fillStyle = 'rgba(0,0,0,0.06)';
-    g.fillRect(0, 428, 512, 5);
-    g.fillStyle = 'rgba(255,255,255,0.13)';
-    g.fillRect(0, 492, 256, 20);
-    g.fillStyle = 'rgba(0,0,0,0.09)';
-    g.fillRect(256, 492, 256, 20);
+    for (let x = 512; x >= 0; x -= 8) {
+      const y = 408 + 7 * Math.sin(x * Math.PI * 2 / 512 + .8) + 3 * Math.sin(x * Math.PI * 4 / 512);
+      g.lineTo(x, y);
+    }
+    g.closePath(); g.fill(); g.restore();
+    if (dirtImg && dirtImg.complete && dirtImg.naturalWidth) {
+      g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .22;
+      g.drawImage(dirtImg, 0, 0, 512, 512); g.restore();
+    }
+    for (let i = 0; i < 1200; i++) {
+      const x = (i * 97 + (i % 7) * 31) % 512, y = (i * 193 + (i % 5) * 19) % 512;
+      g.fillStyle = i % 3 ? 'rgba(35,38,24,.09)' : 'rgba(255,246,210,.12)';
+      g.beginPath(); g.ellipse(x, y, 1 + i % 4, .5 + i % 2, (i % 5) * .3, 0, Math.PI * 2); g.fill();
+    }
 
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
@@ -644,11 +629,13 @@
 
     let vw = Math.max(1, window.innerWidth);
     let vh = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, vw < 700 ? 1.25 : 2));
     renderer.setSize(vw, vh, false);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 0.92;
+    renderer.shadowMap.enabled = vw >= 700;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
     const fog = new THREE.FogExp2('#cfe8ed', 0.012);
@@ -662,7 +649,13 @@
     scene.add(hemiLight);
     const dirLight = new THREE.DirectionalLight('#fff1d2', 1.05);
     dirLight.position.set(14, 22, 16);
-    scene.add(dirLight);
+    dirLight.castShadow = true;
+    const shadowResolution = window.innerWidth < 700 ? 512 : 1024;
+    dirLight.shadow.mapSize.set(shadowResolution, shadowResolution);
+    Object.assign(dirLight.shadow.camera, { left: -19, right: 19, top: 13, bottom: -13, near: 1, far: 65 });
+    dirLight.shadow.bias = -0.0003;
+    dirLight.shadow.normalBias = 0.03;
+    scene.add(dirLight, dirLight.target);
     const rimLight = new THREE.DirectionalLight('#d6eaff', 0.36);
     rimLight.position.set(-14, 12, -12);
     scene.add(rimLight);
@@ -900,13 +893,27 @@
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false,
     });
     const sunHalo = new THREE.Sprite(sunHaloMat);
-    sunHalo.scale.set(16, 16, 1);
+    sunHalo.scale.set(11, 11, 1);
     sunOrb.add(sunHalo);
 
     // Coastal animated shimmering ocean
     const oceanGeo = new THREE.PlaneGeometry(140, 36, 48, 12);
     oceanGeo.rotateX(-Math.PI * 0.5);
-    const oceanMat = new THREE.MeshStandardMaterial({ color: '#2287b2', roughness: 0.22, metalness: 0.18, transparent: true, opacity: 0.68 });
+    const waterCanvas = document.createElement('canvas'); waterCanvas.width = waterCanvas.height = 256;
+    const waterCtx = waterCanvas.getContext('2d');
+    const normalPixels = waterCtx.createImageData(256, 256);
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+      const u = x / 256 * Math.PI * 2, v = y / 256 * Math.PI * 2;
+      const dx = .35 * Math.cos(u * 3 + v * 7) + .17 * Math.cos(u * 8 - v * 5);
+      const dy = .55 * Math.cos(u * 3 + v * 7) - .22 * Math.cos(u * 8 - v * 5);
+      const idx = (y * 256 + x) * 4;
+      normalPixels.data[idx] = 128 + dx * 55; normalPixels.data[idx + 1] = 128 + dy * 55;
+      normalPixels.data[idx + 2] = 245; normalPixels.data[idx + 3] = 255;
+    }
+    waterCtx.putImageData(normalPixels, 0, 0);
+    const waterNormal = new THREE.CanvasTexture(waterCanvas);
+    waterNormal.wrapS = waterNormal.wrapT = THREE.RepeatWrapping; waterNormal.repeat.set(18, 8);
+    const oceanMat = new THREE.MeshStandardMaterial({ color: '#197d9e', roughness: 0.3, metalness: 0.08, normalMap: waterNormal, normalScale: new THREE.Vector2(.42, .42) });
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
     oceanMesh.position.set(0, -1.85, -20);
     oceanMesh.visible = false;
@@ -1010,7 +1017,9 @@
     deckGeo.setAttribute('uv', new THREE.BufferAttribute(deckUVs, 2));
     deckGeo.setIndex(deckIndices);
     const deckMat = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0.0 });
-    scene.add(new THREE.Mesh(deckGeo, deckMat));
+    const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+    deckMesh.receiveShadow = true;
+    scene.add(deckMesh);
 
     const cliffGeo = new THREE.BufferGeometry();
     const cliffPositions = new Float32Array(deckVertCount * 3);
@@ -1019,7 +1028,9 @@
     cliffGeo.setAttribute('uv', new THREE.BufferAttribute(cliffUVs, 2));
     cliffGeo.setIndex(deckIndices);
     const cliffMat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0.0 });
-    scene.add(new THREE.Mesh(cliffGeo, cliffMat));
+    const cliffMesh = new THREE.Mesh(cliffGeo, cliffMat);
+    cliffMesh.receiveShadow = true;
+    scene.add(cliffMesh);
 
     // Small, instanced plants give the shoulders of the trail actual depth.
     // The open middle lane keeps the player and interactable objects readable.
@@ -1092,14 +1103,14 @@
         const z = lane ? 0.50 + seed * 0.26 : -2.22 + seed * 0.50;
         const height = worldToY(getBlockHeightAt(wx, biome));
         const sparse = biome === 'desert' || biome === 'snow' || biome === 'storm' || biome === 'gale';
-        const scale = sparse && seed < 0.6 ? 0.001 : (sparse ? 0.45 : 0.65) + seed * (sparse ? 0.3 : 0.55);
+        const scale = seed < (sparse ? .6 : .24) ? 0.001 : (sparse ? 0.45 : 0.55) + seed * (sparse ? 0.3 : 0.6);
         const sway = reducedMotion ? 0 : Math.sin(elapsed * 1.6 + slot * 0.46 + lane) * wind;
         plantDummy.position.set(x, height - 0.025, z);
         plantDummy.rotation.set(0, seed * Math.PI, sway);
         plantDummy.scale.setScalar(scale);
         plantDummy.updateMatrix();
         plants.setMatrixAt(i, plantDummy.matrix);
-        if (hasFlowers && lane === 0 && slot % 2 === 0 && flowerIndex < 75) {
+        if (hasFlowers && lane === 0 && slot % 2 === 0 && seed > .45 && flowerIndex < 75) {
           plantDummy.position.y += 0.02;
           plantDummy.rotation.y = 0;
           plantDummy.scale.setScalar(0.55 + seed * 0.45);
@@ -1228,6 +1239,7 @@
       );
     }
 
+    const propShadowGeo = new THREE.PlaneGeometry(2.8, 1.4);
     function rebuildBiomeProps(biome, midProps, farTrees) {
       while (propsGroup.children.length) propsGroup.remove(propsGroup.children[0]);
       builtPropEntries = [];
@@ -1269,8 +1281,13 @@
           }
           if (!obj) return;
           obj.rotation.y = rotY;
+          obj.traverse((child) => { if (child.isMesh) child.castShadow = true; });
           propsGroup.add(obj);
-          builtPropEntries.push({ obj, x, z, phase });
+          const shadow = new THREE.Mesh(propShadowGeo, shadowMatShared);
+          shadow.rotation.x = -Math.PI / 2;
+          shadow.scale.setScalar(scaleMult);
+          propsGroup.add(shadow);
+          builtPropEntries.push({ obj, shadow, x, z, phase, sway: !(biome === 'ruins' && i % 4 !== 3) });
         };
 
         const addBushOrRock = (i, x, z, phase, scaleMult = 1.0, rotY = 0) => {
@@ -1291,7 +1308,7 @@
           if (!obj) return;
           obj.rotation.y = rotY;
           propsGroup.add(obj);
-          builtPropEntries.push({ obj, x, z, phase });
+          builtPropEntries.push({ obj, x, z, phase, sway: Boolean(obj.userData.leafMat) });
         };
 
         const addFlower = (i, x, z, phase, scaleMult = 1.0, rotY = 0) => {
@@ -1316,7 +1333,7 @@
           if (!obj) return;
           obj.rotation.y = rotY;
           propsGroup.add(obj);
-          builtPropEntries.push({ obj, x, z, phase });
+          builtPropEntries.push({ obj, x, z, phase, sway: !['snow', 'desert', 'storm', 'gale', 'ruins'].includes(biome) });
         };
 
         for (let i = 0; i < midProps.length; i++) {
@@ -1609,7 +1626,8 @@
     function resize(w, h) {
       vw = Math.max(1, w || window.innerWidth);
       vh = Math.max(1, h || window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, vw < 700 ? 1.25 : 2));
+      renderer.shadowMap.enabled = vw >= 700;
       renderer.setSize(vw, vh, false);
       const aspect = vw / vh;
       camera.aspect = aspect;
@@ -1676,9 +1694,9 @@
 
       hemiLight.color.set(tPal.amb);
       hemiLight.groundColor.set(tPal.gnd);
-      hemiLight.intensity = isStorm ? 0.72 : time === 'night' ? 0.85 : 1.0;
+      hemiLight.intensity = isStorm ? 0.58 : time === 'night' ? 0.68 : 0.74;
       dirLight.color.set(tPal.dir);
-      dirLight.intensity = dirI * (isStorm ? 0.85 : 1.0);
+      dirLight.intensity = dirI * (isStorm ? 0.85 : 1.08);
       starMat.opacity = starsOp; skyStars.rotation.y = elapsed * 0.004;
 
       // Update gentle vertex-shader wind animation on EZ-Tree botanical leaves!
@@ -1693,6 +1711,9 @@
 
       // Camera framing
       const groundHereY = worldToY(getBlockHeightAt(camX, biome));
+      dirLight.position.set(14, groundHereY + 22, 16);
+      dirLight.target.position.set(0, groundHereY, 0);
+      dirLight.target.updateMatrixWorld();
       const isPortrait = vw / vh < 0.85;
       const facing = player.facing || 1;
       const speedRatio = Math.min(1, Math.abs(frame.playerVx || 0) / 310);
@@ -1720,7 +1741,7 @@
 
       sunOrb.material.color.set(tPal.sun);
       sunOrb.position.set(time === 'sunset' ? 12.5 : time === 'night' ? -13.5 : 15.0, groundHereY + (time === 'sunset' ? 9.5 : 14.5), -64);
-      sunHaloMat.opacity = isStorm ? 0.16 : isMist ? 0.28 : isRain ? 0.35 : 0.85;
+      sunHaloMat.opacity = isStorm ? 0.1 : isMist ? 0.2 : isRain ? 0.25 : 0.58;
       skyDome.position.y = groundHereY;
       skyStars.position.y = groundHereY;
       for (let i = 0; i < shafts.length; i++) {
@@ -1745,6 +1766,7 @@
       if (oceanMesh.visible) {
         oceanMesh.position.y = groundHereY - 0.25;
         const waveTime = reducedMotion ? 0 : elapsed;
+        waterNormal.offset.set(waveTime * .008, waveTime * .012);
         const waveHeight = (x, z) => Math.sin(x * 0.18 + waveTime * 1.6 + z * 0.25) * 0.14 + Math.cos(x * .36 - z * .3 + waveTime) * .055;
         const op = oceanGeo.attributes.position;
         for (let i = 0; i < op.count; i++) op.setY(i, waveHeight(op.getX(i), op.getZ(i)));
@@ -1790,11 +1812,13 @@
       for (let i = 0; i < builtPropEntries.length; i++) {
         const e = builtPropEntries[i];
         const lx = wrappedDelta(e.x, camX, worldWidth) * PX;
-        if (Math.abs(lx) > 26) { e.obj.visible = false; continue; }
+        if (Math.abs(lx) > 26) { e.obj.visible = false; if (e.shadow) e.shadow.visible = false; continue; }
         e.obj.visible = true;
+        if (e.shadow) e.shadow.visible = true;
         const gy = worldToY(getBlockHeightAt(e.x, biome));
         e.obj.position.set(lx, gy - 0.04, e.z);
-        e.obj.rotation.z = reducedMotion ? 0 : Math.sin(elapsed * swayFreq + e.phase) * swayAmp + (isWindy || isStorm ? -0.035 : 0);
+        if (e.shadow) e.shadow.position.set(lx, gy + .035, e.z);
+        e.obj.rotation.z = reducedMotion || !e.sway ? 0 : Math.sin(elapsed * swayFreq + e.phase) * swayAmp + (isWindy || isStorm ? -0.035 : 0);
       }
 
       for (let i = 0; i < ledges.length; i++) {

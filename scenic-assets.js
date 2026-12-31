@@ -9,6 +9,42 @@
     const root = new THREE.Group();
     scene.add(root);
     const cache = new Map();
+    // Convert the existing photographic ground assets to a neutral albedo so
+    // biome colours remain authoritative while the surface keeps real detail.
+    function surfaceTexture(source) {
+      const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d'); ctx.fillStyle = '#d2d2d2'; ctx.fillRect(0, 0, 512, 512);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.encoding = THREE.sRGBEncoding; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(8, 6); tex.anisotropy = 4;
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, 512, 512);
+        const pixels = ctx.getImageData(0, 0, 512, 512);
+        for (let i = 0; i < pixels.data.length; i += 4) {
+          const luminance = pixels.data[i] * .3 + pixels.data[i + 1] * .59 + pixels.data[i + 2] * .11;
+          const value = Math.min(255, 135 + luminance * .7);
+          pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = value;
+        }
+        ctx.putImageData(pixels, 0, 0); tex.needsUpdate = true;
+      };
+      img.src = source;
+      return tex;
+    }
+    const grassSurface = surfaceTexture('assets/textures/bark/ground_grass.jpg');
+    const earthSurface = surfaceTexture('assets/textures/bark/ground_dirt.jpg');
+    const shadowCanvas = document.createElement('canvas'); shadowCanvas.width = shadowCanvas.height = 64;
+    const shadowContext = shadowCanvas.getContext('2d');
+    const shadowGradient = shadowContext.createRadialGradient(32, 32, 2, 32, 32, 30);
+    shadowGradient.addColorStop(0, 'rgba(24,32,20,.36)'); shadowGradient.addColorStop(1, 'rgba(24,32,20,0)');
+    shadowContext.fillStyle = shadowGradient; shadowContext.fillRect(0, 0, 64, 64);
+    const contactShadowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false, opacity: .65, polygonOffset: true, polygonOffsetFactor: -1 });
+    const contactShadowGeo = new THREE.PlaneGeometry(2.5, 1.55);
+    function addContactShadow(parent, x, y, z, scale) {
+      const shadow = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+      shadow.rotation.x = -Math.PI / 2; shadow.position.set(x, y + .04, z); shadow.scale.setScalar(scale);
+      parent.add(shadow);
+    }
     const material = (color, extra = {}) => {
       const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, ...extra });
       mat.color.multiplyScalar(0.7);
@@ -26,7 +62,8 @@
       const phase = x / width * Math.PI * 2;
       const depth = Math.max(0, Math.min(1, (-z - 5) / 32));
       const waves = 0.5 + 0.5 * Math.sin(phase * 2 + z * .12) * Math.cos(phase - z * .075);
-      const folds = .16 * Math.sin(phase * 5 + z * .42) + .08 * Math.cos(phase * 9 - z * .6);
+      const folds = .21 * Math.sin(phase * 5 + z * .42) + .11 * Math.cos(phase * 9 - z * .6)
+        + .06 * Math.sin(phase * 15 + z * 1.1) * Math.cos(phase * 4 - z * .35);
       if (biome === 'desert') return -0.65 + depth * 1.2 + waves * (1.1 + depth * 3.5) + folds * depth;
       const mountainScale = biome === 'snow' ? 6.7 : biome === 'asia' ? 5.3 : 4.4;
       return -0.7 + depth * 1.1 + waves * (1.3 + depth * mountainScale) + folds * depth;
@@ -52,12 +89,12 @@
         pos.setXYZ(i, x, y, z);
         const t = Math.max(0, Math.min(1, (y + .3) / 6));
         color.copy(low).lerp(high, t * .8);
-        const variation = 0.96 + .04 * Math.sin(x * 1.1 + z * .7);
+        const variation = 0.87 + .08 * Math.sin(x * .39 + z * .18) * Math.cos(x * .26 - z * .37) + .05 * Math.sin(x * 1.1 + z * .7);
         colors.push(color.r * variation, color.g * variation, color.b * variation);
       }
       geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
       geometry.computeVertexNormals();
-      const landscape = new THREE.Mesh(geometry, material('#ffffff', { vertexColors: true }));
+      const landscape = new THREE.Mesh(geometry, material('#ffffff', { vertexColors: true, map: ['desert', 'storm', 'ruins', 'gale'].includes(biome) ? earthSurface : grassSurface }));
       // Continue the near edge below the trail, avoiding a gap to the sky.
       const skirtPositions = [], skirtIndices = [];
       for (let i = 0; i <= 96; i++) {
@@ -97,15 +134,22 @@
       return rotor;
     }
     function mesa(parent, x, y, z, scale) {
-      const rock = material('#ba8965');
-      const top = material('#dfb28b');
-      const m = cylinder(parent, 1.15 * scale, 1.75 * scale, 2.4 * scale, rock, x, y + 1.2 * scale, z, 7);
-      m.rotation.y = .2;
-      cylinder(parent, 1.22 * scale, 1.26 * scale, .22 * scale, top, x, y + 2.42 * scale, z, 7).rotation.y = .2;
-      for (let i = 0; i < 3; i++) {
-        const stripe = cylinder(parent, (1.37 + i * .12) * scale, (1.4 + i * .12) * scale, .055 * scale, top, x, y + (1.85 - i * .42) * scale, z, 7);
-        stripe.rotation.y = .2;
+      const geo = new THREE.CylinderGeometry(1.15, 1.75, 2.4, 28, 12, false);
+      const pos = geo.attributes.position, colors = [];
+      const base = new THREE.Color('#ad7857'), light = new THREE.Color('#d2a77f'), c = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+        const angle = Math.atan2(pz, px);
+        const distortion = 1 + .11 * Math.sin(angle * 3 + .5) + .06 * Math.sin(angle * 7 - py * 1.2);
+        pos.setXYZ(i, px * distortion, py + .08 * Math.sin(angle * 4), pz * distortion);
+        const layer = .5 + .25 * Math.sin(py * 12 + Math.sin(angle * 3)) + .12 * Math.sin(py * 26);
+        c.copy(base).lerp(light, Math.max(0, Math.min(1, layer)));
+        colors.push(c.r, c.g, c.b);
       }
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3)); geo.computeVertexNormals();
+      const rock = new THREE.Mesh(geo, material('#ffffff', { vertexColors: true, map: earthSurface }));
+      rock.position.set(x, y + 1.2 * scale, z); rock.scale.setScalar(scale); rock.rotation.y = .2;
+      parent.add(rock);
     }
     function island(parent, x, z, scale, palms) {
       const g = new THREE.Group(); g.position.set(x, -.16, z); parent.add(g);
@@ -142,11 +186,13 @@
         const g = new THREE.Group(); group.add(g); tiles.push(g);
         if (terrainGeometry) g.add(terrainGeometry.clone());
         if (biome !== 'desert' && biome !== 'coast') {
-          for (let i = 0; i < 12; i++) {
-            const x = -23 + i * 4.1 + (i % 3) * .4;
-            const z = -9 - (i % 4) * 3.1;
+          const treeCount = window.innerWidth < 700 ? 10 : 17;
+          for (let i = 0; i < treeCount; i++) {
+            const noise = mod(Math.sin(i * 127.1 + 3.7) * 43758.5453, 1);
+            const x = -23 + i * (46 / treeCount) + noise * 1.6;
+            const z = -9 - mod(i * 7.31 + noise * 9, 15);
             const t = makeTree(i, biome);
-            if (t) { t.position.set(x, tileHeight(x, z, biome) - .08, z); t.scale.multiplyScalar(.65 + (i % 3) * .09); g.add(t); animated.trees.push({ obj: t, phase: i * 1.8 }); }
+            if (t) { const y = tileHeight(x, z, biome); t.position.set(x, y - .08, z); t.scale.multiplyScalar(.55 + noise * .38); g.add(t); addContactShadow(g, x, y, z, .85); animated.trees.push({ obj: t, phase: i * 1.8 }); }
           }
           if (biome === 'meadow') {
             for (const [x, z, scale] of [[-15,-18,.8],[12,-20,.7]]) house(g, x, tileHeight(x,z,biome)-.08, z, scale);
@@ -160,7 +206,7 @@
           for (let i = 0; i < 4; i++) {
             const x = oasisX + (i - 1.5) * 1.6, z = oasisZ - 1.1 - (i % 2);
             const p = makePalm(i + 31);
-            if (p) { p.position.set(x,tileHeight(x,z,biome),z); p.scale.setScalar(.55 + (i % 2) * .12); g.add(p); animated.trees.push({obj:p,phase:i}); }
+            if (p) { const y = tileHeight(x,z,biome); p.position.set(x,y,z); p.scale.setScalar(.55 + (i % 2) * .12); g.add(p); addContactShadow(g, x, y, z, .7); animated.trees.push({obj:p,phase:i}); }
           }
           for(let i=0;i<4;i++) {
             const x=-21+i*12,z=-9-(i%2)*3,y=tileHeight(x,z,biome);
