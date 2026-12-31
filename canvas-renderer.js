@@ -774,12 +774,12 @@
         );
       } else if (biome === 'desert') {
         drawTiledStrip(
-          getImage(PARALLAX_ASSETS.desertFar),
+          getTintedStrip(PARALLAX_ASSETS.desertFar, '', 0.52),
           -camX * 0.14,
           baseGroundY + 64,
           560,
           560,
-          440,
+          520,
           isNight ? 0.56 : 0.9
         );
       } else if (biome === 'snow') {
@@ -794,12 +794,12 @@
         );
       } else if (biome === 'autumn') {
         drawTiledStrip(
-          getImage(PARALLAX_ASSETS.autumnFar),
+          getTintedStrip(PARALLAX_ASSETS.autumnFar, '', 0.5),
           -camX * 0.14,
           baseGroundY + 8,
           560,
           560,
-          440,
+          520,
           isNight ? 0.54 : 0.88
         );
       }

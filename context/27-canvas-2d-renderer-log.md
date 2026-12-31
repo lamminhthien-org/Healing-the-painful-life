@@ -43,3 +43,12 @@ Migrate the 2D side-scrolling world renderer from dozens of DOM + CSS-filter com
 - **Check:**
   - `node --check canvas-renderer.js` → **PASS**.
   - Headless Google Chrome (`1280×720`, `http://127.0.0.1:8787/index.html`, `meadow` / `dawn` / `clear`) → **PASS**: screenshot visually confirmed both the sharp horizontal horizon edge across mountains/clouds and the faint vertical tile overlap seam are completely gone; mountains, clouds, and pine trees now blend smoothly into the mist.
+
+## 2026-12-31 14:29
+
+### Visual Bugfix: Boxy Sky Background on `desert` and `autumn` `bg-far.png`
+- **Root cause:** Unlike `snow/bg-far.png` (transparent above peaks), both `assets/biomes/desert/bg-far.png` and `assets/biomes/autumn/bg-far.png` contain a solid opaque light-blue sky rectangle in their upper half. `canvas-renderer.js` drew both directly via `getImage()` with `clipHeight = 440` of `tileH = 560` and **no** vertical top fade mask.
+- **Fix:** Switched both to `getTintedStrip()` with `clipHeight = 520` (matching CSS `height: 520px`, clip edge at `7.1%` from top) and `fadeTopRatio = 0.52` (`desert`) / `0.5` (`autumn`), matching the original CSS masks so the top edge fades completely to `alpha = 0` well below the clip boundary.
+- **Check:**
+  - `node --check canvas-renderer.js` → **PASS**.
+  - Headless Google Chrome CDP screenshots (`1280×720`) for `desert-dawn`, `desert-sunset`, `autumn-dawn`, `autumn-sunset` → **PASS**: zero boxy horizon edge, zero vertical tile seam, clean atmospheric blending in both dawn and sunset.
