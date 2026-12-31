@@ -3089,6 +3089,19 @@ html.use-canvas .world-canvas {
   display: block;
 }
 
+.world-canvas-3d {
+  display: none !important;
+}
+
+html.use-three[data-view-mode="3d"] .world-canvas-3d {
+  display: block !important;
+  z-index: 2;
+}
+
+html.use-three[data-view-mode="3d"] #world-canvas {
+  display: none !important;
+}
+
 html.use-canvas .sky-layer,
 html.use-canvas .sky-stars,
 html.use-canvas .celestial-body,

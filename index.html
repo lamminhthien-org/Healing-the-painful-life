@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png?v=20261231p" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=20261231p" />
   <link rel="manifest" href="manifest.webmanifest?v=20261231p" />
-  <link rel="stylesheet" href="styles.css?v=20261231v" />
+  <link rel="stylesheet" href="styles.css?v=20261231w" />
 </head>
 <body data-biome="meadow">
   <div class="game-root" id="game-root">
@@ -19,6 +19,8 @@
     <main class="world-stage" id="world-stage" aria-label="Thế giới 2D cuộn ngang yên bình" data-i18n-aria="stageAria">
       <!-- Single-Layer Hardware-Accelerated Canvas 2D World -->
       <canvas id="world-canvas" class="world-canvas" aria-hidden="true"></canvas>
+      <!-- Three.js WebGL 3D / 2.5D World -->
+      <canvas id="world-canvas-3d" class="world-canvas world-canvas-3d" aria-hidden="true"></canvas>
 
       <!-- Sky & Atmosphere (DOM fallback when Canvas 2D is unavailable) -->
       <div class="sky-layer" aria-hidden="true"></div>
@@ -648,8 +650,10 @@
     </div>
   </div>
 
+  <script src="assets/vendor/three.min.js?v=0.147.0" defer></script>
+  <script src="three-renderer.js?v=20261231a" defer></script>
   <script src="view-25d.js?v=20261231c" defer></script>
   <script src="canvas-renderer.js?v=20261231z" defer></script>
-  <script src="app.js?v=20261231z" defer></script>
+  <script src="app.js?v=20261231aa" defer></script>
 </body>
 </html>

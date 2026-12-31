@@ -2446,9 +2446,10 @@
     autoWalk: false,
     viewMode: (() => {
       try {
-        return window.localStorage.getItem('peacefulWalkViewMode') === '25d' ? '25d' : '2d';
+        const saved = window.localStorage.getItem('peacefulWalkViewMode');
+        return saved === '2d' ? '2d' : '3d';
       } catch (_) {
-        return '2d';
+        return '3d';
       }
     })(),
     autoBiomeTimer: 0,
@@ -2491,7 +2492,10 @@
   };
 
   const worldCanvasEl = document.getElementById('world-canvas');
+  const worldCanvas3dEl = document.getElementById('world-canvas-3d');
   let canvasRenderer = null;
+  let threeRenderer = null;
+  const activeRenderer = () => (state.viewMode === '3d' && threeRenderer ? threeRenderer : canvasRenderer);
 
   function updateViewportMetrics() {
     cachedSafeInsets = getSafeAreaInsets();
@@ -2517,6 +2521,9 @@
     if (canvasRenderer) {
       canvasRenderer.resize(state.viewportW, state.viewportH);
     }
+    if (threeRenderer) {
+      threeRenderer.resize(state.viewportW, state.viewportH);
+    }
   }
   updateViewportMetrics();
   window.addEventListener('resize', updateViewportMetrics);
@@ -2528,8 +2535,7 @@
     window.visualViewport.addEventListener('resize', updateViewportMetrics);
   }
 
-  if (typeof window.createWorldCanvasRenderer === 'function' && worldCanvasEl) {
-    canvasRenderer = window.createWorldCanvasRenderer(worldCanvasEl, {
+  const sharedRendererOpts = {
       worldWidth: WORLD_WIDTH,
       groundOffsetFn: getGroundOffsetPx,
       getBlockHeightAt,
@@ -2547,11 +2553,26 @@
       starAsset: 'assets/world/prop-star.png',
       signAsset: PROP_ASSETS.sign,
       onLightning: () => playThunderSfx(),
-    });
+    };
+
+  if (typeof window.createWorldCanvasRenderer === 'function' && worldCanvasEl) {
+    canvasRenderer = window.createWorldCanvasRenderer(worldCanvasEl, sharedRendererOpts);
     if (canvasRenderer) {
       canvasRenderer.resize(state.viewportW, state.viewportH);
       htmlEl.classList.add('use-canvas');
     }
+  }
+
+  if (typeof window.createWorldThreeRenderer === 'function' && worldCanvas3dEl) {
+    threeRenderer = window.createWorldThreeRenderer(worldCanvas3dEl, sharedRendererOpts);
+    if (threeRenderer) {
+      threeRenderer.resize(state.viewportW, state.viewportH);
+      htmlEl.classList.add('use-three');
+    } else if (state.viewMode === '3d') {
+      state.viewMode = '2d';
+    }
+  } else if (state.viewMode === '3d') {
+    state.viewMode = '2d';
   }
 
   function markInteracted() {
@@ -3884,8 +3905,9 @@
     const shadowScale = Math.max(0.38, 1 - heightAboveShadow / 180);
     const shadowAlpha = Math.max(0.14, 0.96 - heightAboveShadow / 160);
 
-    if (canvasRenderer) {
-      canvasRenderer.render({
+    const activeR = activeRenderer();
+    if (activeR) {
+      activeR.render({
         dt,
         elapsed: state.elapsed,
         biome: state.activeBiome,
@@ -4172,10 +4194,12 @@
     const sigWeather = BIOME_SIGNATURE_WEATHER[biome];
     if (sigWeather) {
       setActiveWeather(sigWeather, { announce: false });
-      if (sigWeather === 'storm' && canvasRenderer && typeof canvasRenderer.triggerLightning === 'function') {
+      const activeR = activeRenderer();
+      if (sigWeather === 'storm' && activeR && typeof activeR.triggerLightning === 'function') {
         window.setTimeout(() => {
-          if (state.activeWeather === 'storm') {
-            canvasRenderer.triggerLightning(state.viewportW, Math.round(state.viewportH * 0.78), false);
+          const rNow = activeRenderer();
+          if (state.activeWeather === 'storm' && rNow && typeof rNow.triggerLightning === 'function') {
+            rNow.triggerLightning(state.viewportW, Math.round(state.viewportH * 0.78), false);
           }
         }, 700);
       }
@@ -4760,25 +4784,37 @@
 
   function syncViewModeBtn() {
     if (!btnViewMode) return;
-    const is25D = state.viewMode === '25d';
-    btnViewMode.setAttribute('aria-pressed', String(is25D));
+    const is3D = state.viewMode === '3d';
+    btnViewMode.setAttribute('aria-pressed', String(is3D));
     htmlEl.dataset.viewMode = state.viewMode;
     if (viewModeLabel) {
-      viewModeLabel.textContent = is25D ? '2.5D' : '2D';
+      viewModeLabel.textContent = is3D ? '3D' : '2D';
+    }
+    if (threeRenderer && is3D) {
+      threeRenderer.resize(state.viewportW, state.viewportH);
+    } else if (canvasRenderer && !is3D) {
+      canvasRenderer.resize(state.viewportW, state.viewportH);
     }
   }
 
   if (btnViewMode) {
     btnViewMode.addEventListener('click', () => {
-      state.viewMode = state.viewMode === '25d' ? '2d' : '25d';
+      if (state.viewMode === '3d') {
+        state.viewMode = '2d';
+      } else if (threeRenderer) {
+        state.viewMode = '3d';
+      } else {
+        state.viewMode = '2d';
+      }
       try {
         window.localStorage.setItem('peacefulWalkViewMode', state.viewMode);
       } catch (_) {
         // ignore storage errors
       }
       syncViewModeBtn();
-      if (canvasRenderer && typeof canvasRenderer.triggerBiomeVeil === 'function') {
-        canvasRenderer.triggerBiomeVeil();
+      const activeR = activeRenderer();
+      if (activeR && typeof activeR.triggerBiomeVeil === 'function') {
+        activeR.triggerBiomeVeil();
       }
     });
   }
