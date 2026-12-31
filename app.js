@@ -871,7 +871,7 @@
     return d;
   }
 
-  /* ---------- Terrain Level Geometry & Contextual NPCs ---------- */
+  /* ---------- Curving Mountain / Hill Ground & Contextual NPCs ---------- */
   let levelBlocks = [];
   let levelLedges = [];
   let levelThorns = [];
@@ -880,50 +880,84 @@
   const speakerLineCounters = new Map();
   const activeBubbles = [];
 
+  // Smooth, periodic rolling mountain height (f(0) === f(WORLD_WIDTH) and matching slope)
   function getBlockHeightAt(worldX, biome = state.activeBiome) {
     const wx = mod(worldX, WORLD_WIDTH);
-    const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
-    let best = 0;
-    for (let i = 0; i < level.blocks.length; i++) {
-      const b = level.blocks[i];
-      if (wx >= b.x && wx <= b.x + b.w) {
-        if (b.h > best) best = b.h;
-      }
+    const t = (wx / WORLD_WIDTH) * Math.PI * 2;
+    let h = 0;
+    if (biome === 'desert') {
+      h = Math.sin(t * 2 - 0.35) * 42 + Math.sin(t * 3 + 1.0) * 24 + 54;
+    } else if (biome === 'snow') {
+      h = Math.sin(t * 2 + 0.25) * 58 + Math.sin(t * 4 - 0.6) * 26 + Math.cos(t * 5 + 0.4) * 14 + 78;
+    } else if (biome === 'autumn') {
+      h = Math.sin(t * 2 + 0.55) * 38 + Math.cos(t * 3 + 0.85) * 22 + Math.sin(t * 5) * 10 + 50;
+    } else {
+      // meadow — soft rolling green hills
+      h = Math.sin(t * 2) * 34 + Math.sin(t * 4 + 0.8) * 16 + Math.cos(t * 3 - 0.5) * 12 + 42;
     }
-    return best;
+    return Math.max(0, h);
+  }
+
+  function getSlopeAngleDeg(worldX, biome = state.activeBiome) {
+    const h1 = getBlockHeightAt(worldX - 14, biome);
+    const h2 = getBlockHeightAt(worldX + 14, biome);
+    // Positive math slope goes UP to the right -> rotate CSS counter-clockwise (negative deg)
+    const deg = -(Math.atan2(h2 - h1, 28) * 180) / Math.PI;
+    return Math.max(-16, Math.min(16, deg));
+  }
+
+  function getLedgeY(l, biome = state.activeBiome) {
+    return getBlockHeightAt(l.x + l.w * 0.5, biome) + (l.offsetY || 74);
+  }
+
+  function renderCurvedGround(camX) {
+    const vw = state.viewportW;
+    const vh = window.innerHeight;
+    const baseGroundY = vh - getGroundOffsetPx();
+    const step = 28;
+    const pts = [];
+
+    for (let sx = -step; sx <= vw + step * 2; sx += step) {
+      const wx = camX + (sx - state.playerAnchorX);
+      const h = getBlockHeightAt(wx, state.activeBiome);
+      const sy = baseGroundY - h;
+      pts.push({ x: sx, y: sy });
+    }
+
+    let lineD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) {
+      lineD += ` L ${pts[i].x.toFixed(1)} ${pts[i].y.toFixed(1)}`;
+    }
+
+    const fillD = `${lineD} L ${pts[pts.length - 1].x.toFixed(1)} ${vh + 40} L ${pts[0].x.toFixed(1)} ${vh + 40} Z`;
+    groundFillPath.setAttribute('d', fillD);
+    groundAoPath.setAttribute('d', lineD.replace(/L (-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `L ${x} ${(Number(y) + 18).toFixed(1)}`));
+    groundCapShadowPath.setAttribute('d', lineD.replace(/L (-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `L ${x} ${(Number(y) + 10).toFixed(1)}`));
+    groundCapPath.setAttribute('d', lineD.replace(/L (-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `L ${x} ${(Number(y) + 7).toFixed(1)}`));
+    groundRimPath.setAttribute('d', lineD);
+
+    const tileShiftX = -mod(camX - state.playerAnchorX, 96);
+    patGroundFill.setAttribute('patternTransform', `translate(${tileShiftX.toFixed(1)}, 0)`);
   }
 
   function findSupportSurface(worldX, prevY, vy, biome = state.activeBiome) {
     const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
-    let best = 0;
+    let best = getBlockHeightAt(worldX, biome);
     const left = worldX - PLAYER_HALF_W;
     const right = worldX + PLAYER_HALF_W;
-
-    for (let i = 0; i < level.blocks.length; i++) {
-      const b = level.blocks[i];
-      const bxCenter = b.x + b.w * 0.5;
-      const dx = wrappedDelta(bxCenter, worldX);
-      const half = b.w * 0.5;
-      const blockLeft = worldX + dx - half;
-      const blockRight = worldX + dx + half;
-      if (right > blockLeft && left < blockRight) {
-        if (prevY >= b.h - 20 && b.h > best) {
-          best = b.h;
-        }
-      }
-    }
 
     if (vy <= 0) {
       for (let i = 0; i < level.ledges.length; i++) {
         const l = level.ledges[i];
+        const ly = getLedgeY(l, biome);
         const lxCenter = l.x + l.w * 0.5;
         const dx = wrappedDelta(lxCenter, worldX);
         const half = l.w * 0.5;
         const ledgeLeft = worldX + dx - half;
         const ledgeRight = worldX + dx + half;
         if (right > ledgeLeft && left < ledgeRight) {
-          if (prevY >= l.y - 16 && l.y > best) {
-            best = l.y;
+          if (prevY >= ly - 16 && ly > best) {
+            best = ly;
           }
         }
       }
@@ -935,20 +969,8 @@
   function checkAutoJumpAhead(worldX, playerY, dir, biome = state.activeBiome) {
     if (dir === 0) return false;
     const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
-    const lookNear = mod(worldX + dir * 28, WORLD_WIDTH);
-    const lookMid = mod(worldX + dir * 68, WORLD_WIDTH);
-    const lookFar = mod(worldX + dir * 96, WORLD_WIDTH);
 
-    // Jump before a higher solid terrace block
-    const hNear = getBlockHeightAt(lookNear, biome);
-    const hMid = getBlockHeightAt(lookMid, biome);
-    const hFar = getBlockHeightAt(lookFar, biome);
-    const aheadMax = Math.max(hNear, hMid, hFar);
-    if (aheadMax > playerY + 12 && aheadMax - playerY <= 92) {
-      return true;
-    }
-
-    // Jump gently before a thorn patch
+    // Jump gently before a thorn patch (player naturally walks up/down smooth slopes)
     for (let i = 0; i < level.thorns.length; i++) {
       const th = level.thorns[i];
       const thCenter = th.x + th.w * 0.5;
@@ -988,7 +1010,7 @@
     return { ...b, el };
   }
 
-  function createTerrainLedgeEl(l) {
+  function createTerrainLedgeEl(l, biome = state.activeBiome) {
     const el = document.createElement('div');
     el.className = 'terrain-ledge';
     el.style.width = `${l.w}px`;
@@ -1002,7 +1024,7 @@
     el.appendChild(under);
 
     terrainLayer.appendChild(el);
-    return { ...l, el };
+    return { ...l, y: getLedgeY(l, biome), el };
   }
 
   function createThornEl(th, biome) {
@@ -1053,10 +1075,13 @@
     const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
     terrainLayer.innerHTML = '';
     npcsLayer.innerHTML = '';
-    levelBlocks = level.blocks.map(createTerrainBlockEl);
-    levelLedges = level.ledges.map(createTerrainLedgeEl);
+    levelBlocks = [];
+    levelLedges = level.ledges.map((l) => createTerrainLedgeEl(l, biome));
     levelThorns = level.thorns.map((th) => createThornEl(th, biome));
     levelNpcs = level.npcs.map((npc) => createNpcEl(npc, biome));
+    if (patGroundFillImg && BIOME_GROUND_ASSETS[biome]) {
+      patGroundFillImg.setAttribute('href', BIOME_GROUND_ASSETS[biome]);
+    }
   }
 
   /* ---------- Contextual Bilingual Speech Bubbles ---------- */
@@ -1124,8 +1149,15 @@
         }
       }
     }
-    if (force && activeBubbles.length >= 2) {
-      removeBubbleAt(0);
+    if (force && activeBubbles.length > 0) {
+      const refX = followPlayer ? state.worldX : worldX;
+      for (let i = activeBubbles.length - 1; i >= 0; i--) {
+        const existing = activeBubbles[i];
+        const exX = existing.followPlayer ? state.worldX : existing.worldX;
+        if (Math.abs(wrappedDelta(refX, exX)) < 290 || activeBubbles.length >= 2) {
+          removeBubbleAt(i);
+        }
+      }
     }
 
     const speakers = I18N[currentLang].dialogue.speakers;
@@ -1253,6 +1285,7 @@
   };
 
   rebuildLevel(state.activeBiome);
+  state.playerY = getBlockHeightAt(state.worldX, state.activeBiome);
 
   const keys = {
     left: false,
@@ -1612,34 +1645,15 @@
       }
     }
 
-    // 1b. Horizontal movement with solid terrace side collision & soft auto-step
+    // 1b. Horizontal movement along smooth curved mountain path
     const prevX = state.worldX;
-    let nextX = mod(prevX + state.vx * dt, WORLD_WIDTH);
-    const activeLevel = BIOME_LEVELS[state.activeBiome] || BIOME_LEVELS.meadow;
-    for (let i = 0; i < activeLevel.blocks.length; i++) {
-      const b = activeLevel.blocks[i];
-      const bCenter = b.x + b.w * 0.5;
-      const half = b.w * 0.5;
-      const dxNext = wrappedDelta(bCenter, nextX);
-      const bLeftNext = nextX + dxNext - half;
-      const bRightNext = nextX + dxNext + half;
-      if (nextX + PLAYER_HALF_W > bLeftNext && nextX - PLAYER_HALF_W < bRightNext) {
-        if (state.playerY < b.h - 18) {
-          const dxPrev = wrappedDelta(bCenter, prevX);
-          const bLeftPrev = prevX + dxPrev - half;
-          const bRightPrev = prevX + dxPrev + half;
-          const wasOutside = prevX + PLAYER_HALF_W <= bLeftPrev + 4 || prevX - PLAYER_HALF_W >= bRightPrev - 4;
-          if (wasOutside) {
-            nextX = prevX;
-            state.vx = 0;
-            break;
-          }
-        } else if (state.grounded && b.h > state.playerY && b.h - state.playerY <= 18) {
-          state.playerY = b.h;
-        }
-      }
+    state.worldX = mod(prevX + state.vx * dt, WORLD_WIDTH);
+
+    // Gently keep grounded player attached to the curving slope when walking up or down
+    const slopeAtNewX = getBlockHeightAt(state.worldX, state.activeBiome);
+    if (state.grounded && state.playerY <= getBlockHeightAt(prevX, state.activeBiome) + 2) {
+      state.playerY = slopeAtNewX;
     }
-    state.worldX = nextX;
 
     // 1c. Gentle auto-switch landscape while auto-walking
     if (state.autoWalk && !state.resting && !keys.left && !keys.right) {
@@ -1708,8 +1722,7 @@
     bgHillsLarge.style.backgroundPositionX = `${-camX * 0.22}px`;
     bgForest.style.backgroundPositionX = `${-camX * 0.29}px`;
     hillsLayer.style.backgroundPositionX = `${-camX * 0.36}px`;
-    groundGrass.style.backgroundPositionX = `${-camX}px`;
-    groundDirt.style.backgroundPositionX = `${-camX}px`;
+    renderCurvedGround(camX);
 
     // 5. Drifting Fluffy Clouds
     const cloudSpan = Math.max(state.viewportW + 420, 1800);
@@ -1758,7 +1771,8 @@
       const thCenter = th.x + th.w * 0.5;
       const dx = wrappedDelta(thCenter, camX);
       const sx = state.playerAnchorX + dx - th.w * 0.5;
-      const tf = `translate3d(${sx}px, ${-th.baseY}px, 0)`;
+      const thAngle = getSlopeAngleDeg(thCenter, state.activeBiome);
+      const tf = `translate3d(${sx}px, ${-(th.baseY - 4)}px, 0) rotate(${thAngle.toFixed(1)}deg)`;
       th.el.style.transform = tf;
       th.el.style.setProperty('--thorn-tf', tf);
 
@@ -1877,7 +1891,8 @@
       const dx = wrappedDelta(s.x, camX);
       const sx = state.playerAnchorX + dx - s.size * 0.5;
       const baseY = getBlockHeightAt(s.x, state.activeBiome);
-      s.wrap.style.transform = `translate3d(${sx}px, ${-baseY}px, 0)`;
+      const sAngle = getSlopeAngleDeg(s.x, state.activeBiome);
+      s.wrap.style.transform = `translate3d(${sx}px, ${-baseY}px, 0) rotate(${sAngle.toFixed(1)}deg)`;
       s.flip.style.transform = `scaleX(${s.dir === 1 ? -1 : 1})`;
 
       if (crittersVisible && Math.abs(dx) < CRITTER_TRIGGER_DIST) {
@@ -2042,16 +2057,18 @@
       scaleY = 1 - 0.1 * p;
     }
 
-    playerWrap.style.transform = `translate3d(${state.playerAnchorX - playerWidth * 0.5}px, ${-state.playerY}px, 0) scale(${scaleX}, ${scaleY})`;
+    const playerSlopeDeg = state.grounded ? getSlopeAngleDeg(state.worldX, state.activeBiome) * 0.55 : 0;
+    playerWrap.style.transform = `translate3d(${state.playerAnchorX - playerWidth * 0.5}px, ${-state.playerY}px, 0) rotate(${playerSlopeDeg.toFixed(1)}deg) scale(${scaleX}, ${scaleY})`;
     playerFlip.style.transform = `scaleX(${state.facing})`;
     playerWrap.classList.toggle('is-resting', state.resting);
     playerWrap.classList.toggle('is-stumbling', state.stumbleTimer > 0);
 
     const shadowBaseY = findSupportSurface(state.worldX, state.playerY + 4, -1, state.activeBiome);
+    const shadowSlopeDeg = getSlopeAngleDeg(state.worldX, state.activeBiome);
     const heightAboveShadow = Math.max(0, state.playerY - shadowBaseY);
     const shadowScale = Math.max(0.38, 1 - heightAboveShadow / 180);
     const shadowAlpha = Math.max(0.14, 0.96 - heightAboveShadow / 160);
-    playerShadow.style.transform = `translate3d(${state.playerAnchorX - 32}px, ${-shadowBaseY}px, 0) scaleX(${shadowScale})`;
+    playerShadow.style.transform = `translate3d(${state.playerAnchorX - 32}px, ${-shadowBaseY}px, 0) rotate(${shadowSlopeDeg.toFixed(1)}deg) scaleX(${shadowScale})`;
     playerShadow.style.opacity = String(shadowAlpha);
 
     requestAnimationFrame(tick);
