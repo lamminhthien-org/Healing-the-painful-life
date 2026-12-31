@@ -18,6 +18,9 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [11-qa-round-1.md](./11-qa-round-1.md) — QA & visual evaluation report Round 1 (`1280×720`, `1024×768`, `390×844`), scores, and prioritized fixes (`NEEDS_POLISH`).
 - [12-polish-round-1-log.md](./12-polish-round-1-log.md) — Bugfix and visual polish log Round 1 (P0 mobile dock, P1 snow mountain seam, P2 landmark scale & lighting).
 - [13-qa-round-2.md](./13-qa-round-2.md) — QA & visual evaluation report Round 2 after polish (`PASS`, **9.0 / 10**).
+- [14-auto-walk-biome-transition-log.md](./14-auto-walk-biome-transition-log.md) — Auto-walk automatic biome transition (30s interval, mist crossfade, subtle progress bar).
+- [15-terrain-and-contextual-dialogue-log.md](./15-terrain-and-contextual-dialogue-log.md) — Undulating per-biome terrain (steps, ledges, gentle thorns), auto-jump lookahead, companion NPCs, and bilingual in-world speech bubbles.
+- [16-review-and-screenshots-log.md](./16-review-and-screenshots-log.md) — Review fixes (bubble overlap guard, night NPC tinting), live verification, and refreshed README screenshots.
 
 ### Biome Asset Logs
 

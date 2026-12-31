@@ -6,11 +6,19 @@
   const WALK_SPEED = 195;
   const JOG_SPEED = 320;
   const AUTO_WALK_SPEED = 118;
-  const JUMP_VELOCITY = 510;
+  const AUTO_BIOME_INTERVAL = 30;
+  const AUTO_BIOME_FADE_MS = 650;
+  const JUMP_VELOCITY = 545;
   const GRAVITY = 1350;
   const SIGN_TRIGGER_DIST = 148;
+  const NPC_TRIGGER_DIST = 156;
+  const CRITTER_TRIGGER_DIST = 128;
   const STAR_RESPAWN_MS = 12000;
   const MAX_DT = 0.05;
+  const PLAYER_HALF_W = 18;
+  const BUBBLE_DURATION_MS = 4600;
+  const AMBIENT_WHISPER_MIN = 15;
+  const AMBIENT_WHISPER_MAX = 23;
 
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,7 +44,7 @@
       timeSunset: 'Hoàng hôn',
       timeNight: 'Đêm trăng',
       auto: 'Tự dạo',
-      autoTitle: 'Tự động đi dạo nhẹ nhàng',
+      autoTitle: 'Tự động đi dạo và chuyển vùng đất sau mỗi 30 giây',
       sound: 'Âm thanh',
       breathe: 'Nhịp thở',
       letGo: 'Buông bỏ',
@@ -130,6 +138,71 @@
           'Chẳng sao đâu nếu hôm nay bạn chỉ muốn buông bớt một chút.',
         ],
       },
+      dialogue: {
+        speakers: {
+          snail: 'Ốc sên nhỏ',
+          bee: 'Ong nhỏ',
+          frog: 'Ếch xanh',
+          rest: 'Bạn đồng hành',
+          outlook: 'Người ngắm trời',
+          guide: 'Người dẫn đường',
+          sign: 'Bảng gỗ',
+          thorn: 'Gai nhỏ nhắc bạn',
+          ambient: 'Lời thì thầm',
+        },
+        snail: [
+          'Mình đi chậm nhất khu vườn, nhưng vẫn luôn tới nơi.',
+          'Mang cả ngôi nhà trên lưng nặng lắm, nghỉ một lát cũng không sao.',
+          'Đường bằng hay dốc thì cứ từng chút một thôi bạn nhé.',
+          'Chậm lại một nhịp để nghe tiếng gió ngang qua nào.',
+        ],
+        bee: [
+          'Cánh mỏi rồi thì đậu xuống một bông hoa thôi.',
+          'Không cần bay khắp cả cánh đồng trong một ngày đâu.',
+          'Giữa những bận rộn, vẫn luôn có một chút ngọt lành nhỏ bé.',
+          'Nhún nhẹ lên cao, mọi thứ sẽ thoáng hơn một chút.',
+        ],
+        frog: [
+          'Mình chỉ nhảy khi đã sẵn sàng, chẳng ai giục cả.',
+          'Ngồi yên thở đều cũng là một cách đi tiếp rất tốt.',
+          'Có những bước nhảy nhỏ thôi nhưng đủ qua cả đoạn khó.',
+          'Ướt át hay nắng ráo rồi cũng sẽ qua thôi bạn à.',
+        ],
+        rest: [
+          'Đoạn dốc vừa rồi mỏi chân lắm, ngồi nghỉ với mình một lát nhé.',
+          'Leo tới được đây hôm nay đã là rất giỏi rồi.',
+          'Cuộc sống có lên có xuống, mệt thì dừng chân chút cũng đâu sao.',
+          'Hít một hơi thật sâu, buông lỏng hai vai ra nào.',
+        ],
+        outlook: [
+          'Từ trên cao nhìn xuống, những chông gai bên dưới nhỏ lại hẳn.',
+          'Đứng trên bậc cao rồi mới thấy gió mát hơn rất nhiều.',
+          'Nếu đường đang đi dốc lên, nghĩa là bạn đang tiến gần một khoảng trời rộng hơn.',
+          'Nhìn lại chặng đường vừa qua đi, bạn đã bước xa hơn mình nghĩ đấy.',
+        ],
+        guide: [
+          'Phía trước có ít chông gai thôi, nhún nhẹ là qua.',
+          'Nếu lỡ vấp phải gai cũng không sao, chẳng ai tính điểm ở đây cả.',
+          'Chông gai chỉ để mình biết đường không phải lúc nào cũng phẳng.',
+          'Chậm lại một chút trước khi bước qua đoạn khó nhé.',
+        ],
+        thorn: [
+          'Ui, nhói một chút thôi — thở ra nhé, rồi mình đi tiếp.',
+          'Vấp phải gai chẳng phải thất bại đâu, chỉ là cần nghỉ một nhịp.',
+          'Đau một chút rồi sẽ qua, bạn không cần phải vội.',
+          'Cứ nhẹ nhàng đứng dậy, con đường vẫn dịu dàng với bạn.',
+        ],
+        ambient: [
+          'Không phải ngày nào đường cũng phẳng, nhưng bạn vẫn đang đi rất tốt.',
+          'Lên dốc rồi sẽ có lúc xuống dốc, mệt thì cứ dừng lại thở.',
+          'Bạn không cần phải giải quyết hết mọi chuyện ngay lúc này.',
+          'Một bước nhỏ hôm nay vẫn là một bước về phía trước.',
+          'Cho phép mình được mềm yếu một chút nhé.',
+          'Có những bậc thềm cao chỉ cần bước từng bậc một.',
+          'Trời vẫn rộng và gió vẫn đang dịu lại quanh bạn.',
+          'Chậm cũng được, nghỉ cũng được — miễn là bạn còn ở đây.',
+        ],
+      },
     },
     en: {
       pageTitle: 'Peaceful Walk — Calm 2D World',
@@ -141,7 +214,7 @@
       timeSunset: 'Sunset',
       timeNight: 'Moonlight',
       auto: 'Auto',
-      autoTitle: 'Walk forward gently on its own',
+      autoTitle: 'Walk gently and switch landscape every 30 seconds',
       sound: 'Sound',
       breathe: 'Breathe',
       letGo: 'Let go',
@@ -233,6 +306,71 @@
           'An autumn afternoon still holds warmth even when the air turns cool.',
           'Exhale slowly and give yourself permission to leave yesterday behind.',
           'It is alright if today is just about carrying a little less.',
+        ],
+      },
+      dialogue: {
+        speakers: {
+          snail: 'Little Snail',
+          bee: 'Little Bee',
+          frog: 'Calm Frog',
+          rest: 'Resting Traveler',
+          outlook: 'Sky Watcher',
+          guide: 'Gentle Guide',
+          sign: 'Signpost',
+          thorn: 'Gentle Reminder',
+          ambient: 'Quiet Whisper',
+        },
+        snail: [
+          'I am the slowest in the garden, and I still get there.',
+          'Carrying your whole home is heavy — pausing for a breath is okay.',
+          'Flat road or steep climb, just one tiny slide at a time.',
+          'Slow down with me and listen to the wind for a moment.',
+        ],
+        bee: [
+          'When your wings ache, rest on a single flower.',
+          'You do not have to visit the entire meadow in one day.',
+          'Even on busy days, small sweetness still waits nearby.',
+          'A light flutter up gives you a wider view.',
+        ],
+        frog: [
+          'I only leap when I am ready — nobody is keeping score.',
+          'Sitting quietly and breathing counts as moving forward.',
+          'A small hop is often enough to clear a rough patch.',
+          'Rain or sunshine, every season passes gently.',
+        ],
+        rest: [
+          'That climb tired my legs out — sit here with me a moment.',
+          'Climbing this far today is already more than enough.',
+          'Life goes up and down. Resting between hills is allowed.',
+          'Take a slow breath and let your shoulders drop.',
+        ],
+        outlook: [
+          'From up here, the thorns below look so much smaller.',
+          'The breeze feels lighter once you reach a higher terrace.',
+          'If the road slopes upward, you are closer to a wider sky.',
+          'Look back for a second — you have come further than you think.',
+        ],
+        guide: [
+          'Just a few thorns ahead — one soft hop clears them.',
+          'Brushing a thorn is not failure. Nobody is grading you here.',
+          'Thorns are only reminders that the path is not always flat.',
+          'Take a breath and slow down before the rough patch.',
+        ],
+        thorn: [
+          'Ouch — just a gentle sting. Breathe out and take your time.',
+          'Stepping on a thorn is not failure, only a pause to breathe.',
+          'It stings for a moment, and then it passes.',
+          'Step back up gently. The path is still kind to you.',
+        ],
+        ambient: [
+          'The road is not always flat, yet you are still doing wonderfully.',
+          'After every uphill comes a gentle downhill — breathe along the way.',
+          'You do not need to solve everything in this single moment.',
+          'One small step today still moves you forward.',
+          'You are allowed to be soft and tired right now.',
+          'High steps are meant to be taken one ledge at a time.',
+          'The sky is wide, and the wind is softening around you.',
+          'Slow is okay. Resting is okay. Being here is enough.',
         ],
       },
     },
@@ -393,6 +531,113 @@
     { src: 'assets/world/prop-cloud-2.png', x: 2020, y: 94, w: 154, drift: 10 },
   ];
 
+  // Per-biome undulating level geometry: raised terraces (up/down steps),
+  // one-way stepping ledges, gentle thorn/bramble patches, and contextual NPCs
+  const BIOME_LEVELS = {
+    meadow: {
+      blocks: [
+        { x: 520, w: 150, h: 48 },
+        { x: 670, w: 180, h: 92 },
+        { x: 850, w: 140, h: 48 },
+        { x: 1960, w: 140, h: 52 },
+        { x: 2100, w: 220, h: 102 },
+        { x: 2320, w: 140, h: 52 },
+      ],
+      ledges: [
+        { x: 1290, w: 130, y: 74 },
+        { x: 1470, w: 130, y: 126 },
+        { x: 2860, w: 150, y: 76 },
+      ],
+      thorns: [
+        { x: 1120, w: 68 },
+        { x: 2640, w: 72 },
+        { x: 3180, w: 64 },
+      ],
+      npcs: [
+        { id: 'meadow-rest', type: 'rest', x: 718, facing: -1 },
+        { id: 'meadow-guide', type: 'guide', x: 1025, facing: 1 },
+        { id: 'meadow-outlook', type: 'outlook', x: 2210, facing: 1 },
+      ],
+    },
+    desert: {
+      blocks: [
+        { x: 480, w: 180, h: 46 },
+        { x: 660, w: 240, h: 90 },
+        { x: 900, w: 160, h: 46 },
+        { x: 2440, w: 160, h: 54 },
+        { x: 2600, w: 240, h: 104 },
+        { x: 2840, w: 150, h: 54 },
+      ],
+      ledges: [
+        { x: 1410, w: 140, y: 72 },
+        { x: 1620, w: 160, y: 122 },
+        { x: 1840, w: 130, y: 72 },
+      ],
+      thorns: [
+        { x: 1200, w: 64 },
+        { x: 2120, w: 76 },
+        { x: 3160, w: 68 },
+      ],
+      npcs: [
+        { id: 'desert-rest', type: 'rest', x: 718, facing: -1 },
+        { id: 'desert-guide', type: 'guide', x: 1110, facing: 1 },
+        { id: 'desert-outlook', type: 'outlook', x: 2720, facing: 1 },
+      ],
+    },
+    snow: {
+      blocks: [
+        { x: 440, w: 130, h: 54 },
+        { x: 570, w: 130, h: 108 },
+        { x: 700, w: 220, h: 160 },
+        { x: 920, w: 130, h: 108 },
+        { x: 1050, w: 130, h: 54 },
+        { x: 2500, w: 150, h: 56 },
+        { x: 2650, w: 240, h: 110 },
+        { x: 2890, w: 150, h: 56 },
+      ],
+      ledges: [
+        { x: 1540, w: 126, y: 76 },
+        { x: 1730, w: 140, y: 134 },
+        { x: 1930, w: 126, y: 76 },
+      ],
+      thorns: [
+        { x: 1330, w: 70 },
+        { x: 2240, w: 68 },
+        { x: 3200, w: 64 },
+      ],
+      npcs: [
+        { id: 'snow-outlook', type: 'outlook', x: 850, facing: 1 },
+        { id: 'snow-guide', type: 'guide', x: 1245, facing: 1 },
+        { id: 'snow-rest', type: 'rest', x: 2765, facing: -1 },
+      ],
+    },
+    autumn: {
+      blocks: [
+        { x: 490, w: 150, h: 48 },
+        { x: 640, w: 200, h: 94 },
+        { x: 840, w: 140, h: 48 },
+        { x: 1900, w: 150, h: 50 },
+        { x: 2050, w: 240, h: 98 },
+        { x: 2290, w: 150, h: 50 },
+      ],
+      ledges: [
+        { x: 1380, w: 140, y: 72 },
+        { x: 1590, w: 140, y: 122 },
+        { x: 2880, w: 160, y: 78 },
+      ],
+      thorns: [
+        { x: 1160, w: 68 },
+        { x: 2620, w: 74 },
+        { x: 3240, w: 66 },
+      ],
+      npcs: [
+        { id: 'autumn-rest', type: 'rest', x: 718, facing: -1 },
+        { id: 'autumn-guide', type: 'guide', x: 1070, facing: 1 },
+        { id: 'autumn-outlook', type: 'outlook', x: 2170, facing: 1 },
+      ],
+    },
+  };
+
   /* ---------- DOM References ---------- */
   const htmlEl = document.documentElement;
   const cloudsLayer = document.getElementById('clouds-layer');
@@ -404,6 +649,9 @@
   const hillsLayer = document.getElementById('hills-layer');
   const farPropsLayer = document.getElementById('far-props-layer');
   const midPropsLayer = document.getElementById('mid-props-layer');
+  const terrainLayer = document.getElementById('terrain-layer');
+  const npcsLayer = document.getElementById('npcs-layer');
+  const bubblesLayer = document.getElementById('bubbles-layer');
   const crittersLayer = document.getElementById('critters-layer');
   const starsLayer = document.getElementById('stars-layer');
   const ambientMotesLayer = document.getElementById('ambient-motes');
@@ -419,6 +667,7 @@
   const signBanner = document.getElementById('sign-banner');
   const signBannerText = document.getElementById('sign-banner-text');
   const keyHint = document.getElementById('key-hint');
+  const biomeVeil = document.getElementById('biome-veil');
 
   const btnAutowalk = document.getElementById('btn-autowalk');
   const btnSoft = document.getElementById('btn-soft');
@@ -640,6 +889,361 @@
     return d;
   }
 
+  /* ---------- Terrain Level Geometry & Contextual NPCs ---------- */
+  let levelBlocks = [];
+  let levelLedges = [];
+  let levelThorns = [];
+  let levelNpcs = [];
+  const speakerCooldowns = new Map();
+  const speakerLineCounters = new Map();
+  const activeBubbles = [];
+
+  function getBlockHeightAt(worldX, biome = state.activeBiome) {
+    const wx = mod(worldX, WORLD_WIDTH);
+    const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
+    let best = 0;
+    for (let i = 0; i < level.blocks.length; i++) {
+      const b = level.blocks[i];
+      if (wx >= b.x && wx <= b.x + b.w) {
+        if (b.h > best) best = b.h;
+      }
+    }
+    return best;
+  }
+
+  function findSupportSurface(worldX, prevY, vy, biome = state.activeBiome) {
+    const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
+    let best = 0;
+    const left = worldX - PLAYER_HALF_W;
+    const right = worldX + PLAYER_HALF_W;
+
+    for (let i = 0; i < level.blocks.length; i++) {
+      const b = level.blocks[i];
+      const bxCenter = b.x + b.w * 0.5;
+      const dx = wrappedDelta(bxCenter, worldX);
+      const half = b.w * 0.5;
+      const blockLeft = worldX + dx - half;
+      const blockRight = worldX + dx + half;
+      if (right > blockLeft && left < blockRight) {
+        if (prevY >= b.h - 20 && b.h > best) {
+          best = b.h;
+        }
+      }
+    }
+
+    if (vy <= 0) {
+      for (let i = 0; i < level.ledges.length; i++) {
+        const l = level.ledges[i];
+        const lxCenter = l.x + l.w * 0.5;
+        const dx = wrappedDelta(lxCenter, worldX);
+        const half = l.w * 0.5;
+        const ledgeLeft = worldX + dx - half;
+        const ledgeRight = worldX + dx + half;
+        if (right > ledgeLeft && left < ledgeRight) {
+          if (prevY >= l.y - 16 && l.y > best) {
+            best = l.y;
+          }
+        }
+      }
+    }
+
+    return best;
+  }
+
+  function checkAutoJumpAhead(worldX, playerY, dir, biome = state.activeBiome) {
+    if (dir === 0) return false;
+    const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
+    const lookNear = mod(worldX + dir * 28, WORLD_WIDTH);
+    const lookMid = mod(worldX + dir * 68, WORLD_WIDTH);
+    const lookFar = mod(worldX + dir * 96, WORLD_WIDTH);
+
+    // Jump before a higher solid terrace block
+    const hNear = getBlockHeightAt(lookNear, biome);
+    const hMid = getBlockHeightAt(lookMid, biome);
+    const hFar = getBlockHeightAt(lookFar, biome);
+    const aheadMax = Math.max(hNear, hMid, hFar);
+    if (aheadMax > playerY + 12 && aheadMax - playerY <= 92) {
+      return true;
+    }
+
+    // Jump gently before a thorn patch
+    for (let i = 0; i < level.thorns.length; i++) {
+      const th = level.thorns[i];
+      const thCenter = th.x + th.w * 0.5;
+      const dx = wrappedDelta(thCenter, worldX);
+      if (dir > 0 && dx > 16 && dx < th.w * 0.5 + 78) return true;
+      if (dir < 0 && dx < -16 && dx > -(th.w * 0.5 + 78)) return true;
+    }
+
+    return false;
+  }
+
+  function createTerrainBlockEl(b) {
+    const el = document.createElement('div');
+    el.className = 'terrain-block';
+    el.style.width = `${b.w}px`;
+    el.style.height = `${b.h}px`;
+
+    const top = document.createElement('div');
+    top.className = 'terrain-block__top';
+    el.appendChild(top);
+
+    if (b.h > 96) {
+      const fill = document.createElement('div');
+      fill.className = 'terrain-block__fill';
+      el.appendChild(fill);
+    }
+
+    const rim = document.createElement('div');
+    rim.className = 'terrain-block__rim';
+    el.appendChild(rim);
+
+    const seam = document.createElement('div');
+    seam.className = 'terrain-block__seam';
+    el.appendChild(seam);
+
+    terrainLayer.appendChild(el);
+    return { ...b, el };
+  }
+
+  function createTerrainLedgeEl(l) {
+    const el = document.createElement('div');
+    el.className = 'terrain-ledge';
+    el.style.width = `${l.w}px`;
+
+    const top = document.createElement('div');
+    top.className = 'terrain-ledge__top';
+    el.appendChild(top);
+
+    const under = document.createElement('div');
+    under.className = 'terrain-ledge__underside';
+    el.appendChild(under);
+
+    terrainLayer.appendChild(el);
+    return { ...l, el };
+  }
+
+  function createThornEl(th, biome) {
+    const el = document.createElement('div');
+    el.className = 'terrain-thorn';
+    el.style.width = `${th.w}px`;
+
+    const ao = document.createElement('div');
+    ao.className = 'terrain-thorn__ao';
+    el.appendChild(ao);
+
+    const spikeCount = Math.max(4, Math.round(th.w / 14));
+    for (let i = 0; i < spikeCount; i++) {
+      const spike = document.createElement('span');
+      spike.className = 'terrain-thorn__spike';
+      el.appendChild(spike);
+    }
+
+    terrainLayer.appendChild(el);
+    const baseY = th.onY !== undefined ? th.onY : getBlockHeightAt(th.x + th.w * 0.5, biome);
+    return { ...th, baseY, el };
+  }
+
+  function createNpcEl(npc, biome) {
+    const wrap = document.createElement('div');
+    wrap.className = `npc-wrap npc-wrap--${npc.type}`;
+
+    const ao = document.createElement('div');
+    ao.className = 'npc-ao';
+    wrap.appendChild(ao);
+
+    const img = document.createElement('img');
+    img.src = npc.type === 'rest' ? 'assets/world/player-rest.png' : 'assets/world/player-idle.png';
+    img.className = 'npc-sprite';
+    img.alt = '';
+    img.loading = 'eager';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.style.transform = `scaleX(${npc.facing || 1})`;
+    wrap.appendChild(img);
+
+    npcsLayer.appendChild(wrap);
+    const baseY = getBlockHeightAt(npc.x, biome);
+    return { ...npc, baseY, el: wrap };
+  }
+
+  function rebuildLevel(biome) {
+    const level = BIOME_LEVELS[biome] || BIOME_LEVELS.meadow;
+    terrainLayer.innerHTML = '';
+    npcsLayer.innerHTML = '';
+    levelBlocks = level.blocks.map(createTerrainBlockEl);
+    levelLedges = level.ledges.map(createTerrainLedgeEl);
+    levelThorns = level.thorns.map((th) => createThornEl(th, biome));
+    levelNpcs = level.npcs.map((npc) => createNpcEl(npc, biome));
+  }
+
+  /* ---------- Contextual Bilingual Speech Bubbles ---------- */
+  function pickDialogueLine(category) {
+    const dict = I18N[currentLang].dialogue;
+    const list = dict && dict[category];
+    if (!Array.isArray(list) || !list.length) return '';
+    const count = speakerLineCounters.get(category) || 0;
+    speakerLineCounters.set(category, count + 1);
+    return list[count % list.length];
+  }
+
+  function getGroundOffsetPx() {
+    return window.innerWidth <= 760 ? 92 : 112;
+  }
+
+  function removeBubbleAt(idx) {
+    const item = activeBubbles[idx];
+    if (!item) return;
+    if (item.sourceEl) item.sourceEl.classList.remove('is-speaking');
+    item.el.classList.remove('is-visible');
+    const elRef = item.el;
+    setTimeout(() => elRef.remove(), 420);
+    activeBubbles.splice(idx, 1);
+  }
+
+  function clearAllBubbles() {
+    while (activeBubbles.length) {
+      removeBubbleAt(0);
+    }
+  }
+
+  function showSpeechBubble({
+    id,
+    speakerKey,
+    category,
+    fixedText,
+    signIndex,
+    worldX,
+    worldY = 120,
+    variant = 'default',
+    durationMs = BUBBLE_DURATION_MS,
+    cooldownMs = 15000,
+    followPlayer = false,
+    sourceEl = null,
+    force = false,
+  }) {
+    const now = performance.now();
+    if (!force && id) {
+      const until = speakerCooldowns.get(id) || 0;
+      if (now < until) return false;
+    }
+
+    // Keep max 2 gentle bubbles on screen, and never overlap two bubbles horizontally
+    if (!force && activeBubbles.length >= 2) {
+      return false;
+    }
+    if (!force && activeBubbles.length > 0) {
+      const refX = followPlayer ? state.worldX : worldX;
+      for (let i = 0; i < activeBubbles.length; i++) {
+        const existing = activeBubbles[i];
+        const exX = existing.followPlayer ? state.worldX : existing.worldX;
+        if (Math.abs(wrappedDelta(refX, exX)) < 290) {
+          return false;
+        }
+      }
+    }
+    if (force && activeBubbles.length >= 2) {
+      removeBubbleAt(0);
+    }
+
+    const speakers = I18N[currentLang].dialogue.speakers;
+    const speakerLabel = speakers[speakerKey] || '';
+    const lineIndex = category
+      ? (speakerLineCounters.get(category) || 0) % (I18N[currentLang].dialogue[category]?.length || 1)
+      : 0;
+    const text = fixedText || (category ? pickDialogueLine(category) : '');
+    if (!text) return false;
+
+    const el = document.createElement('div');
+    el.className = 'speech-bubble';
+    if (variant === 'ambient') el.classList.add('is-ambient');
+    if (variant === 'thorn') el.classList.add('is-thorn');
+
+    const speakerEl = document.createElement('span');
+    speakerEl.className = 'speech-bubble__speaker';
+    speakerEl.textContent = speakerLabel;
+    el.appendChild(speakerEl);
+
+    const textEl = document.createElement('span');
+    textEl.className = 'speech-bubble__text';
+    textEl.textContent = text;
+    el.appendChild(textEl);
+
+    bubblesLayer.appendChild(el);
+
+    if (sourceEl) sourceEl.classList.add('is-speaking');
+    if (id) speakerCooldowns.set(id, now + cooldownMs);
+
+    const entry = {
+      id,
+      speakerKey,
+      category,
+      lineIndex,
+      signIndex,
+      worldX,
+      worldY,
+      followPlayer,
+      sourceEl,
+      el,
+      speakerEl,
+      textEl,
+      expiresAt: now + durationMs,
+    };
+    activeBubbles.push(entry);
+
+    requestAnimationFrame(() => {
+      el.classList.add('is-visible');
+    });
+    return true;
+  }
+
+  function updateBubbles(now, camX) {
+    const groundPx = getGroundOffsetPx();
+    const minX = 116;
+    const maxX = Math.max(minX + 40, state.viewportW - 116);
+
+    for (let i = activeBubbles.length - 1; i >= 0; i--) {
+      const b = activeBubbles[i];
+      if (now >= b.expiresAt) {
+        removeBubbleAt(i);
+        continue;
+      }
+
+      let targetX;
+      let bottomPx;
+      if (b.followPlayer) {
+        targetX = state.playerAnchorX;
+        bottomPx = groundPx + state.playerY + (window.innerWidth <= 760 ? 158 : 194);
+      } else {
+        const dx = wrappedDelta(b.worldX, camX);
+        targetX = state.playerAnchorX + dx;
+        bottomPx = groundPx + b.worldY;
+      }
+
+      const clampedX = Math.max(minX, Math.min(maxX, targetX));
+      const tailOffsetPct = Math.max(18, Math.min(82, 50 + (targetX - clampedX) * 0.45));
+      b.el.style.left = `${clampedX}px`;
+      b.el.style.bottom = `${Math.min(bottomPx, window.innerHeight - 155)}px`;
+      b.el.style.setProperty('--tail-x', `${tailOffsetPct}%`);
+    }
+  }
+
+  function refreshActiveBubbleLanguage() {
+    const dict = I18N[currentLang].dialogue;
+    for (let i = 0; i < activeBubbles.length; i++) {
+      const b = activeBubbles[i];
+      b.speakerEl.textContent = dict.speakers[b.speakerKey] || '';
+      if (typeof b.signIndex === 'number') {
+        const signMap = I18N[currentLang].signposts;
+        const msgs = signMap[state.activeBiome] || signMap.meadow;
+        b.textEl.textContent = msgs[b.signIndex % msgs.length];
+      } else if (b.category && Array.isArray(dict[b.category])) {
+        const list = dict[b.category];
+        b.textEl.textContent = list[b.lineIndex % list.length];
+      }
+    }
+  }
+
   /* ---------- Game State ---------- */
   const state = {
     worldX: 160,
@@ -650,10 +1254,14 @@
     grounded: true,
     resting: false,
     autoWalk: false,
+    autoBiomeTimer: 0,
     walkTimer: 0,
     walkFrame: 0,
     currentSprite: 'idle',
     squashTimer: 0,
+    stumbleTimer: 0,
+    thornCooldown: 0,
+    ambientWhisperTimer: 9.5,
     elapsed: 0,
     activeBiome: 'meadow',
     activeSignIdx: -1,
@@ -661,6 +1269,8 @@
     viewportW: window.innerWidth,
     playerAnchorX: Math.round(window.innerWidth * 0.34),
   };
+
+  rebuildLevel(state.activeBiome);
 
   const keys = {
     left: false,
@@ -713,14 +1323,36 @@
     }
   }
 
+  let biomeTransitionTimer = null;
+
+  function updateAutoProgress() {
+    const ratio = state.autoWalk
+      ? Math.max(0, Math.min(1, state.autoBiomeTimer / AUTO_BIOME_INTERVAL))
+      : 0;
+    btnAutowalk.style.setProperty('--auto-progress', ratio.toFixed(3));
+  }
+
+  function clearBiomeTransition() {
+    if (biomeTransitionTimer !== null) {
+      clearTimeout(biomeTransitionTimer);
+      biomeTransitionTimer = null;
+    }
+    if (biomeVeil) biomeVeil.classList.remove('is-active');
+  }
+
   function toggleAutoWalk() {
     markInteracted();
     state.autoWalk = !state.autoWalk;
+    state.autoBiomeTimer = 0;
     btnAutowalk.setAttribute('aria-pressed', String(state.autoWalk));
     if (state.autoWalk && state.resting) {
       state.resting = false;
       touchRest.setAttribute('aria-pressed', 'false');
     }
+    if (!state.autoWalk) {
+      clearBiomeTransition();
+    }
+    updateAutoProgress();
   }
 
   /* ---------- Web Audio Engine (Lazy Init on Gesture) ---------- */
@@ -991,22 +1623,80 @@
       state.facing = state.vx >= 0 ? 1 : -1;
     }
 
-    state.worldX = mod(state.worldX + state.vx * dt, WORLD_WIDTH);
+    // 1a. Gentle auto-jump over steps and thorns while Auto-Walk is active
+    if (isAutoOnly && state.grounded && !state.resting) {
+      if (checkAutoJumpAhead(state.worldX, state.playerY, 1, state.activeBiome)) {
+        triggerJump();
+      }
+    }
 
-    // 2. Vertical jump physics
+    // 1b. Horizontal movement with solid terrace side collision & soft auto-step
+    const prevX = state.worldX;
+    let nextX = mod(prevX + state.vx * dt, WORLD_WIDTH);
+    const activeLevel = BIOME_LEVELS[state.activeBiome] || BIOME_LEVELS.meadow;
+    for (let i = 0; i < activeLevel.blocks.length; i++) {
+      const b = activeLevel.blocks[i];
+      const bCenter = b.x + b.w * 0.5;
+      const half = b.w * 0.5;
+      const dxNext = wrappedDelta(bCenter, nextX);
+      const bLeftNext = nextX + dxNext - half;
+      const bRightNext = nextX + dxNext + half;
+      if (nextX + PLAYER_HALF_W > bLeftNext && nextX - PLAYER_HALF_W < bRightNext) {
+        if (state.playerY < b.h - 18) {
+          const dxPrev = wrappedDelta(bCenter, prevX);
+          const bLeftPrev = prevX + dxPrev - half;
+          const bRightPrev = prevX + dxPrev + half;
+          const wasOutside = prevX + PLAYER_HALF_W <= bLeftPrev + 4 || prevX - PLAYER_HALF_W >= bRightPrev - 4;
+          if (wasOutside) {
+            nextX = prevX;
+            state.vx = 0;
+            break;
+          }
+        } else if (state.grounded && b.h > state.playerY && b.h - state.playerY <= 18) {
+          state.playerY = b.h;
+        }
+      }
+    }
+    state.worldX = nextX;
+
+    // 1c. Gentle auto-switch landscape while auto-walking
+    if (state.autoWalk && !state.resting && !keys.left && !keys.right) {
+      state.autoBiomeTimer += dt;
+      if (state.autoBiomeTimer >= AUTO_BIOME_INTERVAL) {
+        state.autoBiomeTimer = 0;
+        const nextIdx = (BIOME_KEYS.indexOf(state.activeBiome) + 1) % BIOME_KEYS.length;
+        setActiveBiome(BIOME_KEYS[nextIdx], { withTransition: true });
+      }
+      updateAutoProgress();
+    }
+
+    // 2. Vertical jump & ledge/terrace landing physics
+    const prevY = state.playerY;
     if (!state.grounded) {
       state.vy -= GRAVITY * dt;
       state.playerY += state.vy * dt;
-      if (state.playerY <= 0) {
-        state.playerY = 0;
-        state.vy = 0;
-        state.grounded = true;
-        state.squashTimer = 0.14;
-      }
+    }
+
+    const supportY = findSupportSurface(state.worldX, prevY, state.vy, state.activeBiome);
+    if (state.playerY <= supportY && state.vy <= 0) {
+      const wasAirborne = !state.grounded;
+      state.playerY = supportY;
+      state.vy = 0;
+      state.grounded = true;
+      if (wasAirborne) state.squashTimer = 0.14;
+    } else if (state.grounded && state.playerY > supportY + 2) {
+      // Gently stepped off a terrace or ledge
+      state.grounded = false;
     }
 
     if (state.squashTimer > 0) {
       state.squashTimer = Math.max(0, state.squashTimer - dt);
+    }
+    if (state.stumbleTimer > 0) {
+      state.stumbleTimer = Math.max(0, state.stumbleTimer - dt);
+    }
+    if (state.thornCooldown > 0) {
+      state.thornCooldown = Math.max(0, state.thornCooldown - dt);
     }
 
     // 3. Player sprite selection
@@ -1057,22 +1747,98 @@
       t.el.style.transform = `translate3d(${sx}px, 0, 0)`;
     }
 
-    // 7. Ground Props (trees, bushes, mushrooms)
+    // 7. Ground Props (trees, bushes, flowers) seated flush on terrain terraces
     for (let i = 0; i < midPropEls.length; i++) {
       const p = midPropEls[i];
       const dx = wrappedDelta(p.x, camX);
       const sx = state.playerAnchorX + dx - p.w * 0.5;
-      p.el.style.transform = `translate3d(${sx}px, 0, 0)`;
+      const py = getBlockHeightAt(p.x, state.activeBiome);
+      p.el.style.transform = `translate3d(${sx}px, ${-py}px, 0)`;
     }
 
-    // 8. Signposts + proximity message
+    // 7b. Elevated Terrain Blocks, One-Way Ledges & Gentle Thorns
+    for (let i = 0; i < levelBlocks.length; i++) {
+      const b = levelBlocks[i];
+      const dx = wrappedDelta(b.x + b.w * 0.5, camX);
+      const sx = state.playerAnchorX + dx - b.w * 0.5;
+      b.el.style.transform = `translate3d(${sx}px, 0, 0)`;
+    }
+
+    for (let i = 0; i < levelLedges.length; i++) {
+      const l = levelLedges[i];
+      const dx = wrappedDelta(l.x + l.w * 0.5, camX);
+      const sx = state.playerAnchorX + dx - l.w * 0.5;
+      l.el.style.transform = `translate3d(${sx}px, ${-(l.y - 28)}px, 0)`;
+    }
+
+    for (let i = 0; i < levelThorns.length; i++) {
+      const th = levelThorns[i];
+      const thCenter = th.x + th.w * 0.5;
+      const dx = wrappedDelta(thCenter, camX);
+      const sx = state.playerAnchorX + dx - th.w * 0.5;
+      const tf = `translate3d(${sx}px, ${-th.baseY}px, 0)`;
+      th.el.style.transform = tf;
+      th.el.style.setProperty('--thorn-tf', tf);
+
+      // Gentle non-punishing thorn brush (soft hop + comforting bubble)
+      if (state.thornCooldown <= 0 && !state.resting) {
+        const horizHit = Math.abs(dx) < th.w * 0.5 + 10;
+        const vertHit = state.playerY >= th.baseY - 4 && state.playerY < th.baseY + 20;
+        if (horizHit && vertHit) {
+          state.thornCooldown = 1.6;
+          state.stumbleTimer = 0.5;
+          state.grounded = false;
+          state.vy = 290;
+          state.vx = -(state.facing || 1) * 165;
+          th.el.classList.remove('is-brushed');
+          void th.el.offsetWidth;
+          th.el.classList.add('is-brushed');
+          playChime(0.045);
+          showSpeechBubble({
+            id: `thorn-${state.activeBiome}-${i}`,
+            speakerKey: 'thorn',
+            category: 'thorn',
+            variant: 'thorn',
+            followPlayer: true,
+            durationMs: 4200,
+            cooldownMs: 7000,
+            force: true,
+          });
+        }
+      }
+    }
+
+    // 7c. Contextual Companion Traveler NPCs
+    for (let i = 0; i < levelNpcs.length; i++) {
+      const npc = levelNpcs[i];
+      const dx = wrappedDelta(npc.x, camX);
+      const sx = state.playerAnchorX + dx - 48;
+      npc.el.style.transform = `translate3d(${sx}px, ${-npc.baseY}px, 0)`;
+
+      const absDx = Math.abs(dx);
+      if (absDx < NPC_TRIGGER_DIST && Math.abs(state.playerY - npc.baseY) < 130) {
+        showSpeechBubble({
+          id: `npc-${npc.id}`,
+          speakerKey: npc.type,
+          category: npc.type,
+          worldX: npc.x,
+          worldY: npc.baseY + (npc.type === 'rest' ? 124 : 186),
+          durationMs: 5200,
+          cooldownMs: 18000,
+          sourceEl: npc.el,
+        });
+      }
+    }
+
+    // 8. Signposts + in-world floating speech bubble
     let closestIdx = -1;
     let closestAbs = Infinity;
     for (let i = 0; i < signEls.length; i++) {
       const s = signEls[i];
       const dx = wrappedDelta(s.x, camX);
       const sx = state.playerAnchorX + dx - 39;
-      s.el.style.transform = `translate3d(${sx}px, 0, 0)`;
+      const sy = getBlockHeightAt(s.x, state.activeBiome);
+      s.el.style.transform = `translate3d(${sx}px, ${-sy}px, 0)`;
       const absDx = Math.abs(dx);
       if (absDx < SIGN_TRIGGER_DIST && absDx < closestAbs) {
         closestAbs = absDx;
@@ -1086,14 +1852,27 @@
       if (closestIdx >= 0) {
         const signMap = I18N[currentLang].signposts;
         const messages = signMap[state.activeBiome] || signMap.meadow;
-        signBannerText.textContent = messages[closestIdx % messages.length];
-        signBanner.classList.add('is-visible');
-      } else {
-        signBanner.classList.remove('is-visible');
+        const msg = messages[closestIdx % messages.length];
+        signBannerText.textContent = msg;
+        const signX = signEls[closestIdx].x;
+        const signBaseY = getBlockHeightAt(signX, state.activeBiome);
+        showSpeechBubble({
+          id: `sign-${state.activeBiome}-${closestIdx}`,
+          speakerKey: 'sign',
+          fixedText: msg,
+          signIndex: closestIdx,
+          worldX: signX,
+          worldY: signBaseY + 96,
+          durationMs: 5000,
+          cooldownMs: 14000,
+          sourceEl: signEls[closestIdx].el,
+        });
       }
     }
 
-    // 9. Peaceful Moving Critters
+    // 9. Peaceful Moving Critters (visible in meadow & autumn)
+    const crittersVisible = state.activeBiome === 'meadow' || state.activeBiome === 'autumn';
+
     // 9a. Snails gliding slowly across grass (sprite naturally faces left)
     for (let i = 0; i < snailEls.length; i++) {
       const s = snailEls[i];
@@ -1115,8 +1894,22 @@
       }
       const dx = wrappedDelta(s.x, camX);
       const sx = state.playerAnchorX + dx - s.size * 0.5;
-      s.wrap.style.transform = `translate3d(${sx}px, 0, 0)`;
+      const baseY = getBlockHeightAt(s.x, state.activeBiome);
+      s.wrap.style.transform = `translate3d(${sx}px, ${-baseY}px, 0)`;
       s.flip.style.transform = `scaleX(${s.dir === 1 ? -1 : 1})`;
+
+      if (crittersVisible && Math.abs(dx) < CRITTER_TRIGGER_DIST) {
+        showSpeechBubble({
+          id: `snail-${i}`,
+          speakerKey: 'snail',
+          category: 'snail',
+          worldX: s.x,
+          worldY: baseY + 56,
+          durationMs: 4600,
+          cooldownMs: 18000,
+          sourceEl: s.wrap,
+        });
+      }
     }
 
     // 9b. Bees fluttering gently near mushrooms/bushes (sprite naturally faces left)
@@ -1138,8 +1931,23 @@
       }
       const dx = wrappedDelta(b.x, camX);
       const sx = state.playerAnchorX + dx - b.size * 0.5;
-      b.wrap.style.transform = `translate3d(${sx}px, ${-by}px, 0)`;
+      const groundAtBee = getBlockHeightAt(b.x, state.activeBiome);
+      const totalY = groundAtBee + by;
+      b.wrap.style.transform = `translate3d(${sx}px, ${-totalY}px, 0)`;
       b.flip.style.transform = `scaleX(${b.dir === 1 ? -1 : 1})`;
+
+      if (crittersVisible && Math.abs(dx) < CRITTER_TRIGGER_DIST) {
+        showSpeechBubble({
+          id: `bee-${i}`,
+          speakerKey: 'bee',
+          category: 'bee',
+          worldX: b.x,
+          worldY: totalY + 42,
+          durationMs: 4400,
+          cooldownMs: 19000,
+          sourceEl: b.wrap,
+        });
+      }
     }
 
     // 9c. Calm frogs resting with occasional cute tiny hop
@@ -1171,11 +1979,25 @@
       }
       const dx = wrappedDelta(f.x, camX);
       const sx = state.playerAnchorX + dx - f.size * 0.5;
-      f.wrap.style.transform = `translate3d(${sx}px, ${-f.y}px, 0)`;
+      const baseY = getBlockHeightAt(f.x, state.activeBiome);
+      f.wrap.style.transform = `translate3d(${sx}px, ${-(baseY + f.y)}px, 0)`;
       if (f.ao) {
         const aoScale = Math.max(0.45, 1 - f.y / 90);
         f.ao.style.transform = `translate3d(-50%, ${f.y}px, 0) scaleX(${aoScale})`;
         f.ao.style.opacity = String(Math.max(0.18, 0.9 - f.y / 65));
+      }
+
+      if (crittersVisible && Math.abs(dx) < CRITTER_TRIGGER_DIST) {
+        showSpeechBubble({
+          id: `frog-${i}`,
+          speakerKey: 'frog',
+          category: 'frog',
+          worldX: f.x,
+          worldY: baseY + f.y + 56,
+          durationMs: 4600,
+          cooldownMs: 18000,
+          sourceEl: f.wrap,
+        });
       }
     }
 
@@ -1190,7 +2012,8 @@
 
       const dx = wrappedDelta(st.x, camX);
       const bob = REDUCED_MOTION ? 0 : Math.sin(state.elapsed * 2.4 + st.phase) * 8;
-      const sy = st.y + bob;
+      const groundAtStar = getBlockHeightAt(st.x, state.activeBiome);
+      const sy = Math.max(st.y, groundAtStar + 52) + bob;
       const sx = state.playerAnchorX + dx;
       st.el.style.transform = `translate3d(${sx - 24}px, ${-sy}px, 0)`;
 
@@ -1206,6 +2029,27 @@
       }
     }
 
+    // 10b. Occasional calm ambient whisper while wandering
+    state.ambientWhisperTimer -= dt;
+    if (state.ambientWhisperTimer <= 0) {
+      if (activeBubbles.length === 0) {
+        showSpeechBubble({
+          id: 'ambient-whisper',
+          speakerKey: 'ambient',
+          category: 'ambient',
+          variant: 'ambient',
+          followPlayer: true,
+          durationMs: 5200,
+          cooldownMs: 8000,
+        });
+      }
+      state.ambientWhisperTimer =
+        AMBIENT_WHISPER_MIN + Math.random() * (AMBIENT_WHISPER_MAX - AMBIENT_WHISPER_MIN);
+    }
+
+    // 10c. Update positions & expiry of active in-world speech bubbles
+    updateBubbles(now, camX);
+
     // 11. Render Player + Dynamic AO Contact Shadow
     const playerWidth = playerWrap.offsetWidth || 104;
     let scaleX = 1;
@@ -1219,10 +2063,13 @@
     playerWrap.style.transform = `translate3d(${state.playerAnchorX - playerWidth * 0.5}px, ${-state.playerY}px, 0) scale(${scaleX}, ${scaleY})`;
     playerFlip.style.transform = `scaleX(${state.facing})`;
     playerWrap.classList.toggle('is-resting', state.resting);
+    playerWrap.classList.toggle('is-stumbling', state.stumbleTimer > 0);
 
-    const shadowScale = Math.max(0.38, 1 - state.playerY / 180);
-    const shadowAlpha = Math.max(0.14, 0.96 - state.playerY / 160);
-    playerShadow.style.transform = `translate3d(${state.playerAnchorX - 32}px, 0, 0) scaleX(${shadowScale})`;
+    const shadowBaseY = findSupportSurface(state.worldX, state.playerY + 4, -1, state.activeBiome);
+    const heightAboveShadow = Math.max(0, state.playerY - shadowBaseY);
+    const shadowScale = Math.max(0.38, 1 - heightAboveShadow / 180);
+    const shadowAlpha = Math.max(0.14, 0.96 - heightAboveShadow / 160);
+    playerShadow.style.transform = `translate3d(${state.playerAnchorX - 32}px, ${-shadowBaseY}px, 0) scaleX(${shadowScale})`;
     playerShadow.style.opacity = String(shadowAlpha);
 
     requestAnimationFrame(tick);
@@ -1307,22 +2154,52 @@
 
   /* ---------- Biome Switcher ---------- */
   const biomeButtons = document.querySelectorAll('[data-biome-btn]');
+
+  function applyBiome(biome) {
+    state.activeBiome = biome;
+    document.body.dataset.biome = biome;
+    rebuildLevel(biome);
+    clearAllBubbles();
+    speakerCooldowns.clear();
+    const blockUnderPlayer = getBlockHeightAt(state.worldX, biome);
+    if (state.playerY < blockUnderPlayer) {
+      state.playerY = blockUnderPlayer;
+      state.vy = 0;
+      state.grounded = true;
+    }
+    biomeButtons.forEach((b) => {
+      const active = b.dataset.biomeBtn === biome;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (state.activeSignIdx >= 0) {
+      const signMap = I18N[currentLang].signposts;
+      const messages = signMap[biome] || signMap.meadow;
+      signBannerText.textContent = messages[state.activeSignIdx % messages.length];
+    }
+  }
+
+  function setActiveBiome(biome, { withTransition = false } = {}) {
+    if (!BIOME_KEYS.includes(biome)) return;
+    state.autoBiomeTimer = 0;
+    updateAutoProgress();
+    clearBiomeTransition();
+
+    if (withTransition && biomeVeil && !REDUCED_MOTION) {
+      biomeVeil.classList.add('is-active');
+      biomeTransitionTimer = setTimeout(() => {
+        applyBiome(biome);
+        biomeVeil.classList.remove('is-active');
+        biomeTransitionTimer = null;
+      }, AUTO_BIOME_FADE_MS);
+    } else {
+      applyBiome(biome);
+    }
+  }
+
   biomeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const biome = btn.dataset.biomeBtn;
-      if (!BIOME_KEYS.includes(biome)) return;
-      state.activeBiome = biome;
-      document.body.dataset.biome = biome;
-      biomeButtons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', String(active));
-      });
-      if (state.activeSignIdx >= 0) {
-        const signMap = I18N[currentLang].signposts;
-        const messages = signMap[biome] || signMap.meadow;
-        signBannerText.textContent = messages[state.activeSignIdx % messages.length];
-      }
+      setActiveBiome(btn.dataset.biomeBtn);
     });
   });
 
@@ -1587,6 +2464,8 @@
       const messages = signMap[state.activeBiome] || signMap.meadow;
       signBannerText.textContent = messages[state.activeSignIdx % messages.length];
     }
+
+    refreshActiveBubbleLanguage();
 
     if (persist) {
       try {

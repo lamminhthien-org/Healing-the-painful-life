@@ -77,6 +77,12 @@
         <div class="ground-dirt" id="ground-dirt"></div>
       </div>
 
+      <!-- Elevated Terrain Terraces, Steps, Ledges & Gentle Thorns -->
+      <div class="world-layer world-terrain" id="terrain-layer" aria-hidden="true"></div>
+
+      <!-- Contextual Companion Traveler NPCs -->
+      <div class="world-layer world-npcs" id="npcs-layer" aria-hidden="true"></div>
+
       <!-- Peaceful Moving Background Critters -->
       <div class="world-layer world-critters" id="critters-layer" aria-hidden="true"></div>
 
@@ -166,11 +172,17 @@
       <div class="vignette-layer" aria-hidden="true"></div>
       <div class="hud-top-ao" aria-hidden="true"></div>
 
+      <!-- Gentle Biome Crossfade Mist Veil -->
+      <div class="biome-veil" id="biome-veil" aria-hidden="true"></div>
+
       <!-- Warm Eye-Comfort Overlay -->
       <div class="soft-overlay" aria-hidden="true"></div>
 
-      <!-- Signpost Message Banner -->
-      <div class="sign-banner" id="sign-banner" role="status" aria-live="polite" aria-atomic="true">
+      <!-- In-World Contextual Speech Bubbles -->
+      <div class="world-layer world-bubbles" id="bubbles-layer" aria-live="polite" aria-atomic="false"></div>
+
+      <!-- Signpost Message Banner (kept subtle for screen readers / fallback) -->
+      <div class="sign-banner" id="sign-banner" role="status" aria-live="polite" aria-atomic="true" hidden>
         <span class="sign-banner-dot" aria-hidden="true"></span>
         <p class="sign-banner-text" id="sign-banner-text"></p>
       </div>
@@ -192,7 +204,7 @@
       </div>
 
       <div class="hud-group hud-right">
-        <button type="button" class="pill-btn" id="btn-autowalk" aria-pressed="false" title="Tự động đi dạo nhẹ nhàng" data-i18n-title="autoTitle">
+        <button type="button" class="pill-btn" id="btn-autowalk" aria-pressed="false" title="Tự động đi dạo và chuyển vùng đất sau mỗi 30 giây" data-i18n-title="autoTitle">
           <span class="btn-indicator" aria-hidden="true"></span>
           <span data-i18n="auto">Tự dạo</span>
         </button>

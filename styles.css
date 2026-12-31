@@ -1176,6 +1176,37 @@ body[data-biome="autumn"] .ground-grass {
   background: linear-gradient(180deg, rgba(16, 26, 40, 0.14) 0%, transparent 100%);
 }
 
+/* ---------- Gentle Biome Crossfade Mist Veil ---------- */
+.biome-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 250, 240, 0.52) 0%, rgba(215, 228, 240, 0.72) 100%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.65s ease;
+}
+
+html[data-time="night"] .biome-veil {
+  background: radial-gradient(circle at 50% 45%, rgba(30, 44, 76, 0.55) 0%, rgba(12, 20, 42, 0.78) 100%);
+}
+
+html[data-time="sunset"] .biome-veil {
+  background: radial-gradient(circle at 50% 45%, rgba(255, 210, 170, 0.5) 0%, rgba(180, 118, 128, 0.72) 100%);
+}
+
+.biome-veil.is-active {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biome-veil {
+    display: none;
+  }
+}
+
 /* ---------- Eye Comfort Soft Overlay ---------- */
 .soft-overlay {
   position: absolute;
@@ -1190,6 +1221,350 @@ body[data-biome="autumn"] .ground-grass {
 
 html[data-soft="true"] .soft-overlay {
   opacity: 1;
+}
+
+/* ---------- Elevated Terrain Terraces, Steps, Ledges & Gentle Thorns ---------- */
+.world-terrain {
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+  filter: var(--ground-filter);
+  transition: filter 0.9s ease;
+}
+
+.terrain-block {
+  position: absolute;
+  bottom: calc(var(--ground-height) - 2px);
+  left: 0;
+  will-change: transform;
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 0 var(--grass-rim),
+    inset -8px 0 18px rgba(0, 0, 0, 0.14),
+    inset 8px 0 14px rgba(255, 255, 255, 0.08),
+    0 -4px 16px rgba(14, 28, 16, 0.18);
+}
+
+.terrain-block__top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--grass-tile-size);
+  background-image: var(--ground-top-img);
+  background-repeat: repeat-x;
+  background-position: 0px 0px;
+  background-size: var(--grass-tile-size) var(--grass-tile-size);
+}
+
+body[data-biome="autumn"] .terrain-block__top {
+  filter: sepia(0.34) saturate(1.24) hue-rotate(-14deg) brightness(0.97);
+}
+
+.terrain-block__fill {
+  position: absolute;
+  top: var(--grass-tile-size);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: var(--ground-fill-img);
+  background-repeat: repeat;
+  background-position: 0px 0px;
+  background-size: var(--grass-tile-size) var(--grass-tile-size);
+}
+
+.terrain-block__rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 2;
+  background: linear-gradient(180deg, var(--grass-rim) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.terrain-block__seam {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  z-index: 2;
+  background: linear-gradient(0deg, rgba(16, 30, 14, 0.24) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Floating / Raised Stepping Ledges (bậc thềm) */
+.terrain-ledge {
+  position: absolute;
+  bottom: var(--ground-height);
+  left: 0;
+  will-change: transform;
+  height: 30px;
+  border-radius: 12px 12px 10px 10px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 0 var(--grass-rim),
+    0 10px 20px rgba(16, 28, 20, 0.26),
+    0 2px 4px rgba(16, 28, 20, 0.22);
+}
+
+.terrain-ledge__top {
+  position: absolute;
+  inset: 0;
+  background-image: var(--ground-top-img);
+  background-repeat: repeat-x;
+  background-position: 0px 0px;
+  background-size: 72px 72px;
+}
+
+body[data-biome="autumn"] .terrain-ledge__top {
+  filter: sepia(0.34) saturate(1.24) hue-rotate(-14deg) brightness(0.97);
+}
+
+.terrain-ledge__underside {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  background: linear-gradient(0deg, rgba(22, 18, 12, 0.42) 0%, transparent 100%);
+}
+
+/* Gentle Thorns / Brambles (chông gai) */
+.terrain-thorn {
+  position: absolute;
+  bottom: var(--ground-height);
+  left: 0;
+  height: 28px;
+  will-change: transform;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(16, 24, 16, 0.28));
+}
+
+.terrain-thorn__ao {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 96%;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 28, 16, 0.34) 0%, transparent 72%);
+}
+
+.terrain-thorn__spike {
+  display: block;
+  width: 14px;
+  height: 24px;
+  background: linear-gradient(160deg, #6f4c3d 0%, #463128 65%, #2f201a 100%);
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+  border-radius: 2px;
+}
+
+.terrain-thorn__spike:nth-child(even) {
+  height: 18px;
+  width: 12px;
+  background: linear-gradient(160deg, #825b47 0%, #523a2f 65%, #34241d 100%);
+}
+
+.terrain-thorn__spike:nth-child(3n) {
+  height: 27px;
+  width: 15px;
+}
+
+body[data-biome="desert"] .terrain-thorn__spike {
+  background: linear-gradient(160deg, #5d7a47 0%, #3d542e 70%, #27381c 100%);
+}
+
+body[data-biome="desert"] .terrain-thorn__spike:nth-child(even) {
+  background: linear-gradient(160deg, #6f8f53 0%, #466035 70%, #2d4020 100%);
+}
+
+body[data-biome="snow"] .terrain-thorn__spike {
+  background: linear-gradient(160deg, #e8f5ff 0%, #8fc4e8 55%, #4d7fa8 100%);
+}
+
+body[data-biome="snow"] .terrain-thorn__spike:nth-child(even) {
+  background: linear-gradient(160deg, #ffffff 0%, #aad7f4 55%, #5c91ba 100%);
+}
+
+body[data-biome="autumn"] .terrain-thorn__spike {
+  background: linear-gradient(160deg, #9a4f32 0%, #68331f 70%, #3d1d12 100%);
+}
+
+body[data-biome="autumn"] .terrain-thorn__spike:nth-child(even) {
+  background: linear-gradient(160deg, #b5653d 0%, #7a3e25 70%, #4a2416 100%);
+}
+
+.terrain-thorn.is-brushed {
+  animation: thornPulse 0.45s ease-out;
+}
+
+@keyframes thornPulse {
+  0% { transform: var(--thorn-tf) scaleY(1); }
+  35% { transform: var(--thorn-tf) scaleY(0.76) scaleX(1.08); }
+  70% { transform: var(--thorn-tf) scaleY(1.06); }
+  100% { transform: var(--thorn-tf) scaleY(1); }
+}
+
+/* Gentle Player Stumble Glow when brushing a thorn */
+.player-wrap.is-stumbling .player-sprite {
+  filter: var(--player-rim) drop-shadow(0 0 14px rgba(255, 168, 130, 0.85));
+}
+
+/* ---------- Contextual Companion Traveler NPCs ---------- */
+.world-npcs {
+  z-index: 16;
+  pointer-events: none;
+}
+
+.npc-wrap {
+  position: absolute;
+  bottom: calc(var(--ground-height) - 2px);
+  left: 0;
+  width: 96px;
+  height: 192px;
+  transform-origin: bottom center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.npc-ao {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 58px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--prop-ao-color) 0%, transparent 74%);
+}
+
+.npc-sprite {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: filter 0.6s ease;
+}
+
+.npc-wrap--rest .npc-sprite {
+  filter: hue-rotate(42deg) saturate(0.88) brightness(0.98) var(--critter-filter);
+}
+
+.npc-wrap--outlook .npc-sprite {
+  filter: hue-rotate(-36deg) saturate(0.92) brightness(1.02) var(--critter-filter);
+}
+
+.npc-wrap--guide .npc-sprite {
+  filter: hue-rotate(155deg) saturate(0.8) brightness(0.98) var(--critter-filter);
+}
+
+html[data-time="night"] .npc-wrap--rest .npc-sprite {
+  filter: hue-rotate(42deg) brightness(0.84) saturate(0.82) var(--critter-filter);
+}
+
+html[data-time="night"] .npc-wrap--outlook .npc-sprite {
+  filter: hue-rotate(-36deg) brightness(0.86) saturate(0.86) var(--critter-filter);
+}
+
+html[data-time="night"] .npc-wrap--guide .npc-sprite {
+  filter: hue-rotate(155deg) brightness(0.84) saturate(0.78) var(--critter-filter);
+}
+
+.npc-wrap--rest.is-speaking .npc-sprite {
+  filter: hue-rotate(42deg) saturate(0.95) brightness(1.08) drop-shadow(0 0 12px rgba(255, 232, 168, 0.55));
+}
+
+.npc-wrap--outlook.is-speaking .npc-sprite {
+  filter: hue-rotate(-36deg) saturate(0.98) brightness(1.1) drop-shadow(0 0 12px rgba(255, 232, 168, 0.55));
+}
+
+.npc-wrap--guide.is-speaking .npc-sprite {
+  filter: hue-rotate(155deg) saturate(0.88) brightness(1.08) drop-shadow(0 0 12px rgba(255, 232, 168, 0.55));
+}
+
+/* ---------- In-World Contextual Speech Bubbles ---------- */
+.world-bubbles {
+  z-index: 24;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.speech-bubble {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  max-width: min(270px, 72vw);
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--sign-bg);
+  border: 1px solid var(--sign-border);
+  box-shadow: 0 10px 26px rgba(20, 34, 42, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--sign-text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.42;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(-50%, 8px, 0) scale(0.94);
+  transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: var(--tail-x, 50%);
+  bottom: -6px;
+  width: 11px;
+  height: 11px;
+  background: var(--sign-bg);
+  border-right: 1px solid var(--sign-border);
+  border-bottom: 1px solid var(--sign-border);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.speech-bubble.is-ambient {
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-style: italic;
+  max-width: min(340px, 82vw);
+}
+
+.speech-bubble.is-ambient::after {
+  display: none;
+}
+
+.speech-bubble.is-thorn {
+  border-color: rgba(235, 148, 108, 0.72);
+}
+
+.speech-bubble.is-visible {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.speech-bubble__speaker {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.68;
+  margin-bottom: 2px;
 }
 
 /* ---------- Signpost Message Banner ---------- */
@@ -1393,6 +1768,30 @@ input[type="range"]:focus-visible {
   border-radius: 50%;
   background: currentColor;
   opacity: 0.45;
+}
+
+#btn-autowalk {
+  position: relative;
+  overflow: hidden;
+}
+
+#btn-autowalk::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.75);
+  transform-origin: left center;
+  transform: scaleX(var(--auto-progress, 0));
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+#btn-autowalk[aria-pressed="true"]::after {
+  opacity: 1;
 }
 
 #btn-autowalk[aria-pressed="true"] .btn-indicator {
@@ -1969,6 +2368,17 @@ input[type="range"] {
     height: 172px;
   }
 
+  .npc-wrap {
+    width: 78px;
+    height: 156px;
+  }
+
+  .speech-bubble {
+    max-width: min(230px, 78vw);
+    font-size: 0.78rem;
+    padding: 8px 12px;
+  }
+
   .player-shadow {
     width: 52px;
     height: 12px;
@@ -2004,7 +2414,8 @@ input[type="range"] {
   .sky-stars,
   .ray,
   .ambient-mote,
-  .player-wrap.is-resting .rest-zzz {
+  .player-wrap.is-resting .rest-zzz,
+  .terrain-thorn.is-brushed {
     animation: none;
   }
 
