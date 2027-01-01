@@ -112,6 +112,10 @@ export const vi = {
   biomeForest: 'Rừng sâu',
   biomeCoast: 'Bờ biển',
   biomeAsia: 'Vườn Á Đông',
+  biomeHalong: 'Vịnh Hạ Long',
+  biomeHoian: 'Hội An',
+  biomeHanoi: 'Hà Nội Cổ',
+  biomeSapa: 'Sa Pa',
   biomeStorm: 'Đèo Giông Bão',
   biomeRuins: 'Lối Mưa Lặng',
   biomeGale: 'Vách Ngược Gió',
@@ -184,6 +188,30 @@ export const vi = {
       'Thả lòng vai một chút, như chiếc đèn lồng đang nhẹ bay giữa đêm.',
       'Sự bình yên không nằm ở nơi thật xa, mà ở ngay nhịp thở này.',
       'Chậm lại một nhịp để ngắm trời, ngắm hoa, và thương chính mình.',
+    ],
+    halong: [
+      'Những hòn đảo đá vôi lặng lẽ vươn lên giữa màn sương — có những sức mạnh chẳng cần ồn ào.',
+      'Cánh buồm gỗ trôi nhẹ trên Vịnh Hạ Long, chẳng vội vàng cập bến.',
+      'Để làn nước ngọc dịu dàng xoa nhẹ những điều còn nặng lòng hôm nay.',
+      'Hòn Trống Mái đứng bên nhau qua bao mùa sóng gió, bình yên giữa mây trời.',
+    ],
+    hoian: [
+      'Đèn lồng lụa Hội An thắp lên ánh sáng dịu ấm — chỉ một chút ấm áp thôi cũng đủ rồi.',
+      'Thả những muộn phiền trôi nhẹ theo ánh hoa đăng trên sông Thu Bồn.',
+      'Những bức tường vàng rêu phong ôm trọn bao chiều mưa tĩnh lặng.',
+      'Bước chậm dưới hàng đèn lồng nhé, đêm nay chẳng ai hối thúc bạn đâu.',
+    ],
+    hanoi: [
+      'Hàng liễu rủ soi bóng bên Tháp Rùa — hãy để tâm trí nghỉ ngơi trên mặt hồ phẳng lặng.',
+      'Cầu Thê Húc cong đỏ dịu dàng đón từng bước chân thong thả.',
+      'Chỉ một cột đá nhỏ mà Chùa Một Cột vẫn vững vàng nở giữa đầm sen.',
+      'Lá vàng rơi chậm quanh Hồ Hoàn Kiếm, nhắc ta hít thở thật sâu.',
+    ],
+    sapa: [
+      'Biển mây bồng bềnh trôi qua ruộng bậc thang — hít một hơi không khí núi cao thật mát lành.',
+      'Mỗi thửa ruộng bậc thang đều đi lên từng bước nhỏ, bình tĩnh và bền bỉ.',
+      'Hoa đào rừng khẽ nở dưới đỉnh Fansipan mờ sương.',
+      'Ở trên cao này, mọi ồn ào lùi lại sau lưng, chỉ còn sự bình yên nhẹ tênh.',
     ],
     storm: [
       'Không phải lúc nào bạn cũng cần gỡ rối hết ngay hôm nay.',
@@ -467,6 +495,34 @@ export const vi = {
           title: 'Ngọn đèn dưới sương',
           emotion: 'calm',
           body: 'Khi màn sương phủ quanh mái chùa xa, một chiếc đèn lồng nhỏ vẫn tỏa ánh sáng dịu dàng. Không cần phải rực rỡ, chỉ cần đủ ấm cho chính mình đêm nay.',
+        },
+      ],
+      halong: [
+        {
+          title: 'Đảo Đá Giữa Sương Sớm',
+          emotion: 'calm',
+          body: 'Trên Vịnh Hạ Long, những hòn đảo đá vôi lặng lẽ đứng giữa sương sớm và thủy triều đổi thay. Chẳng ai hối thúc chúng phải vội vã — khi mây tan, chúng vẫn ở đó, vững vàng và bình yên.',
+        },
+      ],
+      hoian: [
+        {
+          title: 'Đóa Hoa Đăng Trên Sông',
+          emotion: 'happy',
+          body: 'Chiều xuống ở Hội An, người ta nhẹ tay thả những chiếc đèn hoa đăng trôi chậm trên sông Thu Bồn. Bạn không cần ôm mãi mọi lo toan trong lòng — tối nay hãy thả nhẹ một điều trôi theo dòng nước nhé.',
+        },
+      ],
+      hanoi: [
+        {
+          title: 'Hàng Liễu Bên Hồ Gươm',
+          emotion: 'calm',
+          body: 'Bên Hồ Hoàn Kiếm, hàng liễu rủ nhẹ soi bóng xuống mặt nước hướng về Tháp Rùa cổ kính. Ngay giữa lòng phố thị nhộn nhịp, chỉ cần bước chậm lại một chút là gặp được khoảng lặng rất riêng.',
+        },
+      ],
+      sapa: [
+        {
+          title: 'Từng Bậc Thang Một',
+          emotion: 'calm',
+          body: 'Những thửa ruộng bậc thang Sa Pa chẳng thể thành hình trong một sớm một chiều; chúng lớn lên từng bậc cong mềm mại dưới biển mây Fansipan. Con đường của bạn cũng có thể đi lên thật chậm và vững như thế.',
         },
       ],
       storm: [

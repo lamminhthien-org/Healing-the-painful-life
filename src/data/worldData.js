@@ -61,6 +61,10 @@ export const BIOME_PROP_ASSETS = {
     storm: 'assets/biomes/snow/prop-big-2.png',
     ruins: 'assets/biomes/autumn/prop-big-2.png',
     gale: 'assets/biomes/snow/prop-big-2.png',
+    halong: 'assets/vietnam/bamboo-green.svg',
+    hoian: 'assets/vietnam/bamboo-green.svg',
+    hanoi: 'assets/vietnam/bamboo-green.svg',
+    sapa: 'assets/vietnam/bamboo-green.svg',
   },
   tree: {
     meadow: 'assets/world/prop-tree.png',
@@ -73,6 +77,10 @@ export const BIOME_PROP_ASSETS = {
     storm: 'assets/biomes/snow/prop-big-1.png',
     ruins: 'assets/biomes/autumn/prop-big-1.png',
     gale: 'assets/biomes/snow/prop-big-1.png',
+    halong: 'assets/biomes/desert/prop-big-1.png',
+    hoian: 'assets/vietnam/paper-lantern.svg',
+    hanoi: 'assets/world/prop-tree.png',
+    sapa: 'assets/biomes/autumn/prop-big-1.png',
   },
   bush: {
     meadow: 'assets/world/prop-bush.png',
@@ -85,6 +93,10 @@ export const BIOME_PROP_ASSETS = {
     storm: 'assets/biomes/snow/prop-bush.png',
     ruins: 'assets/biomes/autumn/prop-bush.png',
     gale: 'assets/biomes/snow/prop-bush.png',
+    halong: 'assets/world/prop-bush.png',
+    hoian: 'assets/vietnam/paper-lantern.svg',
+    hanoi: 'assets/world/prop-bush.png',
+    sapa: 'assets/world/prop-bush.png',
   },
   flower: {
     meadow: 'assets/world/prop-flower.png',
@@ -97,6 +109,10 @@ export const BIOME_PROP_ASSETS = {
     storm: 'assets/biomes/snow/prop-small.png',
     ruins: 'assets/biomes/autumn/prop-small.png',
     gale: 'assets/biomes/snow/prop-small.png',
+    halong: 'assets/world/prop-flower.png',
+    hoian: 'assets/vietnam/paper-lantern.svg',
+    hanoi: 'assets/world/prop-flower.png',
+    sapa: 'assets/world/prop-flower.png',
   },
 };
 
@@ -156,6 +172,10 @@ export const BIOME_GROUND_ASSETS = {
   storm: 'assets/biomes/snow/tile-fill.png',
   ruins: 'assets/biomes/autumn/tile-fill.png',
   gale: 'assets/biomes/desert/tile-fill.png',
+  halong: 'assets/biomes/desert/tile-fill.png',
+  hoian: 'assets/biomes/autumn/tile-fill.png',
+  hanoi: 'assets/world/tile-dirt.png',
+  sapa: 'assets/world/tile-dirt.png',
 };
 
 // Per-biome curved mountain/hill terrain + floating ledges, gentle thorns & contextual NPCs
@@ -319,6 +339,70 @@ export const BIOME_LEVELS = {
       { id: 'gale-guide', type: 'guide', x: 1020, facing: 1 },
       { id: 'gale-rest', type: 'rest', x: 1920, facing: -1 },
       { id: 'gale-outlook', type: 'outlook', x: 2740, facing: 1 },
+    ],
+  },
+  halong: {
+    blocks: [],
+    ledges: [
+      { x: 1380, w: 146, offsetY: 72 },
+      { x: 1610, w: 144, offsetY: 120 },
+      { x: 2880, w: 150, offsetY: 74 },
+    ],
+    thorns: [
+      { x: 2520, w: 44 },
+    ],
+    npcs: [
+      { id: 'halong-rest', type: 'rest', x: 740, facing: -1 },
+      { id: 'halong-outlook', type: 'outlook', x: 1180, facing: 1 },
+      { id: 'halong-guide', type: 'guide', x: 2260, facing: 1 },
+    ],
+  },
+  hoian: {
+    blocks: [],
+    ledges: [
+      { x: 1360, w: 144, offsetY: 72 },
+      { x: 1590, w: 148, offsetY: 122 },
+      { x: 2860, w: 148, offsetY: 74 },
+    ],
+    thorns: [
+      { x: 2480, w: 44 },
+    ],
+    npcs: [
+      { id: 'hoian-rest', type: 'rest', x: 720, facing: -1 },
+      { id: 'hoian-guide', type: 'guide', x: 1140, facing: 1 },
+      { id: 'hoian-outlook', type: 'outlook', x: 2280, facing: 1 },
+    ],
+  },
+  hanoi: {
+    blocks: [],
+    ledges: [
+      { x: 1350, w: 142, offsetY: 72 },
+      { x: 1580, w: 144, offsetY: 124 },
+      { x: 2840, w: 148, offsetY: 74 },
+    ],
+    thorns: [
+      { x: 2500, w: 44 },
+    ],
+    npcs: [
+      { id: 'hanoi-rest', type: 'rest', x: 740, facing: -1 },
+      { id: 'hanoi-guide', type: 'guide', x: 1120, facing: 1 },
+      { id: 'hanoi-outlook', type: 'outlook', x: 2240, facing: 1 },
+    ],
+  },
+  sapa: {
+    blocks: [],
+    ledges: [
+      { x: 1380, w: 140, offsetY: 76 },
+      { x: 1620, w: 146, offsetY: 128 },
+      { x: 2880, w: 148, offsetY: 78 },
+    ],
+    thorns: [
+      { x: 2460, w: 44 },
+    ],
+    npcs: [
+      { id: 'sapa-rest', type: 'rest', x: 760, facing: -1 },
+      { id: 'sapa-outlook', type: 'outlook', x: 1180, facing: 1 },
+      { id: 'sapa-guide', type: 'guide', x: 2300, facing: 1 },
     ],
   },
 };

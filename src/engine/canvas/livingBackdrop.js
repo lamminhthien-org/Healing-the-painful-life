@@ -1,9 +1,11 @@
 import { NATURE_BACKDROP_DRAWERS } from './backdropNature.js';
 import { WORLD_BACKDROP_DRAWERS } from './backdropWorlds.js';
+import { VIETNAM_BACKDROP_DRAWERS } from './backdropVietnam.js';
 
 const BACKDROP_DRAWERS = {
   ...NATURE_BACKDROP_DRAWERS,
   ...WORLD_BACKDROP_DRAWERS,
+  ...VIETNAM_BACKDROP_DRAWERS,
 };
 
 /**

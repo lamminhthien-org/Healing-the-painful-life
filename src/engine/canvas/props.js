@@ -34,6 +34,10 @@ function resolveBiomePropSlot(kind, biome, rawIdx) {
     if (biome === 'storm') return { custom: 'stormPine' };
     if (biome === 'ruins') return { custom: 'ruinsPillar' };
     if (biome === 'gale') return { custom: 'galeHeather' };
+    if (biome === 'halong') return idx % 2 === 0 ? { custom: 'halongPalm' } : { png: true };
+    if (biome === 'hoian') return idx % 2 === 0 ? { custom: 'hoianBougainvillea' } : { png: true };
+    if (biome === 'hanoi') return idx % 2 === 0 ? { custom: 'hanoiWillow' } : { png: true };
+    if (biome === 'sapa') return idx % 2 === 0 ? { custom: 'sapaPeachTree' } : { png: true };
   } else if (kind === 'tree') {
     if (biome === 'meadow') return idx % 2 === 0 ? { custom: 'meadowBlossomTree' } : { png: true };
     if (biome === 'desert') return { png: true };
@@ -45,6 +49,10 @@ function resolveBiomePropSlot(kind, biome, rawIdx) {
     if (biome === 'storm') return idx % 2 === 0 ? { custom: 'stormPine' } : { custom: 'stormRefugeLantern' };
     if (biome === 'ruins') return idx % 2 === 0 ? { custom: 'ruinsPillar' } : { custom: 'ruinsAlcoveLamp' };
     if (biome === 'gale') return idx % 2 === 0 ? { custom: 'galeWindbreakLantern' } : { custom: 'galeCairn' };
+    if (biome === 'halong') return idx % 2 === 0 ? { custom: 'halongPalm' } : { custom: 'halongHarborLantern' };
+    if (biome === 'hoian') return idx % 2 === 0 ? { custom: 'hoianLanternPost' } : { custom: 'hoianBougainvillea' };
+    if (biome === 'hanoi') return idx % 2 === 0 ? { custom: 'hanoiWillow' } : { custom: 'hanoiLampPost' };
+    if (biome === 'sapa') return idx % 2 === 0 ? { custom: 'sapaPeachTree' } : { custom: 'sapaStiltLantern' };
   } else if (kind === 'bush') {
     if (biome === 'meadow') return { png: true };
     if (biome === 'desert') return { custom: 'desertSage' };
@@ -56,6 +64,10 @@ function resolveBiomePropSlot(kind, biome, rawIdx) {
     if (biome === 'storm') return idx % 2 === 0 ? { custom: 'stormRefugeLantern' } : { custom: 'stormBoulder' };
     if (biome === 'ruins') return idx % 2 === 0 ? { custom: 'ruinsAlcoveLamp' } : { custom: 'ruinsMossFern' };
     if (biome === 'gale') return idx % 2 === 0 ? { custom: 'galeHeather' } : { custom: 'galeCairn' };
+    if (biome === 'halong') return idx % 2 === 0 ? { custom: 'halongKarstRock' } : { custom: 'halongShrub' };
+    if (biome === 'hoian') return idx % 2 === 0 ? { custom: 'hoianLanternPost' } : { custom: 'hoianLotusUrn' };
+    if (biome === 'hanoi') return idx % 2 === 0 ? { custom: 'hanoiLampPost' } : { custom: 'hanoiLotusUrn' };
+    if (biome === 'sapa') return idx % 2 === 0 ? { custom: 'sapaTerraceRock' } : { custom: 'sapaStiltLantern' };
   } else if (kind === 'flower') {
     if (biome === 'meadow') return idx % 2 === 0 ? { custom: 'meadowWildflowers' } : { png: true };
     if (biome === 'desert') return idx % 2 === 0 ? { custom: 'desertLantern' } : { png: true };
@@ -67,6 +79,10 @@ function resolveBiomePropSlot(kind, biome, rawIdx) {
     if (biome === 'storm') return { custom: 'stormBoulder' };
     if (biome === 'ruins') return { custom: 'ruinsMossFern' };
     if (biome === 'gale') return { custom: 'galeHeather' };
+    if (biome === 'halong') return idx % 2 === 0 ? { custom: 'halongShrub' } : { png: true };
+    if (biome === 'hoian') return idx % 2 === 0 ? { custom: 'hoianLotusUrn' } : { png: true };
+    if (biome === 'hanoi') return idx % 2 === 0 ? { custom: 'hanoiNonLaStand' } : { custom: 'hanoiLotusUrn' };
+    if (biome === 'sapa') return idx % 2 === 0 ? { custom: 'sapaBasket' } : { png: true };
   }
   return { png: true };
 }

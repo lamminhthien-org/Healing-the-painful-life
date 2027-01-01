@@ -112,6 +112,10 @@ export const en = {
   biomeForest: 'Forest',
   biomeCoast: 'Coast',
   biomeAsia: 'Zen Garden',
+  biomeHalong: 'Ha Long Bay',
+  biomeHoian: 'Hoi An',
+  biomeHanoi: 'Old Hanoi',
+  biomeSapa: 'Sa Pa Terraces',
   biomeStorm: 'Storm Pass',
   biomeRuins: 'Quiet Ruins',
   biomeGale: 'Headwind Ridge',
@@ -184,6 +188,30 @@ export const en = {
       'Unclench your shoulders, like a lantern floating gently into dusk.',
       'Peace does not live far away — it lives inside this quiet breath.',
       'Slow down just enough to notice the petals, the mountain, and yourself.',
+    ],
+    halong: [
+      'Limestone islands rise quietly from the emerald mist — some strength needs no words.',
+      'A wooden sail drifts across Ha Long Bay without rushing to the next shore.',
+      'Let the calm tide soften whatever feels heavy today.',
+      'Even stone rests softly inside morning sea fog.',
+    ],
+    hoian: [
+      'Warm silk lanterns glow gently along the Thu Bon River — small light is enough.',
+      'Release your worries like a glowing hoa dang drifting downstream.',
+      'Old ochre walls remember centuries of quiet rain and warm evenings.',
+      'Walk slowly beneath the lantern strings; tonight asks nothing of you.',
+    ],
+    hanoi: [
+      'Weeping willows dip gently beside Turtle Tower — let your thoughts rest on the water.',
+      'The vermilion arc of The Huc Bridge welcomes every unhurried step.',
+      'Even a single pillar holds the One Pillar Pagoda steady above the lotus pond.',
+      'Golden leaves fall without hurry along Hoan Kiem Lake.',
+    ],
+    sapa: [
+      'A sea of clouds drifts through the valley terraces — breathe in the cool mountain air.',
+      'Each rice terrace climbs one calm step at a time.',
+      'Wild peach blossoms open softly beneath the misty peak of Fansipan.',
+      'High above the noise, the mountain reminds you how quiet peace can feel.',
     ],
     storm: [
       'You do not have to untangle everything before the day ends.',
@@ -467,6 +495,34 @@ export const en = {
           title: 'Lantern in the Mist',
           emotion: 'calm',
           body: 'When evening mist gathers around the distant peak, a single paper lantern still holds a gentle glow. You do not need to shine brightly — being softly warm is enough.',
+        },
+      ],
+      halong: [
+        {
+          title: 'Stone Islands in the Fog',
+          emotion: 'calm',
+          body: 'Across Ha Long Bay, tall limestone islets wait patiently through morning fog and changing tides. Nothing rushes them to be seen — when the mist lifts, they are simply still there, steady and quiet.',
+        },
+      ],
+      hoian: [
+        {
+          title: 'A Lantern on the River',
+          emotion: 'happy',
+          body: 'In Hoi An at dusk, people gently place tiny glowing lanterns on the Thu Bon River and watch them drift downstream. You do not have to carry every wish or worry in your hands — let one float away softly tonight.',
+        },
+      ],
+      hanoi: [
+        {
+          title: 'Willow by the Old Lake',
+          emotion: 'calm',
+          body: 'Beside Hoan Kiem Lake, weeping willows sway lightly above the calm water facing Turtle Tower. Even in the heart of a busy city, a single quiet turn brings you back to stillness.',
+        },
+      ],
+      sapa: [
+        {
+          title: 'One Terrace at a Time',
+          emotion: 'calm',
+          body: 'The golden terraces of Sa Pa were never shaped in a single morning; they rose gently, one curved step after another, beneath the clouds of Fansipan. Your own path can climb at the exact same unhurried pace.',
         },
       ],
       storm: [

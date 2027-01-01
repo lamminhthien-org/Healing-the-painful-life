@@ -33,7 +33,7 @@ export const CRITTER_FRAMES = {
   frog: ['assets/world/critter-frog-1.png', 'assets/world/critter-frog-2.png'],
 };
 
-export const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn', 'forest', 'coast', 'asia', 'storm', 'ruins', 'gale'];
+export const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn', 'forest', 'coast', 'asia', 'halong', 'hoian', 'hanoi', 'sapa', 'storm', 'ruins', 'gale'];
 export const STORM_BIOMES = new Set(['storm', 'ruins', 'gale']);
 export const BIOME_SIGNATURE_WEATHER = {
   storm: 'storm',

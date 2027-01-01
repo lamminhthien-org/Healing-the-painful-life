@@ -38,6 +38,18 @@ export function getBlockHeightAt(worldX, biome = 'meadow') {
     h = Math.sin(t * 2 + 1.1) * 28 + Math.sin(t * 3 + 0.5) * 14 + 40;
   } else if (biome === 'gale') {
     h = Math.sin(t * 2 - 0.5) * 44 + Math.sin(t * 3 + 1.4) * 20 + 58;
+  } else if (biome === 'halong') {
+    // Gentle seaside bluff overlooking emerald bay karsts
+    h = Math.sin(t * 2 - 0.5) * 16 + Math.cos(t * 3 + 0.4) * 8 + 24;
+  } else if (biome === 'hoian') {
+    // Calm cobbled riverside embankment path
+    h = Math.sin(t * 2 + 0.2) * 12 + Math.cos(t * 4 - 0.2) * 6 + 20;
+  } else if (biome === 'hanoi') {
+    // Soft lakeside promenade around Hoan Kiem Lake
+    h = Math.sin(t * 2 + 0.6) * 14 + Math.sin(t * 3 - 0.5) * 7 + 22;
+  } else if (biome === 'sapa') {
+    // Flowing mountain valley terraces climbing gently
+    h = Math.sin(t * 2 + 0.3) * 48 + Math.sin(t * 4 - 0.4) * 20 + Math.cos(t * 3 + 0.7) * 12 + 64;
   } else {
     // meadow — soft rolling green hills
     h = Math.sin(t * 2) * 34 + Math.sin(t * 4 + 0.8) * 16 + Math.cos(t * 3 - 0.5) * 12 + 42;

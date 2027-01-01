@@ -668,4 +668,11 @@ const PARALLAX_ASSETS = {
 };
 
 
-export { SKY_THEMES, PARALLAX_ASSETS };
+import { VIETNAM_SKY_THEMES } from './skyThemesVietnam.js';
+
+const ALL_SKY_THEMES = {
+  ...SKY_THEMES,
+  ...VIETNAM_SKY_THEMES,
+};
+
+export { ALL_SKY_THEMES as SKY_THEMES, PARALLAX_ASSETS };

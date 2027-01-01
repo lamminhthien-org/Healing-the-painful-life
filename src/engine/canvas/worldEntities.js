@@ -1,5 +1,6 @@
 import { mod, wrappedDelta, drawSignIcon, drawEmotionFx } from './fxAndIcons.js';
 import { resolveBiomePropSlot, getCustomPropEntry } from './props.js';
+import { VIETNAM_PROP_TYPES, drawVietnamCustomProp } from './propsVietnam.js';
 import { drawSpriteContain, drawShadowEllipse } from './assetCache.js';
 
 function drawFarTrees(ctx, params) {
@@ -30,6 +31,17 @@ function drawFarTrees(ctx, params) {
     const sx = anchorX + dx - t.w * 0.5;
     if (sx + t.w < -40 || sx > vw + 40) continue;
     const slot = resolveBiomePropSlot(t.kind, biome, i);
+    const phase = t.x * 0.017 + i * 0.9;
+    const skew = Math.sin(elapsed * (windFreq * 0.82) + phase) * 0.022 * windSwayMult;
+    const bottomY = baseGroundY + 4;
+    if (slot.custom && VIETNAM_PROP_TYPES.has(slot.custom)) {
+      ctx.save();
+      ctx.translate(sx + t.w * 0.5, bottomY);
+      ctx.transform(1, 0, skew, 1, 0, 0);
+      drawVietnamCustomProp(ctx, slot.custom, t.w, t.h, time, elapsed, i * 1.3);
+      ctx.restore();
+      continue;
+    }
     let img = null;
     if (slot.custom) {
       img = getCustomPropEntry(slot.custom, time).canvas;
@@ -39,9 +51,6 @@ function drawFarTrees(ctx, params) {
       img = (propTimeFilter ? cache.getTintedStrip(src, propTimeFilter, 0) : null) || cache.getImage(src);
     }
     if (!img) continue;
-    const phase = t.x * 0.017 + i * 0.9;
-    const skew = Math.sin(elapsed * (windFreq * 0.82) + phase) * 0.022 * windSwayMult;
-    const bottomY = baseGroundY + 4;
     ctx.save();
     ctx.translate(sx + t.w * 0.5, bottomY);
     ctx.transform(1, 0, skew, 1, 0, 0);
@@ -81,6 +90,19 @@ function drawMidProps(ctx, params) {
     drawShadowEllipse(ctx, sx + p.w * 0.5, bottomY - 1, p.w * 0.34, 6, theme.ao, 0.8);
 
     const slot = resolveBiomePropSlot(p.kind, biome, i);
+    if (slot.custom && VIETNAM_PROP_TYPES.has(slot.custom)) {
+      const vnW = p.kind === 'flower' ? 76 : p.w;
+      const vnH = p.kind === 'flower' ? 86 : p.kind === 'bush' ? Math.max(p.h, 118) : p.h;
+      const phase = p.x * 0.021 + i * 1.1;
+      const isSoft = p.kind === 'flower' || p.kind === 'bush';
+      const skew = Math.sin(elapsed * (isSoft ? windFreq * 1.25 : windFreq) + phase) * (isSoft ? 0.028 : 0.018) * windSwayMult;
+      ctx.save();
+      ctx.translate(sx + p.w * 0.5, bottomY);
+      ctx.transform(1, 0, skew, 1, 0, 0);
+      drawVietnamCustomProp(ctx, slot.custom, vnW, vnH, time, elapsed, i * 1.7);
+      ctx.restore();
+      continue;
+    }
     let img = null;
     let glowSpec = null;
     let drawW = p.w;

@@ -206,6 +206,65 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY
       ctx.fill();
     }
     ctx.restore();
+  } else if (biome === 'hoian') {
+    // Festive overhead silk lantern strings swaying gently across the ancient town
+    const lanternColors = ['#e65252', '#f5be48', '#3aa89e', '#ec78aa', '#ff8e52'];
+    ctx.save();
+    for (let s = 0; s < 3; s++) {
+      const x1 = mod(s * 420 - camX * 0.48, 1260) - 180;
+      const x2 = x1 + 320;
+      if (x2 < -40 || x1 > vw + 40) continue;
+      const yTop = Math.max(105, baseGroundY - 220);
+      ctx.strokeStyle = isNight ? 'rgba(62,48,44,0.68)' : 'rgba(92,66,48,0.42)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x1, yTop);
+      ctx.quadraticCurveTo((x1 + x2) * 0.5, yTop + 44, x2, yTop);
+      ctx.stroke();
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 6;
+        const lx = x1 + (x2 - x1) * t;
+        const ly = yTop + 4 * t * (1 - t) * 44 + 8 + Math.sin(elapsed * 2.1 + k + s) * 2;
+        if (isNight || isSunset) {
+          const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 22);
+          g.addColorStop(0, 'rgba(255,204,118,0.52)');
+          g.addColorStop(1, 'rgba(255,204,118,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(lx, ly, 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = lanternColors[(k + s) % lanternColors.length];
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 6.2, 8.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  } else if (biome === 'sapa') {
+    // Drifting wild highland peach blossom petals (Hoa đào Sa Pa)
+    ctx.save();
+    for (let i = 0; i < 8; i++) {
+      const px = mod(i * 180 + elapsed * (22 + (i % 3) * 6) - camX * 0.4, vw + 120) - 60;
+      const py = mod(i * 90 + elapsed * 18 + Math.sin(elapsed * 1.4 + i) * 18, baseGroundY + 12);
+      ctx.fillStyle = isNight ? 'rgba(218,162,188,0.5)' : 'rgba(255,192,212,0.82)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 3.8, 2.2, elapsed * 0.8 + i, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (biome === 'hanoi') {
+    // Softly drifting golden leaves around Hoan Kiem Lake
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      const px = mod(i * 220 + elapsed * (14 + (i % 3) * 4) - camX * 0.5, vw + 120) - 60;
+      const py = mod(i * 80 + elapsed * 16 + Math.sin(elapsed * 1.2 + i) * 14, baseGroundY + 8);
+      ctx.fillStyle = isNight ? 'rgba(182,162,102,0.46)' : 'rgba(232,196,94,0.78)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 4, 2.2, Math.sin(elapsed + i) * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 }
 
