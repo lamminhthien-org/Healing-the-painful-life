@@ -1,6 +1,15 @@
 import { create } from 'zustand';
 
 const STORAGE_LANG_KEY = 'calm_world_lang';
+const STORAGE_TEXT_BOXES_KEY = 'calm_world_text_boxes';
+
+function readInitialTextBoxes() {
+  try {
+    return window.localStorage.getItem(STORAGE_TEXT_BOXES_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function readInitialLang() {
   try {
@@ -20,7 +29,7 @@ export const useGameStore = create((set) => ({
   time: 'dawn',
   weather: 'clear',
   soft: false,
-  textBoxes: false,
+  textBoxes: readInitialTextBoxes(),
   autoWalk: false,
   hudHidden: false,
   canvasActive: true,
@@ -73,6 +82,15 @@ export const useGameStore = create((set) => ({
       // ignore
     }
     set({ lang });
+  },
+  setTextBoxes: (enabled) => {
+    const textBoxes = Boolean(enabled);
+    try {
+      window.localStorage.setItem(STORAGE_TEXT_BOXES_KEY, String(textBoxes));
+    } catch {
+      // ignore storage errors
+    }
+    set({ textBoxes });
   },
   setActivePanel: (panel) => set((state) => ({
     activePanel: state.activePanel === panel ? null : panel,

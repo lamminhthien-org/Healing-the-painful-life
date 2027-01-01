@@ -129,7 +129,9 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     squashTimer: 0,
     stumbleTimer: 0,
     thornCooldown: 0,
-    textBoxesEnabled: params.get('textBoxes') === 'true',
+    textBoxesEnabled: params.has('textBoxes')
+      ? params.get('textBoxes') === 'true'
+      : useGameStore.getState().textBoxes,
     ambientWhisperTimer: 22,
     whisperTurn: 0,
     elapsed: 0,
@@ -542,7 +544,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     toggleTextBoxes: () => {
       state.textBoxesEnabled = !state.textBoxesEnabled;
       if (!state.textBoxesEnabled) bubbles.clearAllBubbles();
-      useGameStore.getState().setStatePatch({ textBoxes: state.textBoxesEnabled });
+      useGameStore.getState().setTextBoxes(state.textBoxesEnabled);
       resetHudIdle();
     },
     toggleLang: () => {
