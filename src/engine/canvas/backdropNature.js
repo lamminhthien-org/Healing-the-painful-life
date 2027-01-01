@@ -1,4 +1,4 @@
-import { mod, drawCottageWithSmoke, drawPineSilhouette } from './fxAndIcons.js';
+import { mod, drawCottageWithSmoke } from './fxAndIcons.js';
 
 function drawMeadowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme) {
   const isNight = time === 'night';
@@ -419,118 +419,48 @@ function drawAutumnBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, world
   }
 }
 
-function drawForestBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme) {
-  const isNight = time === 'night';
-  const isSunset = time === 'sunset';
+// Kenney sprites are loaded once and composited in two scrolling depth layers.
+const forestImages = new Map();
+function getForestImage(name) {
+  if (typeof Image === 'undefined') return null;
+  if (!forestImages.has(name)) {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = `assets/backdrops/kenney-forest/${name}.png`;
+    forestImages.set(name, image);
+  }
+  const image = forestImages.get(name);
+  return image.complete && image.naturalWidth ? image : null;
+}
 
-  // Multi-depth rolling mossy cliffs & pine silhouettes
-  const farHillColor = isNight ? '#0f2332' : isSunset ? '#493c54' : '#3a6c5a';
-  const midHillColor = isNight ? '#132c36' : isSunset ? '#3b3c46' : '#2f5d47';
-  const pineFarColor = isNight ? '#0d1f2b' : isSunset ? '#352b3d' : '#285240';
-  const pineMidColor = isNight ? '#091822' : isSunset ? '#272630' : '#1e4231';
+function drawForestBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
+  const pine = getForestImage('pine');
+  const tree = getForestImage('tree');
+  if (!pine || !tree) return;
 
-  // Far rolling cliff ridge
+  const filter = time === 'night'
+    ? 'brightness(0.32) saturate(0.55)'
+    : time === 'sunset'
+      ? 'brightness(0.55) sepia(0.35) saturate(0.7)'
+      : 'brightness(0.7) saturate(0.65)';
+  const layers = [
+    { spacing: 106, speed: 0.12, height: 130, bottom: baseGroundY - 55, alpha: 0.62 },
+    { spacing: 128, speed: 0.24, height: 168, bottom: baseGroundY + 12, alpha: 0.9 },
+  ];
   ctx.save();
-  ctx.fillStyle = farHillColor;
-  ctx.beginPath();
-  ctx.moveTo(0, vh);
-  for (let x = 0; x <= vw + 40; x += 40) {
-    const wx = x + camX * 0.1;
-    const y = baseGroundY - 110 - Math.sin(wx * 0.0042) * 34 - Math.cos(wx * 0.009) * 16;
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(vw, vh);
-  ctx.closePath();
-  ctx.fill();
-
-  // Far pine row
-  for (let i = 0; i < 18; i++) {
-    const px = mod(i * 112 - camX * 0.18, 18 * 112) - 100;
-    if (px < -60 || px > vw + 60) continue;
-    const ph = 78 + (i % 4) * 20;
-    const baseY = baseGroundY - 62 - Math.sin((i * 112) * 0.0042) * 22;
-    drawPineSilhouette(ctx, px, baseY + ph * 0.45, ph * 0.52, ph, pineFarColor);
-  }
-
-  // Soft mist wisp band between far and mid pines
-  ctx.fillStyle = theme.mistFar;
-  for (let i = 0; i < 4; i++) {
-    const mx = mod(i * 380 + elapsed * (10 + i * 3) - camX * 0.2, vw + 520) - 260;
-    const my = baseGroundY - 78 - (i % 2) * 26;
-    ctx.beginPath();
-    ctx.ellipse(mx, my, 170, 26, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Mid rolling ridge
-  ctx.fillStyle = midHillColor;
-  ctx.beginPath();
-  ctx.moveTo(0, vh);
-  for (let x = 0; x <= vw + 40; x += 40) {
-    const wx = x + camX * 0.2;
-    const y = baseGroundY - 46 - Math.sin(wx * 0.0065 + 1.2) * 24 - Math.cos(wx * 0.013) * 10;
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(vw, vh);
-  ctx.closePath();
-  ctx.fill();
-
-  // Mid pine row
-  for (let i = 0; i < 14; i++) {
-    const px = mod(i * 145 - camX * 0.28, 14 * 145) - 120;
-    if (px < -80 || px > vw + 80) continue;
-    const ph = 112 + (i % 3) * 26;
-    drawPineSilhouette(ctx, px, baseGroundY + 12, ph * 0.52, ph, pineMidColor);
-  }
-
-  // Occasional leaping deer silhouette behind far trees
-  const leapCycle = 10.5;
-  const lt = (elapsed * 0.9) % leapCycle;
-  if (lt < 2.2) {
-    const p = lt / 2.2;
-    const lx = mod(420 - camX * 0.22 + p * 180, vw + 200) - 100;
-    const ly = baseGroundY - 44 - Math.sin(p * Math.PI) * 34;
-    const pitch = (p - 0.5) * 0.55;
-    ctx.save();
-    ctx.translate(lx, ly);
-    ctx.rotate(pitch);
-    ctx.fillStyle = isNight ? 'rgba(10,20,30,0.85)' : 'rgba(26,44,32,0.72)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 11, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Head + ears
-    ctx.beginPath();
-    ctx.ellipse(11, -5, 4.2, 2.5, -0.3, 0, Math.PI * 2);
-    ctx.ellipse(9.5, -8.5, 1.3, 3.2, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-    // Extended leaping legs
-    ctx.strokeStyle = ctx.fillStyle;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(6, 2);
-    ctx.lineTo(14, 7);
-    ctx.moveTo(-7, 2);
-    ctx.lineTo(-16, 6);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Distant gliding owl silhouette at night
-  if (isNight) {
-    const ox = mod(elapsed * 26 + 80, vw + 220) - 110;
-    const oy = vh * 0.25 + Math.sin(elapsed * 1.1) * 14;
-    const wing = Math.sin(elapsed * 3.8) * 6;
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.strokeStyle = 'rgba(14,24,38,0.78)';
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-16, -wing);
-    ctx.quadraticCurveTo(-7, -wing * 0.4 - 4, 0, 0);
-    ctx.quadraticCurveTo(7, -wing * 0.4 - 4, 16, -wing);
-    ctx.stroke();
-    ctx.restore();
+  ctx.filter = filter;
+  for (const layer of layers) {
+    ctx.globalAlpha = layer.alpha;
+    const scroll = camX * layer.speed;
+    const first = Math.floor(scroll / layer.spacing) - 1;
+    const last = Math.ceil((scroll + vw) / layer.spacing) + 1;
+    for (let i = first; i <= last; i++) {
+      const x = i * layer.spacing - scroll;
+      const image = mod(i, 4) === 2 ? tree : pine;
+      const height = layer.height * (mod(i, 3) === 0 ? 0.88 : 1);
+      const width = height * image.naturalWidth / image.naturalHeight;
+      ctx.drawImage(image, x, layer.bottom - height, width, height);
+    }
   }
   ctx.restore();
 }

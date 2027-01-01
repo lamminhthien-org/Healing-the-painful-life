@@ -6,6 +6,7 @@ Postman CLI is installed on this device, and can be used for API Engineering wor
 
 ## Graphical assets
 
+- Use sourced 2D visual assets for backdrops, scenery, and decorative artwork instead of drawing them with JavaScript or CSS. Code may position, animate, and composite assets. Follow `.agents/skills/2d-art-assets/SKILL.md` when sourcing or integrating artwork.
 - Search the internet for high-detail graphical assets, especially for the 3D world. Prefer natural-looking trees, foliage, characters, and scenery with detailed shapes and textures.
 - Avoid visibly low-poly, faceted, or blocky polygon models. A higher polygon count alone does not guarantee the desired visual quality; inspect previews and compare assets in the game before replacing existing ones.
 - Preserve or improve the existing visual quality. Consider file size and runtime performance when selecting assets, and use suitable levels of detail or limit the number displayed when needed.
