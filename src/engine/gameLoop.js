@@ -356,11 +356,12 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   function updateStoryInStore(idx) {
     const dict = I18N[currentLang] || I18N.vi;
     const activeTime = scene ? scene.getActiveTime() : htmlEl.dataset.time || initialTime;
-    const pool =
-      dict.biomeStories?.[state.activeBiome] ||
-      dict.weatherStories?.[state.activeWeather] ||
-      dict.timeStories?.[activeTime] ||
-      [];
+    const stories = dict.stories || {};
+    const pool = [
+      ...(stories.weather?.[state.activeWeather] || []).map((item) => ({ ...item, tagKey: 'storyTagWeather' })),
+      ...(stories.time?.[activeTime] || []).map((item) => ({ ...item, tagKey: 'storyTagTime' })),
+      ...(stories.biome?.[state.activeBiome] || []).map((item) => ({ ...item, tagKey: 'storyTagBiome' })),
+    ];
     if (!pool.length) return;
     const safeIdx = ((idx % pool.length) + pool.length) % pool.length;
     state.storyIdx = safeIdx;
@@ -369,7 +370,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       storyIndex: safeIdx,
       storyHeading: item.title || '',
       storyBody: item.body || '',
-      storySource: item.source || '',
+      storySource: t(item.tagKey),
     });
   }
 
@@ -409,6 +410,10 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     syncEmotionState: (force) => syncEmotionToStore(force),
     closeAllPanels: () => useGameStore.getState().closePanel(),
     showSceneToast,
+    onBiomeApplied: () => {
+      updateStoryInStore(0);
+      syncStoreState();
+    },
     biomeButtons: [],
     weatherButtons: [],
     timeButtons: [],
@@ -510,6 +515,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   useGameStore.getState().registerActions({
     setTime: (time) => {
       scene.setActiveTime(time);
+      updateStoryInStore(0);
       syncStoreState();
       resetHudIdle();
     },
@@ -521,6 +527,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     },
     setWeather: (weather) => {
       scene.setActiveWeather(weather);
+      updateStoryInStore(0);
       syncStoreState();
       resetHudIdle();
     },
@@ -663,7 +670,10 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       useGameStore.getState().closePanel();
       return;
     }
-    if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) return;
+    if (e.target instanceof Element) {
+      if (e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"]')) return;
+      if (e.target.closest('button, a') && (e.code === 'Space' || e.target.matches(':focus-visible'))) return;
+    }
     resetHudIdle();
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       keys.left = true;
@@ -703,6 +713,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     htmlEl.classList.toggle('is-tab-hidden', hidden);
     scene.syncScreenWakeLock();
     if (hidden) {
+      onBlur();
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;

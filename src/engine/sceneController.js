@@ -46,6 +46,7 @@ export function createSceneController(deps) {
     syncEmotionState,
     closeAllPanels,
     showSceneToast,
+    onBiomeApplied,
   } = deps;
 
   const biomeButtons = deps.biomeButtons || document.querySelectorAll('[data-biome-btn]');
@@ -442,6 +443,7 @@ export function createSceneController(deps) {
       applyBiome(biome);
       if (nextTime) applyTime(nextTime, { animate: false });
       if (nextWeather) setActiveWeather(nextWeather, { announce: false });
+      onBiomeApplied?.();
     };
 
     if (withTransition) {
