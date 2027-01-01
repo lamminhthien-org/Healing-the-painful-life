@@ -1,0 +1,122 @@
+import React from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { useGameStore } from '../../store/useGameStore.js';
+import { PanelShell, useI18n } from './PanelShell.jsx';
+
+const BIOME_KEY_MAP = {
+  meadow: 'biomeMeadow',
+  desert: 'biomeDesert',
+  snow: 'biomeSnow',
+  autumn: 'biomeAutumn',
+  forest: 'biomeForest',
+  coast: 'biomeCoast',
+  asia: 'biomeAsia',
+  storm: 'biomeStorm',
+  ruins: 'biomeRuins',
+  gale: 'biomeGale',
+};
+
+const TIME_KEY_MAP = {
+  dawn: 'timeDawn',
+  sunset: 'timeSunset',
+  night: 'timeNight',
+};
+
+export function AudioPanel() {
+  const biome = useGameStore((s) => s.biome);
+  const time = useGameStore((s) => s.time);
+  const muted = useGameStore((s) => s.muted);
+  const musicVol = useGameStore((s) => s.musicVol);
+  const sfxVol = useGameStore((s) => s.sfxVol);
+  const trackTitle = useGameStore((s) => s.trackTitle);
+  const trackMeta = useGameStore((s) => s.trackMeta);
+  const actions = useGameStore((s) => s.actions);
+  const { t } = useI18n();
+
+  const sceneLabel = `${t(BIOME_KEY_MAP[biome] || biome)} · ${t(TIME_KEY_MAP[time] || time)}`;
+
+  return (
+    <PanelShell
+      id="panel-audio"
+      panelKey="audio"
+      title={t('audioTitle')}
+      ariaLabel={t('audioAria')}
+      className="panel-audio"
+      headerAction={
+        <button
+          type="button"
+          id="btn-mute"
+          aria-pressed={muted}
+          onClick={() => actions.toggleMute?.()}
+          className="panel-mute-btn inline-flex items-center gap-1.5"
+        >
+          {muted ? (
+            <VolumeX className="h-3.5 w-3.5" strokeWidth={2} />
+          ) : (
+            <Volume2 className="h-3.5 w-3.5" strokeWidth={2} />
+          )}
+          <span>{muted ? t('unmute') : t('mute')}</span>
+        </button>
+      }
+    >
+      <div className="now-playing">
+        <span className="now-playing-label">{sceneLabel}</span>
+        <span className="now-playing-title">{trackTitle}</span>
+        <span className="now-playing-meta">{trackMeta}</span>
+      </div>
+
+      <div className="slider-list">
+        <label className="slider-row" htmlFor="vol-music">
+          <span className="slider-label">
+            <span>{t('sliderMusic')}</span>
+            <output id="val-music">{musicVol}%</output>
+          </span>
+          <input
+            id="vol-music"
+            type="range"
+            min="0"
+            max="100"
+            value={musicVol}
+            onChange={(e) => actions.setMusicVol?.(Number(e.target.value))}
+          />
+        </label>
+
+        <label className="slider-row" htmlFor="vol-sfx">
+          <span className="slider-label">
+            <span>{t('sliderSfx')}</span>
+            <output id="val-sfx">{sfxVol}%</output>
+          </span>
+          <input
+            id="vol-sfx"
+            type="range"
+            min="0"
+            max="100"
+            value={sfxVol}
+            onChange={(e) => actions.setSfxVol?.(Number(e.target.value))}
+          />
+        </label>
+      </div>
+
+      <p className="panel-note">{t('audioNote')}</p>
+      <p className="panel-credit">
+        <span>{t('audioCreditPrefix')} </span>
+        <a
+          href="https://incompetech.com/music/royalty-free/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          incompetech.com
+        </a>
+        <span> (CC BY 4.0) · </span>
+        <a
+          href="https://opengameart.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          opengameart.org
+        </a>
+        <span> (CC0 / CC-BY)</span>
+      </p>
+    </PanelShell>
+  );
+}
