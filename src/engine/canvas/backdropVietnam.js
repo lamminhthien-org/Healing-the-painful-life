@@ -146,7 +146,6 @@ function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   // Traditional wooden junk boats with ribbed terracotta sails gliding on the bay
   const boats = [
     { x: 320, y: horizonY + 46, scale: 1.0, speed: 9 },
-    { x: 1020, y: horizonY + 26, scale: 0.72, speed: -7 },
   ];
   boats.forEach((b, idx) => {
     const bx = mod(b.x + elapsed * b.speed - camX * 0.18, vw + 260) - 130;
@@ -256,7 +255,9 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   ctx.fillStyle = isNight ? '#24202c' : isSunset ? '#734f46' : '#8d7564';
   ctx.fillRect(0, riverY - 2, vw, 6);
 
-  for (let i = 0; i < HOIAN_STREET_PATTERN.length; i++) {
+  // Painted town art supplies the houses; procedural sprites only as a fallback (disabled).
+  const drawProceduralTown = false;
+  for (let i = 0; drawProceduralTown && i < HOIAN_STREET_PATTERN.length; i++) {
     const slot = HOIAN_STREET_PATTERN[i];
     const def = HOIAN_HOUSE_DEFS[slot.type];
     const hx = mod(slot.dx - camX * 0.14, HOIAN_SPAN) - 180;
@@ -315,7 +316,7 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const bridgeSprite = getTintedHoianSprite('chua-cau', 'assets/vietnam/hoian-chua-cau.png', time);
   const bw = 224;
   const bh = 99;
-  if (bcX > -bw && bcX < vw + bw) {
+  if (drawProceduralTown && bcX > -bw && bcX < vw + bw) {
     ctx.save();
     if (bridgeSprite) {
       const bx = bcX - bw * 0.5;

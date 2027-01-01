@@ -46,7 +46,10 @@ function drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache }
   const image = cache.getTintedStrip(src, filter, 0) || cache.getImage(src);
   if (!image) return;
   const artwork = softenRidgeBottom(image);
-  const height = Math.max(270, Math.min(560, vh * 0.62));
+  const painted = Boolean(vietnamArt[biome]);
+  let height = Math.max(270, Math.min(560, vh * 0.62));
+  // Portrait: shrink painted Vietnam art so several landmarks fit in view.
+  if (painted && vw < vh) height = Math.max(biome === 'halong' ? 150 : 200, Math.min(height, vw * (biome === 'halong' ? 0.42 : 0.62)));
   const width = height * 3;
   const bottom = baseGroundY - (biome === 'coast' || biome === 'halong' ? 135 : 35);
   const step = width * 0.92;
