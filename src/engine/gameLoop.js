@@ -109,6 +109,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   let breathPhaseIdx = 0;
   let breathRemain = 0;
   let rafId = null;
+  let resizeRafId = null;
   let lastFrame = performance.now();
   let destroyed = false;
 
@@ -647,6 +648,14 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     if (canvasRenderer) canvasRenderer.resize(state.viewportW, state.viewportH);
     useGameStore.getState().setStatePatch({ isMobile: state.viewportW <= 900 });
   }
+
+  function scheduleResize() {
+    if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
+    resizeRafId = requestAnimationFrame(() => {
+      resizeRafId = null;
+      handleResize();
+    });
+  }
   handleResize();
 
   function onKeyDown(e) {
@@ -692,6 +701,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   function onVisibilityChange() {
     const hidden = document.hidden;
     htmlEl.classList.toggle('is-tab-hidden', hidden);
+    scene.syncScreenWakeLock();
     if (hidden) {
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
@@ -704,7 +714,9 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     }
   }
 
-  window.addEventListener('resize', handleResize);
+  window.addEventListener('resize', scheduleResize);
+  window.addEventListener('orientationchange', scheduleResize);
+  window.visualViewport?.addEventListener('resize', scheduleResize);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
@@ -867,11 +879,15 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   return () => {
     destroyed = true;
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
+    scene.destroy();
     clearTimeout(toastTimer);
     clearTimeout(hudIdleTimer);
     clearTimeout(breathTimer);
     clearInterval(breathTickTimer);
-    window.removeEventListener('resize', handleResize);
+    window.removeEventListener('resize', scheduleResize);
+    window.removeEventListener('orientationchange', scheduleResize);
+    window.visualViewport?.removeEventListener('resize', scheduleResize);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);

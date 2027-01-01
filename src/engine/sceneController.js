@@ -69,6 +69,41 @@ export function createSceneController(deps) {
   let biomeTransitionTimer = null;
   let biomeHoldTimer = null;
   let storyIndex = 0;
+  let screenWakeLock = null;
+  let wakeLockRequestPending = false;
+
+  async function requestScreenWakeLock() {
+    if (!state.autoWalk || document.hidden || !('wakeLock' in navigator) || wakeLockRequestPending) return;
+    if (screenWakeLock && !screenWakeLock.released) return;
+    wakeLockRequestPending = true;
+    try {
+      screenWakeLock = await navigator.wakeLock.request('screen');
+      if (!state.autoWalk || document.hidden) {
+        releaseScreenWakeLock();
+        return;
+      }
+      screenWakeLock.addEventListener('release', () => {
+        screenWakeLock = null;
+        if (state.autoWalk && !document.hidden) requestScreenWakeLock();
+      }, { once: true });
+    } catch {
+      // Wake Lock is optional and may be unavailable or denied by the browser.
+      screenWakeLock = null;
+    } finally {
+      wakeLockRequestPending = false;
+    }
+  }
+
+  function releaseScreenWakeLock() {
+    const lock = screenWakeLock;
+    screenWakeLock = null;
+    if (lock && !lock.released) lock.release().catch(() => {});
+  }
+
+  function syncScreenWakeLock() {
+    if (document.hidden) releaseScreenWakeLock();
+    else if (state.autoWalk) requestScreenWakeLock();
+  }
 
   function isAutoMusicActive() {
     const deck = audio.activeDeck;
@@ -143,8 +178,10 @@ export function createSceneController(deps) {
         touchRest.setAttribute('aria-pressed', 'false');
       }
       ensureAudio();
+      requestScreenWakeLock();
     } else {
       clearBiomeTransition();
+      releaseScreenWakeLock();
     }
     syncMusicLoopMode();
     updateAutoProgress();
@@ -507,6 +544,10 @@ export function createSceneController(deps) {
     btnAutowalk.addEventListener('click', toggleAutoWalk);
   }
 
+  function destroy() {
+    releaseScreenWakeLock();
+  }
+
   return {
     isAutoMusicActive,
     advanceAutoScene,
@@ -526,5 +567,7 @@ export function createSceneController(deps) {
     syncSceneSelectionButtons,
     setActiveTime,
     bindEvents,
+    destroy,
+    syncScreenWakeLock,
   };
 }
