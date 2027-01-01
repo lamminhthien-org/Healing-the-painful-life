@@ -50,6 +50,22 @@ function drawLayeredClouds(ctx, params) {
   const baseAlpha = theme.cloudAlpha * (weather === 'rain' ? 0.8 : 1);
   const cloudFilter = getCloudFilter(time);
 
+  // A softly painted cloud bank bridges the open sky and distant horizon.
+  const bankSrc = 'assets/atmosphere/cloud-bank.png';
+  const bank = (cloudFilter ? cache.getTintedStrip(bankSrc, cloudFilter, 0) : null) || cache.getImage(bankSrc);
+  if (bank) {
+    const width = Math.max(480, Math.min(820, vw * 0.68));
+    const height = width * (bank.naturalHeight || bank.height) / (bank.naturalWidth || bank.width);
+    const gap = width * 1.35;
+    const offset = mod(camX * 0.035 + elapsed * 2 * speedMult, gap);
+    ctx.save();
+    ctx.globalAlpha = baseAlpha * (time === 'night' ? 0.08 : 0.12);
+    for (let x = -offset - width * 0.3; x < vw; x += gap) {
+      ctx.drawImage(bank, x, vh * 0.25, width, height);
+    }
+    ctx.restore();
+  }
+
   // Far high-altitude wisps
   const highSpan = Math.max(vw + 480, 1900);
   ctx.save();
@@ -163,27 +179,29 @@ function drawForegroundFlora(ctx, params) {
   ctx.save();
   for (let i = 0; i < FOREGROUND_FLORA.length; i++) {
     const f = FOREGROUND_FLORA[i];
-    const sx = mod(f.x - camX * 1.22, span) - 180;
-    if (sx + f.w < -40 || sx > vw + 40) continue;
+    const startX = mod(f.x - camX * 1.22, span) - span;
+    for (let sx = startX; sx < vw + 40; sx += span) {
+      if (sx + f.w < -40) continue;
 
-    // Keep the center band slightly softer so the bottom dock stays crisp and readable
-    const centerX = sx + f.w * 0.5;
-    const distFromCenter = Math.abs(centerX - vw * 0.5) / Math.max(1, vw * 0.5);
-    const alpha = f.kind === 'bush' ? 0.28 + Math.min(1, distFromCenter * 1.35) * 0.5 : 0.4 + Math.min(1, distFromCenter * 1.2) * 0.4;
+      // Keep the center band slightly softer so the bottom dock stays crisp and readable
+      const centerX = sx + f.w * 0.5;
+      const distFromCenter = Math.abs(centerX - vw * 0.5) / Math.max(1, vw * 0.5);
+      const alpha = f.kind === 'bush' ? 0.28 + Math.min(1, distFromCenter * 1.35) * 0.5 : 0.4 + Math.min(1, distFromCenter * 1.2) * 0.4;
 
-    const propMap = biomePropAssets[f.kind];
-    const src = propMap && (propMap[biome] || propMap.meadow);
-    const img = cache.getTintedStrip(src, fgFilter, 0) || cache.getImage(src);
-    if (!img) continue;
+      const propMap = biomePropAssets[f.kind];
+      const src = propMap && (propMap[biome] || propMap.meadow);
+      const img = cache.getTintedStrip(src, fgFilter, 0) || cache.getImage(src);
+      if (!img) continue;
 
-    const sway = Math.sin(elapsed * 1.3 + i * 1.7) * 0.03 * windSwayMult;
-    const bottomY = vh + (f.kind === 'bush' ? 16 : 6);
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(centerX, bottomY);
-    ctx.transform(1, 0, sway, 1, 0, 0);
-    drawSpriteContain(ctx, img, -f.w * 0.5, 0, f.w, f.h);
-    ctx.restore();
+      const sway = Math.sin(elapsed * 1.3 + i * 1.7) * 0.03 * windSwayMult;
+      const bottomY = vh + (f.kind === 'bush' ? 16 : 6);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(centerX, bottomY);
+      ctx.transform(1, 0, sway, 1, 0, 0);
+      drawSpriteContain(ctx, img, -f.w * 0.5, 0, f.w, f.h);
+      ctx.restore();
+    }
   }
   ctx.restore();
 }

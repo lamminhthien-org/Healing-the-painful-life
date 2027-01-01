@@ -2,6 +2,8 @@ import { SKY_THEMES, PARALLAX_ASSETS } from './skyThemes.js';
 import { mod, wrappedDelta } from './fxAndIcons.js';
 import { getPropTimeFilter, drawGroundRimDetails, drawBiomeLedge, drawBiomeThorn } from './props.js';
 import { drawBiomeLivingBackdrop } from './livingBackdrop.js';
+import { drawDistantTreeLine, drawScenicRidges } from './sceneDepth.js';
+import { drawDistantBoats } from './scenicDetails.js';
 import { drawBiomeLivingMidground } from './livingMidground.js';
 import { createAssetCache, drawTiledStrip, drawSoftMistBand } from './assetCache.js';
 import { createWeatherAndParticles } from './particleAndWeather.js';
@@ -310,6 +312,8 @@ function createCanvasRenderer(canvas, config) {
       );
     }
 
+    drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache });
+
     // Soft horizon atmospheric bounce glow behind distant landmarks
     const horGlow = ctx.createLinearGradient(0, baseGroundY - 140, 0, baseGroundY + 20);
     horGlow.addColorStop(0, 'rgba(255,255,255,0)');
@@ -321,6 +325,8 @@ function createCanvasRenderer(canvas, config) {
     // 7b. Living Background Objects & Procedural Biome Scenery (All 10 Biomes)
     drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme);
 
+    drawDistantBoats(ctx, { biome, time, vw, baseGroundY, camX, elapsed, cache });
+    drawDistantTreeLine(ctx, { biome, time, vw, baseGroundY, camX, biomePropAssets, cache });
     drawSoftMistBand(ctx, vw, baseGroundY - 12, 110, theme.mistMid);
 
     // Wind sway multiplier so trees, bushes & flowers breathe gently in every weather
