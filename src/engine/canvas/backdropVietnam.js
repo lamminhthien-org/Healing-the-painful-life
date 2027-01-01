@@ -1,5 +1,15 @@
 import { mod } from './fxAndIcons.js';
 
+// Reuse the locally bundled Openclipart lantern for the Hội An eaves.
+let hoianLantern;
+function getHoianLantern() {
+  if (!hoianLantern) {
+    hoianLantern = new Image();
+    hoianLantern.src = 'assets/vietnam/paper-lantern.svg';
+  }
+  return hoianLantern.complete && hoianLantern.naturalWidth ? hoianLantern : null;
+}
+
 function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const isNight = time === 'night';
   const isSunset = time === 'sunset';
@@ -305,13 +315,10 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
       ctx.fillRect(wx, wy, 14, 18);
     }
     // Tiny hanging Hoi An silk lantern on eaves
-    const lColors = ['#e04f4f', '#f4b942', '#38a39d', '#e86fa8'];
     const lx = hx + hw * 0.5;
     const ly = riverY - hh + 12;
-    ctx.fillStyle = lColors[i % lColors.length];
-    ctx.beginPath();
-    ctx.ellipse(lx, ly, 4.2, 5.2, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const lantern = getHoianLantern();
+    if (lantern) ctx.drawImage(lantern, lx - 4, ly - 6, 8, 12);
     if (isNight || isSunset) {
       const g = ctx.createRadialGradient(lx, ly, 2, lx, ly, 18);
       g.addColorStop(0, 'rgba(255,196,112,0.5)');

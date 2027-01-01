@@ -1,4 +1,28 @@
-import { mod, drawCottageWithSmoke } from './fxAndIcons.js';
+import { mod } from './fxAndIcons.js';
+
+const natureImages = new Map();
+function getNatureImage(name) {
+  if (typeof Image === 'undefined') return null;
+  if (!natureImages.has(name)) {
+    const image = new Image();
+    image.decoding = 'async';
+    image.src = `assets/backdrops/nature/${name}.png`;
+    natureImages.set(name, image);
+  }
+  const image = natureImages.get(name);
+  return image.complete && image.naturalWidth ? image : null;
+}
+
+function drawNatureSprite(ctx, name, x, bottom, width, height, time, alpha = 1) {
+  const image = getNatureImage(name);
+  if (!image) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.filter = time === 'night' ? 'brightness(0.45) saturate(0.7)' : time === 'sunset' ? 'sepia(0.35) brightness(0.8)' : 'none';
+  ctx.drawImage(image, x - width / 2, bottom - height, width, height);
+  ctx.restore();
+}
+
 
 function drawMeadowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme) {
   const isNight = time === 'night';
@@ -148,39 +172,14 @@ function drawDesertBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, world
     ctx.restore();
   }
 
-  // Distant camel caravan silhouette slowly walking across horizon dune ridge
+  // The caravan uses a licensed silhouette, gently bobbed as it moves.
   const caravanBase = mod(-camX * 0.08 + elapsed * 7.5, vw + 420) - 210;
-  const caravanY = baseGroundY - 48;
-  ctx.save();
-  ctx.fillStyle = isNight ? 'rgba(18,24,48,0.75)' : isSunset ? 'rgba(76,38,28,0.68)' : 'rgba(116,78,46,0.56)';
   for (let c = 0; c < 3; c++) {
-    const cx = caravanBase - c * 28;
-    const stride = Math.sin(elapsed * 2.2 + c * 1.1) * 1.8;
-    const sc = c === 1 ? 0.92 : c === 2 ? 0.84 : 1;
-    ctx.save();
-    ctx.translate(cx, caravanY + Math.sin(elapsed * 2.2 + c) * 0.6);
-    ctx.scale(sc, sc);
-    // Body + hump
-    ctx.beginPath();
-    ctx.ellipse(0, -10, 8, 4.2, 0, 0, Math.PI * 2);
-    ctx.arc(-1, -13.5, 4.2, Math.PI, 0);
-    ctx.fill();
-    // Neck + head
-    ctx.beginPath();
-    ctx.moveTo(6, -11);
-    ctx.quadraticCurveTo(10, -16, 12.5, -18.5);
-    ctx.lineTo(14.5, -17.5);
-    ctx.quadraticCurveTo(11, -12, 7.5, -8.5);
-    ctx.closePath();
-    ctx.fill();
-    // Legs
-    ctx.fillRect(-5 + stride * 0.6, -7, 1.8, 7);
-    ctx.fillRect(-1 - stride * 0.6, -7, 1.8, 7);
-    ctx.fillRect(3 + stride * 0.6, -7, 1.8, 7);
-    ctx.fillRect(6 - stride * 0.6, -7, 1.8, 7);
-    ctx.restore();
+    const size = 30 - c * 2;
+    drawNatureSprite(ctx, 'camel', caravanBase - c * 28,
+      baseGroundY - 48 + Math.sin(elapsed * 2.2 + c) * 0.6,
+      size, size, time, 0.65);
   }
-  ctx.restore();
 
   // Circling desert hawk high in the daytime sky
   if (!isNight) {
@@ -292,20 +291,10 @@ function drawSnowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, worldWi
     ctx.restore();
   }
 
-  // Cozy distant wooden cabin with rising chimney smoke
+  // A locally bundled illustration keeps the cabin visible in the snow.
   const cabX = mod(820 - camX * 0.18, 1500) - 180;
   if (cabX > -120 && cabX < vw + 120) {
-    drawCottageWithSmoke(
-      ctx,
-      cabX,
-      baseGroundY - 26,
-      0.98,
-      isNight ? '#24344e' : isSunset ? '#5e4a5a' : '#6e7e92',
-      isNight ? 'rgba(255,214,126,0.92)' : 'rgba(255,222,148,0.78)',
-      'rgba(240,248,255,0.85)',
-      elapsed,
-      0.3
-    );
+    drawNatureSprite(ctx, 'cottage', cabX, baseGroundY - 26, 48, 32, time);
   }
 
   // Occasional hopping snow hare across far snowdrift
@@ -359,63 +348,14 @@ function drawAutumnBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, world
     ctx.restore();
   }
 
-  // Distant cottage with warm chimney smoke
+  // Cottage and deer use sourced illustrations rather than constructed shapes.
   const cotX = mod(680 - camX * 0.17, 1500) - 160;
   if (cotX > -120 && cotX < vw + 120) {
-    drawCottageWithSmoke(
-      ctx,
-      cotX,
-      baseGroundY - 24,
-      0.95,
-      isNight ? '#24223a' : isSunset ? '#583834' : '#7b5542',
-      isNight ? 'rgba(255,204,116,0.92)' : 'rgba(255,218,142,0.72)',
-      'rgba(255,236,216,0.75)',
-      elapsed,
-      0.7
-    );
+    drawNatureSprite(ctx, 'cottage', cotX, baseGroundY - 24, 48, 32, time);
   }
-
-  // Distant graceful deer silhouette pausing and gently nodding on a ridge
   const deerX = mod(300 - camX * 0.21, 1400) - 140;
   if (deerX > -100 && deerX < vw + 100) {
-    const nod = Math.max(0, Math.sin(elapsed * 0.7)) * 0.28;
-    ctx.save();
-    ctx.translate(deerX, baseGroundY - 28);
-    ctx.fillStyle = isNight ? 'rgba(20,22,42,0.76)' : isSunset ? 'rgba(66,34,26,0.72)' : 'rgba(84,52,32,0.62)';
-    // Legs
-    ctx.fillRect(-7, -14, 1.8, 14);
-    ctx.fillRect(-3.5, -14, 1.8, 14);
-    ctx.fillRect(3.5, -14, 1.8, 14);
-    ctx.fillRect(6.5, -14, 1.8, 14);
-    // Body
-    ctx.beginPath();
-    ctx.ellipse(0, -15, 9.5, 4.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Neck & head (gentle nod)
-    ctx.save();
-    ctx.translate(7.5, -16);
-    ctx.rotate(nod);
-    ctx.beginPath();
-    ctx.moveTo(-2, 1);
-    ctx.lineTo(1.5, -10);
-    ctx.lineTo(4, -9.5);
-    ctx.lineTo(2, 1);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(4.5, -10.5, 4, 2.3, 0.15, 0, Math.PI * 2);
-    ctx.fill();
-    // Antlers
-    ctx.strokeStyle = ctx.fillStyle;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(2.5, -12);
-    ctx.lineTo(0, -18.5);
-    ctx.moveTo(1.2, -15);
-    ctx.lineTo(4, -17.5);
-    ctx.stroke();
-    ctx.restore();
-    ctx.restore();
+    drawNatureSprite(ctx, 'deer', deerX, baseGroundY - 28, 32, 32, time, 0.7);
   }
 }
 

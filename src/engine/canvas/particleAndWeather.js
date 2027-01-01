@@ -1,5 +1,36 @@
 import { mod } from './fxAndIcons.js';
 
+const particleImages = {};
+for (const [key, src] of Object.entries({
+  star: 'assets/effects/star.png',
+  light: 'assets/effects/light.png',
+  swallow: 'assets/effects/swallow.svg',
+  lantern: 'assets/vietnam/paper-lantern.svg',
+  leaf: 'assets/effects/maple-leaf.svg',
+  trace: 'assets/effects/trace_01.png',
+  ring: 'assets/effects/circle_02.png',
+})) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = src;
+  particleImages[key] = image;
+}
+
+function drawParticleImage(ctx, key, x, y, width, height, angle = 0) {
+  const image = particleImages[key];
+  if (!image.complete || !image.naturalWidth) return;
+  ctx.save();
+  // The particle pack uses dark RGB around its glow; screen blending prevents
+  // those pixels from darkening the scenery while retaining the bright core.
+  if (key === 'light' || key === 'star' || key === 'trace' || key === 'ring') {
+    ctx.globalCompositeOperation = 'screen';
+  }
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.drawImage(image, -width / 2, -height / 2, width, height);
+  ctx.restore();
+}
+
 function buildLightningBolt(w, baseGY) {
   const startX = w * (0.16 + Math.random() * 0.68);
   const startY = -10;
@@ -177,10 +208,7 @@ function createWeatherAndParticles(options) {
       const s = bgStars[i];
       const tw = 0.45 + 0.55 * Math.sin(elapsed * s.speed + s.phase);
       ctx.globalAlpha = theme.starsAlpha * tw;
-      ctx.fillStyle = '#f8fbff';
-      ctx.beginPath();
-      ctx.arc(s.x * vw, s.y * vh, s.r, 0, Math.PI * 2);
-      ctx.fill();
+      drawParticleImage(ctx, 'star', s.x * vw, s.y * vh, s.r * 5, s.r * 5);
     }
     ctx.restore();
   }
@@ -195,13 +223,9 @@ function createWeatherAndParticles(options) {
       const b = skyBirds[i];
       const bx = mod((b.baseX + elapsed * b.speed) * vw, vw + 80) - 40;
       const by = b.y * vh + Math.sin(elapsed * 1.4 + b.phase) * 7;
-      const wing = Math.sin(elapsed * 5.2 + b.phase) * 4.5;
-      const s = 8 * b.scale;
-      ctx.beginPath();
-      ctx.moveTo(bx - s, by - wing);
-      ctx.quadraticCurveTo(bx - s * 0.35, by - wing * 0.3 - 3, bx, by);
-      ctx.quadraticCurveTo(bx + s * 0.35, by - wing * 0.3 - 3, bx + s, by - wing);
-      ctx.stroke();
+      const flap = 0.7 + 0.3 * Math.abs(Math.sin(elapsed * 5.2 + b.phase));
+      ctx.globalAlpha = time === 'sunset' ? 0.52 : 0.48;
+      drawParticleImage(ctx, 'swallow', bx, by, 18 * b.scale, 11 * b.scale * flap);
     }
     ctx.restore();
   }
@@ -237,29 +261,10 @@ function createWeatherAndParticles(options) {
       const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * pulseSpeed + m.phase));
 
       if (isAsiaLantern) {
-        // Render every 2nd mote as a calm warm glowing paper lantern
         if (i % 2 !== 0) continue;
-        const lw = 8 * m.scale;
-        const lh = 11 * m.scale;
-        const haloR = lw * 3.2;
-        ctx.globalAlpha = 0.42 + 0.28 * pulse;
-        const lg = ctx.createRadialGradient(mx, my, 1, mx, my, haloR);
-        lg.addColorStop(0, 'rgba(255,212,126,0.72)');
-        lg.addColorStop(0.5, 'rgba(255,148,88,0.22)');
-        lg.addColorStop(1, 'rgba(255,148,88,0)');
-        ctx.fillStyle = lg;
-        ctx.beginPath();
-        ctx.arc(mx, my, haloR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 0.88;
-        ctx.fillStyle = '#ffbe78';
-        ctx.beginPath();
-        ctx.roundRect(mx - lw * 0.5, my - lh * 0.5, lw, lh, 3);
-        ctx.fill();
-        ctx.fillStyle = '#fff3c4';
-        ctx.beginPath();
-        ctx.arc(mx, my + 1, lw * 0.24, 0, Math.PI * 2);
-        ctx.fill();
+        const width = 8 * m.scale;
+        ctx.globalAlpha = 0.62 + 0.28 * pulse;
+        drawParticleImage(ctx, 'lantern', mx, my, width, 12 * m.scale);
       } else if (isAsiaSakura) {
         // Gently tumbling pink sakura petal
         ctx.save();
@@ -272,22 +277,10 @@ function createWeatherAndParticles(options) {
         ctx.fill();
         ctx.restore();
       } else {
-        const glowRadius = theme.moteSize * m.scale * (isNight ? 2.8 : 2.1);
+        const size = theme.moteSize * m.scale * (isNight ? 6 : 4.5);
         ctx.globalAlpha = m.alpha * pulse;
-        if (isNight || biome === 'meadow' || biome === 'forest') {
-          const mg = ctx.createRadialGradient(mx, my, 0, mx, my, glowRadius);
-          mg.addColorStop(0, theme.mote);
-          mg.addColorStop(0.42, theme.moteGlow);
-          mg.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = mg;
-          ctx.beginPath();
-          ctx.arc(mx, my, glowRadius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = theme.mote;
-        ctx.beginPath();
-        ctx.arc(mx, my, theme.moteSize * m.scale * (0.85 + 0.25 * pulse), 0, Math.PI * 2);
-        ctx.fill();
+        drawParticleImage(ctx, 'light', mx, my, size, size);
+
       }
     }
     ctx.restore();
@@ -311,10 +304,7 @@ function createWeatherAndParticles(options) {
         const rx = r.x * vw;
         const ry = r.y * vh;
         ctx.globalAlpha = r.alpha;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - r.len * 0.16, ry + r.len);
-        ctx.stroke();
+        drawParticleImage(ctx, 'trace', rx, ry + r.len / 2, 12, r.len * 1.7, 0.16);
       }
       // Ground rain ripples
       ctx.strokeStyle = isNight ? 'rgba(186,218,255,0.42)' : 'rgba(255,255,255,0.54)';
@@ -323,9 +313,7 @@ function createWeatherAndParticles(options) {
         const rp = rainRipples[i];
         const p = (elapsed * rp.speed + rp.phase) % 1;
         ctx.globalAlpha = (1 - p) * 0.55;
-        ctx.beginPath();
-        ctx.ellipse(rp.x * vw, baseGroundY + rp.yOff, 4 + p * 16, 1.5 + p * 4, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        drawParticleImage(ctx, 'ring', rp.x * vw, baseGroundY + rp.yOff, 10 + p * 35, 4 + p * 9);
       }
       ctx.restore();
     } else if (weather === 'windy') {
@@ -337,17 +325,8 @@ function createWeatherAndParticles(options) {
         const wx = -240 + p * (vw + 480);
         const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 12;
         const a = Math.sin(p * Math.PI) * w.alpha;
-        const wg = ctx.createLinearGradient(wx, wy, wx + w.w, wy);
-        wg.addColorStop(0, 'rgba(255,255,255,0)');
-        wg.addColorStop(0.5, isNight ? 'rgba(196,220,255,0.85)' : 'rgba(255,255,255,0.9)');
-        wg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.globalAlpha = a;
-        ctx.strokeStyle = wg;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(wx, wy);
-        ctx.quadraticCurveTo(wx + w.w * 0.5, wy - 7, wx + w.w, wy);
-        ctx.stroke();
+        drawParticleImage(ctx, 'trace', wx + w.w / 2, wy, 18, w.w, Math.PI / 2);
       }
       ctx.restore();
     } else if (weather === 'mist') {
@@ -421,10 +400,7 @@ function createWeatherAndParticles(options) {
         const rx = r.x * vw;
         const ry = r.y * vh;
         ctx.globalAlpha = r.alpha;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - r.len * 0.36, ry + r.len);
-        ctx.stroke();
+        drawParticleImage(ctx, 'trace', rx, ry + r.len / 2, 15, r.len * 1.7, 0.34);
       }
 
       ctx.lineCap = 'round';
@@ -434,17 +410,8 @@ function createWeatherAndParticles(options) {
         const wx = vw + 220 - p * (vw + 460);
         const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 14;
         const a = Math.sin(p * Math.PI) * (w.alpha * 0.85);
-        const wg = ctx.createLinearGradient(wx - w.w, wy, wx, wy);
-        wg.addColorStop(0, 'rgba(216,232,255,0)');
-        wg.addColorStop(0.5, 'rgba(216,232,255,0.65)');
-        wg.addColorStop(1, 'rgba(216,232,255,0)');
         ctx.globalAlpha = a;
-        ctx.strokeStyle = wg;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(wx - w.w, wy + 8);
-        ctx.quadraticCurveTo(wx - w.w * 0.5, wy - 4, wx, wy - 2);
-        ctx.stroke();
+        drawParticleImage(ctx, 'trace', wx - w.w / 2, wy, 18, w.w, Math.PI / 2);
       }
 
       ctx.strokeStyle = 'rgba(206,228,255,0.58)';
@@ -453,9 +420,7 @@ function createWeatherAndParticles(options) {
         const rp = stormRipples[i];
         const p = (elapsed * rp.speed + rp.phase) % 1;
         ctx.globalAlpha = (1 - p) * 0.65;
-        ctx.beginPath();
-        ctx.ellipse(rp.x * vw, baseGroundY + rp.yOff, 5 + p * 20, 1.8 + p * 4.5, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        drawParticleImage(ctx, 'ring', rp.x * vw, baseGroundY + rp.yOff, 12 + p * 44, 5 + p * 10);
       }
 
       if (lightning.flashAlpha > 0.005) {
@@ -483,10 +448,8 @@ function createWeatherAndParticles(options) {
       if (pt.kind === 'spark') pt.vy += 90 * dt;
       ctx.save();
       ctx.globalAlpha = (1 - t) * (pt.kind === 'release' ? 0.85 : 1);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r * (pt.kind === 'release' ? 1 + t * 0.8 : 1 - t * 0.4), 0, Math.PI * 2);
-      ctx.fill();
+      const size = pt.r * (pt.kind === 'release' ? 4 + t * 3.2 : 3 - t);
+      drawParticleImage(ctx, pt.kind === 'release' ? 'light' : 'star', pt.x, pt.y, size, size);
       ctx.restore();
     }
   }

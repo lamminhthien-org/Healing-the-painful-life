@@ -402,7 +402,7 @@ function createCanvasRenderer(canvas, config) {
     });
 
     // 10b. Living Swaying Rim Flora, Wildflowers, Petals, Shells & Snowdrifts
-    drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult);
+    drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult, cache, biomePropAssets);
 
     // 11. One-Way Floating Ledges (biome-styled)
     for (let i = 0; i < ledges.length; i++) {
@@ -411,7 +411,7 @@ function createCanvasRenderer(canvas, config) {
       const sx = anchorX + dx - l.w * 0.5;
       if (sx + l.w < -40 || sx > vw + 40) continue;
       const sy = baseGroundY - l.y;
-      drawBiomeLedge(ctx, sx, sy, l.w, biome, theme, isNight);
+      drawBiomeLedge(ctx, sx, sy, l.w, biome, theme, isNight, cache, biomeGroundAssets);
     }
 
     // 12. Gentle Thorns (biome-matched natural tufts)
@@ -423,7 +423,7 @@ function createCanvasRenderer(canvas, config) {
       if (sx < -60 || sx > vw + 60) continue;
       const sy = baseGroundY - th.baseY + 4;
       const angle = (getSlopeAngleDeg(center, biome) * Math.PI) / 180;
-      drawBiomeThorn(ctx, sx, sy, th.w, angle, biome, isNight);
+      drawBiomeThorn(ctx, sx, sy, th.w, angle, biome, isNight, cache, biomePropAssets);
     }
 
     // 13. Wooden Signposts (harmonized with time-of-day lighting)

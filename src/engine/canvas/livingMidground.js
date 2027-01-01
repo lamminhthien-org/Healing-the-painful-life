@@ -1,24 +1,42 @@
 import { mod } from './fxAndIcons.js';
 
+// Bundled artwork is loaded once; scene code only positions and animates it.
+const midgroundImages = {};
+for (const [key, src] of Object.entries({
+  butterfly: 'assets/effects/butterfly.svg',
+  leaf: 'assets/effects/maple-leaf.svg',
+  bamboo: 'assets/vietnam/bamboo-green.svg',
+  lantern: 'assets/vietnam/paper-lantern.svg',
+})) {
+  const image = new Image();
+  image.decoding = 'async';
+  image.src = src;
+  midgroundImages[key] = image;
+}
+
+function drawMidgroundImage(ctx, key, x, y, width, height, angle = 0) {
+  const image = midgroundImages[key];
+  if (!image.complete || !image.naturalWidth) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.drawImage(image, -width / 2, -height / 2, width, height);
+  ctx.restore();
+}
+
 function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, theme) {
   const isNight = time === 'night';
   const isSunset = time === 'sunset';
 
   if (biome === 'meadow') {
-    // 3-4 fluttering colorful tiny butterflies bobbing near flowers + drifting dandelion seeds
-    const bColors = ['#ffd97d', '#ffb5c8', '#a8e6ff', '#e4c2ff'];
+    // Small, image-backed butterflies retain the original drifting motion.
     for (let i = 0; i < 4; i++) {
       const bx = mod(i * 290 + 120 - camX * 0.72 + Math.sin(elapsed * 0.9 + i * 1.7) * 38, vw + 160) - 80;
       const by = baseGroundY - 38 - (i % 3) * 18 + Math.sin(elapsed * 2.6 + i * 2.2) * 12;
-      const flap = 0.25 + 0.75 * Math.abs(Math.sin(elapsed * 11 + i * 1.4));
+      const flap = 0.5 + 0.5 * Math.abs(Math.sin(elapsed * 11 + i * 1.4));
       ctx.save();
-      ctx.translate(bx, by);
-      ctx.fillStyle = bColors[i];
       ctx.globalAlpha = isNight ? 0.55 : 0.9;
-      ctx.beginPath();
-      ctx.ellipse(-3.5 * flap, -1, 3.8 * flap, 2.6, -0.35, 0, Math.PI * 2);
-      ctx.ellipse(3.5 * flap, -1, 3.8 * flap, 2.6, 0.35, 0, Math.PI * 2);
-      ctx.fill();
+      drawMidgroundImage(ctx, 'butterfly', bx, by, 15 * flap, 13);
       ctx.restore();
     }
     ctx.save();
@@ -87,27 +105,17 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY
     }
     ctx.restore();
   } else if (biome === 'autumn') {
-    // Mini swirling vortex/eddy of 6 maple leaves in mid-ground
     const vortexX = mod(540 - camX * 0.68, vw + 240) - 120;
-    const vortexY = baseGroundY - 28;
-    const leafColors = ['#e05d38', '#f08c36', '#c84232', '#f2b24c'];
-    ctx.save();
     for (let i = 0; i < 6; i++) {
-      const a = elapsed * 2.2 + (i * Math.PI * 2) / 6;
-      const r = 18 + (i % 3) * 11;
-      const lx = vortexX + Math.cos(a) * r;
-      const ly = vortexY + Math.sin(a) * (r * 0.32) - Math.abs(Math.sin(elapsed * 1.5 + i)) * 18;
+      const angle = elapsed * 2.2 + (i * Math.PI * 2) / 6;
+      const radius = 18 + (i % 3) * 11;
+      const x = vortexX + Math.cos(angle) * radius;
+      const y = baseGroundY - 28 + Math.sin(angle) * radius * 0.32 - Math.abs(Math.sin(elapsed * 1.5 + i)) * 18;
       ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(a + elapsed);
       ctx.globalAlpha = isNight ? 0.56 : 0.86;
-      ctx.fillStyle = leafColors[i % leafColors.length];
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 4.4, 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      drawMidgroundImage(ctx, 'leaf', x, y, 11, 11, angle + elapsed);
       ctx.restore();
     }
-    ctx.restore();
   } else if (biome === 'forest') {
     // Shifting dappled sunlight/moonlight shafts through the canopy
     ctx.save();
@@ -127,43 +135,15 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY
     }
     ctx.restore();
   } else if (biome === 'asia') {
-    // Lush swaying jade bamboo stalks with delicate leaf clusters
-    const bambooColor = isNight ? 'rgba(28,44,44,0.72)' : isSunset ? 'rgba(62,68,54,0.56)' : 'rgba(64,108,68,0.52)';
-    const leafColor = isNight ? 'rgba(42,68,62,0.75)' : isSunset ? 'rgba(84,92,62,0.62)' : 'rgba(84,138,82,0.62)';
-    ctx.save();
-    ctx.strokeStyle = bambooColor;
-    ctx.lineCap = 'round';
     for (let i = 0; i < 8; i++) {
-      const bx = mod(i * 150 + 40 - camX * 0.38, 1200) - 120;
-      if (bx < -50 || bx > vw + 50) continue;
-      const h = 115 + (i % 3) * 32;
-      const sway = Math.sin(elapsed * 1.15 + i * 0.9) * 10;
-      ctx.lineWidth = 3.6 + (i % 2) * 1.2;
-      ctx.beginPath();
-      ctx.moveTo(bx, baseGroundY + 6);
-      ctx.quadraticCurveTo(bx + sway * 0.45, baseGroundY - h * 0.5, bx + sway, baseGroundY - h);
-      ctx.stroke();
-      // Little bamboo nodes & feathery leaf pairs
-      ctx.lineWidth = 1.6;
-      for (let n = 1; n <= 3; n++) {
-        const t = n * 0.28;
-        const nx = bx + sway * t * t;
-        const ny = baseGroundY - h * t;
-        ctx.beginPath();
-        ctx.moveTo(nx - 4, ny);
-        ctx.lineTo(nx + 4, ny);
-        ctx.stroke();
-        if (n >= 2) {
-          const side = (i + n) % 2 === 0 ? 1 : -1;
-          ctx.fillStyle = leafColor;
-          ctx.beginPath();
-          ctx.ellipse(nx + side * 9, ny - 3, 8, 2.5, side * -0.4, 0, Math.PI * 2);
-          ctx.ellipse(nx + side * 7, ny + 2, 6.5, 2.1, side * 0.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+      const x = mod(i * 150 + 40 - camX * 0.38, 1200) - 120;
+      if (x < -80 || x > vw + 80) continue;
+      const height = 115 + (i % 3) * 32;
+      ctx.save();
+      ctx.globalAlpha = isNight ? 0.55 : 0.7;
+      drawMidgroundImage(ctx, 'bamboo', x, baseGroundY - height / 2 + 6, height * 0.55, height, Math.sin(elapsed * 1.15 + i * 0.9) * 0.035);
+      ctx.restore();
     }
-    ctx.restore();
   } else if (biome === 'storm') {
     ctx.save();
     for (let i = 0; i < 4; i++) {
@@ -208,7 +188,6 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY
     ctx.restore();
   } else if (biome === 'hoian') {
     // Festive overhead silk lantern strings swaying gently across the ancient town
-    const lanternColors = ['#e65252', '#f5be48', '#3aa89e', '#ec78aa', '#ff8e52'];
     ctx.save();
     for (let s = 0; s < 3; s++) {
       const x1 = mod(s * 420 - camX * 0.48, 1260) - 180;
@@ -234,10 +213,7 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY
           ctx.arc(lx, ly, 22, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = lanternColors[(k + s) % lanternColors.length];
-        ctx.beginPath();
-        ctx.ellipse(lx, ly, 6.2, 8.2, 0, 0, Math.PI * 2);
-        ctx.fill();
+        drawMidgroundImage(ctx, 'lantern', lx, ly, 14, 20, Math.sin(elapsed * 2.1 + k + s) * 0.05);
       }
     }
     ctx.restore();
@@ -254,17 +230,14 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY
     }
     ctx.restore();
   } else if (biome === 'hanoi') {
-    // Softly drifting golden leaves around Hoan Kiem Lake
-    ctx.save();
     for (let i = 0; i < 6; i++) {
       const px = mod(i * 220 + elapsed * (14 + (i % 3) * 4) - camX * 0.5, vw + 120) - 60;
       const py = mod(i * 80 + elapsed * 16 + Math.sin(elapsed * 1.2 + i) * 14, baseGroundY + 8);
-      ctx.fillStyle = isNight ? 'rgba(182,162,102,0.46)' : 'rgba(232,196,94,0.78)';
-      ctx.beginPath();
-      ctx.ellipse(px, py, 4, 2.2, Math.sin(elapsed + i) * 0.8, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.save();
+      ctx.globalAlpha = isNight ? 0.46 : 0.78;
+      drawMidgroundImage(ctx, 'leaf', px, py, 9, 9, Math.sin(elapsed + i) * 0.8);
+      ctx.restore();
     }
-    ctx.restore();
   }
 }
 

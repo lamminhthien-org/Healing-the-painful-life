@@ -1,0 +1,18 @@
+# Sourced living effects
+
+Replaced painted midground butterflies, maple leaves, bamboo and Hội An lantern bodies, and the sky birds, stars, ambient lanterns, lights, burst particles, rain streaks, rain ripples and wind streaks with locally bundled artwork. Animation and positioning remain in code. Existing bundled bamboo and lantern assets retain their provenance in context/54-vietnam-scenic-landmarks-log.md. Some other procedurally drawn effects remain, including lightning, mist, sakura petals, sand wisps, meadow seeds and the Hội An lantern strings and glow.
+
+All assets below were visually inspected on a neutral background, bundled unmodified, and are public domain under CC0. Openclipart's license is https://openclipart.org/share; the Kenney pack's original license is included in `public/assets/effects/LICENSE-kenney.txt`.
+
+| Asset | Creator and source | Dimensions | Bytes |
+| --- | --- | --- | ---: |
+| butterfly.svg | teck5, https://openclipart.org/detail/352664/simple-butterfly-clipart | 500 × 500 viewBox | 20731 |
+| maple-leaf.svg | Firkin, remix of oldifluff, https://openclipart.org/detail/282337/maple-leaf-vectorized | 1681.73 × 1519.27 viewBox | 2290 |
+| swallow.svg | yamachem, remix of GDJ, https://openclipart.org/detail/262278/swallow-silhouette-01 | 600 × 600 viewBox | 2961 |
+| light.png | Kenney, https://kenney.nl/assets/particle-pack, mirrored at https://github.com/ETdoFresh/kenney.nl/tree/master/particlePack_1.1 | 512 × 512 | 93470 |
+| star.png | Kenney, same particle pack | 512 × 512 | 42118 |
+| trace_01.png | Kenney, same particle pack | 512 × 512 | 38406 |
+| circle_02.png | Kenney, same particle pack | 512 × 512 | 43380 |
+
+`node --check` passed on both changed modules; `npm run build` passed. A scene-by-scene browser comparison remains necessary.
+Particle sprites use screen compositing to prevent their dark fringes from dimming the scene; the blend was checked against a colored background.

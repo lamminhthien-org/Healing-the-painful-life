@@ -1,0 +1,5 @@
+# Vietnam backdrop artwork review
+
+The Hội An eaves now use the locally bundled paper lantern illustration in place of a canvas-drawn ellipse. The unmodified source is [Paper Lantern, originally from Glitch by Tiny Speck and uploaded by OpenClipart user anarres](https://openclipart.org/detail/300450/paper-lantern), previously recorded in `context/54-vietnam-scenic-landmarks-log.md` as CC0; local file `public/assets/vietnam/paper-lantern.svg`, 52,156 bytes, intrinsic dimensions approximately 84 × 117 pixels. It is scaled at runtime.
+
+The rest of the Vietnam landmarks are still drawn in `backdropVietnam.js`. Searches found photographs and generic Chinese/Japanese pagoda icons, but no matching licensed illustrations of the specific Hội An, Hà Nội, Sa Pa and Hạ Long landmarks that could be verified and integrated without compromising the established style or location. The Vietnam-themed Bến Nắng pack has a free demo, but its page prohibits sharing its artwork as standalone assets; its precise redistribution terms need review before bundling. Further replacement remains outstanding.
