@@ -5,6 +5,8 @@ import {
   Moon,
   Play,
   Pause,
+  SkipBack,
+  SkipForward,
   Volume2,
   VolumeX,
   Wind,
@@ -25,6 +27,7 @@ export function TopHud() {
   const time = useGameStore((s) => s.time);
   const autoWalk = useGameStore((s) => s.autoWalk);
   const muted = useGameStore((s) => s.muted);
+  const trackTitle = useGameStore((s) => s.trackTitle);
   const breathRunning = useGameStore((s) => s.breathRunning);
   const currentEmotion = useGameStore((s) => s.currentEmotion);
   const activePanel = useGameStore((s) => s.activePanel);
@@ -108,28 +111,59 @@ export function TopHud() {
           <Wind className="ui-icon" strokeWidth={1.85} />
         </button>
 
-        <button
-          type="button"
-          id="btn-audio"
-          aria-expanded={activePanel === 'audio'}
-          aria-controls="panel-audio"
-          aria-label={t('sound')}
-          title={t('sound')}
-          onClick={(e) => {
-            e.stopPropagation();
-            setActivePanel('audio');
-          }}
-          className={cn(
-            'pill-btn icon-only-btn',
-            activePanel === 'audio' && 'is-active'
-          )}
-        >
-          {muted ? (
-            <VolumeX className="ui-icon" strokeWidth={1.85} />
-          ) : (
-            <Volume2 className="ui-icon" strokeWidth={1.85} />
-          )}
-        </button>
+        <div className={cn('music-bar-pill', activePanel === 'audio' && 'is-open')}>
+          <button
+            type="button"
+            id="btn-audio-prev"
+            aria-label={t('audioPrevTrack')}
+            title={t('audioPrevTrack')}
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.prevTrack?.();
+            }}
+            className="music-bar-step"
+          >
+            <SkipBack className="ui-icon ui-icon--sm" strokeWidth={2} />
+          </button>
+
+          <button
+            type="button"
+            id="btn-audio"
+            aria-expanded={activePanel === 'audio'}
+            aria-controls="panel-audio"
+            aria-label={`${t('sound')}: ${trackTitle}`}
+            title={`${trackTitle} · ${t('sound')}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setActivePanel('audio');
+            }}
+            className={cn(
+              'music-bar-main',
+              activePanel === 'audio' && 'is-active'
+            )}
+          >
+            {muted ? (
+              <VolumeX className="ui-icon" strokeWidth={1.85} />
+            ) : (
+              <Volume2 className="ui-icon" strokeWidth={1.85} />
+            )}
+            <span className="music-bar-title">{trackTitle}</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-audio-next"
+            aria-label={t('audioNextTrack')}
+            title={t('audioNextTrack')}
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.nextTrack?.();
+            }}
+            className="music-bar-step"
+          >
+            <SkipForward className="ui-icon ui-icon--sm" strokeWidth={2} />
+          </button>
+        </div>
 
         <button
           type="button"

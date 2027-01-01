@@ -2,6 +2,7 @@ import { REDUCED_MOTION } from '../data/constants.js';
 import {
   AUDIO_FADE_MS,
   AUDIO_TRACKS,
+  PLAYLIST_KEYS,
   AMB_TRACK_ALIASES,
   SFX_VER,
   TIME_SFX_PROFILE,
@@ -27,6 +28,7 @@ export function createAudioEngine({
   getBiomeLabel,
   getTimeLabel,
   onAutoTrackEnded,
+  onTrackMetaChange,
   sceneLabelEl,
   trackTitleEl,
   trackMetaEl,
@@ -40,11 +42,14 @@ export function createAudioEngine({
     ambVolume: savedAudioVolumes.amb,
     sfxVolume: savedAudioVolumes.sfx,
     currentKey: null,
+    manualTrackKey: null,
     currentWeatherKey: null,
     activeDeck: null,
     activeAmbDeck: null,
     activeWeatherDeck: null,
     fadeRaf: null,
+    fadeFlush: null,
+    mediaSessionBound: false,
     wildlifeTimer: 16,
     stepIdx: 0,
     lastStepMs: 0,
@@ -139,9 +144,63 @@ export function createAudioEngine({
     return AUDIO_TRACKS[candidate] ? candidate : 'meadow-dawn';
   }
 
-  function updateAudioMeta(key = getSceneTrackKey()) {
+  function getActiveTrackKey() {
+    if (audio.manualTrackKey && AUDIO_TRACKS[audio.manualTrackKey]) {
+      return audio.manualTrackKey;
+    }
+    return getSceneTrackKey();
+  }
+
+  function getPlaylistIndex(key = getActiveTrackKey()) {
+    const track = AUDIO_TRACKS[key];
+    if (!track) return 0;
+    const idx = PLAYLIST_KEYS.findIndex((k) => AUDIO_TRACKS[k]?.src === track.src);
+    return idx >= 0 ? idx : 0;
+  }
+
+  function syncMediaSessionPlaybackState() {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState =
+        audio.unlocked && !audio.muted && audio.activeDeck && !audio.activeDeck.paused
+          ? 'playing'
+          : 'paused';
+    } catch (_) {
+      // Ignore unsupported Media Session playbackState errors
+    }
+  }
+
+  function bindMediaSessionHandlers() {
+    if (audio.mediaSessionBound || typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+    audio.mediaSessionBound = true;
+    const setHandler = (action, handler) => {
+      try {
+        navigator.mediaSession.setActionHandler(action, handler);
+      } catch (_) {
+        // Ignore unsupported Media Session actions
+      }
+    };
+    setHandler('previoustrack', () => prevTrack());
+    setHandler('nexttrack', () => nextTrack());
+    setHandler('play', () => {
+      audio.muted = false;
+      ensureAudio();
+      applyAudioVolume();
+      syncMediaSessionPlaybackState();
+    });
+    setHandler('pause', () => {
+      audio.muted = true;
+      applyAudioVolume();
+      syncMediaSessionPlaybackState();
+    });
+  }
+
+  function updateAudioMeta(key = getActiveTrackKey()) {
     const track = AUDIO_TRACKS[key];
     if (!track) return;
+    const meta = `${track.artist} · CC BY 4.0`;
+    const index = getPlaylistIndex(key);
+    const total = PLAYLIST_KEYS.length;
     if (sceneLabelEl) {
       sceneLabelEl.textContent = `${getBiomeLabel(getBiome())} · ${getTimeLabel(getTime())}`;
     }
@@ -149,11 +208,33 @@ export function createAudioEngine({
       trackTitleEl.textContent = track.title;
     }
     if (trackMetaEl) {
-      trackMetaEl.textContent = `${track.artist} · CC BY 4.0`;
+      trackMetaEl.textContent = meta;
+    }
+    if (typeof onTrackMetaChange === 'function') {
+      onTrackMetaChange({
+        key,
+        title: track.title,
+        artist: track.artist,
+        meta,
+        index,
+        total,
+      });
+    }
+    if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
+      bindMediaSessionHandlers();
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist,
+          album: 'Peaceful Walk',
+        });
+      } catch (_) {
+        // Ignore MediaMetadata errors on older browsers
+      }
     }
   }
 
-  function createAudioDeck(src, { loop = true } = {}) {
+  function createAudioDeck(src, { loop = false } = {}) {
     const el = new Audio(src);
     el.loop = loop;
     el.preload = 'auto';
@@ -164,7 +245,17 @@ export function createAudioEngine({
   function attachMusicDeckEndHandler(deck) {
     deck.addEventListener('ended', () => {
       if (deck !== audio.activeDeck) return;
-      onAutoTrackEnded();
+      if (isAutoWalk()) {
+        onAutoTrackEnded();
+      } else {
+        stepTrack(1, { preserveUnlock: true });
+      }
+    });
+    deck.addEventListener('play', () => {
+      if (deck === audio.activeDeck) syncMediaSessionPlaybackState();
+    });
+    deck.addEventListener('pause', () => {
+      if (deck === audio.activeDeck) syncMediaSessionPlaybackState();
     });
   }
 
@@ -172,6 +263,15 @@ export function createAudioEngine({
     if (audio.fadeRaf !== null) {
       cancelAnimationFrame(audio.fadeRaf);
       audio.fadeRaf = null;
+    }
+    audio.fadeFlush = null;
+  }
+
+  function flushAudioFade() {
+    if (typeof audio.fadeFlush === 'function') {
+      const fn = audio.fadeFlush;
+      cancelAudioFade();
+      fn();
     }
   }
 
@@ -290,7 +390,7 @@ export function createAudioEngine({
     }
   }
 
-  function crossfadeToTrack(key) {
+  function crossfadeToTrack(key, { forceImmediate = false } = {}) {
     const track = AUDIO_TRACKS[key];
     if (!track) return;
     updateAudioMeta(key);
@@ -305,9 +405,9 @@ export function createAudioEngine({
 
     const oldDeck = audio.activeDeck;
     const oldAmb = audio.activeAmbDeck;
-    const newDeck = createAudioDeck(track.src, { loop: !isAutoWalk() });
+    const newDeck = createAudioDeck(track.src, { loop: false });
     attachMusicDeckEndHandler(newDeck);
-    const newAmb = createAudioDeck(getAmbSrc(key));
+    const newAmb = createAudioDeck(getAmbSrc(key), { loop: true });
     audio.currentKey = key;
     audio.activeDeck = newDeck;
     audio.activeAmbDeck = newAmb;
@@ -324,15 +424,24 @@ export function createAudioEngine({
       newAmb.play().catch(() => {});
     }
 
-    if (REDUCED_MOTION || (!oldDeck && !oldAmb)) {
-      newDeck.volume = goal;
-      newAmb.volume = ambGoal;
+    const finishFade = () => {
       if (oldDeck) { oldDeck.pause(); oldDeck.src = ''; }
       if (oldAmb) { oldAmb.pause(); oldAmb.src = ''; }
+      newDeck.volume = targetMusicVolume();
+      newAmb.volume = targetAmbVolume();
+      syncMediaSessionPlaybackState();
+    };
+
+    if (REDUCED_MOTION || forceImmediate || document.hidden || (!oldDeck && !oldAmb)) {
+      cancelAudioFade();
+      newDeck.volume = goal;
+      newAmb.volume = ambGoal;
+      finishFade();
       return;
     }
 
     cancelAudioFade();
+    audio.fadeFlush = finishFade;
     const startTs = performance.now();
     const step = (now) => {
       const p = Math.max(0, Math.min(1, (now - startTs) / AUDIO_FADE_MS));
@@ -346,22 +455,44 @@ export function createAudioEngine({
         audio.fadeRaf = requestAnimationFrame(step);
       } else {
         audio.fadeRaf = null;
-        if (oldDeck) { oldDeck.pause(); oldDeck.src = ''; }
-        if (oldAmb) { oldAmb.pause(); oldAmb.src = ''; }
-        newDeck.volume = currentGoal;
-        newAmb.volume = currentAmbGoal;
+        audio.fadeFlush = null;
+        finishFade();
       }
     };
     audio.fadeRaf = requestAnimationFrame(step);
   }
 
-  function syncAudioTrack() {
-    crossfadeToTrack(getSceneTrackKey());
+  function stepTrack(delta, { preserveUnlock = false } = {}) {
+    if (!PLAYLIST_KEYS.length) return null;
+    if (!preserveUnlock) {
+      audio.unlocked = true;
+    }
+    const currentIdx = getPlaylistIndex(getActiveTrackKey());
+    const nextIdx = ((currentIdx + delta) % PLAYLIST_KEYS.length + PLAYLIST_KEYS.length) % PLAYLIST_KEYS.length;
+    const nextKey = PLAYLIST_KEYS[nextIdx];
+    audio.manualTrackKey = nextKey;
+    crossfadeToTrack(nextKey);
+    return AUDIO_TRACKS[nextKey] || null;
+  }
+
+  function prevTrack() {
+    return stepTrack(-1);
+  }
+
+  function nextTrack() {
+    return stepTrack(1);
+  }
+
+  function syncAudioTrack({ clearManual = true } = {}) {
+    if (clearManual) {
+      audio.manualTrackKey = null;
+    }
+    crossfadeToTrack(getActiveTrackKey());
   }
 
   function syncMusicLoopMode() {
     if (audio.activeDeck) {
-      audio.activeDeck.loop = !isAutoWalk();
+      audio.activeDeck.loop = false;
     }
   }
 
@@ -369,7 +500,7 @@ export function createAudioEngine({
     if (!audio.unlocked) {
       audio.unlocked = true;
     }
-    const key = getSceneTrackKey();
+    const key = getActiveTrackKey();
     updateAudioMeta(key);
     if (!audio.activeDeck || audio.currentKey !== key) {
       crossfadeToTrack(key);
@@ -388,6 +519,7 @@ export function createAudioEngine({
       }
       syncWeatherAudio();
     }
+    syncMediaSessionPlaybackState();
   }
 
   return {
@@ -409,5 +541,8 @@ export function createAudioEngine({
     updateAudioMeta,
     saveAudioVolumes,
     syncMusicLoopMode,
+    flushAudioFade,
+    prevTrack,
+    nextTrack,
   };
 }

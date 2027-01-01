@@ -196,6 +196,14 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       return t(`time${tm[0].toUpperCase()}${tm.slice(1)}`);
     },
     onAutoTrackEnded: () => scene?.handleAutoTrackEnded?.(),
+    onTrackMetaChange: ({ title, meta, index, total }) => {
+      useGameStore.getState().setStatePatch({
+        trackTitle: String(title || ''),
+        trackMeta: String(meta || ''),
+        trackIndex: index,
+        trackTotal: total,
+      });
+    },
     sceneLabelEl: nullEl(),
     trackTitleEl: trackTitleProxy,
     trackMetaEl: trackMetaProxy,
@@ -546,6 +554,16 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       audioEngine.saveAudioVolumes();
       useGameStore.getState().setStatePatch({ sfxVol: val });
     },
+    prevTrack: () => {
+      markInteracted();
+      audioEngine.prevTrack?.();
+      resetHudIdle();
+    },
+    nextTrack: () => {
+      markInteracted();
+      audioEngine.nextTrack?.();
+      resetHudIdle();
+    },
     setBreathPattern: breathController.setBreathPattern,
     toggleBreath: breathController.toggleBreath,
     toggleBreathSound: breathController.toggleBreathSound,
@@ -664,6 +682,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     htmlEl.classList.toggle('is-tab-hidden', hidden);
     scene.syncScreenWakeLock();
     if (hidden) {
+      audioEngine.flushAudioFade?.();
       onBlur();
       if (rafId !== null) {
         cancelAnimationFrame(rafId);

@@ -161,6 +161,25 @@
     padding: 0;
   }
 
+  .music-bar-pill {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .music-bar-step,
+  .music-bar-title {
+    display: none;
+  }
+
+  .music-bar-main {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
   /* Compact 2-pill biome & weather trigger bar at top under HUD on mobile */
   .dock-stack {
     top: calc(max(10px, env(safe-area-inset-top)) + 42px);

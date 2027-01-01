@@ -50,6 +50,8 @@ export const useGameStore = create((set) => ({
   sfxVol: 50,
   trackTitle: 'Morning',
   trackMeta: 'Kevin MacLeod · CC BY 4.0',
+  trackIndex: 0,
+  trackTotal: 21,
 
   // Breathing & grounding panel state
   breathPattern: '4-4-6',

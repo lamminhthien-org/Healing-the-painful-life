@@ -384,7 +384,7 @@ export function createSceneController(deps) {
   }
 
   function runAutoTransition(applyNext) {
-    if (biomeVeil && !REDUCED_MOTION) {
+    if (biomeVeil && !REDUCED_MOTION && !document.hidden) {
       biomeVeil.dataset.veilTime = getActiveTime();
       biomeVeil.classList.add('is-active');
       biomeTransitionTimer = setTimeout(() => {

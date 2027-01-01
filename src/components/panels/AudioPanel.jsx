@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
 import { PanelShell, useI18n } from './PanelShell.jsx';
@@ -35,6 +35,8 @@ export function AudioPanel() {
   const sfxVol = useGameStore((s) => s.sfxVol);
   const trackTitle = useGameStore((s) => s.trackTitle);
   const trackMeta = useGameStore((s) => s.trackMeta);
+  const trackIndex = useGameStore((s) => s.trackIndex);
+  const trackTotal = useGameStore((s) => s.trackTotal);
   const actions = useGameStore((s) => s.actions);
   const { t } = useI18n();
 
@@ -65,9 +67,36 @@ export function AudioPanel() {
       }
     >
       <div className="now-playing">
-        <span className="now-playing-label">{sceneLabel}</span>
+        <div className="now-playing-top">
+          <span className="now-playing-label">{sceneLabel}</span>
+          <span className="now-playing-count">{trackIndex + 1} / {trackTotal}</span>
+        </div>
         <span className="now-playing-title">{trackTitle}</span>
         <span className="now-playing-meta">{trackMeta}</span>
+        <div className="now-playing-controls" role="group" aria-label={t('audioAria')}>
+          <button
+            type="button"
+            id="btn-panel-prev"
+            aria-label={t('audioPrevTrack')}
+            title={t('audioPrevTrack')}
+            onClick={() => actions.prevTrack?.()}
+            className="track-ctrl-btn"
+          >
+            <SkipBack className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>{t('audioPrevTrack')}</span>
+          </button>
+          <button
+            type="button"
+            id="btn-panel-next"
+            aria-label={t('audioNextTrack')}
+            title={t('audioNextTrack')}
+            onClick={() => actions.nextTrack?.()}
+            className="track-ctrl-btn"
+          >
+            <span>{t('audioNextTrack')}</span>
+            <SkipForward className="h-3.5 w-3.5" strokeWidth={2} />
+          </button>
+        </div>
       </div>
 
       <div className="audio-soundscape">

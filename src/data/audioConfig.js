@@ -37,6 +37,17 @@ export const AUDIO_TRACKS = {
   'sapa-night': { title: 'Bathed in the Light', artist: 'Kevin MacLeod', src: `assets/audio/forest-night.mp3?v=${AUDIO_VER}` },
 };
 
+export const PLAYLIST_KEYS = (() => {
+  const seenSrc = new Set();
+  const keys = [];
+  for (const [key, track] of Object.entries(AUDIO_TRACKS)) {
+    if (!track || seenSrc.has(track.src)) continue;
+    seenSrc.add(track.src);
+    keys.push(key);
+  }
+  return keys;
+})();
+
 export const AMB_TRACK_ALIASES = {
   'halong-dawn': 'coast-dawn',
   'halong-sunset': 'coast-sunset',
