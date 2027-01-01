@@ -32,7 +32,12 @@ function drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache }
   const snowy = biome === 'snow';
   const desert = biome === 'desert';
   const vietnam = ['asia', 'halong', 'hoian', 'hanoi', 'sapa'].includes(biome);
-  const src = biome === 'coast' ? 'assets/atmosphere/coastal-village.png' : snowy ? 'assets/atmosphere/snow-village.png' : desert ? 'assets/atmosphere/desert-village.png' : vietnam ? 'assets/atmosphere/vietnam-valley.png' : 'assets/atmosphere/woodland-village.png';
+  const vietnamArt = {
+    halong: 'assets/atmosphere/halong-bay.png',
+    hoian: 'assets/atmosphere/hoian-town.png',
+    hanoi: 'assets/atmosphere/hanoi-lake.png',
+  };
+  const src = vietnamArt[biome] ? vietnamArt[biome] : biome === 'coast' ? 'assets/atmosphere/coastal-village.png' : snowy ? 'assets/atmosphere/snow-village.png' : desert ? 'assets/atmosphere/desert-village.png' : vietnam ? 'assets/atmosphere/vietnam-valley.png' : 'assets/atmosphere/woodland-village.png';
   const filter = biome === 'autumn'
     ? (time === 'night' ? 'sepia(0.4) brightness(0.45)' : 'sepia(0.55) saturate(1.2) brightness(0.9)')
     : snowy
