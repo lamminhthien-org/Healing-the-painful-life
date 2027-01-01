@@ -16,7 +16,11 @@ function getImage(name) {
 
 function paint(ctx, name, x, bottom, width, height) {
   const image = getImage(name);
-  if (image) ctx.drawImage(image, x, bottom - height, width, height);
+  if (!image) return;
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  ctx.drawImage(image, x + (width - drawWidth) / 2, bottom - drawHeight, drawWidth, drawHeight);
 }
 
 function tile(ctx, name, vw, bottom, width, height, offset) {
@@ -46,7 +50,7 @@ function drawCoastBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
       }
     }
     const x = mod(800 - camX * 0.13, 1600) - 150;
-    paint(ctx, 'lighthouse', x, baseGroundY - 46, 165, 165);
+    paint(ctx, 'lighthouse', x, baseGroundY - 46, 150, 180);
   });
 }
 
@@ -54,15 +58,17 @@ function drawAsiaBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   withTime(ctx, time, () => {
     tile(ctx, 'mountains', vw, baseGroundY - 5, 760, 300, camX * 0.1);
     const x = mod(750 - camX * 0.2, 1450) - 120;
-    paint(ctx, 'torii', x, baseGroundY - 5, 125, 98);
+    paint(ctx, 'torii', x, baseGroundY - 5, 150, 117);
   });
 }
 
 function drawStormBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   withTime(ctx, time, () => {
     tile(ctx, 'mountains', vw, baseGroundY + 10, 740, 310, camX * 0.12);
-    for (let x = -mod(camX * 0.3, 300) - 100; x < vw; x += 300) {
-      paint(ctx, 'treeDead', x, baseGroundY + 5, 100, 145);
+    const scroll = camX * 0.3;
+    for (let i = Math.floor(scroll / 300) - 1; i <= Math.ceil((scroll + vw) / 300); i++) {
+      const height = [125, 155, 138, 165][mod(i, 4)];
+      paint(ctx, 'treeDead', i * 300 - scroll, baseGroundY + 5, 110, height);
     }
   });
 }
@@ -70,8 +76,10 @@ function drawStormBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 function drawRuinsBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   withTime(ctx, time, () => {
     tile(ctx, 'mountains', vw, baseGroundY + 10, 800, 280, camX * 0.1);
-    for (let x = -mod(camX * 0.24, 520) - 120; x < vw; x += 520) {
-      paint(ctx, 'castleSmall', x, baseGroundY + 5, 150, 118);
+    const scroll = camX * 0.24;
+    for (let i = Math.floor(scroll / 520) - 1; i <= Math.ceil((scroll + vw) / 520); i++) {
+      const size = mod(i, 2) ? 125 : 165;
+      paint(ctx, 'castleSmall', i * 520 - scroll, baseGroundY + 5, size, size * 0.8);
     }
   });
 }
@@ -79,8 +87,10 @@ function drawRuinsBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 function drawGaleBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   withTime(ctx, time, () => {
     tile(ctx, 'mountains', vw, baseGroundY + 10, 720, 320, camX * 0.14);
-    for (let x = -mod(camX * 0.27, 270) - 100; x < vw; x += 270) {
-      paint(ctx, 'treePineSnow', x, baseGroundY + 5, 65, 150);
+    const scroll = camX * 0.27;
+    for (let i = Math.floor(scroll / 270) - 1; i <= Math.ceil((scroll + vw) / 270); i++) {
+      const height = [130, 165, 145, 178][mod(i, 4)];
+      paint(ctx, 'treePineSnow', i * 270 - scroll, baseGroundY + 5, 80, height);
     }
   });
 }

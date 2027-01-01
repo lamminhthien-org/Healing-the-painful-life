@@ -19,7 +19,11 @@ function drawNatureSprite(ctx, name, x, bottom, width, height, time, alpha = 1) 
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.filter = time === 'night' ? 'brightness(0.45) saturate(0.7)' : time === 'sunset' ? 'sepia(0.35) brightness(0.8)' : 'none';
-  ctx.drawImage(image, x - width / 2, bottom - height, width, height);
+  // Fit artwork into its visual footprint without stretching the original art.
+  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  ctx.drawImage(image, x - drawWidth / 2, bottom - drawHeight, drawWidth, drawHeight);
   ctx.restore();
 }
 
@@ -27,11 +31,11 @@ function drawNatureSprite(ctx, name, x, bottom, width, height, time, alpha = 1) 
 function drawMeadowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const wmX = mod(540 - camX * 0.16, 1400) - 160;
   if (wmX > -140 && wmX < vw + 140) {
-    drawNatureSprite(ctx, 'windmill', wmX, baseGroundY - 48, 82, 104, time, 0.82);
+    drawNatureSprite(ctx, 'windmill', wmX, baseGroundY - 48, 96, 126, time, 0.82);
   }
   const sheepX = mod(980 - camX * 0.19, 1400) - 140;
   for (let i = 0; i < 3; i++) {
-    drawNatureSprite(ctx, 'sheep', sheepX + i * 28, baseGroundY - 60 - (i % 2) * 5 + Math.sin(elapsed * 1.4 + i * 2.1), 23, 20, time, 0.82);
+    drawNatureSprite(ctx, 'sheep', sheepX + i * 34, baseGroundY - 60 - (i % 2) * 5 + Math.sin(elapsed * 1.4 + i * 2.1), 28 - i * 2, 24 - i * 2, time, 0.82);
   }
   const rt = (elapsed * 0.85) % 11.5;
   if (rt < 6.5) {
@@ -46,19 +50,19 @@ function drawDesertBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const oasisX = mod(760 - camX * 0.16, 1500) - 180;
   for (let i = 0; i < 3; i++) {
     const size = 60 + (i % 2) * 20;
-    drawNatureSprite(ctx, 'palm', oasisX + (i - 1) * 32, baseGroundY - 22, size * 0.6, size, time, 0.7);
+    drawNatureSprite(ctx, 'palm', oasisX + (i - 1) * 42, baseGroundY - 22 - (i % 2) * 8, size * 0.85, size, time, 0.7);
   }
   const caravan = mod(-camX * 0.08 + elapsed * 7.5, vw + 420) - 210;
   for (let i = 0; i < 3; i++) {
     const size = 30 - i * 2;
-    drawNatureSprite(ctx, 'camel', caravan - i * 28, baseGroundY - 48 + Math.sin(elapsed * 2.2 + i) * 0.6, size, size, time, 0.65);
+    drawNatureSprite(ctx, 'camel', caravan - i * 28, baseGroundY - 48 + Math.sin(elapsed * 2.2 + i) * 0.6, size * 1.25, size, time, 0.65);
   }
 }
 
 function drawSnowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const cottageX = mod(820 - camX * 0.18, 1500) - 180;
   if (cottageX > -120 && cottageX < vw + 120) {
-    drawNatureSprite(ctx, 'cottage', cottageX, baseGroundY - 26, 48, 32, time);
+    drawNatureSprite(ctx, 'cottage', cottageX, baseGroundY - 26, 72, 48, time, 0.85);
   }
   const ht = (elapsed * 0.9 + 3) % 12;
   if (ht < 6) {
@@ -70,11 +74,11 @@ function drawSnowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 function drawAutumnBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const cottageX = mod(680 - camX * 0.17, 1500) - 160;
   if (cottageX > -120 && cottageX < vw + 120) {
-    drawNatureSprite(ctx, 'cottage', cottageX, baseGroundY - 24, 48, 32, time);
+    drawNatureSprite(ctx, 'cottage', cottageX, baseGroundY - 24, 72, 48, time, 0.85);
   }
   const deerX = mod(300 - camX * 0.21, 1400) - 140;
   if (deerX > -100 && deerX < vw + 100) {
-    drawNatureSprite(ctx, 'deer', deerX, baseGroundY - 28, 32, 32, time, 0.7);
+    drawNatureSprite(ctx, 'deer', deerX, baseGroundY - 28, 38, 42, time, 0.7);
   }
 }
 
@@ -116,9 +120,9 @@ function drawForestBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
     for (let i = first; i <= last; i++) {
       const x = i * layer.spacing - scroll;
       const image = mod(i, 4) === 2 ? tree : pine;
-      const height = layer.height * (mod(i, 3) === 0 ? 0.88 : 1);
+      const height = layer.height * [0.82, 1, 0.92, 1.08, 0.87][mod(i, 5)];
       const width = height * image.naturalWidth / image.naturalHeight;
-      ctx.drawImage(image, x, layer.bottom - height, width, height);
+      ctx.drawImage(image, x - width * 0.5, layer.bottom - height, width, height);
     }
   }
   ctx.restore();
