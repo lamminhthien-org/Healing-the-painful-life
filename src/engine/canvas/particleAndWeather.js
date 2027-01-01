@@ -9,6 +9,8 @@ for (const [key, src] of Object.entries({
   leaf: 'assets/effects/maple-leaf.svg',
   trace: 'assets/effects/trace_01.png',
   ring: 'assets/effects/circle_02.png',
+  blossom: 'assets/effects/blossom.svg',
+  lightning: 'assets/effects/lightning.svg',
 })) {
   const image = new Image();
   image.decoding = 'async';
@@ -22,44 +24,16 @@ function drawParticleImage(ctx, key, x, y, width, height, angle = 0) {
   ctx.save();
   // The particle pack uses dark RGB around its glow; screen blending prevents
   // those pixels from darkening the scenery while retaining the bright core.
-  if (key === 'light' || key === 'star' || key === 'trace' || key === 'ring') {
+  if (key === 'light' || key === 'star' || key === 'trace' || key === 'ring' || key === 'lightning') {
     ctx.globalCompositeOperation = 'screen';
   }
+  if (key === 'lightning') ctx.filter = 'brightness(0) invert(1)';
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.drawImage(image, -width / 2, -height / 2, width, height);
   ctx.restore();
 }
 
-function buildLightningBolt(w, baseGY) {
-  const startX = w * (0.16 + Math.random() * 0.68);
-  const startY = -10;
-  const targetY = baseGY * (0.58 + Math.random() * 0.34);
-  const segs = [{ x: startX, y: startY }];
-  const branches = [];
-  const steps = 11;
-  let cx = startX;
-  let cy = startY;
-  for (let i = 1; i <= steps; i++) {
-    const t = i / steps;
-    cx += (Math.random() - 0.5) * 58;
-    cy = startY + (targetY - startY) * t;
-    segs.push({ x: cx, y: cy });
-    if (i >= 2 && i <= steps - 2 && Math.random() < 0.45) {
-      const branch = [{ x: cx, y: cy }];
-      let bx = cx;
-      let by = cy;
-      const bDir = Math.random() < 0.5 ? -1 : 1;
-      for (let j = 0; j < 4; j++) {
-        bx += bDir * (14 + Math.random() * 24);
-        by += 18 + Math.random() * 26;
-        branch.push({ x: bx, y: by });
-      }
-      branches.push(branch);
-    }
-  }
-  return { segs, branches };
-}
 
 function createWeatherAndParticles(options) {
   const { onLightning, getViewport } = options || {};
@@ -144,17 +118,16 @@ function createWeatherAndParticles(options) {
     flashAlpha: 0,
     boltTimer: 0,
     boltDuration: 0.28,
-    segments: [],
-    branches: [],
+    x: 0,
+    height: 0,
   };
 
   function triggerLightning(vwHint, groundYHint, silent = false) {
     const vp = typeof getViewport === 'function' ? getViewport() : null;
     const w = vwHint || (vp && vp.vw) || 1280;
     const gy = groundYHint || Math.round(((vp && vp.vh) || 720) * 0.78);
-    const bolt = buildLightningBolt(w, gy);
-    lightning.segments = bolt.segs;
-    lightning.branches = bolt.branches;
+    lightning.x = w * (0.16 + Math.random() * 0.68);
+    lightning.height = gy * (0.58 + Math.random() * 0.34);
     lightning.boltDuration = 0.30;
     lightning.boltTimer = lightning.boltDuration;
     lightning.flashAlpha = reducedMotion ? 0.08 : 0.24;
@@ -266,16 +239,9 @@ function createWeatherAndParticles(options) {
         ctx.globalAlpha = 0.62 + 0.28 * pulse;
         drawParticleImage(ctx, 'lantern', mx, my, width, 12 * m.scale);
       } else if (isAsiaSakura) {
-        // Gently tumbling pink sakura petal
-        ctx.save();
-        ctx.translate(mx, my);
-        ctx.rotate(elapsed * 1.4 + m.phase * 2);
-        ctx.globalAlpha = (m.alpha * 0.9) * (0.7 + 0.3 * pulse);
-        ctx.fillStyle = i % 3 === 0 ? '#ffd8e4' : theme.mote;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, theme.moteSize * m.scale * 1.1, theme.moteSize * m.scale * 0.58, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        const size = theme.moteSize * m.scale * 3;
+        ctx.globalAlpha = m.alpha * 0.9 * (0.7 + 0.3 * pulse);
+        drawParticleImage(ctx, 'blossom', mx, my, size, size, elapsed * 1.4 + m.phase * 2);
       } else {
         const size = theme.moteSize * m.scale * (isNight ? 6 : 4.5);
         ctx.globalAlpha = m.alpha * pulse;
@@ -336,14 +302,8 @@ function createWeatherAndParticles(options) {
         const cx = ((mw.x + Math.sin(elapsed * mw.speed * 10 + mw.phase) * 0.14) % 1.2) * vw;
         const cy = mw.y * vh;
         const rad = mw.rx * vw;
-        const mg = ctx.createRadialGradient(cx, cy, rad * 0.08, cx, cy, rad);
-        mg.addColorStop(0, isNight ? 'rgba(164,194,236,0.28)' : 'rgba(242,248,255,0.34)');
-        mg.addColorStop(0.5, isNight ? 'rgba(140,174,222,0.12)' : 'rgba(242,248,255,0.14)');
-        mg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.fillStyle = mg;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rad, mw.ry * vh, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = isNight ? 0.18 : 0.25;
+        drawParticleImage(ctx, 'light', cx, cy, rad * 2, mw.ry * vh * 2);
       }
       ctx.restore();
     } else if (weather === 'storm') {
@@ -356,32 +316,9 @@ function createWeatherAndParticles(options) {
         triggerLightning(vw, baseGroundY, false);
       }
 
-      if (lightning.boltTimer > 0 && lightning.segments.length > 1) {
-        const boltAlpha = Math.max(0, lightning.boltTimer / lightning.boltDuration);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = `rgba(176,214,255,${(boltAlpha * 0.55).toFixed(3)})`;
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(lightning.segments[0].x, lightning.segments[0].y);
-        for (let i = 1; i < lightning.segments.length; i++) {
-          ctx.lineTo(lightning.segments[i].x, lightning.segments[i].y);
-        }
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(244,250,255,${(boltAlpha * 0.96).toFixed(3)})`;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        for (let b = 0; b < lightning.branches.length; b++) {
-          const br = lightning.branches[b];
-          ctx.strokeStyle = `rgba(216,236,255,${(boltAlpha * 0.72).toFixed(3)})`;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(br[0].x, br[0].y);
-          for (let j = 1; j < br.length; j++) {
-            ctx.lineTo(br[j].x, br[j].y);
-          }
-          ctx.stroke();
-        }
+      if (lightning.boltTimer > 0) {
+        ctx.globalAlpha = Math.max(0, lightning.boltTimer / lightning.boltDuration) * 0.85;
+        drawParticleImage(ctx, 'lightning', lightning.x, lightning.height / 2, lightning.height * 0.4, lightning.height);
         lightning.boltTimer = Math.max(0, lightning.boltTimer - dt);
       }
 

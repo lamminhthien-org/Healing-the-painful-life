@@ -16,3 +16,15 @@ All assets below were visually inspected on a neutral background, bundled unmodi
 
 `node --check` passed on both changed modules; `npm run build` passed. A scene-by-scene browser comparison remains necessary.
 Particle sprites use screen compositing to prevent their dark fringes from dimming the scene; the blend was checked against a colored background.
+
+## Follow-up: remaining living accents and weather
+
+Converted the remaining midground decorative paths and weather illustrations to bundled image sprites, including drifting blossoms, desert lizard, light shafts, mist and lightning. Rain and weather state, thunder callbacks and particle motion still use their original timing; tint/flash overlays remain compositing. The former detailed branching lightning is replaced by a simplified bolt silhouette, tinted white at render time; a more natural CC0 bolt sprite would improve fidelity.
+
+| Asset | Creator and source | Dimensions | Bytes |
+| --- | --- | --- | ---: |
+| blossom.svg | zeimusu, https://openclipart.org/detail/3366/sakura | 169.06 × 150.30 viewBox | 14171 |
+| lizard.svg | GDJ, https://openclipart.org/detail/277644/lizard-silhouette | 2697.91 × 1394.50 viewBox | 6378 |
+| lightning.svg | NicholasJudy456, https://openclipart.org/detail/257626/lightning-bolt | 503 × 399 viewBox | 2757 |
+
+All three were inspected on a colored background and are released on Openclipart under CC0. The asset-backed lanterns no longer have painted strings; the simplified light sprites replace dandelion seeds and dust. Visual review of every biome remains outstanding.

@@ -157,18 +157,13 @@ function createCanvasRenderer(canvas, config) {
     ctx.arc(sunX, sunY, sunR * 3.8, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.save();
-    ctx.fillStyle = isNight ? '#eef4ff' : time === 'sunset' ? '#ffd28e' : '#fff0a6';
-    ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-    ctx.fill();
-    if (isNight) {
-      ctx.fillStyle = theme.stops[1];
-      ctx.beginPath();
-      ctx.arc(sunX + sunR * 0.34, sunY - sunR * 0.16, sunR * 0.82, 0, Math.PI * 2);
-      ctx.fill();
+    const celestial = cache.getImage(isNight ? 'assets/celestial/moon.png' : 'assets/celestial/sun.png');
+    if (celestial) {
+      ctx.save();
+      if (!isNight) ctx.filter = time === 'sunset' ? 'sepia(0.55) saturate(1.2)' : 'sepia(0.25)';
+      ctx.drawImage(celestial, sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
+      ctx.restore();
     }
-    ctx.restore();
 
     // 4. Volumetric God-Rays (smooth feathered gradients, zero blur filter)
     const rayPulse = 0.56 + 0.32 * Math.sin(elapsed * 0.7);

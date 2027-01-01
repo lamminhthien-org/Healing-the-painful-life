@@ -106,17 +106,7 @@ function drawMeadowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, world
     const hopPhase = (rt * 3.4) % 1;
     const hopY = Math.abs(Math.sin(hopPhase * Math.PI)) * 6;
     const ry = baseGroundY - 26 - hopY;
-    ctx.save();
-    ctx.translate(rx, ry);
-    ctx.fillStyle = isNight ? 'rgba(18,28,46,0.72)' : isSunset ? 'rgba(72,46,48,0.65)' : 'rgba(62,88,52,0.58)';
-    ctx.beginPath();
-    ctx.ellipse(0, -4, 5.5, 4, 0, 0, Math.PI * 2);
-    ctx.ellipse(5, -7, 3.2, 2.8, -0.1, 0, Math.PI * 2);
-    ctx.ellipse(4.4, -12, 1.3, 4.2, -0.25, 0, Math.PI * 2);
-    ctx.ellipse(6.2, -11.5, 1.2, 3.8, 0.15, 0, Math.PI * 2);
-    ctx.arc(-5.6, -4.5, 1.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawNatureSprite(ctx, 'rabbit', rx, ry, 18, 22, time, 0.65);
   }
 }
 
@@ -304,15 +294,7 @@ function drawSnowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, worldWi
     const p = ht / 6;
     const hx = mod(120 - camX * 0.24 + p * 280, vw + 160) - 80;
     const hopY = Math.abs(Math.sin(ht * 3.6 * Math.PI)) * 6;
-    ctx.save();
-    ctx.translate(hx, baseGroundY - 12 - hopY);
-    ctx.fillStyle = isNight ? 'rgba(196,220,244,0.72)' : 'rgba(255,255,255,0.86)';
-    ctx.beginPath();
-    ctx.ellipse(0, -3.5, 5, 3.6, 0, 0, Math.PI * 2);
-    ctx.ellipse(4.5, -6.5, 2.8, 2.4, 0, 0, Math.PI * 2);
-    ctx.ellipse(4, -10.5, 1.1, 3.8, -0.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawNatureSprite(ctx, 'rabbit', hx, baseGroundY - 12 - hopY, 18, 22, time, 0.75);
   }
 }
 
