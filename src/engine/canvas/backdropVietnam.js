@@ -1,6 +1,6 @@
 import { mod } from './fxAndIcons.js';
 
-// Reuse the locally bundled Openclipart lantern for the Hội An eaves.
+// Locally bundled 2D artwork for Hội An Ancient Town.
 let hoianLantern;
 function getHoianLantern() {
   if (!hoianLantern) {
@@ -9,6 +9,97 @@ function getHoianLantern() {
   }
   return hoianLantern.complete && hoianLantern.naturalWidth ? hoianLantern : null;
 }
+
+const hoianSpriteCache = new Map();
+const hoianTintCache = new Map();
+
+function getHoianSprite(key, src) {
+  let img = hoianSpriteCache.get(key);
+  if (!img) {
+    img = new Image();
+    img.src = src;
+    hoianSpriteCache.set(key, img);
+  }
+  return img.complete && img.naturalWidth ? img : null;
+}
+
+function getTintedHoianSprite(key, src, time) {
+  const img = getHoianSprite(key, src);
+  if (!img) return null;
+  if (time === 'dawn') return img;
+  const cacheKey = `${key}:${time}`;
+  const cached = hoianTintCache.get(cacheKey);
+  if (cached) return cached;
+
+  const off = document.createElement('canvas');
+  off.width = img.naturalWidth;
+  off.height = img.naturalHeight;
+  const octx = off.getContext('2d');
+  if (!octx) return img;
+  octx.drawImage(img, 0, 0);
+  octx.globalCompositeOperation = 'source-atop';
+  if (time === 'night') {
+    octx.fillStyle = 'rgba(26, 26, 56, 0.46)';
+  } else {
+    // warm golden-rose dusk wash
+    octx.fillStyle = 'rgba(180, 92, 62, 0.24)';
+  }
+  octx.fillRect(0, 0, off.width, off.height);
+  hoianTintCache.set(cacheKey, off);
+  return off;
+}
+
+const HOIAN_HOUSE_DEFS = [
+  {
+    key: 'merchant',
+    src: 'assets/vietnam/hoian-house-merchant.png',
+    w: 176,
+    h: 100,
+    glows: [
+      { rx: 0.36, ry: 0.46, r: 16 },
+      { rx: 0.50, ry: 0.46, r: 17 },
+      { rx: 0.64, ry: 0.46, r: 16 },
+      { rx: 0.50, ry: 0.72, r: 24 },
+    ],
+  },
+  {
+    key: 'shophouse',
+    src: 'assets/vietnam/hoian-house-shophouse.png',
+    w: 120,
+    h: 146,
+    glows: [
+      { rx: 0.30, ry: 0.39, r: 16 },
+      { rx: 0.69, ry: 0.39, r: 16 },
+      { rx: 0.50, ry: 0.80, r: 24 },
+    ],
+  },
+  {
+    key: 'tube',
+    src: 'assets/vietnam/hoian-house-tube.png',
+    w: 102,
+    h: 174,
+    glows: [
+      { rx: 0.20, ry: 0.68, r: 12 },
+      { rx: 0.50, ry: 0.68, r: 12 },
+      { rx: 0.80, ry: 0.68, r: 12 },
+      { rx: 0.68, ry: 0.80, r: 20 },
+    ],
+  },
+];
+
+const HOIAN_STREET_PATTERN = [
+  { type: 0, dx: 0 },
+  { type: 1, dx: 178 },
+  { type: 2, dx: 300 },
+  { type: 0, dx: 404 },
+  // gap for Chùa Cầu focal view
+  { type: 1, dx: 636 },
+  { type: 2, dx: 758 },
+  { type: 0, dx: 862 },
+  { type: 1, dx: 1040 },
+  { type: 2, dx: 1162 },
+];
+const HOIAN_SPAN = 1272;
 
 function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const isNight = time === 'night';
@@ -282,91 +373,94 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   ctx.fillStyle = riverGrad;
   ctx.fillRect(0, riverY, vw, baseGroundY - riverY + 34);
 
-  // Distant heritage ochre shophouse skyline (0.14x parallax)
-  const housePalette = isNight
-    ? ['#3d3228', '#332922', '#42362a']
-    : isSunset
-      ? ['#d4a054', '#c98e46', '#dea85e']
-      : ['#e8c46a', '#dfb85c', '#edd07c'];
-  const roofCol = isNight ? '#1f1b24' : isSunset ? '#5e3c36' : '#734b3c';
-  const span = 1280;
-  for (let i = 0; i < 10; i++) {
-    const hw = 78 + (i % 3) * 20;
-    const hh = 56 + ((i * 23) % 34);
-    const hx = mod(i * 126 - camX * 0.14, span) - 120;
-    if (hx < -140 || hx > vw + 140) continue;
+  // Distant heritage ochre shophouse skyline (0.14x parallax) using 2D illustrated Hoi An houses
+  // Subtle stone embankment ledge along the Thu Bồn riverfront
+  ctx.fillStyle = isNight ? '#24202c' : isSunset ? '#734f46' : '#8d7564';
+  ctx.fillRect(0, riverY - 2, vw, 6);
+
+  for (let i = 0; i < HOIAN_STREET_PATTERN.length; i++) {
+    const slot = HOIAN_STREET_PATTERN[i];
+    const def = HOIAN_HOUSE_DEFS[slot.type];
+    const hx = mod(slot.dx - camX * 0.14, HOIAN_SPAN) - 180;
+    if (hx < -def.w - 40 || hx > vw + 40) continue;
+    const hy = riverY - def.h + 3;
+    const sprite = getTintedHoianSprite(def.key, def.src, time);
+
     ctx.save();
-    ctx.fillStyle = housePalette[i % housePalette.length];
-    ctx.fillRect(hx, riverY - hh + 4, hw, hh);
-    // Yin-yang tiled sloping roof
-    ctx.fillStyle = roofCol;
-    ctx.beginPath();
-    ctx.moveTo(hx - 6, riverY - hh + 6);
-    ctx.lineTo(hx + hw * 0.18, riverY - hh - 16);
-    ctx.lineTo(hx + hw * 0.82, riverY - hh - 16);
-    ctx.lineTo(hx + hw + 6, riverY - hh + 6);
-    ctx.closePath();
-    ctx.fill();
-    // Wooden shutter windows / warm lantern glow
-    for (let w = 0; w < 2; w++) {
-      const wx = hx + 16 + w * (hw * 0.42);
-      const wy = riverY - hh + 18;
-      ctx.fillStyle = isNight || isSunset ? 'rgba(255,204,108,0.82)' : 'rgba(92,58,38,0.52)';
-      ctx.fillRect(wx, wy, 14, 18);
+    if (sprite) {
+      ctx.drawImage(sprite, hx, hy, def.w, def.h);
+      if (isNight || isSunset) {
+        const strength = isNight ? 0.42 : 0.24;
+        for (let gIdx = 0; gIdx < def.glows.length; gIdx++) {
+          const gl = def.glows[gIdx];
+          const gx = hx + def.w * gl.rx;
+          const gy = hy + def.h * gl.ry;
+          const rg = ctx.createRadialGradient(gx, gy, 1, gx, gy, gl.r);
+          rg.addColorStop(0, `rgba(255, 206, 122, ${strength})`);
+          rg.addColorStop(1, 'rgba(255, 192, 96, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(gx, gy, gl.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else {
+      // Minimal placeholder while image decodes
+      const housePalette = isNight ? ['#3d3228', '#332922'] : ['#e8c46a', '#dfb85c'];
+      ctx.fillStyle = housePalette[i % housePalette.length];
+      ctx.fillRect(hx, hy + 20, def.w, def.h - 20);
+      const lantern = getHoianLantern();
+      if (lantern) ctx.drawImage(lantern, hx + def.w * 0.5 - 4, hy + 24, 8, 12);
     }
-    // Tiny hanging Hoi An silk lantern on eaves
-    const lx = hx + hw * 0.5;
-    const ly = riverY - hh + 12;
-    const lantern = getHoianLantern();
-    if (lantern) ctx.drawImage(lantern, lx - 4, ly - 6, 8, 12);
-    if (isNight || isSunset) {
-      const g = ctx.createRadialGradient(lx, ly, 2, lx, ly, 18);
-      g.addColorStop(0, 'rgba(255,196,112,0.5)');
-      g.addColorStop(1, 'rgba(255,196,112,0)');
-      ctx.fillStyle = g;
+    ctx.restore();
+  }
+
+  // Soft reflected shimmer of the old town lights on Thu Bồn River
+  if (isNight || isSunset) {
+    ctx.save();
+    for (let i = 0; i < 10; i++) {
+      const rx = mod(i * 134 - camX * 0.14 + Math.sin(elapsed * 0.9 + i) * 6, HOIAN_SPAN) - 120;
+      if (rx < -60 || rx > vw + 60) continue;
+      const rg = ctx.createRadialGradient(rx, riverY + 12, 2, rx, riverY + 12, 26);
+      rg.addColorStop(0, isNight ? 'rgba(255, 196, 108, 0.18)' : 'rgba(255, 206, 130, 0.24)');
+      rg.addColorStop(1, 'rgba(255, 192, 96, 0)');
+      ctx.fillStyle = rg;
       ctx.beginPath();
-      ctx.arc(lx, ly, 18, 0, Math.PI * 2);
+      ctx.ellipse(rx, riverY + 14, 28, 10, 0, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
   // Iconic Chùa Cầu (Japanese Covered Bridge) arching over the river
-  const bcX = mod(540 - camX * 0.18, 1540) - 180;
-  if (bcX > -180 && bcX < vw + 180) {
+  const bcX = mod(560 - camX * 0.18, HOIAN_SPAN) - 160;
+  const bridgeSprite = getTintedHoianSprite('chua-cau', 'assets/vietnam/hoian-chua-cau.png', time);
+  const bw = 224;
+  const bh = 99;
+  if (bcX > -bw && bcX < vw + bw) {
     ctx.save();
-    ctx.translate(bcX, riverY + 6);
-    // Stone piers & dark arch
-    ctx.fillStyle = isNight ? '#2a2228' : '#7b5848';
-    ctx.fillRect(-76, -6, 152, 18);
-    ctx.fillStyle = isNight ? '#16182c' : isSunset ? '#784e4e' : '#588a92';
-    ctx.beginPath();
-    ctx.arc(0, 12, 26, Math.PI, 0);
-    ctx.fill();
-    // Terracotta covered corridor walls
-    ctx.fillStyle = isNight ? '#58292c' : isSunset ? '#a84438' : '#bd5242';
-    ctx.fillRect(-68, -28, 136, 22);
-    // Curved mossy tiled roof
-    ctx.fillStyle = isNight ? '#1e1b26' : '#56413b';
-    ctx.beginPath();
-    ctx.moveTo(-78, -26);
-    ctx.quadraticCurveTo(0, -48, 78, -26);
-    ctx.lineTo(72, -20);
-    ctx.quadraticCurveTo(0, -40, -72, -20);
-    ctx.closePath();
-    ctx.fill();
-    // Center pagoda ridge finial
-    ctx.fillStyle = isNight ? '#2c222e' : '#6b4e42';
-    ctx.fillRect(-20, -44, 40, 12);
-    ctx.beginPath();
-    ctx.moveTo(-26, -42);
-    ctx.quadraticCurveTo(0, -56, 26, -42);
-    ctx.closePath();
-    ctx.fill();
-    // Warm glowing corridor windows
-    for (let x = -48; x <= 48; x += 24) {
-      ctx.fillStyle = isNight || isSunset ? 'rgba(255,214,128,0.88)' : 'rgba(248,236,204,0.72)';
-      ctx.fillRect(x - 6, -21, 12, 10);
+    if (bridgeSprite) {
+      const bx = bcX - bw * 0.5;
+      const by = riverY - bh + 22;
+      ctx.drawImage(bridgeSprite, bx, by, bw, bh);
+      if (isNight || isSunset) {
+        const s = isNight ? 0.36 : 0.22;
+        for (const rx of [0.22, 0.32, 0.42, 0.58, 0.68, 0.78]) {
+          const gx = bx + bw * rx;
+          const gy = by + bh * 0.54;
+          const rg = ctx.createRadialGradient(gx, gy, 1, gx, gy, 14);
+          rg.addColorStop(0, `rgba(255, 212, 128, ${s})`);
+          rg.addColorStop(1, 'rgba(255, 196, 104, 0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(gx, gy, 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    } else {
+      ctx.translate(bcX, riverY + 6);
+      ctx.fillStyle = isNight ? '#58292c' : '#bd5242';
+      ctx.fillRect(-68, -28, 136, 22);
     }
     ctx.restore();
   }
