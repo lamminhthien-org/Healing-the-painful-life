@@ -1,49 +1,40 @@
 /* ---------- Scene Audio Player Config (Real Free Tracks & SFX) ---------- */
-export const AUDIO_VER = '20261231b';
+export const AUDIO_VER = '20270101a';
 export const AUDIO_FADE_MS = 1400;
 export const AUDIO_TRACKS = {
   'meadow-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
   'meadow-sunset': { title: 'Almost Bliss', artist: 'Kevin MacLeod', src: `assets/audio/meadow-sunset.mp3?v=${AUDIO_VER}` },
-  'meadow-night': { title: 'At Rest', artist: 'Kevin MacLeod', src: `assets/audio/meadow-night.mp3?v=${AUDIO_VER}` },
+  'meadow-night': { title: 'Midsummer Sky', artist: 'Kevin MacLeod', src: `assets/audio/meadow-night.mp3?v=${AUDIO_VER}` },
   'desert-dawn': { title: 'Equatorial Complex', artist: 'Kevin MacLeod', src: `assets/audio/desert-dawn.mp3?v=${AUDIO_VER}` },
-  'desert-sunset': { title: 'Eastern Thought', artist: 'Kevin MacLeod', src: `assets/audio/desert-sunset.mp3?v=${AUDIO_VER}` },
-  'desert-night': { title: 'Thunderbird', artist: 'Kevin MacLeod', src: `assets/audio/desert-night.mp3?v=${AUDIO_VER}` },
+  'desert-sunset': { title: 'Slow Heat', artist: 'Kevin MacLeod', src: `assets/audio/desert-sunset.mp3?v=${AUDIO_VER}` },
+  'desert-night': { title: 'Silver Blue Light', artist: 'Kevin MacLeod', src: `assets/audio/desert-night.mp3?v=${AUDIO_VER}` },
   'snow-dawn': { title: 'Canon in D for Two Harps', artist: 'Kevin MacLeod', src: `assets/audio/snow-dawn.mp3?v=${AUDIO_VER}` },
-  'snow-sunset': { title: 'Floating Cities', artist: 'Kevin MacLeod', src: `assets/audio/snow-sunset.mp3?v=${AUDIO_VER}` },
-  'snow-night': { title: 'Night Vigil', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
+  'snow-sunset': { title: 'Frozen Star', artist: 'Kevin MacLeod', src: `assets/audio/snow-sunset.mp3?v=${AUDIO_VER}` },
+  'snow-night': { title: 'Winter Chimes', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
   'autumn-dawn': { title: 'Autumn Day', artist: 'Kevin MacLeod', src: `assets/audio/autumn-dawn.mp3?v=${AUDIO_VER}` },
   'autumn-sunset': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
-  'autumn-night': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
+  'autumn-night': { title: 'Clear Air', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
   'forest-dawn': { title: 'Enchanted Journey', artist: 'Kevin MacLeod', src: `assets/audio/forest-dawn.mp3?v=${AUDIO_VER}` },
   'forest-sunset': { title: 'Ascending the Vale', artist: 'Kevin MacLeod', src: `assets/audio/forest-sunset.mp3?v=${AUDIO_VER}` },
-  'forest-night': { title: 'Willow and the Light', artist: 'Kevin MacLeod', src: `assets/audio/forest-night.mp3?v=${AUDIO_VER}` },
+  'forest-night': { title: 'Bathed in the Light', artist: 'Kevin MacLeod', src: `assets/audio/forest-night.mp3?v=${AUDIO_VER}` },
   'coast-dawn': { title: 'Water Droplets on the River', artist: 'Kevin MacLeod', src: `assets/audio/coast-dawn.mp3?v=${AUDIO_VER}` },
   'coast-sunset': { title: 'Water Lily', artist: 'Kevin MacLeod', src: `assets/audio/coast-sunset.mp3?v=${AUDIO_VER}` },
-  'coast-night': { title: 'With the Sea', artist: 'Kevin MacLeod', src: `assets/audio/coast-night.mp3?v=${AUDIO_VER}` },
+  'coast-night': { title: 'Sapphire Isle', artist: 'Kevin MacLeod', src: `assets/audio/coast-night.mp3?v=${AUDIO_VER}` },
   'asia-dawn': { title: 'Finding Movement', artist: 'Kevin MacLeod', src: `assets/audio/asia-dawn.mp3?v=${AUDIO_VER}` },
   'asia-sunset': { title: 'Ishikari Lore', artist: 'Kevin MacLeod', src: `assets/audio/asia-sunset.mp3?v=${AUDIO_VER}` },
   'asia-night': { title: 'Ripples', artist: 'Kevin MacLeod', src: `assets/audio/asia-night.mp3?v=${AUDIO_VER}` },
-  'storm-dawn': { title: 'Thunderbird', artist: 'Kevin MacLeod', src: `assets/audio/desert-night.mp3?v=${AUDIO_VER}` },
-  'storm-sunset': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
-  'storm-night': { title: 'Night Vigil', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
-  'ruins-dawn': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
-  'ruins-sunset': { title: 'Eastern Thought', artist: 'Kevin MacLeod', src: `assets/audio/desert-sunset.mp3?v=${AUDIO_VER}` },
-  'ruins-night': { title: 'At Rest', artist: 'Kevin MacLeod', src: `assets/audio/meadow-night.mp3?v=${AUDIO_VER}` },
-  'gale-dawn': { title: 'Evening', artist: 'Kevin MacLeod', src: `assets/audio/autumn-sunset.mp3?v=${AUDIO_VER}` },
-  'gale-sunset': { title: 'Thunderbird', artist: 'Kevin MacLeod', src: `assets/audio/desert-night.mp3?v=${AUDIO_VER}` },
-  'gale-night': { title: 'Night Vigil', artist: 'Kevin MacLeod', src: `assets/audio/snow-night.mp3?v=${AUDIO_VER}` },
   'halong-dawn': { title: 'Water Droplets on the River', artist: 'Kevin MacLeod', src: `assets/audio/coast-dawn.mp3?v=${AUDIO_VER}` },
   'halong-sunset': { title: 'Water Lily', artist: 'Kevin MacLeod', src: `assets/audio/coast-sunset.mp3?v=${AUDIO_VER}` },
-  'halong-night': { title: 'With the Sea', artist: 'Kevin MacLeod', src: `assets/audio/coast-night.mp3?v=${AUDIO_VER}` },
+  'halong-night': { title: 'Sapphire Isle', artist: 'Kevin MacLeod', src: `assets/audio/coast-night.mp3?v=${AUDIO_VER}` },
   'hoian-dawn': { title: 'Finding Movement', artist: 'Kevin MacLeod', src: `assets/audio/asia-dawn.mp3?v=${AUDIO_VER}` },
   'hoian-sunset': { title: 'Ishikari Lore', artist: 'Kevin MacLeod', src: `assets/audio/asia-sunset.mp3?v=${AUDIO_VER}` },
   'hoian-night': { title: 'Ripples', artist: 'Kevin MacLeod', src: `assets/audio/asia-night.mp3?v=${AUDIO_VER}` },
   'hanoi-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
   'hanoi-sunset': { title: 'Autumn Day', artist: 'Kevin MacLeod', src: `assets/audio/autumn-dawn.mp3?v=${AUDIO_VER}` },
-  'hanoi-night': { title: 'Gymnopedie No. 1', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
+  'hanoi-night': { title: 'Clear Air', artist: 'Kevin MacLeod', src: `assets/audio/autumn-night.mp3?v=${AUDIO_VER}` },
   'sapa-dawn': { title: 'Enchanted Journey', artist: 'Kevin MacLeod', src: `assets/audio/forest-dawn.mp3?v=${AUDIO_VER}` },
   'sapa-sunset': { title: 'Ascending the Vale', artist: 'Kevin MacLeod', src: `assets/audio/forest-sunset.mp3?v=${AUDIO_VER}` },
-  'sapa-night': { title: 'Willow and the Light', artist: 'Kevin MacLeod', src: `assets/audio/forest-night.mp3?v=${AUDIO_VER}` },
+  'sapa-night': { title: 'Bathed in the Light', artist: 'Kevin MacLeod', src: `assets/audio/forest-night.mp3?v=${AUDIO_VER}` },
 };
 
 export const AMB_TRACK_ALIASES = {
@@ -103,9 +94,6 @@ export const BIOME_STEP_FILES = {
   forest: [`assets/sfx/step-forest-1.mp3?v=${SFX_VER}`, `assets/sfx/step-forest-2.mp3?v=${SFX_VER}`],
   coast: [`assets/sfx/step-coast-1.mp3?v=${SFX_VER}`, `assets/sfx/step-coast-2.mp3?v=${SFX_VER}`],
   asia: [`assets/sfx/step-asia-1.mp3?v=${SFX_VER}`, `assets/sfx/step-asia-2.mp3?v=${SFX_VER}`],
-  storm: [`assets/sfx/step-storm-1.mp3?v=${SFX_VER}`, `assets/sfx/step-storm-2.mp3?v=${SFX_VER}`],
-  ruins: [`assets/sfx/step-storm-1.mp3?v=${SFX_VER}`, `assets/sfx/step-storm-2.mp3?v=${SFX_VER}`],
-  gale: [`assets/sfx/step-desert-1.mp3?v=${SFX_VER}`, `assets/sfx/step-desert-2.mp3?v=${SFX_VER}`],
   halong: [`assets/sfx/step-coast-1.mp3?v=${SFX_VER}`, `assets/sfx/step-coast-2.mp3?v=${SFX_VER}`],
   hoian: [`assets/sfx/step-asia-1.mp3?v=${SFX_VER}`, `assets/sfx/step-asia-2.mp3?v=${SFX_VER}`],
   hanoi: [`assets/sfx/step-meadow-1.mp3?v=${SFX_VER}`, `assets/sfx/step-meadow-2.mp3?v=${SFX_VER}`],
@@ -115,12 +103,7 @@ export const WEATHER_AUDIO_FILES = {
   rain: `assets/sfx/weather/rain.mp3?v=${SFX_VER}`,
   windy: `assets/sfx/weather/wind.mp3?v=${SFX_VER}`,
   mist: `assets/sfx/weather/mist.mp3?v=${SFX_VER}`,
-  storm: `assets/sfx/weather/storm.mp3?v=${SFX_VER}`,
 };
-export const THUNDER_FILES = [
-  `assets/sfx/thunder-1.mp3?v=${SFX_VER}`,
-  `assets/sfx/thunder-2.mp3?v=${SFX_VER}`,
-];
 export const TRANSITION_BREEZE_FILE = `assets/sfx/transition-breeze.mp3?v=${SFX_VER}`;
 export const REST_CHIME_FILE = `assets/sfx/rest-chime.mp3?v=${SFX_VER}`;
 export const WILDLIFE_FILES = {

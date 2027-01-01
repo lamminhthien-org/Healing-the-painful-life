@@ -32,9 +32,9 @@ function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, win
 function drawBiomeLedge(ctx, sx, sy, w, biome, theme, isNight, cache, groundAssets) {
   const img = cache.getImage(groundAssets[biome] || groundAssets.meadow);
   if (!img) return;
-  const topSrc = biome === 'snow' || biome === 'storm' ? 'assets/biomes/snow/tile-top.png'
-    : biome === 'desert' || biome === 'coast' || biome === 'gale' || biome === 'halong' ? 'assets/biomes/desert/tile-top.png'
-    : biome === 'autumn' || biome === 'ruins' || biome === 'hoian' ? 'assets/biomes/autumn/tile-top.png'
+  const topSrc = biome === 'snow' ? 'assets/biomes/snow/tile-top.png'
+    : biome === 'desert' || biome === 'coast' || biome === 'halong' ? 'assets/biomes/desert/tile-top.png'
+    : biome === 'autumn' || biome === 'hoian' ? 'assets/biomes/autumn/tile-top.png'
     : 'assets/world/tile-grass-top.png';
   const top = cache.getImage(topSrc);
   ctx.save();

@@ -14,9 +14,6 @@ const BIOME_KEY_MAP = {
   hoian: 'biomeHoian',
   hanoi: 'biomeHanoi',
   sapa: 'biomeSapa',
-  storm: 'biomeStorm',
-  ruins: 'biomeRuins',
-  gale: 'biomeGale',
 };
 
 const TIME_KEY_MAP = {
@@ -30,7 +27,6 @@ const WEATHER_KEY_MAP = {
   rain: 'weatherRain',
   windy: 'weatherWindy',
   mist: 'weatherMist',
-  storm: 'weatherStorm',
 };
 
 export function StoryPanel() {

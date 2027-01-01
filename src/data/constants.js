@@ -33,15 +33,9 @@ export const CRITTER_FRAMES = {
   frog: ['assets/world/critter-frog-1.png', 'assets/world/critter-frog-2.png'],
 };
 
-export const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn', 'forest', 'coast', 'asia', 'halong', 'hoian', 'hanoi', 'sapa', 'storm', 'ruins', 'gale'];
-export const STORM_BIOMES = new Set(['storm', 'ruins', 'gale']);
-export const BIOME_SIGNATURE_WEATHER = {
-  storm: 'storm',
-  ruins: 'rain',
-  gale: 'storm',
-};
+export const BIOME_KEYS = ['meadow', 'desert', 'snow', 'autumn', 'forest', 'coast', 'asia', 'halong', 'hoian', 'hanoi', 'sapa'];
 export const TIME_KEYS = ['dawn', 'sunset', 'night'];
-export const WEATHER_KEYS = ['clear', 'rain', 'windy', 'mist', 'storm'];
+export const WEATHER_KEYS = ['clear', 'rain', 'windy', 'mist'];
 export const EMOTION_KEYS = ['calm', 'happy', 'sad', 'angry', 'crying'];
 export const EMOTION_ICONS = {
   calm: '😌',

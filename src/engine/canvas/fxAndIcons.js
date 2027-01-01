@@ -10,7 +10,7 @@ function wrappedDelta(worldX, camX, worldWidth) {
 
 const signIconNames = {
   meadow: 'leaf', desert: 'sun', snow: 'snowflake', autumn: 'leaf', forest: 'tree-pine',
-  coast: 'wind', asia: 'flower-2', storm: 'cloud-lightning', ruins: 'landmark', gale: 'mountain',
+  coast: 'wind', asia: 'flower-2',
   halong: 'mountain', hoian: 'house', hanoi: 'landmark', sapa: 'mountain',
 };
 const iconImages = new Map();

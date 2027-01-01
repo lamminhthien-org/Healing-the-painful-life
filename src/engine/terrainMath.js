@@ -32,12 +32,6 @@ export function getBlockHeightAt(worldX, biome = 'meadow') {
   } else if (biome === 'asia') {
     // Serene sculpted zen garden mounds
     h = Math.sin(t * 2 + 0.4) * 26 + Math.sin(t * 4 - 0.3) * 12 + 36;
-  } else if (biome === 'storm') {
-    h = Math.sin(t * 2 - 0.2) * 46 + Math.cos(t * 4 + 0.7) * 22 + 62;
-  } else if (biome === 'ruins') {
-    h = Math.sin(t * 2 + 1.1) * 28 + Math.sin(t * 3 + 0.5) * 14 + 40;
-  } else if (biome === 'gale') {
-    h = Math.sin(t * 2 - 0.5) * 44 + Math.sin(t * 3 + 1.4) * 20 + 58;
   } else if (biome === 'halong') {
     // Gentle seaside bluff overlooking emerald bay karsts
     h = Math.sin(t * 2 - 0.5) * 16 + Math.cos(t * 3 + 0.4) * 8 + 24;

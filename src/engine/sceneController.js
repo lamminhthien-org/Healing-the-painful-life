@@ -6,8 +6,6 @@ import {
   AMBIENT_WHISPER_MIN,
   REDUCED_MOTION,
   BIOME_KEYS,
-  STORM_BIOMES,
-  BIOME_SIGNATURE_WEATHER,
   TIME_KEYS,
   WEATHER_KEYS,
   EMOTION_KEYS,
@@ -201,9 +199,6 @@ export function createSceneController(deps) {
       hoian: 'biomeHoian',
       hanoi: 'biomeHanoi',
       sapa: 'biomeSapa',
-      storm: 'biomeStorm',
-      ruins: 'biomeRuins',
-      gale: 'biomeGale',
     };
     return t(keyMap[biome] || 'biomeMeadow');
   }
@@ -223,7 +218,6 @@ export function createSceneController(deps) {
       rain: 'weatherRain',
       windy: 'weatherWindy',
       mist: 'weatherMist',
-      storm: 'weatherStorm',
     };
     return t(keyMap[weather] || 'weatherClear');
   }
@@ -243,12 +237,8 @@ export function createSceneController(deps) {
     syncDockTriggerIcon(dockWeatherIcon, activeWeatherBtn);
     if (dockBiomeLabel) dockBiomeLabel.textContent = getBiomeLabel(state.activeBiome);
     if (dockWeatherLabel) dockWeatherLabel.textContent = getWeatherLabel(state.activeWeather);
-    const isStormBiome = STORM_BIOMES.has(state.activeBiome);
-    const isStormWeather = state.activeWeather === 'storm';
-    if (dockBiomeDot) dockBiomeDot.hidden = !isStormBiome;
-    if (dockWeatherDot) dockWeatherDot.hidden = !isStormWeather;
-    if (dockBiomeBtn) dockBiomeBtn.classList.toggle('is-storm-active', isStormBiome);
-    if (dockWeatherBtn) dockWeatherBtn.classList.toggle('is-storm-active', isStormWeather);
+    if (dockBiomeDot) dockBiomeDot.hidden = true;
+    if (dockWeatherDot) dockWeatherDot.hidden = true;
   }
 
   function getContextualStories() {
@@ -333,18 +323,6 @@ export function createSceneController(deps) {
     }
     syncAudioTrack();
     playTransitionBreezeSfx();
-    const sigWeather = BIOME_SIGNATURE_WEATHER[biome];
-    if (sigWeather) {
-      setActiveWeather(sigWeather, { announce: false });
-      const canvasRenderer = getCanvasRenderer();
-      if (sigWeather === 'storm' && canvasRenderer && typeof canvasRenderer.triggerLightning === 'function') {
-        window.setTimeout(() => {
-          if (state.activeWeather === 'storm') {
-            canvasRenderer.triggerLightning(state.viewportW, Math.round(state.viewportH * 0.78), false);
-          }
-        }, 700);
-      }
-    }
     if (typeof syncEmotionState === 'function') syncEmotionState();
   }
 

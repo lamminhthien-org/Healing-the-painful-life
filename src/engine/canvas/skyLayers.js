@@ -30,8 +30,7 @@ const FOREGROUND_FLORA = [
   { x: 1740, kind: 'flower', w: 48, h: 46 },
 ];
 
-function getCloudFilter(time, isStormyMood) {
-  if (isStormyMood) return 'brightness(0.56) saturate(0.45)';
+function getCloudFilter(time) {
   if (time === 'night') return 'brightness(0.44) saturate(0.55) hue-rotate(14deg)';
   if (time === 'sunset') return 'sepia(0.38) brightness(0.84) saturate(1.08) hue-rotate(-14deg)';
   return '';
@@ -45,11 +44,11 @@ function getImgSize(img) {
 }
 
 function drawLayeredClouds(ctx, params) {
-  const { vw, vh, camX, elapsed, time, weather, theme, clouds, cache, isStormyMood } = params;
+  const { vw, vh, camX, elapsed, time, weather, theme, clouds, cache } = params;
   const speedMult =
-    weather === 'storm' ? 2.65 : weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
-  const baseAlpha = theme.cloudAlpha * (weather === 'storm' ? 0.72 : weather === 'rain' ? 0.8 : 1);
-  const cloudFilter = getCloudFilter(time, isStormyMood);
+    weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
+  const baseAlpha = theme.cloudAlpha * (weather === 'rain' ? 0.8 : 1);
+  const cloudFilter = getCloudFilter(time);
 
   // Far high-altitude wisps
   const highSpan = Math.max(vw + 480, 1900);
@@ -98,11 +97,11 @@ function drawLayeredClouds(ctx, params) {
 }
 
 function drawNightAurora(ctx, vw, vh, elapsed, biome, time, weather) {
-  if (time !== 'night' || weather === 'storm' || weather === 'rain') return;
-  if (!['snow', 'gale', 'sapa', 'meadow', 'forest', 'asia'].includes(biome)) return;
+  if (time !== 'night' || weather === 'rain') return;
+  if (!['snow', 'sapa', 'meadow', 'forest', 'asia'].includes(biome)) return;
 
   ctx.save();
-  const isSnow = biome === 'snow' || biome === 'gale';
+  const isSnow = biome === 'snow';
   const alphaBase = isSnow ? 0.16 : 0.085;
   for (let i = 0; i < 2; i++) {
     const shift = Math.sin(elapsed * 0.18 + i * 1.9) * vw * 0.08;

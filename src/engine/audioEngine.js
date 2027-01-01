@@ -7,7 +7,6 @@ import {
   TIME_SFX_PROFILE,
   BIOME_STEP_FILES,
   WEATHER_AUDIO_FILES,
-  THUNDER_FILES,
   TRANSITION_BREEZE_FILE,
   REST_CHIME_FILE,
   WILDLIFE_FILES,
@@ -135,14 +134,6 @@ export function createAudioEngine({
     playOneShot(CHIME_BY_TIME[time] || CHIME_BY_TIME.dawn, prof.chimeVol, prof.rate);
   }
 
-  let thunderIdx = 0;
-  function playThunderSfx() {
-    const src = THUNDER_FILES[thunderIdx % THUNDER_FILES.length];
-    thunderIdx += 1;
-    const rate = 0.94 + Math.random() * 0.12;
-    playOneShot(src, 0.56, rate);
-  }
-
   function getSceneTrackKey(biome = getBiome(), time = getTime()) {
     const candidate = `${biome}-${time}`;
     return AUDIO_TRACKS[candidate] ? candidate : 'meadow-dawn';
@@ -197,7 +188,7 @@ export function createAudioEngine({
   function targetWeatherVolume() {
     if (audio.muted) return 0;
     const w = getWeather();
-    const base = w === 'storm' ? 0.68 : w === 'rain' ? 0.56 : w === 'windy' ? 0.48 : w === 'mist' ? 0.34 : 0;
+    const base = w === 'rain' ? 0.56 : w === 'windy' ? 0.48 : w === 'mist' ? 0.34 : 0;
     return Math.max(0, Math.min(1, base * audio.ambVolume));
   }
 
@@ -407,7 +398,6 @@ export function createAudioEngine({
     playVoiceSfx,
     playThornSfx,
     playChimeSfx,
-    playThunderSfx,
     playTransitionBreezeSfx,
     playRestChimeSfx,
     playBreathCueSfx,

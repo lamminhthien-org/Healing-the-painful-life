@@ -32,26 +32,22 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 | :---: | :---: |
 | ![Peaceful coast at sunset with sea grass, pier lantern, sailboat, and lighthouse](docs/screenshots/coast-sunset.png) | ![East Asian zen garden at dawn with sakura trees, zen pine, stone lanterns, and Mt. Fuji](docs/screenshots/asia-dawn.png) |
 
-| Zen Garden (Asia) · Night · Clear | Storm Pass · Night · Thunderstorm |
+| Zen Garden (Asia) · Night · Clear | Ha Long Bay (Vịnh Hạ Long) · Dawn · Clear |
 | :---: | :---: |
-| ![East Asian zen garden at night with warm stone and paper lanterns](docs/screenshots/asia-night.png) | ![Storm Pass at night with warm refuge lantern shrines and rain](docs/screenshots/storm-night.png) |
+| ![East Asian zen garden at night with warm stone and paper lanterns](docs/screenshots/asia-night.png) | ![Ha Long Bay at dawn with misty limestone karsts, Kissing Rocks, Bai Chay Bridge, coastal palm, and bamboo](docs/screenshots/vietnam-halong-dawn.png) |
 
-| Quiet Ruins · Dawn · Rain | Headwind Ridge · Sunset · Windy |
+| Hoi An (Phố cổ Hội An) · Night · Clear | Old Hanoi (Hà Nội Cổ) · Dawn · Clear |
 | :---: | :---: |
-| ![Quiet Ruins at dawn with ivy-draped pillars, blossoms, and sanctuary lamps](docs/screenshots/ruins-dawn.png) | ![Headwind Ridge at sunset with highland heather, cairns, and windbreak lanterns](docs/screenshots/gale-sunset.png) |
+| ![Hoi An at night with glowing heritage shophouses, Japanese Covered Bridge, overhead silk lanterns, and hoa dang river lanterns](docs/screenshots/vietnam-hoian-night.png) | ![Old Hanoi at dawn with Hoan Kiem Lake, Turtle Tower, The Huc Bridge, weeping willow, streetlamps, and non la stand](docs/screenshots/vietnam-hanoi-dawn.png) |
 
-| Ha Long Bay (Vịnh Hạ Long) · Dawn · Clear | Hoi An (Phố cổ Hội An) · Night · Clear |
+| Sa Pa Terraces (Sa Pa) · Sunset · Clear | |
 | :---: | :---: |
-| ![Ha Long Bay at dawn with misty limestone karsts, Kissing Rocks, Bai Chay Bridge, coastal palm, and bamboo](docs/screenshots/vietnam-halong-dawn.png) | ![Hoi An at night with glowing heritage shophouses, Japanese Covered Bridge, overhead silk lanterns, and hoa dang river lanterns](docs/screenshots/vietnam-hoian-night.png) |
-
-| Old Hanoi (Hà Nội Cổ) · Dawn · Clear | Sa Pa Terraces (Sa Pa) · Sunset · Clear |
-| :---: | :---: |
-| ![Old Hanoi at dawn with Hoan Kiem Lake, Turtle Tower, The Huc Bridge, weeping willow, streetlamps, and non la stand](docs/screenshots/vietnam-hanoi-dawn.png) | ![Sa Pa at sunset with Fansipan summit, terraced rice fields, wild peach blossom tree, stilt lantern, and bamboo basket](docs/screenshots/vietnam-sapa-sunset.png) |
+| ![Sa Pa at sunset with Fansipan summit, terraced rice fields, wild peach blossom tree, stilt lantern, and bamboo basket](docs/screenshots/vietnam-sapa-sunset.png) | |
 
 <p align="center">
-  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Coast biome at dawn with 10-biome dock" width="280" />
+  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Coast biome at dawn with compact biome dock" width="280" />
   <br />
-  <sub><em>Mobile view (390×844) with touch controls and compact biome + 5-weather dock</em></sub>
+  <sub><em>Mobile view (390×844) with touch controls and compact biome + 4-weather dock</em></sub>
 </p>
 
 ---
@@ -59,8 +55,8 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 ## Features
 
 - **Original Cozy Sprites & 5 Emotional States** — Keeps the charming original CC0 traveler and companion NPC sprites paired with a full **Emotion Engine** and subtle animated FX overlays (**Calm / Bình yên** soft radial breathing halo, **Happy / Vui** sparkles, **Sad / Buồn** sigh drop, **Angry / Giận** cross-pop & steam, **Crying / Khóc** falling teardrops). Mood shifts automatically with biomes, weather, time of day, short stories, stars, thorns, resting, and thought release — plus a quick Mood popover (`#btn-mood`) to preview any state or see why the traveler feels that way.
-- **14 Restorative Biomes (7 Peaceful + 4 Vietnam Landmarks + 3 Life Storm Scenes)** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, **Zen Garden (Asia)**, four iconic Vietnamese scenic landmarks (**Ha Long Bay / Vịnh Hạ Long**, **Hoi An / Hội An**, **Old Hanoi / Hà Nội Cổ**, **Sa Pa Terraces / Sa Pa**), and three empathetic **Life Storm** scenes (**Storm Pass**, **Quiet Ruins**, **Headwind Ridge**) — each with its own terrain contour, custom flora and warm lanterns (limestone karsts & Kissing Rocks, Hoi An silk lanterns & Japanese Covered Bridge, Turtle Tower & One Pillar Pagoda, Fansipan & rice terraces, sakura trees, zen pines, golden ginkgo & crimson maple, layered pines & glowing mushrooms, coastal sea-grass & driftwood, ivy-draped ruins with resilient blossoms, refuge lantern shrines), time-of-day atmospheric color harmony, swaying ground-rim details, and subtle animated landmarks.
-- **5 Living Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, **Mist**, and **Thunderstorm**. Trees, bushes, flowers, and ground-rim blades sway gently in staggered rhythms that intensify with wind and rain; rain adds slanted streaks, cooler skies, and ground ripples; wind sweeps translucent gust ribbons and drifting leaves/dandelion seeds; mist drifts soft fog wisps across the horizon; thunderstorms pair lightning flashes and rain puddles with warm wayside lantern shelter.
+- **11 Restorative Biomes (7 Peaceful + 4 Vietnam Landmarks)** — Switch seamlessly between **Meadow**, **Desert**, **Snow**, **Autumn**, **Forest**, **Coast**, **Zen Garden (Asia)**, and four iconic Vietnamese scenic landmarks (**Ha Long Bay / Vịnh Hạ Long**, **Hoi An / Hội An**, **Old Hanoi / Hà Nội Cổ**, **Sa Pa Terraces / Sa Pa**) — each with its own terrain contour, custom flora and warm lanterns (limestone karsts & Kissing Rocks, Hoi An silk lanterns & Japanese Covered Bridge, Turtle Tower & One Pillar Pagoda, Fansipan & rice terraces, sakura trees, zen pines, golden ginkgo & crimson maple, layered pines & glowing mushrooms, coastal sea-grass & driftwood), time-of-day atmospheric color harmony, swaying ground-rim details, and subtle animated landmarks.
+- **4 Gentle Weather Moods & Dynamic World Animations** — Switch anytime between **Clear**, **Rain**, **Windy**, and **Mist**. Trees, bushes, flowers, and ground-rim blades sway gently in staggered rhythms that respond to wind and rain; rain adds slanted streaks, cooler skies, and ground ripples; wind sweeps translucent gust ribbons and drifting leaves/dandelion seeds; mist drifts soft fog wisps across the horizon.
 - **Contextual Quotes & Short Stories (Biome × Time × Weather)** — Ambient whispers rotate intelligently across the active **weather**, **time of day**, and **biome**. Open the **Stories / Chuyện ngắn** card in the top HUD to read a calming 2–3 sentence short story tailored to the exact mood you are in, with instant **VI ↔ EN** switching.
 - **Curved Mountain & Hill Terrain, Ledges & Gentle Thorns** — The walking path itself curves smoothly up and down like rolling hills, dunes, shores, and mountain ridges (rendered via seamless Canvas 2D terrain with each biome's texture and a calm vertical depth fade), paired with biome-styled floating one-way ledges and soft natural bramble/cactus/frost obstacles. Touching a thorn never punishes you — just a soft hop recoil, chime, and comforting reminder.
 - **Contextual Companion NPCs & In-World Speech Bubbles** — Pass by snails, bees, frogs, signposts, or companion travelers (*Resting Traveler*, *Sky Watcher*, *Gentle Guide*) to trigger floating speech bubbles tailored to their situation, plus occasional quiet ambient whispers. Bubbles automatically space apart so they never overlap and update live when switching **VI ↔ EN**.

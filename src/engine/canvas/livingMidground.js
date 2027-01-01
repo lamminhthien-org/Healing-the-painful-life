@@ -45,14 +45,14 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, ca
       const y = groundY - 36 - (i % 3) * 28 + Math.sin(elapsed * 1.4 + i) * 14;
       sprite(ctx, 'light', x, y, 9, 9, 0, 0.6);
     }
-  } else if (biome === 'desert' || biome === 'storm') {
+  } else if (biome === 'desert') {
     for (let i = 0; i < 4; i++) {
-      const p = (elapsed * (biome === 'storm' ? 0.28 + i * 0.05 : 0.14 + i * 0.03) + i * 0.26) % 1;
-      const x = biome === 'storm' ? vw + 220 - p * (vw + 440) : -180 + p * (vw + 360);
+      const p = (elapsed * (0.14 + i * 0.03) + i * 0.26) % 1;
+      const x = -180 + p * (vw + 360);
       const y = groundY - 12 - (i % 3) * 20;
       sprite(ctx, 'trace', x, y, 18, 180, Math.PI / 2, isNight ? 0.26 : 0.35);
     }
-    if (biome === 'desert' && !isNight) {
+    if (!isNight) {
       const x = mod(480 - camX * 0.85, vw + 260) - 130;
       const scurry = Math.sin(elapsed * 0.65) > 0.7 ? (elapsed * 40) % 28 : 0;
       sprite(ctx, 'lizard', x + scurry, groundY - 3, 28, 12, 0, 0.48);
@@ -75,13 +75,6 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, ca
       if (x < -80 || x > vw + 80) continue;
       const height = 115 + (i % 3) * 32;
       sprite(ctx, 'bamboo', x, groundY - height / 2 + 6, height * 0.55, height, Math.sin(elapsed * 1.15 + i * 0.9) * 0.035, isNight ? 0.55 : 0.7);
-    }
-  } else if (biome === 'ruins' || biome === 'gale') {
-    for (let i = 0; i < 10; i++) {
-      const p = (elapsed * (0.22 + (i % 4) * 0.06) + i * 0.13) % 1;
-      const x = vw + 40 - p * (vw + 80);
-      const y = groundY - 14 - ((i * 37) % 140) - Math.sin(p * Math.PI * 3 + i) * 18;
-      sprite(ctx, 'light', x, y, 8, 8, 0, (1 - Math.abs(p - 0.5) * 1.8) * 0.86);
     }
   } else if (biome === 'hoian') {
     for (let s = 0; s < 3; s++) {

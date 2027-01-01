@@ -7,9 +7,6 @@ import {
   Trees,
   Waves,
   Flower2,
-  CloudLightning,
-  CloudRain,
-  Wind,
   Mountain,
   Landmark,
   Flame,
@@ -31,12 +28,7 @@ export const BIOME_OPTIONS = [
   { id: 'hoian', labelKey: 'biomeHoian', Icon: Flame },
   { id: 'hanoi', labelKey: 'biomeHanoi', Icon: Landmark },
   { id: 'sapa', labelKey: 'biomeSapa', Icon: Mountain },
-  { id: 'storm', labelKey: 'biomeStorm', Icon: CloudLightning, isStorm: true },
-  { id: 'ruins', labelKey: 'biomeRuins', Icon: CloudRain, isStorm: true },
-  { id: 'gale', labelKey: 'biomeGale', Icon: Wind, isStorm: true },
 ];
-
-export const STORM_BIOMES = new Set(['storm', 'ruins', 'gale']);
 
 export function BiomePanel() {
   const biome = useGameStore((s) => s.biome);
@@ -59,7 +51,7 @@ export function BiomePanel() {
         role="group"
         aria-label={t('biomeNavAria')}
       >
-        {BIOME_OPTIONS.map(({ id, labelKey, Icon, isStorm }) => {
+        {BIOME_OPTIONS.map(({ id, labelKey, Icon }) => {
           const active = biome === id;
           return (
             <button
@@ -73,24 +65,15 @@ export function BiomePanel() {
               }}
               className={cn(
                 'biome-btn dock-tile',
-                active && 'is-active',
-                isStorm && 'is-storm-biome'
+                active && 'is-active'
               )}
             >
-              {isStorm && (
-                <span className="storm-dot dock-tile-dot" aria-hidden="true" />
-              )}
               <Icon className="ui-icon" strokeWidth={1.85} />
               <span className="dock-tile-label">{t(labelKey)}</span>
             </button>
           );
         })}
       </div>
-
-      <p className="dock-storm-legend">
-        <span className="storm-dot" aria-hidden="true" />
-        <span>{t('stormLegend')}</span>
-      </p>
     </PanelShell>
   );
 }

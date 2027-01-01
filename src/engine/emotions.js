@@ -36,18 +36,6 @@ export function createEmotionController({
     const time = getActiveTime();
     const weather = state.activeWeather;
     const biome = state.activeBiome;
-    if (weather === 'storm') {
-      return { emotion: time === 'night' ? 'crying' : 'sad', reason: 'sceneThunder' };
-    }
-    if (biome === 'storm') {
-      return { emotion: time === 'dawn' ? 'sad' : 'crying', reason: 'sceneStorm' };
-    }
-    if (biome === 'ruins') {
-      return { emotion: time === 'night' ? 'crying' : 'sad', reason: 'sceneRuins' };
-    }
-    if (biome === 'gale') {
-      return { emotion: time === 'sunset' ? 'angry' : 'sad', reason: 'sceneGale' };
-    }
     if (weather === 'rain' && time === 'night') {
       return { emotion: 'crying', reason: 'sceneRainNight' };
     }

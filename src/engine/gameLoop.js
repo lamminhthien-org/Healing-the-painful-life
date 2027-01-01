@@ -109,7 +109,6 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     stepTimer: 0,
     ambientSfxTimer: 8,
     wildlifeTimer: 16,
-    thunderTimer: 6,
     interacted: false,
     reducedMotion: REDUCED_MOTION,
   };
@@ -250,7 +249,6 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       playerAssets: PLAYER_ASSETS,
       starAsset: PROP_ASSETS.star,
       signAsset: PROP_ASSETS.sign,
-      onLightning: () => audioEngine.playThunderSfx?.(),
     });
   } catch (err) {
     console.warn('Canvas 2D renderer unavailable:', err);
@@ -470,7 +468,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       audioEngine.ensureAudio();
       markInteracted();
       htmlEl.dataset.soft = 'true';
-      if (state.activeWeather === 'storm' || state.activeWeather === 'windy') {
+      if (state.activeWeather === 'windy') {
         scene.setActiveWeather('rain', { announce: false });
       }
       if (!state.resting) {

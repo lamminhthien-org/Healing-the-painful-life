@@ -4,7 +4,6 @@ import {
   CloudRain,
   Wind,
   CloudFog,
-  CloudLightning,
 } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
@@ -15,10 +14,7 @@ export const WEATHER_OPTIONS = [
   { id: 'rain', labelKey: 'weatherRain', Icon: CloudRain },
   { id: 'windy', labelKey: 'weatherWindy', Icon: Wind },
   { id: 'mist', labelKey: 'weatherMist', Icon: CloudFog },
-  { id: 'storm', labelKey: 'weatherStorm', Icon: CloudLightning, isStorm: true },
 ];
-
-export const STORM_WEATHERS = new Set(['storm']);
 
 export function WeatherPanel() {
   const weather = useGameStore((s) => s.weather);
@@ -41,7 +37,7 @@ export function WeatherPanel() {
         role="group"
         aria-label={t('weatherNavAria')}
       >
-        {WEATHER_OPTIONS.map(({ id, labelKey, Icon, isStorm }) => {
+        {WEATHER_OPTIONS.map(({ id, labelKey, Icon }) => {
           const active = weather === id;
           return (
             <button
@@ -55,13 +51,9 @@ export function WeatherPanel() {
               }}
               className={cn(
                 'weather-btn dock-tile',
-                active && 'is-active',
-                isStorm && 'is-storm-weather'
+                active && 'is-active'
               )}
             >
-              {isStorm && (
-                <span className="storm-dot dock-tile-dot" aria-hidden="true" />
-              )}
               <Icon className="ui-icon" strokeWidth={1.85} />
               <span className="dock-tile-label">{t(labelKey)}</span>
             </button>

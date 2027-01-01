@@ -711,82 +711,8 @@
   }
 }
 
-/* ---------- Life Storm Markers & Red Map Indicators ---------- */
-.storm-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #ef4444;
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.24), 0 0 8px rgba(239, 68, 68, 0.55);
-  flex-shrink: 0;
-}
-
-.storm-dot[hidden] {
-  display: none !important;
-}
-
 .panel-biome {
   width: min(420px, calc(100vw - 24px));
-}
-
-.dock-tile.is-storm-biome,
-.dock-tile.is-storm-weather {
-  position: relative;
-  border-color: rgba(220, 38, 38, 0.30);
-  background: rgba(220, 38, 38, 0.08);
-  color: #5c1a22;
-}
-
-.dock-tile.is-storm-biome:hover,
-.dock-tile.is-storm-weather:hover {
-  border-color: rgba(220, 38, 38, 0.54);
-  background: rgba(220, 38, 38, 0.14);
-}
-
-.dock-tile.is-storm-biome.is-active,
-.dock-tile.is-storm-weather.is-active {
-  border-color: #b91c1c;
-  background: #b91c1c;
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(153, 27, 27, 0.28);
-}
-
-.dock-tile.is-storm-biome.is-active .dock-tile-dot,
-.dock-tile.is-storm-weather.is-active .dock-tile-dot {
-  background: #ffffff;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.28);
-}
-
-.dock-tile-dot {
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 6.5px;
-  height: 6.5px;
-}
-
-.dock-trigger.is-storm-active {
-  border-color: rgba(220, 38, 38, 0.45);
-}
-
-.dock-trigger-dot {
-  width: 6.5px;
-  height: 6.5px;
-  margin-left: 1px;
-}
-
-.dock-storm-legend {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 10px 2px 0;
-  padding-top: 8px;
-  border-top: 1px solid rgba(120, 28, 36, 0.14);
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: rgba(98, 28, 36, 0.86);
 }
 
 .dock-popover-grid--biome .dock-tile-label {

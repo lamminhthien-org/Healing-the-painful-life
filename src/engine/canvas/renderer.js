@@ -75,10 +75,7 @@ function createCanvasRenderer(canvas, config) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  const fxPool = createWeatherAndParticles({
-    onLightning: config.onLightning,
-    getViewport: () => ({ vw, vh }),
-  });
+  const fxPool = createWeatherAndParticles();
 
   // Track gentle biome crossfade veil
   let veilAlpha = 0;
@@ -175,7 +172,7 @@ function createCanvasRenderer(canvas, config) {
     // 4. Volumetric God-Rays (smooth feathered gradients, zero blur filter)
     const rayPulse = 0.56 + 0.32 * Math.sin(elapsed * 0.7);
     ctx.save();
-    ctx.globalAlpha = rayPulse * (weather === 'storm' ? 0.14 : weather === 'rain' ? 0.35 : 1);
+    ctx.globalAlpha = rayPulse * (weather === 'rain' ? 0.35 : 1);
     for (let i = 0; i < 4; i++) {
       ctx.save();
       ctx.translate(vw * (0.92 - i * 0.11), -20);
@@ -193,9 +190,8 @@ function createCanvasRenderer(canvas, config) {
     ctx.restore();
 
     // 5. Drifting Fluffy PNG Clouds (3 depth bands, time-tinted)
-    const isStormyMood = biome === 'storm' || biome === 'ruins' || biome === 'gale' || weather === 'storm';
     const cloudSpeedMult =
-      weather === 'storm' ? 2.65 : weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
+      weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
     drawLayeredClouds(ctx, {
       vw,
       vh,
@@ -206,7 +202,6 @@ function createCanvasRenderer(canvas, config) {
       theme,
       clouds,
       cache,
-      isStormyMood,
     });
 
     // 6. Ambient Sky Birds (daytime clear & windy)
@@ -214,7 +209,7 @@ function createCanvasRenderer(canvas, config) {
 
     // 7. Distant Parallax Backdrop Strips (time-tinted cloud ridge)
     const ridgeDrift = elapsed * 4.5 * cloudSpeedMult;
-    const ridgeFilter = getCloudFilter(time, isStormyMood);
+    const ridgeFilter = getCloudFilter(time);
     drawTiledStrip(
       ctx,
       vw,
@@ -224,7 +219,7 @@ function createCanvasRenderer(canvas, config) {
       614,
       240,
       240,
-      isNight ? 0.28 : isStormyMood ? 0.34 : time === 'sunset' ? 0.68 : 0.84
+      isNight ? 0.28 : time === 'sunset' ? 0.68 : 0.84
     );
 
     if (biome === 'meadow') {
@@ -330,9 +325,9 @@ function createCanvasRenderer(canvas, config) {
 
     // Wind sway multiplier so trees, bushes & flowers breathe gently in every weather
     const windSwayMult =
-      weather === 'storm' ? 3.5 : weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0;
+      weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0;
     const windFreq =
-      weather === 'storm' ? 3.2 : weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
+      weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
     const propTimeFilter = getPropTimeFilter(time);
 
     // 8. Far Trees (0.64x depth parallax) with gentle canopy sway & time-of-day harmony
@@ -368,7 +363,7 @@ function createCanvasRenderer(canvas, config) {
       ctx.restore();
     }
 
-    // 9. Mid-Ground Props (trees, bushes, flowers, lanterns, ruins) with soft ground AO, glow & wind sway
+    // 9. Mid-Ground Props (trees, bushes, flowers, lanterns) with soft ground AO, glow & wind sway
     drawMidProps(ctx, {
       midProps,
       camX,
@@ -570,7 +565,6 @@ function createCanvasRenderer(canvas, config) {
     spawnStarBurst: fxPool.spawnStarBurst,
     spawnReleaseMotes: fxPool.spawnReleaseMotes,
     triggerBiomeVeil,
-    triggerLightning: fxPool.triggerLightning,
   };
 }
 

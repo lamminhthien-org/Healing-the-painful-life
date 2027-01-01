@@ -10,7 +10,6 @@ for (const [key, src] of Object.entries({
   trace: 'assets/effects/trace_01.png',
   ring: 'assets/effects/circle_02.png',
   blossom: 'assets/effects/blossom.svg',
-  lightning: 'assets/effects/lightning.svg',
 })) {
   const image = new Image();
   image.decoding = 'async';
@@ -24,10 +23,9 @@ function drawParticleImage(ctx, key, x, y, width, height, angle = 0) {
   ctx.save();
   // The particle pack uses dark RGB around its glow; screen blending prevents
   // those pixels from darkening the scenery while retaining the bright core.
-  if (key === 'light' || key === 'star' || key === 'trace' || key === 'ring' || key === 'lightning') {
+  if (key === 'light' || key === 'star' || key === 'trace' || key === 'ring') {
     ctx.globalCompositeOperation = 'screen';
   }
-  if (key === 'lightning') ctx.filter = 'brightness(0) invert(1)';
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.drawImage(image, -width / 2, -height / 2, width, height);
@@ -35,9 +33,7 @@ function drawParticleImage(ctx, key, x, y, width, height, angle = 0) {
 }
 
 
-function createWeatherAndParticles(options) {
-  const { onLightning, getViewport } = options || {};
-
+function createWeatherAndParticles() {
   // Deterministic procedural background entities (stars, birds, motes, rain, wind, mist)
   const bgStars = Array.from({ length: 54 }, (_, i) => ({
     x: ((i * 73.1 + 19) % 100) / 100,
@@ -96,46 +92,6 @@ function createWeatherAndParticles(options) {
     speed: 0.014 + i * 0.004,
     phase: i * 1.4,
   }));
-
-  const stormDrops = Array.from({ length: 96 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    len: 20 + Math.random() * 18,
-    speed: 1.75 + Math.random() * 0.65,
-    alpha: 0.32 + Math.random() * 0.42,
-  }));
-
-  const stormRipples = Array.from({ length: 16 }, (_, i) => ({
-    x: 0.03 + i * 0.062 + (Math.random() - 0.5) * 0.03,
-    yOff: 6 + Math.random() * 32,
-    phase: Math.random() * Math.PI * 2,
-    speed: 1.4 + Math.random() * 0.7,
-  }));
-
-  const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const lightning = {
-    cooldown: 3.2,
-    flashAlpha: 0,
-    boltTimer: 0,
-    boltDuration: 0.28,
-    x: 0,
-    height: 0,
-  };
-
-  function triggerLightning(vwHint, groundYHint, silent = false) {
-    const vp = typeof getViewport === 'function' ? getViewport() : null;
-    const w = vwHint || (vp && vp.vw) || 1280;
-    const gy = groundYHint || Math.round(((vp && vp.vh) || 720) * 0.78);
-    lightning.x = w * (0.16 + Math.random() * 0.68);
-    lightning.height = gy * (0.58 + Math.random() * 0.34);
-    lightning.boltDuration = 0.30;
-    lightning.boltTimer = lightning.boltDuration;
-    lightning.flashAlpha = reducedMotion ? 0.08 : 0.24;
-    lightning.cooldown = 4.8 + Math.random() * 4.8;
-    if (!silent && typeof onLightning === 'function') {
-      onLightning();
-    }
-  }
 
   // Transient canvas particle effects (star bursts, release orbs)
   const particles = [];
@@ -313,67 +269,6 @@ function createWeatherAndParticles(options) {
         drawParticleImage(ctx, 'light', cx, cy, rad * 2, mw.ry * vh * 2);
       }
       ctx.restore();
-    } else if (weather === 'storm') {
-      ctx.save();
-      ctx.fillStyle = isNight ? 'rgba(8,14,26,0.32)' : 'rgba(20,30,48,0.28)';
-      ctx.fillRect(0, 0, vw, vh);
-
-      lightning.cooldown -= dt;
-      if (lightning.cooldown <= 0) {
-        triggerLightning(vw, baseGroundY, false);
-      }
-
-      if (lightning.boltTimer > 0) {
-        ctx.globalAlpha = Math.max(0, lightning.boltTimer / lightning.boltDuration) * 0.85;
-        drawParticleImage(ctx, 'lightning', lightning.x, lightning.height / 2, lightning.height * 0.4, lightning.height);
-        lightning.boltTimer = Math.max(0, lightning.boltTimer - dt);
-      }
-
-      ctx.strokeStyle = isNight ? 'rgba(182,212,255,0.56)' : 'rgba(220,236,255,0.68)';
-      ctx.lineWidth = 1.5;
-      ctx.lineCap = 'round';
-      for (let i = 0; i < stormDrops.length; i++) {
-        const r = stormDrops[i];
-        r.y += r.speed * dt;
-        r.x -= r.speed * 0.34 * dt;
-        if (r.y > 1.06) {
-          r.y = -0.06;
-          r.x = Math.random() * 1.18;
-        }
-        if (r.x < -0.08) r.x = 1.08;
-        const rx = r.x * vw;
-        const ry = r.y * vh;
-        ctx.globalAlpha = r.alpha;
-        drawParticleImage(ctx, 'trace', rx, ry + r.len / 2, 15, r.len * 1.7, 0.34);
-      }
-
-      ctx.lineCap = 'round';
-      for (let i = 0; i < windRibbons.length; i++) {
-        const w = windRibbons[i];
-        const p = (elapsed * w.speed * 1.85 + w.phase) % 1;
-        const wx = vw + 220 - p * (vw + 460);
-        const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 14;
-        const a = Math.sin(p * Math.PI) * (w.alpha * 0.85);
-        ctx.globalAlpha = a;
-        drawParticleImage(ctx, 'trace', wx - w.w / 2, wy, 18, w.w, Math.PI / 2);
-      }
-
-      ctx.strokeStyle = 'rgba(206,228,255,0.58)';
-      ctx.lineWidth = 1.3;
-      for (let i = 0; i < stormRipples.length; i++) {
-        const rp = stormRipples[i];
-        const p = (elapsed * rp.speed + rp.phase) % 1;
-        ctx.globalAlpha = (1 - p) * 0.65;
-        drawParticleImage(ctx, 'ring', rp.x * vw, baseGroundY + rp.yOff, 12 + p * 44, 5 + p * 10);
-      }
-
-      if (lightning.flashAlpha > 0.005) {
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = `rgba(220,238,255,${lightning.flashAlpha.toFixed(3)})`;
-        ctx.fillRect(0, 0, vw, vh);
-        lightning.flashAlpha = Math.max(0, lightning.flashAlpha - dt * 0.95);
-      }
-      ctx.restore();
     }
   }
 
@@ -406,7 +301,6 @@ function createWeatherAndParticles(options) {
     updateAndDrawParticles,
     spawnStarBurst,
     spawnReleaseMotes,
-    triggerLightning,
   };
 }
 
