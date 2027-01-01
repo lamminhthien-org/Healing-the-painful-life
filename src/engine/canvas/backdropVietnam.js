@@ -376,35 +376,21 @@ function drawHanoiBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const isSunset = time === 'sunset';
   const lakeY = baseGroundY - 68;
 
-  // Soft distant Old Quarter & Ba Vì misty ridge
-  ctx.save();
-  ctx.fillStyle = isNight ? '#1c2438' : isSunset ? '#684e62' : '#8aa2a6';
-  ctx.beginPath();
-  ctx.moveTo(0, lakeY + 8);
-  for (let x = 0; x <= vw + 40; x += 40) {
-    const wx = x + camX * 0.08;
-    const y = lakeY - 48 - Math.sin(wx * 0.0048) * 22 - Math.cos(wx * 0.009) * 10;
-    ctx.lineTo(x, y);
-  }
-  ctx.lineTo(vw, lakeY + 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-
   // Calm Hoan Kiem Lake emerald water
-  const lakeGrad = ctx.createLinearGradient(0, lakeY, 0, baseGroundY + 26);
+  const lakeGrad = ctx.createLinearGradient(0, lakeY - 40, 0, baseGroundY + 26);
+  lakeGrad.addColorStop(0, isNight ? 'rgba(24,43,58,0)' : isSunset ? 'rgba(184,130,118,0)' : 'rgba(122,184,168,0)');
   if (isNight) {
-    lakeGrad.addColorStop(0, '#182b3a');
+    lakeGrad.addColorStop(0.4, '#182b3a');
     lakeGrad.addColorStop(1, '#101f2b');
   } else if (isSunset) {
-    lakeGrad.addColorStop(0, '#b88276');
+    lakeGrad.addColorStop(0.4, '#b88276');
     lakeGrad.addColorStop(1, '#4c5e62');
   } else {
-    lakeGrad.addColorStop(0, '#7ab8a8');
+    lakeGrad.addColorStop(0.4, '#7ab8a8');
     lakeGrad.addColorStop(1, '#468276');
   }
   ctx.fillStyle = lakeGrad;
-  ctx.fillRect(0, lakeY, vw, baseGroundY - lakeY + 34);
+  ctx.fillRect(0, lakeY - 40, vw, baseGroundY - lakeY + 74);
 
   // Subtle horizontal lake ripples
   ctx.save();
@@ -420,120 +406,7 @@ function drawHanoiBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   }
   ctx.restore();
 
-  // Iconic Tháp Rùa (Turtle Tower) on its grassy islet
-  const ttX = mod(420 - camX * 0.14, 1520) - 160;
-  if (ttX > -160 && ttX < vw + 160) {
-    const iy = lakeY + 26;
-    ctx.save();
-    // Mossy islet
-    ctx.fillStyle = isNight ? '#1e352d' : isSunset ? '#4f5a44' : '#588a5c';
-    ctx.beginPath();
-    ctx.ellipse(ttX, iy, 68, 11, 0, 0, Math.PI * 2);
-    ctx.fill();
-    // Aged cream-moss tower tiers
-    const stoneCol = isNight ? '#444652' : isSunset ? '#b89f82' : '#d2c2a2';
-    ctx.fillStyle = stoneCol;
-    ctx.fillRect(ttX - 24, iy - 42, 48, 36);
-    ctx.fillRect(ttX - 18, iy - 66, 36, 26);
-    ctx.fillRect(ttX - 12, iy - 84, 24, 18);
-    // Curved tiny roof eaves
-    ctx.fillStyle = isNight ? '#2a2b36' : '#7b6852';
-    ctx.beginPath();
-    ctx.moveTo(ttX - 28, iy - 40);
-    ctx.quadraticCurveTo(ttX, iy - 48, ttX + 28, iy - 40);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(ttX - 21, iy - 64);
-    ctx.quadraticCurveTo(ttX, iy - 72, ttX + 21, iy - 64);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(ttX - 15, iy - 82);
-    ctx.quadraticCurveTo(ttX, iy - 94, ttX + 15, iy - 82);
-    ctx.closePath();
-    ctx.fill();
-    // Arched glowing windows
-    ctx.fillStyle = isNight || isSunset ? 'rgba(255,216,132,0.82)' : 'rgba(62,56,48,0.52)';
-    [-10, 0, 10].forEach((ox) => {
-      ctx.beginPath();
-      ctx.roundRect(ttX + ox - 3, iy - 28, 6, 12, [4, 4, 0, 0]);
-      ctx.fill();
-    });
-    ctx.beginPath();
-    ctx.roundRect(ttX - 3, iy - 58, 6, 10, [4, 4, 0, 0]);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // Cầu Thê Húc (arched vermilion bridge)
-  const thX = mod(760 - camX * 0.18, 1520) - 160;
-  if (thX > -160 && thX < vw + 160) {
-    ctx.save();
-    const by = lakeY + 22;
-    ctx.strokeStyle = isNight ? '#7a2c30' : isSunset ? '#c2463a' : '#d24c3e';
-    ctx.lineWidth = 4.6;
-    ctx.beginPath();
-    ctx.moveTo(thX - 68, by);
-    ctx.quadraticCurveTo(thX, by - 26, thX + 68, by);
-    ctx.stroke();
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(thX - 64, by - 9);
-    ctx.quadraticCurveTo(thX, by - 35, thX + 64, by - 9);
-    ctx.stroke();
-    for (let p = -44; p <= 44; p += 22) {
-      const py = by - 22 + (p * p) / 210;
-      ctx.beginPath();
-      ctx.moveTo(thX + p, py);
-      ctx.lineTo(thX + p, py + 11);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Iconic Chùa Một Cột (One Pillar Pagoda) over lotus pond
-  const opX = mod(1140 - camX * 0.16, 1520) - 160;
-  if (opX > -160 && opX < vw + 160) {
-    const py = lakeY + 24;
-    ctx.save();
-    // Single stone pillar
-    ctx.fillStyle = isNight ? '#3c3e4c' : '#8a8274';
-    ctx.fillRect(opX - 5, py - 32, 10, 34);
-    // Supporting wooden struts
-    ctx.strokeStyle = isNight ? '#2e2220' : '#6c4232';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(opX - 4, py - 18);
-    ctx.lineTo(opX - 24, py - 34);
-    ctx.moveTo(opX + 4, py - 18);
-    ctx.lineTo(opX + 24, py - 34);
-    ctx.stroke();
-    // Wooden shrine chamber
-    ctx.fillStyle = isNight ? '#4f2826' : '#964234';
-    ctx.fillRect(opX - 22, py - 52, 44, 20);
-    // Graceful upturned tiled roof
-    ctx.fillStyle = isNight ? '#1f1b26' : '#583d38';
-    ctx.beginPath();
-    ctx.moveTo(opX - 36, py - 48);
-    ctx.quadraticCurveTo(opX, py - 74, opX + 36, py - 48);
-    ctx.lineTo(opX + 28, py - 44);
-    ctx.quadraticCurveTo(opX, py - 66, opX - 28, py - 44);
-    ctx.closePath();
-    ctx.fill();
-    // Floating pink lotuses beneath the pillar
-    [-26, -12, 14, 28].forEach((ox) => {
-      ctx.fillStyle = isNight ? '#24463c' : '#4f8c56';
-      ctx.beginPath();
-      ctx.ellipse(opX + ox, py + 4, 8, 2.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = isNight ? '#a86e8c' : '#ffb8d0';
-      ctx.beginPath();
-      ctx.arc(opX + ox, py + 2, 3.2, Math.PI, 0);
-      ctx.fill();
-    });
-    ctx.restore();
-  }
+  // Landmarks (Tháp Rùa, Cầu Thê Húc, Chùa Một Cột) come from the painted art.
 }
 
 // Sa Pa relies on the painted terraced-valley ridge art; the old flat
