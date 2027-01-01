@@ -167,9 +167,9 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   function getGroundOffsetPx() {
     const h = state.viewportH || window.innerHeight;
     const w = state.viewportW || window.innerWidth;
-    if (h <= 360) return 58;
-    if (h <= 520) return 68;
-    return w <= 760 ? 92 : 112;
+    if (h <= 360) return 54;
+    if (h <= 520) return 62;
+    return w <= 760 ? 72 : 78;
   }
 
   function showSceneToast(text) {

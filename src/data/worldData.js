@@ -153,12 +153,13 @@ export const STARS_DATA = [
 ];
 
 export const CLOUDS_DATA = [
-  { src: 'assets/world/prop-cloud-1.png', x: 100, y: 104, w: 146, drift: 9 },
-  { src: 'assets/world/prop-cloud-2.png', x: 460, y: 144, w: 132, drift: 7 },
-  { src: 'assets/world/prop-cloud-1.png', x: 860, y: 88, w: 164, drift: 11 },
-  { src: 'assets/world/prop-cloud-2.png', x: 1240, y: 154, w: 118, drift: 6 },
-  { src: 'assets/world/prop-cloud-1.png', x: 1620, y: 112, w: 140, drift: 8 },
-  { src: 'assets/world/prop-cloud-2.png', x: 2020, y: 94, w: 154, drift: 10 },
+  { src: 'assets/world/prop-cloud-1.png', x: 80, y: 84, w: 174, drift: 9 },
+  { src: 'assets/world/prop-cloud-2.png', x: 370, y: 168, w: 148, drift: 7 },
+  { src: 'assets/world/prop-cloud-1.png', x: 690, y: 74, w: 192, drift: 11 },
+  { src: 'assets/world/prop-cloud-2.png', x: 1030, y: 152, w: 138, drift: 6.5 },
+  { src: 'assets/world/prop-cloud-1.png', x: 1370, y: 98, w: 166, drift: 8.5 },
+  { src: 'assets/world/prop-cloud-2.png', x: 1690, y: 184, w: 142, drift: 7.2 },
+  { src: 'assets/world/prop-cloud-1.png', x: 1980, y: 112, w: 158, drift: 10 },
 ];
 
 export const BIOME_GROUND_ASSETS = {

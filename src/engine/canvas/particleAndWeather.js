@@ -47,11 +47,11 @@ function createWeatherAndParticles(options) {
     speed: 1.4 + (i % 4) * 0.45,
   }));
 
-  const skyBirds = Array.from({ length: 5 }, (_, i) => ({
-    baseX: 0.14 + i * 0.19,
-    y: 0.08 + (i % 3) * 0.055,
-    scale: 0.72 + (i % 3) * 0.22,
-    speed: 0.011 + (i % 3) * 0.004,
+  const skyBirds = Array.from({ length: 7 }, (_, i) => ({
+    baseX: 0.08 + i * 0.14,
+    y: 0.09 + (i % 3) * 0.055 + (i % 2) * 0.025,
+    scale: 1.05 + (i % 3) * 0.28,
+    speed: 0.012 + (i % 3) * 0.004,
     phase: i * 1.9,
   }));
 
@@ -181,7 +181,17 @@ function createWeatherAndParticles(options) {
       const s = bgStars[i];
       const tw = 0.45 + 0.55 * Math.sin(elapsed * s.speed + s.phase);
       ctx.globalAlpha = theme.starsAlpha * tw;
-      drawParticleImage(ctx, 'star', s.x * vw, s.y * vh, s.r * 5, s.r * 5);
+      drawParticleImage(ctx, 'star', s.x * vw, s.y * vh, s.r * 5.8, s.r * 5.8);
+    }
+    // Occasional gentle shooting star drifting diagonally across the upper sky
+    const cycle = elapsed % 11;
+    if (cycle < 1.15 && theme.starsAlpha > 0.6) {
+      const p = cycle / 1.15;
+      const sx = vw * (0.28 + p * 0.42);
+      const sy = vh * (0.08 + p * 0.18);
+      ctx.globalAlpha = Math.sin(p * Math.PI) * 0.72;
+      drawParticleImage(ctx, 'trace', sx, sy, 10, 96, -1.16);
+      drawParticleImage(ctx, 'light', sx + 22, sy + 9, 18, 18);
     }
     ctx.restore();
   }
@@ -189,16 +199,13 @@ function createWeatherAndParticles(options) {
   function drawSkyBirds(ctx, vw, vh, elapsed, weather, time, isNight) {
     if (isNight || (weather !== 'clear' && weather !== 'windy')) return;
     ctx.save();
-    ctx.strokeStyle = time === 'sunset' ? 'rgba(68,42,52,0.52)' : 'rgba(54,84,104,0.48)';
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
     for (let i = 0; i < skyBirds.length; i++) {
       const b = skyBirds[i];
-      const bx = mod((b.baseX + elapsed * b.speed) * vw, vw + 80) - 40;
-      const by = b.y * vh + Math.sin(elapsed * 1.4 + b.phase) * 7;
-      const flap = 0.7 + 0.3 * Math.abs(Math.sin(elapsed * 5.2 + b.phase));
-      ctx.globalAlpha = time === 'sunset' ? 0.52 : 0.48;
-      drawParticleImage(ctx, 'swallow', bx, by, 18 * b.scale, 11 * b.scale * flap);
+      const bx = mod((b.baseX + elapsed * b.speed) * vw, vw + 120) - 60;
+      const by = b.y * vh + Math.sin(elapsed * 1.4 + b.phase) * 9;
+      const flap = 0.62 + 0.38 * Math.abs(Math.sin(elapsed * 5.0 + b.phase));
+      ctx.globalAlpha = time === 'sunset' ? 0.68 : 0.62;
+      drawParticleImage(ctx, 'swallow', bx, by, 24 * b.scale, 15 * b.scale * flap);
     }
     ctx.restore();
   }

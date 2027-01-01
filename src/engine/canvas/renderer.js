@@ -6,6 +6,12 @@ import { drawBiomeLivingMidground } from './livingMidground.js';
 import { createAssetCache, drawTiledStrip, drawSoftMistBand } from './assetCache.js';
 import { createWeatherAndParticles } from './particleAndWeather.js';
 import {
+  getCloudFilter,
+  drawLayeredClouds,
+  drawNightAurora,
+  drawForegroundFlora,
+} from './skyLayers.js';
+import {
   drawFarTrees,
   drawMidProps,
   drawRollingGround,
@@ -129,7 +135,8 @@ function createCanvasRenderer(canvas, config) {
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, vw, vh);
 
-    // 2. Twinkling Night Stars
+    // 2. Twinkling Night Stars & Soft Aurora Glow
+    drawNightAurora(ctx, vw, vh, elapsed, biome, time, weather);
     fxPool.drawNightStars(ctx, vw, vh, elapsed, theme);
 
     // 3. Celestial Body (Sun / Moon + soft atmospheric halo)
@@ -185,39 +192,39 @@ function createCanvasRenderer(canvas, config) {
     }
     ctx.restore();
 
-    // 5. Drifting Fluffy PNG Clouds
+    // 5. Drifting Fluffy PNG Clouds (3 depth bands, time-tinted)
+    const isStormyMood = biome === 'storm' || biome === 'ruins' || biome === 'gale' || weather === 'storm';
     const cloudSpeedMult =
       weather === 'storm' ? 2.65 : weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
-    const cloudSpan = Math.max(vw + 420, 1800);
-    ctx.save();
-    ctx.globalAlpha = theme.cloudAlpha * (weather === 'storm' ? 0.70 : weather === 'rain' ? 0.78 : 1);
-    for (let i = 0; i < clouds.length; i++) {
-      const c = clouds[i];
-      const img = cache.getImage(c.src);
-      if (!img) continue;
-      const driftOffset = elapsed * c.drift * cloudSpeedMult;
-      const sx = mod(c.x - camX * 0.08 - driftOffset, cloudSpan) - 210;
-      const ch = (img.naturalHeight / img.naturalWidth) * c.w;
-      ctx.drawImage(img, sx, c.y, c.w, ch);
-    }
-    ctx.restore();
+    drawLayeredClouds(ctx, {
+      vw,
+      vh,
+      camX,
+      elapsed,
+      time,
+      weather,
+      theme,
+      clouds,
+      cache,
+      isStormyMood,
+    });
 
     // 6. Ambient Sky Birds (daytime clear & windy)
     fxPool.drawSkyBirds(ctx, vw, vh, elapsed, weather, time, isNight);
 
-    // 7. Distant Parallax Backdrop Strips
-    const isStormyMood = biome === 'storm' || biome === 'ruins' || biome === 'gale' || weather === 'storm';
+    // 7. Distant Parallax Backdrop Strips (time-tinted cloud ridge)
     const ridgeDrift = elapsed * 4.5 * cloudSpeedMult;
+    const ridgeFilter = getCloudFilter(time, isStormyMood);
     drawTiledStrip(
       ctx,
       vw,
-      cache.getImage(PARALLAX_ASSETS.cloudRidge),
+      (ridgeFilter ? cache.getTintedStrip(PARALLAX_ASSETS.cloudRidge, ridgeFilter, 0) : null) || cache.getImage(PARALLAX_ASSETS.cloudRidge),
       -(camX * 0.06 + ridgeDrift),
       biome === 'coast' ? baseGroundY - 120 : baseGroundY - 24,
       614,
       240,
       240,
-      isNight ? 0.22 : isStormyMood ? 0.24 : 0.84
+      isNight ? 0.28 : isStormyMood ? 0.34 : time === 'sunset' ? 0.68 : 0.84
     );
 
     if (biome === 'meadow') {
@@ -503,6 +510,20 @@ function createCanvasRenderer(canvas, config) {
 
     // 18. Ambient Motes (pollen / fireflies / snow / autumn leaves / sakura petals / lanterns)
     fxPool.drawAmbientMotes(ctx, vw, vh, dt, elapsed, biome, isNight, theme);
+
+    // 18b. Foreground Parallax Flora Border framing the lower ground strip
+    drawForegroundFlora(ctx, {
+      vw,
+      vh,
+      camX,
+      elapsed,
+      biome,
+      time,
+      isNight,
+      windSwayMult,
+      biomePropAssets,
+      cache,
+    });
 
     // 19. Weather Layers (ONLY drawn when active — always alive even under Reduce Motion)
     fxPool.drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight);

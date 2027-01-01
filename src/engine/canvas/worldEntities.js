@@ -1,5 +1,6 @@
 import { mod, wrappedDelta, drawSignIcon, drawEmotionFx } from './fxAndIcons.js';
 import { drawSpriteContain, drawShadowEllipse } from './assetCache.js';
+import { drawForegroundSoilStrata } from './skyLayers.js';
 
 function drawFarTrees(ctx, params) {
   const {
@@ -150,6 +151,8 @@ function drawRollingGround(ctx, params) {
   depthGrad.addColorStop(1, isNight ? 'rgba(6,10,20,0.44)' : 'rgba(18,22,26,0.28)');
   ctx.fillStyle = depthGrad;
   ctx.fill();
+
+  drawForegroundSoilStrata(ctx, pts, vh, biome, theme.starsAlpha > 0.5 ? 'night' : 'day', isNight);
 
   // Cap shadow stroke
   ctx.lineJoin = 'round';
