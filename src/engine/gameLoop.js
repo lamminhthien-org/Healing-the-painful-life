@@ -692,6 +692,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       worldEntities.resetRenderCaches?.();
       lastFrame = performance.now();
       rafId = requestAnimationFrame(tick);
+      audioEngine.recoverBackgroundPlayback?.();
     }
   }
 

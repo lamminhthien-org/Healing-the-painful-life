@@ -50,6 +50,10 @@ export function createAudioEngine({
     fadeRaf: null,
     fadeFlush: null,
     mediaSessionBound: false,
+    backgroundRecoveryBound: false,
+    endedHandledDeck: null,
+    endWatchdog: null,
+    lastMediaRecoveryAt: 0,
     wildlifeTimer: 16,
     stepIdx: 0,
     lastStepMs: 0,
@@ -195,9 +199,95 @@ export function createAudioEngine({
     });
   }
 
+  function bindBackgroundRecovery() {
+    if (audio.backgroundRecoveryBound) return;
+    audio.backgroundRecoveryBound = true;
+
+    const recover = () => {
+      if (!document.hidden) recoverBackgroundPlayback();
+    };
+    const unlockFromGesture = () => {
+      if (audio.muted) return;
+      ensureAudio();
+    };
+    document.addEventListener('visibilitychange', recover);
+    document.addEventListener('resume', recover);
+    document.addEventListener('freeze', () => {
+      if (audio.activeDeck) audio.activeDeck.pause();
+    });
+    window.addEventListener('pageshow', recover);
+    window.addEventListener('focus', recover);
+    window.addEventListener('pointerdown', unlockFromGesture, { passive: true });
+    window.addEventListener('touchend', unlockFromGesture, { passive: true });
+    window.addEventListener('keydown', unlockFromGesture);
+  }
+
+  function recoverBackgroundPlayback() {
+    const deck = audio.activeDeck;
+    if (!deck || !audio.unlocked || audio.muted) return;
+
+    if (deck.ended || (Number.isFinite(deck.duration) && deck.duration > 0 &&
+      deck.currentTime >= deck.duration - 0.25)) {
+      handleMusicDeckEnd(deck);
+      return;
+    }
+
+    if (deck.error || deck.readyState === 0 || !deck.src) {
+      const key = audio.currentKey || getActiveTrackKey();
+      const track = AUDIO_TRACKS[key];
+      const now = Date.now();
+      if (track && now - audio.lastMediaRecoveryAt > 2000) {
+        audio.lastMediaRecoveryAt = now;
+        try {
+          deck.src = track.src;
+          deck.load();
+        } catch (_) {
+          // Ignore media reload errors until the next first gesture.
+        }
+      }
+    }
+
+    if (deck.paused) {
+      try {
+        if (!deck.src || deck.readyState === 0) {
+          deck.src = AUDIO_TRACKS[audio.currentKey]?.src || AUDIO_TRACKS[getActiveTrackKey()]?.src;
+          deck.load();
+        }
+        deck.play().catch(() => {});
+      } catch (_) {
+        // Safari may discard an autoplay-only deck after suspension.
+      }
+    }
+    if (audio.activeAmbDeck?.paused) {
+      try {
+        if (!audio.activeAmbDeck.src) {
+          audio.activeAmbDeck.src = getAmbSrc(audio.currentKey);
+          audio.activeAmbDeck.load();
+        }
+        audio.activeAmbDeck.play().catch(() => {});
+      } catch (_) {
+        // Ignore unsupported resume behavior.
+      }
+    }
+    if (audio.activeWeatherDeck?.paused) {
+      try {
+        if (!audio.activeWeatherDeck.src) {
+          const w = getWeather();
+          audio.activeWeatherDeck.src = WEATHER_AUDIO_FILES[w] || '';
+          if (audio.activeWeatherDeck.src) audio.activeWeatherDeck.load();
+        }
+        if (audio.activeWeatherDeck.src) audio.activeWeatherDeck.play().catch(() => {});
+      } catch (_) {
+        // Ignore unsupported resume behavior.
+      }
+    }
+    syncMediaSessionPlaybackState();
+  }
+
   function updateAudioMeta(key = getActiveTrackKey()) {
     const track = AUDIO_TRACKS[key];
     if (!track) return;
+    bindBackgroundRecovery();
     const meta = `${track.artist} · CC BY 4.0`;
     const index = getPlaylistIndex(key);
     const total = PLAYLIST_KEYS.length;
@@ -242,13 +332,49 @@ export function createAudioEngine({
     return el;
   }
 
+  function handleMusicDeckEnd(deck) {
+    if (deck !== audio.activeDeck || audio.endedHandledDeck === deck) return;
+    audio.endedHandledDeck = deck;
+    if (audio.endWatchdog !== null) {
+      clearTimeout(audio.endWatchdog);
+      audio.endWatchdog = null;
+    }
+    if (isAutoWalk()) {
+      onAutoTrackEnded();
+    } else {
+      stepTrack(1, { preserveUnlock: true });
+    }
+  }
+
+  function scheduleEndWatchdog(deck) {
+    if (audio.endWatchdog !== null) clearTimeout(audio.endWatchdog);
+    audio.endWatchdog = null;
+    if (!Number.isFinite(deck.duration) || deck.duration <= 0) return;
+    const remainingMs = Math.max(250, (deck.duration - deck.currentTime + 0.5) * 1000);
+    audio.endWatchdog = setTimeout(() => {
+      audio.endWatchdog = null;
+      if (deck === audio.activeDeck) handleMusicDeckEnd(deck);
+    }, remainingMs);
+  }
+
   function attachMusicDeckEndHandler(deck) {
-    deck.addEventListener('ended', () => {
+    audio.endedHandledDeck = null;
+    deck.addEventListener('ended', () => handleMusicDeckEnd(deck));
+    deck.addEventListener('loadedmetadata', () => scheduleEndWatchdog(deck));
+    deck.addEventListener('durationchange', () => scheduleEndWatchdog(deck));
+    deck.addEventListener('timeupdate', () => {
       if (deck !== audio.activeDeck) return;
-      if (isAutoWalk()) {
-        onAutoTrackEnded();
-      } else {
-        stepTrack(1, { preserveUnlock: true });
+      if (Number.isFinite(deck.duration) && deck.duration > 0 &&
+        deck.currentTime >= deck.duration - 0.25) {
+        handleMusicDeckEnd(deck);
+      }
+    });
+    deck.addEventListener('error', () => {
+      if (deck === audio.activeDeck && !document.hidden) recoverBackgroundPlayback();
+    });
+    deck.addEventListener('stalled', () => {
+      if (deck === audio.activeDeck && !document.hidden && !audio.muted) {
+        deck.play().catch(() => {});
       }
     });
     deck.addEventListener('play', () => {
@@ -397,8 +523,20 @@ export function createAudioEngine({
 
     if (audio.currentKey === key && audio.activeDeck) {
       if (audio.unlocked && !audio.muted) {
-        if (audio.activeDeck.paused) audio.activeDeck.play().catch(() => {});
-        if (audio.activeAmbDeck && audio.activeAmbDeck.paused) audio.activeAmbDeck.play().catch(() => {});
+        if (audio.activeDeck.paused) {
+          if (!audio.activeDeck.src) {
+            audio.activeDeck.src = track.src;
+            audio.activeDeck.load();
+          }
+          audio.activeDeck.play().catch(() => {});
+        }
+        if (audio.activeAmbDeck && audio.activeAmbDeck.paused) {
+          if (!audio.activeAmbDeck.src) {
+            audio.activeAmbDeck.src = getAmbSrc(key);
+            audio.activeAmbDeck.load();
+          }
+          audio.activeAmbDeck.play().catch(() => {});
+        }
       }
       return;
     }
@@ -509,11 +647,19 @@ export function createAudioEngine({
     if (!audio.muted) {
       audio.activeDeck.volume = targetMusicVolume();
       if (audio.activeDeck.paused) {
+        if (!audio.activeDeck.src) {
+          audio.activeDeck.src = AUDIO_TRACKS[key]?.src || '';
+          audio.activeDeck.load();
+        }
         audio.activeDeck.play().catch(() => {});
       }
       if (audio.activeAmbDeck) {
         audio.activeAmbDeck.volume = targetAmbVolume();
         if (audio.activeAmbDeck.paused) {
+          if (!audio.activeAmbDeck.src) {
+            audio.activeAmbDeck.src = getAmbSrc(key);
+            audio.activeAmbDeck.load();
+          }
           audio.activeAmbDeck.play().catch(() => {});
         }
       }
@@ -542,6 +688,7 @@ export function createAudioEngine({
     saveAudioVolumes,
     syncMusicLoopMode,
     flushAudioFade,
+    recoverBackgroundPlayback,
     prevTrack,
     nextTrack,
   };
