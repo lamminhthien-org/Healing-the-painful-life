@@ -5,7 +5,7 @@ import { drawBiomeLivingBackdrop } from './livingBackdrop.js';
 import { drawDistantTreeLine, drawScenicRidges } from './sceneDepth.js';
 import { drawDistantBoats } from './scenicDetails.js';
 import { drawBiomeLivingMidground } from './livingMidground.js';
-import { createAssetCache, drawTiledStrip, drawSoftMistBand } from './assetCache.js';
+import { createAssetCache, drawSoftMistBand } from './assetCache.js';
 import { createWeatherAndParticles } from './particleAndWeather.js';
 import {
   getCloudFilter,
@@ -209,107 +209,10 @@ function createCanvasRenderer(canvas, config) {
     // 6. Ambient Sky Birds (daytime clear & windy)
     fxPool.drawSkyBirds(ctx, vw, vh, elapsed, weather, time, isNight);
 
-    // 7. Distant Parallax Backdrop Strips (time-tinted cloud ridge)
-    const ridgeDrift = elapsed * 4.5 * cloudSpeedMult;
-    const ridgeFilter = getCloudFilter(time);
-    drawTiledStrip(
-      ctx,
-      vw,
-      (ridgeFilter ? cache.getTintedStrip(PARALLAX_ASSETS.cloudRidge, ridgeFilter, 0) : null) || cache.getImage(PARALLAX_ASSETS.cloudRidge),
-      -(camX * 0.06 + ridgeDrift),
-      biome === 'coast' ? baseGroundY - 120 : baseGroundY - 24,
-      614,
-      240,
-      240,
-      isNight ? 0.28 : time === 'sunset' ? 0.68 : 0.84
-    );
-
+    // Legacy flat cartoon strips (mountains / hills / forest / far biome strips) were removed;
+    // the painted scenic ridges below provide the distant landscape for every biome.
     if (biome === 'meadow') {
-      drawTiledStrip(
-        ctx,
-        vw,
-        cache.getTintedStrip(
-          PARALLAX_ASSETS.mountains,
-          isNight ? 'brightness(0.45) saturate(0.7)' : time === 'sunset' ? 'sepia(0.35) brightness(0.84) hue-rotate(-28deg)' : 'brightness(0.96) saturate(0.78)',
-          0
-        ),
-        -camX * 0.12,
-        baseGroundY - 70,
-        742,
-        290,
-        290,
-        0.92
-      );
       drawSoftMistBand(ctx, vw, baseGroundY - 58, 120, theme.mistFar);
-      drawTiledStrip(
-        ctx,
-        vw,
-        cache.getTintedStrip(
-          PARALLAX_ASSETS.hillsLarge,
-          isNight ? 'brightness(0.36) saturate(0.75) hue-rotate(12deg)' : time === 'sunset' ? 'sepia(0.42) brightness(0.74) hue-rotate(-24deg)' : 'brightness(0.86) saturate(0.88) hue-rotate(12deg)',
-          0
-        ),
-        -camX * 0.22,
-        baseGroundY - 28,
-        614,
-        240,
-        240,
-        0.94
-      );
-      drawTiledStrip(
-        ctx,
-        vw,
-        cache.getTintedStrip(
-          PARALLAX_ASSETS.forest,
-          isNight ? 'brightness(0.32) saturate(0.7) hue-rotate(14deg)' : time === 'sunset' ? 'sepia(0.4) brightness(0.68) hue-rotate(-22deg)' : 'brightness(0.82) saturate(0.92) hue-rotate(-38deg)',
-          0.52
-        ),
-        -camX * 0.29,
-        baseGroundY + 10,
-        520,
-        520,
-        410,
-        0.92
-      );
-    } else if (biome === 'desert') {
-      const dFilter = getPropTimeFilter(time);
-      drawTiledStrip(
-        ctx,
-        vw,
-        cache.getTintedStrip(PARALLAX_ASSETS.desertFar, dFilter, 0.52),
-        -camX * 0.14,
-        baseGroundY + 64,
-        560,
-        560,
-        520,
-        isNight ? 0.62 : 0.9
-      );
-    } else if (biome === 'snow') {
-      const sFilter = getPropTimeFilter(time);
-      drawTiledStrip(
-        ctx,
-        vw,
-        sFilter ? cache.getTintedStrip(PARALLAX_ASSETS.snowFar, sFilter, 0) : cache.getImage(PARALLAX_ASSETS.snowFar),
-        -camX * 0.14,
-        baseGroundY + 8,
-        973,
-        380,
-        380,
-        isNight ? 0.68 : 0.88
-      );
-    } else if (biome === 'autumn') {
-      const aFilter = getPropTimeFilter(time);
-      drawTiledStrip(
-        ctx,
-        vw,
-        cache.getTintedStrip(PARALLAX_ASSETS.autumnFar, aFilter, 0.5),
-        -camX * 0.14,
-        baseGroundY + 8,
-        560,
-        560,
-        520,
-        isNight ? 0.62 : 0.88
-      );
     }
 
     drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache });

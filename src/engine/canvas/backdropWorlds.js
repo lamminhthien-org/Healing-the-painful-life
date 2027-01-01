@@ -56,7 +56,6 @@ function drawCoastBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 
 function drawAsiaBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   withTime(ctx, time, () => {
-    tile(ctx, 'mountains', vw, baseGroundY - 5, 760, 300, camX * 0.1);
     const x = mod(750 - camX * 0.2, 1450) - 120;
     paint(ctx, 'torii', x, baseGroundY - 5, 150, 117);
   });
