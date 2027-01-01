@@ -1,6 +1,5 @@
 import { mod, wrappedDelta, drawSignIcon, drawEmotionFx } from './fxAndIcons.js';
 import { drawSpriteContain, drawShadowEllipse } from './assetCache.js';
-import { drawForegroundSoilStrata } from './skyLayers.js';
 
 function drawFarTrees(ctx, params) {
   const {
@@ -87,7 +86,54 @@ function drawMidProps(ctx, params) {
     ctx.save();
     ctx.translate(sx + p.w * 0.5, bottomY);
     ctx.transform(1, 0, sway, 1, 0, 0);
-    drawSpriteContain(ctx, img, -p.w * 0.5, 0, p.w, p.h);
+    // Broad canopies need a wider box than the old narrow vector trees.
+    const artWidth = p.kind === 'tree' ? p.w * 1.65 : p.w;
+    drawSpriteContain(ctx, img, -artWidth * 0.5, 0, artWidth, p.h);
+    ctx.restore();
+  }
+}
+
+const TERRAIN_RIMS = {
+  meadow: 'grass', forest: 'grass', asia: 'grass', hanoi: 'grass', sapa: 'grass',
+  desert: 'sand', coast: 'sand', halong: 'sand', snow: 'snow', autumn: 'autumn', hoian: 'autumn',
+};
+
+// Visible bounds of the bundled rim artwork, measured once when the assets were prepared.
+const TERRAIN_CAPS = {
+  grass: { shadow: '#465e36', cap: '#728c54', rim: '#b7cb89' },
+  sand: { shadow: '#ae8c64', cap: '#d9c29a', rim: '#f0dfba' },
+  snow: { shadow: '#7895a5', cap: '#bed2db', rim: '#eef8fa' },
+  autumn: { shadow: '#755538', cap: '#a78050', rim: '#d5b277' },
+};
+
+const TERRAIN_RIM_BOUNDS = {
+  grass: { y: 150 / 320, h: 49 / 320 },
+  sand: { y: 138 / 320, h: 64 / 320 },
+  snow: { y: 142 / 320, h: 63 / 320 },
+  autumn: { y: 129 / 320, h: 71 / 320 },
+};
+
+// Place small repeating artwork along the actual terrain curve; collision stays unchanged.
+function drawTerrainRim(ctx, { vw, camX, anchorX, biome, baseGroundY, getBlockHeightAt, isNight, cache }) {
+  const kind = TERRAIN_RIMS[biome] || 'grass';
+  const src = `assets/terrain/rim-${kind}.png`;
+  const raw = cache.getImage(src);
+  if (!raw) return;
+  const image = (isNight && cache.getTintedStrip(src, 'brightness(0.48) saturate(0.7)', 0)) || raw;
+  const bounds = TERRAIN_RIM_BOUNDS[kind];
+  const width = 96;
+  const height = 22;
+  const offset = -mod(camX - anchorX, width) - width;
+  for (let x = offset; x < vw + width; x += width) {
+    const wx = camX + x - anchorX;
+    const y = baseGroundY - getBlockHeightAt(wx, biome);
+    const nextY = baseGroundY - getBlockHeightAt(wx + width, biome);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(nextY - y, width));
+    const imageWidth = image.naturalWidth || image.width;
+    const imageHeight = image.naturalHeight || image.height;
+    ctx.drawImage(image, 0, imageHeight * bounds.y, imageWidth, imageHeight * bounds.h, 0, -height * 0.68, width + 1, height);
     ctx.restore();
   }
 }
@@ -126,7 +172,7 @@ function drawRollingGround(ctx, params) {
   ctx.closePath();
 
   if (groundPat) {
-    const tileShiftX = -mod(camX - anchorX, 96);
+    const tileShiftX = -mod(camX - anchorX, 192);
     ctx.save();
     ctx.translate(tileShiftX, 0);
     ctx.fillStyle = groundPat;
@@ -152,33 +198,37 @@ function drawRollingGround(ctx, params) {
   ctx.fillStyle = depthGrad;
   ctx.fill();
 
-  drawForegroundSoilStrata(ctx, pts, vh, biome, theme.starsAlpha > 0.5 ? 'night' : 'day', isNight);
 
+  // Muted cap colors blend the texture into the biome-specific edge artwork.
+  const cap = TERRAIN_CAPS[TERRAIN_RIMS[biome] || 'grass'];
+  ctx.globalAlpha = isNight ? 0.62 : 0.9;
   // Cap shadow stroke
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y + 11);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 11);
-  ctx.strokeStyle = theme.capShadow;
-  ctx.lineWidth = 22;
+  ctx.strokeStyle = cap.shadow;
+  ctx.lineWidth = 12;
   ctx.stroke();
 
   // Main grass/sand/snow/autumn cap stroke
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y + 6);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 6);
-  ctx.strokeStyle = theme.cap;
-  ctx.lineWidth = 17;
+  ctx.strokeStyle = cap.cap;
+  ctx.lineWidth = 9;
   ctx.stroke();
 
   // Top rim highlight
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-  ctx.strokeStyle = theme.rim;
-  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = cap.rim;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
+  ctx.globalAlpha = 1;
+  drawTerrainRim(ctx, { vw, camX, anchorX, biome, baseGroundY, getBlockHeightAt, isNight, cache });
   ctx.restore();
 
   return pts;

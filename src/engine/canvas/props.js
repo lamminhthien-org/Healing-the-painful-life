@@ -49,17 +49,9 @@ function drawBiomeThorn(ctx, sx, sy, w, angle, biome, isNight, cache) {
   ctx.translate(sx, sy);
   ctx.rotate(angle);
   if (biome === 'desert' || biome === 'coast') {
-    // Soft rounded little prickly-pear / sea-thistle cushion
-    ctx.fillStyle = isNight ? '#355848' : '#4f8a5e';
-    for (let k = -1; k <= 1; k++) {
-      ctx.beginPath();
-      ctx.ellipse(k * 10, -6 - (k === 0 ? 3 : 0), 6.5, 9, k * 0.25, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = isNight ? '#b8828c' : '#f49ca4';
-    ctx.beginPath();
-    ctx.arc(0, -16, 3, 0, Math.PI * 2);
-    ctx.fill();
+    const src = 'assets/painted-props/cactus.png';
+    const cactus = (isNight && cache.getTintedStrip(src, 'brightness(0.46) saturate(0.74)', 0)) || cache.getImage(src);
+    if (cactus) drawSpriteContain(ctx, cactus, -w * 0.55, 0, w * 1.1, w * 0.95);
   } else if (biome === 'snow') {
     const spikes = cache.getImage('assets/sourced-hazards/spikes.png');
     if (spikes) ctx.drawImage(spikes, -w / 2, -w, w, w);

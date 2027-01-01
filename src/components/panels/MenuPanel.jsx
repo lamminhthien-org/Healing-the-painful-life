@@ -119,6 +119,13 @@ export function MenuPanel() {
           <span>{lang === 'vi' ? 'VI' : 'EN'}</span>
         </button>
       </div>
+      <p className="panel-credit">
+        {lang === 'vi' ? 'Cây thông: ' : 'Pine tree: '}
+        <a href="https://vinish.dev/free-2d-game-assets/platformer-decor" target="_blank" rel="noopener noreferrer">vinish.dev</a>
+        {' · '}
+        <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+        {lang === 'vi' ? ' (thu phóng, đổi màu)' : ' (scaled, tinted)'}
+      </p>
     </PanelShell>
   );
 }

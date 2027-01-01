@@ -30,6 +30,12 @@ const FOREGROUND_FLORA = [
   { x: 1740, kind: 'flower', w: 48, h: 46 },
 ];
 
+function cloudSource(src) {
+  if (src === 'assets/world/prop-cloud-1.png') return 'assets/painted-props/cloud.png';
+  if (src === 'assets/world/prop-cloud-2.png') return 'assets/atmosphere/cloud-bank.png';
+  return src;
+}
+
 function getCloudFilter(time) {
   if (time === 'night') return 'brightness(0.44) saturate(0.55) hue-rotate(14deg)';
   if (time === 'sunset') return 'sepia(0.38) brightness(0.84) saturate(1.08) hue-rotate(-14deg)';
@@ -71,7 +77,8 @@ function drawLayeredClouds(ctx, params) {
   ctx.save();
   for (let i = 0; i < HIGH_CLOUDS.length; i++) {
     const c = HIGH_CLOUDS[i];
-    const img = (cloudFilter ? cache.getTintedStrip(c.src, cloudFilter, 0) : null) || cache.getImage(c.src);
+    const src = cloudSource(c.src);
+    const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
     const sx = mod(c.x - camX * 0.03 - elapsed * c.drift * speedMult, highSpan) - 220;
@@ -87,7 +94,8 @@ function drawLayeredClouds(ctx, params) {
   ctx.globalAlpha = baseAlpha * 0.92;
   for (let i = 0; i < clouds.length; i++) {
     const c = clouds[i];
-    const img = (cloudFilter ? cache.getTintedStrip(c.src, cloudFilter, 0) : null) || cache.getImage(c.src);
+    const src = cloudSource(c.src);
+    const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
     const sx = mod(c.x - camX * 0.08 - elapsed * c.drift * speedMult, midSpan) - 230;
@@ -101,7 +109,8 @@ function drawLayeredClouds(ctx, params) {
   ctx.save();
   for (let i = 0; i < LOW_HORIZON_CLOUDS.length; i++) {
     const c = LOW_HORIZON_CLOUDS[i];
-    const img = (cloudFilter ? cache.getTintedStrip(c.src, cloudFilter, 0) : null) || cache.getImage(c.src);
+    const src = cloudSource(c.src);
+    const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
     const sx = mod(c.x - camX * 0.05 - elapsed * c.drift * speedMult, lowSpan) - 280;

@@ -6,7 +6,9 @@ function getNatureImage(name) {
   if (!natureImages.has(name)) {
     const image = new Image();
     image.decoding = 'async';
-    image.src = `assets/backdrops/nature/${name}${['windmill', 'sheep'].includes(name) ? '.svg' : '.png'}`;
+    image.src = name === 'windmill' || name === 'palm'
+      ? `assets/painted-props/${name}.png`
+      : `assets/backdrops/nature/${name}${name === 'sheep' ? '.svg' : '.png'}`;
     natureImages.set(name, image);
   }
   const image = natureImages.get(name);
@@ -82,14 +84,14 @@ function drawAutumnBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   }
 }
 
-// Kenney sprites are loaded once and composited in two scrolling depth layers.
+// Detailed tree sprites are loaded once and composited in two scrolling depth layers.
 const forestImages = new Map();
 function getForestImage(name) {
   if (typeof Image === 'undefined') return null;
   if (!forestImages.has(name)) {
     const image = new Image();
     image.decoding = 'async';
-    image.src = `assets/backdrops/kenney-forest/${name}.png`;
+    image.src = name === 'pine' ? 'assets/painted-props/pine-vinish.png' : 'assets/painted-props/oak.png';
     forestImages.set(name, image);
   }
   const image = forestImages.get(name);

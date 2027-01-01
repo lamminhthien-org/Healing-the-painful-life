@@ -1,7 +1,16 @@
 import { mod } from './fxAndIcons.js';
 
+// Detailed locally bundled terrain textures, selected by the existing biome map.
+const TERRAIN_TEXTURES = {
+  'assets/world/tile-dirt.png': 'assets/terrain/soil.png',
+  'assets/biomes/desert/tile-fill.png': 'assets/terrain/sand.png',
+  'assets/biomes/snow/tile-fill.png': 'assets/terrain/snow.png',
+  'assets/biomes/autumn/tile-fill.png': 'assets/terrain/autumn.png',
+};
+
+
 function createAssetCache(ctx) {
-  // Preload image cache (all PNGs are tiny ~0.22 MB total)
+  // Load images on demand and share them across render layers.
   const imgCache = new Map();
   const patternCache = new Map();
   const tintedCache = new Map();
@@ -53,14 +62,15 @@ function createAssetCache(ctx) {
   }
 
   function getPattern(src) {
+    src = TERRAIN_TEXTURES[src] || src;
     if (patternCache.has(src)) return patternCache.get(src);
     const img = getImage(src);
     if (!img) return null;
     const off = document.createElement('canvas');
-    off.width = 96;
-    off.height = 96;
+    off.width = 192;
+    off.height = 192;
     const octx = off.getContext('2d');
-    octx.drawImage(img, 0, 0, 96, 96);
+    octx.drawImage(img, 0, 0, 192, 192);
     const pat = ctx.createPattern(off, 'repeat');
     if (pat) patternCache.set(src, pat);
     return pat;
@@ -78,6 +88,7 @@ function createAssetCache(ctx) {
     } = assets;
     Object.values(parallaxAssets).forEach(getImage);
     Object.values(biomeGroundAssets).forEach(getImage);
+    Object.values(TERRAIN_TEXTURES).forEach(getImage);
     Object.values(biomePropAssets).forEach((map) => Object.values(map).forEach(getImage));
     Object.values(critterAssets).forEach((arr) => arr.forEach(getImage));
     Object.values(playerAssets).forEach(getImage);

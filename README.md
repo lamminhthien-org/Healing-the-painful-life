@@ -111,3 +111,5 @@ If things ever feel too heavy to carry alone, please consider reaching out to a 
 ### Artwork credits
 
 “Beach and Ocean Background” by [vinish.dev](https://vinish.dev/free-2d-game-assets/beach-background), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sea layer is cropped, scaled and tinted in-game.
+
+“Pine Tree” from [Platformer Decor](https://vinish.dev/free-2d-game-assets/platformer-decor) by vinish.dev, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sprite is resized and tinted in-game.
