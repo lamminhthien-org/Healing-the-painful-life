@@ -111,3 +111,7 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 This project is a quiet digital resting place, not a medical or crisis service. Everything stays **100% private in your browser** — there are no accounts, no analytics, no tracking, and anything written in the **Let Go / Release** card is discarded immediately after floating away.
 
 If things ever feel too heavy to carry alone, please consider reaching out to a trusted friend, family member, healthcare professional, or a local crisis support line.
+
+### Artwork credits
+
+“Beach and Ocean Background” by [vinish.dev](https://vinish.dev/free-2d-game-assets/beach-background), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The sea layer is cropped, scaled and tinted in-game.
