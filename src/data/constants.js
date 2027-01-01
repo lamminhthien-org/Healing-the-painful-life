@@ -54,6 +54,11 @@ export const EMOTION_ICONS = {
 export const LANG_STORAGE_KEY = 'calm_world_lang';
 
 export const BREATH_PATTERNS = {
+  '4-7-8': [
+    { key: 'breathInhale', secs: 4, scale: 1.56 },
+    { key: 'breathHold', secs: 7, scale: 1.56 },
+    { key: 'breathExhale', secs: 8, scale: 1.0 },
+  ],
   '4-4-6': [
     { key: 'breathInhale', secs: 4, scale: 1.56 },
     { key: 'breathHold', secs: 4, scale: 1.56 },

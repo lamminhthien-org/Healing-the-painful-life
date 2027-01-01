@@ -46,6 +46,21 @@ export const AUDIO_TRACKS = {
   'sapa-night': { title: 'Willow and the Light', artist: 'Kevin MacLeod', src: `assets/audio/forest-night.mp3?v=${AUDIO_VER}` },
 };
 
+export const AMB_TRACK_ALIASES = {
+  'halong-dawn': 'coast-dawn',
+  'halong-sunset': 'coast-sunset',
+  'halong-night': 'coast-night',
+  'hoian-dawn': 'asia-dawn',
+  'hoian-sunset': 'asia-sunset',
+  'hoian-night': 'asia-night',
+  'hanoi-dawn': 'meadow-dawn',
+  'hanoi-sunset': 'autumn-sunset',
+  'hanoi-night': 'autumn-night',
+  'sapa-dawn': 'forest-dawn',
+  'sapa-sunset': 'forest-sunset',
+  'sapa-night': 'forest-night',
+};
+
 export const AUDIO_VOLUME_STORAGE_KEY = 'peacefulWalkAudioVolumes';
 
 export function readSavedAudioVolumes() {
@@ -54,17 +69,19 @@ export function readSavedAudioVolumes() {
     const normalize = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.min(100, value)) / 100 : fallback;
     return {
       music: normalize(saved?.music, 0.45),
+      amb: normalize(saved?.amb, 0.70),
       sfx: normalize(saved?.sfx, 0.50),
     };
   } catch (_) {
-    return { music: 0.45, sfx: 0.50 };
+    return { music: 0.45, amb: 0.70, sfx: 0.50 };
   }
 }
 
-export function saveAudioVolumes(musicVolume, sfxVolume) {
+export function saveAudioVolumes(musicVolume, sfxVolume, ambVolume = 0.70) {
   try {
     window.localStorage.setItem(AUDIO_VOLUME_STORAGE_KEY, JSON.stringify({
       music: Math.round(musicVolume * 100),
+      amb: Math.round(ambVolume * 100),
       sfx: Math.round(sfxVolume * 100),
     }));
   } catch (_) {

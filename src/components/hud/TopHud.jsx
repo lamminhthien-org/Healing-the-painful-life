@@ -7,6 +7,7 @@ import {
   Pause,
   Volume2,
   VolumeX,
+  Wind,
   MoreHorizontal,
 } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
@@ -24,6 +25,7 @@ export function TopHud() {
   const time = useGameStore((s) => s.time);
   const autoWalk = useGameStore((s) => s.autoWalk);
   const muted = useGameStore((s) => s.muted);
+  const breathRunning = useGameStore((s) => s.breathRunning);
   const currentEmotion = useGameStore((s) => s.currentEmotion);
   const activePanel = useGameStore((s) => s.activePanel);
   const setActivePanel = useGameStore((s) => s.setActivePanel);
@@ -85,6 +87,25 @@ export function TopHud() {
             <Play className="ui-icon ui-icon--play" strokeWidth={2.2} fill="currentColor" />
           )}
           <span className="btn-label">{t('auto')}</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-breath-quick"
+          aria-expanded={activePanel === 'breath'}
+          aria-controls="panel-breath"
+          aria-label={t('breathe')}
+          title={t('breathTitle')}
+          onClick={(e) => {
+            e.stopPropagation();
+            setActivePanel('breath');
+          }}
+          className={cn(
+            'pill-btn icon-only-btn pill-breath',
+            (activePanel === 'breath' || breathRunning) && 'is-active'
+          )}
+        >
+          <Wind className="ui-icon" strokeWidth={1.85} />
         </button>
 
         <button

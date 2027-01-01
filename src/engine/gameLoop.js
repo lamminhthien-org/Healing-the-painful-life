@@ -13,7 +13,6 @@ import {
   BIOME_KEYS,
   TIME_KEYS,
   WEATHER_KEYS,
-  BREATH_PATTERNS,
 } from '../data/constants.js';
 import { I18N, detectInitialLang } from '../data/i18n.js';
 import {
@@ -30,59 +29,18 @@ import {
 } from './terrainMath.js';
 import { createCanvasRenderer } from './canvas/renderer.js';
 import { createAudioEngine } from './audioEngine.js';
+import { createBreathController } from './breathController.js';
 import { createBubbleManager } from './bubbles.js';
 import { createEmotionController } from './emotions.js';
 import { createSceneController } from './sceneController.js';
 import { createWorldEntities } from './worldEntities.js';
+import {
+  PLAYER_ASSETS,
+  pickRandomItem,
+  getSafeAreaInsets,
+  nullEl,
+} from './gameLoopHelpers.js';
 import { useGameStore } from '../store/useGameStore.js';
-
-function pickRandomItem(items) {
-  return items[Math.floor(Math.random() * items.length)];
-}
-
-function getSafeAreaInsets() {
-  const probe = document.createElement('div');
-  probe.style.cssText =
-    'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);';
-  document.body.appendChild(probe);
-  const cs = getComputedStyle(probe);
-  const insets = {
-    top: parseFloat(cs.paddingTop) || 0,
-    right: parseFloat(cs.paddingRight) || 0,
-    bottom: parseFloat(cs.paddingBottom) || 0,
-    left: parseFloat(cs.paddingLeft) || 0,
-  };
-  probe.remove();
-  return insets;
-}
-
-const PLAYER_ASSETS = {
-  idle: 'assets/world/player-idle.png',
-  'walk-1': 'assets/world/player-walk-1.png',
-  'walk-2': 'assets/world/player-walk-2.png',
-  jump: 'assets/world/player-jump.png',
-  rest: 'assets/world/player-rest.png',
-};
-
-const nullEl = () => ({
-  textContent: '',
-  innerHTML: '',
-  hidden: false,
-  dataset: {},
-  children: [],
-  firstChild: null,
-  style: { setProperty() {}, removeProperty() {} },
-  classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
-  setAttribute() {},
-  getAttribute() { return null; },
-  addEventListener() {},
-  removeEventListener() {},
-  appendChild() {},
-  remove() {},
-  getBoundingClientRect() { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; },
-  querySelector() { return null; },
-  querySelectorAll() { return []; },
-});
 
 export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   const htmlEl = document.documentElement;
@@ -104,10 +62,8 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   let cachedSafeInsets = getSafeAreaInsets();
   let toastTimer = null;
   let hudIdleTimer = null;
-  let breathTimer = null;
-  let breathTickTimer = null;
-  let breathPhaseIdx = 0;
-  let breathRemain = 0;
+  let releaseSeq = 0;
+  const releaseTimers = new Set();
   let rafId = null;
   let resizeRafId = null;
   let lastFrame = performance.now();
@@ -294,6 +250,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       playerAssets: PLAYER_ASSETS,
       starAsset: PROP_ASSETS.star,
       signAsset: PROP_ASSETS.sign,
+      onLightning: () => audioEngine.playThunderSfx?.(),
     });
   } catch (err) {
     console.warn('Canvas 2D renderer unavailable:', err);
@@ -443,7 +400,8 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       textBoxes: state.textBoxesEnabled,
       autoWalk: state.autoWalk,
       muted: Boolean(audioEngine.audio.muted),
-      musicVol: Math.round((audioEngine.audio.musicVolume ?? 0.45) * 100),
+      musicVol: Math.round((audioEngine.audio.volume ?? 0.45) * 100),
+      ambVol: Math.round((audioEngine.audio.ambVolume ?? 0.7) * 100),
       sfxVol: Math.round((audioEngine.audio.sfxVolume ?? 0.5) * 100),
       moodMode: state.manualMood || 'auto',
       currentEmotion: state.currentEmotion,
@@ -451,43 +409,17 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     });
   }
 
-  // Breathing orb logic
-  function stopBreath() {
-    clearTimeout(breathTimer);
-    clearInterval(breathTickTimer);
-    useGameStore.getState().setStatePatch({
-      breathRunning: false,
-      breathPhaseKey: 'breathReady',
-      breathCount: '',
-      breathScale: 1,
-    });
-  }
-
-  function runBreathPhase() {
-    const patternKey = useGameStore.getState().breathPattern;
-    const steps = BREATH_PATTERNS[patternKey] || BREATH_PATTERNS['4-4-6'];
-    const phase = steps[breathPhaseIdx % steps.length];
-    breathRemain = phase.secs;
-    useGameStore.getState().setStatePatch({
-      breathPhaseKey: phase.key,
-      breathCount: String(breathRemain),
-      breathScale: phase.scale,
-    });
-
-    clearInterval(breathTickTimer);
-    breathTickTimer = setInterval(() => {
-      breathRemain -= 1;
-      if (breathRemain > 0) {
-        useGameStore.getState().setStatePatch({ breathCount: String(breathRemain) });
-      }
-    }, 1000);
-
-    clearTimeout(breathTimer);
-    breathTimer = setTimeout(() => {
-      breathPhaseIdx = (breathPhaseIdx + 1) % steps.length;
-      if (useGameStore.getState().breathRunning) runBreathPhase();
-    }, phase.secs * 1000);
-  }
+  const breathController = createBreathController({
+    htmlEl,
+    useGameStore,
+    audioEngine,
+    onCalmStart: () => {
+      emotions.setEmotionOverride('calm', 'rest', 14.0, [], 2);
+      syncEmotionToStore();
+    },
+    markInteracted,
+    resetHudIdle,
+  });
 
   function triggerJump() {
     audioEngine.ensureAudio();
@@ -514,21 +446,42 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   // Register React UI actions
   useGameStore.getState().registerActions({
     setTime: (time) => {
+      audioEngine.ensureAudio();
       scene.setActiveTime(time);
       updateStoryInStore(0);
       syncStoreState();
       resetHudIdle();
     },
     setBiome: (biome) => {
+      audioEngine.ensureAudio();
       scene.setActiveBiome(biome);
       updateStoryInStore(0);
       syncStoreState();
       resetHudIdle();
     },
     setWeather: (weather) => {
+      audioEngine.ensureAudio();
       scene.setActiveWeather(weather);
       updateStoryInStore(0);
       syncStoreState();
+      resetHudIdle();
+    },
+    softenScene: () => {
+      audioEngine.ensureAudio();
+      markInteracted();
+      htmlEl.dataset.soft = 'true';
+      if (state.activeWeather === 'storm' || state.activeWeather === 'windy') {
+        scene.setActiveWeather('rain', { announce: false });
+      }
+      if (!state.resting) {
+        state.resting = true;
+        if (state.autoWalk) scene.toggleAutoWalk();
+      }
+      emotions.setEmotionOverride('calm', 'rest', 16.0, [], 2);
+      audioEngine.playRestChimeSfx?.();
+      syncEmotionToStore();
+      syncStoreState();
+      showSceneToast(t('calmSoftenedToast'));
       resetHudIdle();
     },
     toggleAutoWalk: () => {
@@ -576,10 +529,17 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     },
     setMusicVol: (val) => {
       audioEngine.ensureAudio();
-      audioEngine.audio.musicVolume = Math.max(0, Math.min(1, val / 100));
+      audioEngine.audio.volume = Math.max(0, Math.min(1, val / 100));
       audioEngine.applyAudioVolume();
       audioEngine.saveAudioVolumes();
       useGameStore.getState().setStatePatch({ musicVol: val });
+    },
+    setAmbVol: (val) => {
+      audioEngine.ensureAudio();
+      audioEngine.audio.ambVolume = Math.max(0, Math.min(1, val / 100));
+      audioEngine.applyAudioVolume();
+      audioEngine.saveAudioVolumes();
+      useGameStore.getState().setStatePatch({ ambVol: val });
     },
     setSfxVol: (val) => {
       audioEngine.ensureAudio();
@@ -588,22 +548,9 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       audioEngine.saveAudioVolumes();
       useGameStore.getState().setStatePatch({ sfxVol: val });
     },
-    setBreathPattern: (pattern) => {
-      useGameStore.getState().setStatePatch({ breathPattern: pattern });
-      if (useGameStore.getState().breathRunning) {
-        breathPhaseIdx = 0;
-        runBreathPhase();
-      }
-    },
-    toggleBreath: () => {
-      if (useGameStore.getState().breathRunning) {
-        stopBreath();
-      } else {
-        breathPhaseIdx = 0;
-        useGameStore.getState().setStatePatch({ breathRunning: true });
-        runBreathPhase();
-      }
-    },
+    setBreathPattern: breathController.setBreathPattern,
+    toggleBreath: breathController.toggleBreath,
+    toggleBreathSound: breathController.toggleBreathSound,
     nextStory: () => {
       updateStoryInStore(state.storyIdx + 1);
       resetHudIdle();
@@ -613,13 +560,19 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       audioEngine.ensureAudio();
       audioEngine.playRestChimeSfx?.();
       worldEntities.spawnReleaseMotes?.(text);
-      if (effectsLayer) {
-        const orb = document.createElement('div');
-        orb.className = 'release-orb';
-        orb.textContent = text;
-        effectsLayer.appendChild(orb);
-        setTimeout(() => orb.remove(), 4300);
-      }
+      emotions.setEmotionOverride('calm', 'releaseCalm', 9.0, [], 2);
+      syncEmotionToStore();
+      const id = ++releaseSeq;
+      useGameStore.setState((prev) => ({
+        releaseOrbs: [...prev.releaseOrbs.slice(-4), { id, text }],
+      }));
+      const timer = setTimeout(() => {
+        releaseTimers.delete(timer);
+        useGameStore.setState((prev) => ({
+          releaseOrbs: prev.releaseOrbs.filter((orb) => orb.id !== id),
+        }));
+      }, 4400);
+      releaseTimers.add(timer);
       resetHudIdle();
     },
     setTouch: (key, pressed) => {
@@ -792,13 +745,14 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
 
     // Sprite frame
     if (Math.abs(state.vx) > 20 && state.grounded) {
-      state.walkTimer += dt * (Math.abs(state.vx) > 250 ? 10 : 6.5);
+      const isJog = Math.abs(state.vx) > 250;
+      state.walkTimer += dt * (isJog ? 10 : 6.5);
       state.walkFrame = Math.floor(state.walkTimer) % 2;
       state.currentSprite = state.walkFrame === 0 ? 'walk-1' : 'walk-2';
       state.stepTimer -= dt;
       if (state.stepTimer <= 0) {
-        state.stepTimer = Math.abs(state.vx) > 250 ? 0.28 : 0.42;
-        audioEngine.playStepSfx?.(state.activeBiome);
+        state.stepTimer = isJog ? 0.28 : 0.42;
+        audioEngine.playStepSfx?.(isJog);
       }
     } else if (!state.grounded) {
       state.currentSprite = 'jump';
@@ -831,15 +785,8 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       syncEmotionToStore();
     }
 
-    // Weather thunder cue
-    if (state.activeWeather === 'storm') {
-      state.thunderTimer -= dt;
-      if (state.thunderTimer <= 0) {
-        state.thunderTimer = 9 + Math.random() * 14;
-        audioEngine.playThunderSfx?.();
-        canvasRenderer?.triggerLightning?.();
-      }
-    }
+    // Gentle biome wildlife audio cues (ocean waves, bamboo clack, night owl)
+    audioEngine.maybePlayWildlifeCue?.(dt);
 
     // Squash & Shadow
     let scaleX = 1;
@@ -892,10 +839,11 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (resizeRafId !== null) cancelAnimationFrame(resizeRafId);
     scene.destroy();
+    breathController.destroy();
     clearTimeout(toastTimer);
     clearTimeout(hudIdleTimer);
-    clearTimeout(breathTimer);
-    clearInterval(breathTickTimer);
+    releaseTimers.forEach((timer) => clearTimeout(timer));
+    releaseTimers.clear();
     window.removeEventListener('resize', scheduleResize);
     window.removeEventListener('orientationchange', scheduleResize);
     window.visualViewport?.removeEventListener('resize', scheduleResize);

@@ -1,7 +1,9 @@
 import React from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
+import { cn } from '../../lib/utils.js';
 import { PanelShell, useI18n } from './PanelShell.jsx';
+import { WEATHER_OPTIONS } from './WeatherPanel.jsx';
 
 const BIOME_KEY_MAP = {
   meadow: 'biomeMeadow',
@@ -29,8 +31,10 @@ const TIME_KEY_MAP = {
 export function AudioPanel() {
   const biome = useGameStore((s) => s.biome);
   const time = useGameStore((s) => s.time);
+  const weather = useGameStore((s) => s.weather);
   const muted = useGameStore((s) => s.muted);
   const musicVol = useGameStore((s) => s.musicVol);
+  const ambVol = useGameStore((s) => s.ambVol);
   const sfxVol = useGameStore((s) => s.sfxVol);
   const trackTitle = useGameStore((s) => s.trackTitle);
   const trackMeta = useGameStore((s) => s.trackMeta);
@@ -69,6 +73,27 @@ export function AudioPanel() {
         <span className="now-playing-meta">{trackMeta}</span>
       </div>
 
+      <div className="audio-soundscape">
+        <span className="audio-section-label">{t('audioSoundscapeLabel')}</span>
+        <div className="audio-chips" role="group" aria-label={t('audioSoundscapeLabel')}>
+          {WEATHER_OPTIONS.map(({ id, labelKey, Icon }) => {
+            const active = weather === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => actions.setWeather?.(id)}
+                className={cn('audio-chip inline-flex items-center gap-1', active && 'is-active')}
+              >
+                <Icon className="h-3 w-3" strokeWidth={2} />
+                <span>{t(labelKey)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="slider-list">
         <label className="slider-row" htmlFor="vol-music">
           <span className="slider-label">
@@ -82,6 +107,21 @@ export function AudioPanel() {
             max="100"
             value={musicVol}
             onChange={(e) => actions.setMusicVol?.(Number(e.target.value))}
+          />
+        </label>
+
+        <label className="slider-row" htmlFor="vol-amb">
+          <span className="slider-label">
+            <span>{t('sliderAmb')}</span>
+            <output id="val-amb">{ambVol}%</output>
+          </span>
+          <input
+            id="vol-amb"
+            type="range"
+            min="0"
+            max="100"
+            value={ambVol}
+            onChange={(e) => actions.setAmbVol?.(Number(e.target.value))}
           />
         </label>
 

@@ -260,10 +260,12 @@ export function createWorldEntities(deps) {
   }
 
   function spawnReleaseMotes() {
-    const rect = panelRelease.getBoundingClientRect();
-    const originX = rect.left + rect.width * 0.5;
-    const originY = rect.top + rect.height * 0.45;
-    const count = REDUCED_MOTION ? 6 : 18;
+    const releaseEl = document.getElementById('panel-release') || panelRelease;
+    const rect = releaseEl?.getBoundingClientRect?.();
+    const hasRect = rect && rect.width > 0 && rect.height > 0;
+    const originX = hasRect ? rect.left + rect.width * 0.5 : (state.viewportW || window.innerWidth) * 0.5;
+    const originY = hasRect ? rect.top + rect.height * 0.45 : (state.viewportH || window.innerHeight) * 0.68;
+    const count = REDUCED_MOTION ? 8 : 22;
     const canvasRenderer = getCanvasRenderer();
     if (canvasRenderer) {
       canvasRenderer.spawnReleaseMotes(originX, originY, count);

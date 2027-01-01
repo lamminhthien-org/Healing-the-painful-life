@@ -59,6 +59,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [47-relaxing-scenery-upgrade-log.md](./47-relaxing-scenery-upgrade-log.md) — Offscreen-cached bespoke flora & lanterns across all 10 biomes, softer breathing aura, horizon seam fixes, terrain curves, and audio crossfade clamp fix.
 - [49-modularize-long-files-log.md](./49-modularize-long-files-log.md) — Split `styles.css`, `canvas-renderer.js`, and `app.js` into ordered zero-build modules under `css/`, `js/canvas/`, and `js/`.
 - [50-modularize-phase2-log.md](./50-modularize-phase2-log.md) — Phase 2 split bringing every JS and CSS file under ~850 lines (`app.js` 776, `canvas-renderer.js` 574, `living-backdrop.js` 29, `i18n.js` 40, `hud.css` split).
+- [64-visual-audio-therapy-and-audio-fixes-log.md](./64-visual-audio-therapy-and-audio-fixes-log.md) — Visual & audio anxiety-relief therapy update (`4-7-8` breathing, breath chimes, `5-4-3-2-1` grounding, soften-scene button, independent ambient volume, soundscape chips) plus fixes for music volume slider, 12 Vietnam ambient 404s, footstep jog flag, thunder/lightning sync, and Canvas-visible release thought orbs.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).

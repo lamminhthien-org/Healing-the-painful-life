@@ -46,16 +46,23 @@ export const useGameStore = create((set) => ({
   // Audio state
   muted: false,
   musicVol: 45,
+  ambVol: 70,
   sfxVol: 50,
   trackTitle: 'Morning',
   trackMeta: 'Kevin MacLeod · CC BY 4.0',
 
-  // Breathing panel state
+  // Breathing & grounding panel state
   breathPattern: '4-4-6',
   breathRunning: false,
   breathPhaseKey: 'breathReady',
+  breathPhaseSecs: 0.5,
   breathCount: '',
   breathScale: 1,
+  breathSoundEnabled: true,
+  breathCycles: 0,
+
+  // Floating release thought pills (rendered above Canvas 2D)
+  releaseOrbs: [],
 
   // Story panel state
   storyIndex: 0,

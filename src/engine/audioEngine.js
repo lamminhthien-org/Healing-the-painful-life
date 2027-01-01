@@ -2,6 +2,7 @@ import { REDUCED_MOTION } from '../data/constants.js';
 import {
   AUDIO_FADE_MS,
   AUDIO_TRACKS,
+  AMB_TRACK_ALIASES,
   SFX_VER,
   TIME_SFX_PROFILE,
   BIOME_STEP_FILES,
@@ -37,6 +38,7 @@ export function createAudioEngine({
     unlocked: false,
     muted: false,
     volume: savedAudioVolumes.music,
+    ambVolume: savedAudioVolumes.amb,
     sfxVolume: savedAudioVolumes.sfx,
     currentKey: null,
     currentWeatherKey: null,
@@ -53,7 +55,7 @@ export function createAudioEngine({
   };
 
   function saveAudioVolumes() {
-    persistAudioVolumes(audio.volume, audio.sfxVolume);
+    persistAudioVolumes(audio.volume, audio.sfxVolume, audio.ambVolume);
   }
 
   function getTimeProfile() {
@@ -61,7 +63,8 @@ export function createAudioEngine({
   }
 
   function getAmbSrc(key) {
-    return `assets/sfx/amb/${key}.mp3?v=${SFX_VER}`;
+    const resolved = AMB_TRACK_ALIASES[key] || key;
+    return `assets/sfx/amb/${resolved}.mp3?v=${SFX_VER}`;
   }
 
   function playOneShot(src, baseVol = 0.25, rate = 1.0) {
@@ -188,14 +191,14 @@ export function createAudioEngine({
   function targetAmbVolume() {
     if (audio.muted) return 0;
     const prof = getTimeProfile();
-    return Math.max(0, Math.min(1, prof.ambVol * audio.sfxVolume));
+    return Math.max(0, Math.min(1, prof.ambVol * audio.ambVolume));
   }
 
   function targetWeatherVolume() {
     if (audio.muted) return 0;
     const w = getWeather();
     const base = w === 'storm' ? 0.68 : w === 'rain' ? 0.56 : w === 'windy' ? 0.48 : w === 'mist' ? 0.34 : 0;
-    return Math.max(0, Math.min(1, base * audio.sfxVolume));
+    return Math.max(0, Math.min(1, base * audio.ambVolume));
   }
 
   function syncWeatherAudio() {
@@ -233,18 +236,52 @@ export function createAudioEngine({
     playOneShot(REST_CHIME_FILE, 0.22, getTimeProfile().rate);
   }
 
+  function playBreathCueSfx(phaseKey) {
+    if (!audio.unlocked || audio.muted) return;
+    const cueBase = Math.max(0.18, audio.sfxVolume);
+    const prof = getTimeProfile();
+    const src =
+      phaseKey === 'breathInhale'
+        ? CHIME_BY_TIME[getTime()] || CHIME_BY_TIME.dawn
+        : phaseKey === 'breathHold'
+          ? REST_CHIME_FILE
+          : TRANSITION_BREEZE_FILE;
+    const rate =
+      phaseKey === 'breathInhale'
+        ? Math.min(1.06, prof.rate * 1.02)
+        : phaseKey === 'breathHold'
+          ? 0.94
+          : 0.9;
+    const vol = phaseKey === 'breathExhale' ? 0.16 * cueBase : 0.18 * cueBase;
+    let pool = audio.sfxCache.get(src);
+    if (!pool) {
+      pool = [new Audio(src), new Audio(src)];
+      pool.forEach((a) => { a.preload = 'auto'; });
+      audio.sfxCache.set(src, pool);
+    }
+    const el = pool.find((a) => a.paused || a.ended) || pool[0];
+    try {
+      el.currentTime = 0;
+      el.playbackRate = rate;
+      el.volume = Math.max(0, Math.min(1, vol));
+      el.play().catch(() => {});
+    } catch (_) {
+      // Ignore autoplay issues silently
+    }
+  }
+
   function maybePlayWildlifeCue(dt) {
-    if (!audio.unlocked || audio.muted || audio.sfxVolume <= 0) return;
+    if (!audio.unlocked || audio.muted || audio.ambVolume <= 0) return;
     audio.wildlifeTimer -= dt;
     if (audio.wildlifeTimer > 0) return;
     audio.wildlifeTimer = 18 + Math.random() * 14;
     const biome = getBiome();
     const time = getTime();
-    if (biome === 'coast') {
+    if (biome === 'coast' || biome === 'halong') {
       playOneShot(WILDLIFE_FILES.wave, 0.26, 0.96 + Math.random() * 0.08);
-    } else if (biome === 'asia') {
+    } else if (biome === 'asia' || biome === 'hoian') {
       playOneShot(WILDLIFE_FILES.bamboo, 0.22, 0.97 + Math.random() * 0.06);
-    } else if (time === 'night' && (biome === 'forest' || biome === 'snow' || biome === 'autumn')) {
+    } else if (time === 'night' && (biome === 'forest' || biome === 'snow' || biome === 'autumn' || biome === 'sapa')) {
       playOneShot(WILDLIFE_FILES.owl, 0.20, 0.96 + Math.random() * 0.08);
     }
   }
@@ -373,6 +410,7 @@ export function createAudioEngine({
     playThunderSfx,
     playTransitionBreezeSfx,
     playRestChimeSfx,
+    playBreathCueSfx,
     maybePlayWildlifeCue,
     syncWeatherAudio,
     applyAudioVolume,

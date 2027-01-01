@@ -5,6 +5,7 @@
 @import "./styles/hud-panels.css";
 @import "./styles/effects.css";
 @import "./styles/bubbles.css";
+@import "./styles/therapy.css";
 @import "./styles/responsive.css";
 
 @layer base {
