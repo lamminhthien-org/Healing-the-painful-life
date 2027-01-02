@@ -6,46 +6,38 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ---
 
-## Character Emotions
-
-<p align="center">
-  <img src="docs/screenshots/emotions-sheet.png" alt="Original traveler sprite with 5 emotional states: Calm, Happy, Sad, Angry, and Crying" width="100%" />
-  <br />
-  <sub><em>Original CC0 traveler sprite across 5 moods: Calm, Happy, Sad, Angry, and Crying — with animated FX overlays reacting to scenery, weather, stories, and events.</em></sub>
-</p>
-
 ## Screenshots
 
 | Meadow · Dawn · Clear | Meadow · Dawn · Rain |
 | :---: | :---: |
-| ![Meadow at dawn with blossoming trees and wildflowers](docs/screenshots/meadow-dawn.png) | ![Meadow at dawn with light rain and ripples](docs/screenshots/meadow-rain.png) |
+| ![Meadow at dawn with painted windmill, sheep, wildflowers, Milo, and bunny companion](docs/screenshots/meadow-dawn.png) | ![Meadow at dawn with light rain across the painted countryside](docs/screenshots/meadow-rain.png) |
 
 | Desert · Sunset · Windy | Snow · Night · Mist |
 | :---: | :---: |
-| ![Desert at sunset with desert sagebrush and trail lantern](docs/screenshots/desert-sunset.png) | ![Snow at night with frosted pines, lanterns, and aurora](docs/screenshots/snow-night.png) |
+| ![Desert oasis at sunset with camels, sandstone mesas, palms, and cacti](docs/screenshots/desert-sunset.png) | ![Snowy mountain village at night with cabins, frosted pines, moonlight, and mist](docs/screenshots/snow-night.png) |
 
 | Autumn · Sunset · Windy | Forest · Dawn · Clear |
 | :---: | :---: |
-| ![Autumn at sunset with golden ginkgo, crimson maple, and warm lamp](docs/screenshots/autumn-sunset.png) | ![Deep forest at dawn with layered pines, ferns, and mushrooms](docs/screenshots/forest-dawn.png) |
+| ![Autumn countryside at sunset with cozy cottage, pumpkins, golden trees, and drifting breeze](docs/screenshots/autumn-sunset.png) | ![Mountain forest at dawn with waterfall, cottages, pines, and misty ridges](docs/screenshots/forest-dawn.png) |
 
 | Coast · Sunset · Clear | Zen Garden (Asia) · Dawn · Clear |
 | :---: | :---: |
-| ![Peaceful coast at sunset with sea grass, pier lantern, sailboat, and lighthouse](docs/screenshots/coast-sunset.png) | ![East Asian zen garden at dawn with sakura trees, zen pine, stone lanterns, and Mt. Fuji](docs/screenshots/asia-dawn.png) |
+| ![Peaceful coast at sunset with island lighthouse, sailboats, palms, and warm sky](docs/screenshots/coast-sunset.png) | ![Zen garden at dawn with mountain backdrop, autumn maples, bamboo, and wooden bench](docs/screenshots/asia-dawn.png) |
 
 | Zen Garden (Asia) · Night · Clear | Ha Long Bay (Vịnh Hạ Long) · Dawn · Clear |
 | :---: | :---: |
-| ![East Asian zen garden at night with warm stone and paper lanterns](docs/screenshots/asia-night.png) | ![Ha Long Bay at dawn with misty limestone karsts, Kissing Rocks, Bai Chay Bridge, coastal palm, and bamboo](docs/screenshots/vietnam-halong-dawn.png) |
+| ![Zen garden at night under moonlight with floating sky lanterns and warm glow](docs/screenshots/asia-night.png) | ![Ha Long Bay at dawn with misty limestone karsts, traditional junk boats, and coastal palms](docs/screenshots/vietnam-halong-dawn.png) |
 
 | Hoi An (Phố cổ Hội An) · Night · Clear | Old Hanoi (Hà Nội Cổ) · Dawn · Clear |
 | :---: | :---: |
-| ![Hoi An at night with glowing heritage shophouses, Japanese Covered Bridge, overhead silk lanterns, and hoa dang river lanterns](docs/screenshots/vietnam-hoian-night.png) | ![Old Hanoi at dawn with Hoan Kiem Lake, Turtle Tower, The Huc Bridge, weeping willow, streetlamps, and non la stand](docs/screenshots/vietnam-hanoi-dawn.png) |
+| ![Hoi An at night with heritage shophouses, Japanese Covered Bridge, and floating river lanterns](docs/screenshots/vietnam-hoian-night.png) | ![Old Hanoi at dawn with Hoan Kiem Lake, Turtle Tower, The Huc Bridge, and blooming lotuses](docs/screenshots/vietnam-hanoi-dawn.png) |
 
-| Sa Pa Terraces (Sa Pa) · Sunset · Clear | |
+| Sa Pa Terraces (Sa Pa) · Sunset · Clear | Sa Pa Terraces (Sa Pa) · Sunset · Rain |
 | :---: | :---: |
-| ![Sa Pa at sunset with Fansipan summit, terraced rice fields, wild peach blossom tree, stilt lantern, and bamboo basket](docs/screenshots/vietnam-sapa-sunset.png) | |
+| ![Sa Pa at sunset with misty mountains, waterfall, terraced hills, and stilt houses](docs/screenshots/vietnam-sapa-sunset.png) | ![Sa Pa at sunset with gentle rain over misty mountains, waterfall, and stilt houses](docs/screenshots/vietnam-sapa-rain.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Coast biome at dawn with compact biome dock" width="280" />
+  <img src="docs/screenshots/mobile-view.png" alt="Mobile view in Coast biome at dawn with touch controls and compact dock" width="280" />
   <br />
   <sub><em>Mobile view (390×844) with touch controls and compact biome + 4-weather dock</em></sub>
 </p>
