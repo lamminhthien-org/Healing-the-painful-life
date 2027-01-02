@@ -23,11 +23,12 @@ Cross-referencing the 6 contemplative minor-key tracks originally mapped to the 
 - **`src/data/audioConfig.js`**: Pointed `'autumn-sunset'` to `Clear Air` (`assets/audio/autumn-night.mp3?v=${AUDIO_VER}`).
 - **Follow-up removal (user request)**:
   - Deleted `public/assets/audio/desert-dawn.mp3` (**Equatorial Complex**) and `public/assets/audio/asia-sunset.mp3` (**Ishikari Lore**).
-  - Remapped `'desert-dawn'` → `Slow Heat` (`assets/audio/desert-sunset.mp3`) and `'asia-sunset'` / `'hoian-sunset'` → `Ripples` (`assets/audio/asia-night.mp3`).
-- Because `PLAYLIST_KEYS` deduplicates by `track.src`, the playlist drops from **21 → 18** unique tracks while keeping all 33 scene mappings and `AMB_TRACK_ALIASES` intact.
+  - Deleted `public/assets/audio/desert-sunset.mp3` (**Slow Heat**).
+  - Remapped `'desert-dawn'` and `'desert-sunset'` → `Silver Blue Light` (`assets/audio/desert-night.mp3`), and `'asia-sunset'` / `'hoian-sunset'` → `Ripples` (`assets/audio/asia-night.mp3`).
+- Because `PLAYLIST_KEYS` deduplicates by `track.src`, the playlist drops from **21 → 17** unique tracks while keeping all 33 scene mappings and `AMB_TRACK_ALIASES` intact.
 
 ### Verification
 
 - `node --check src/data/audioConfig.js` — passed.
-- Audio config integrity check — `Total AUDIO_TRACKS: 33`, `Total PLAYLIST_KEYS: 18`, `Missing files: []`.
+- Audio config integrity check — `Total AUDIO_TRACKS: 33`, `Total PLAYLIST_KEYS: 17`, `Missing files: []`.
 - `npm run build` — passed.
