@@ -4,3 +4,5 @@ dist
 *.local
 .env
 .env.*
+.forge/
+antigravity-token-usage-tracker/
