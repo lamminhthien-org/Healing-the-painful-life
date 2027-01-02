@@ -414,6 +414,10 @@ input[type="range"]:focus-visible {
   top: 64px;
   right: max(14px, env(safe-area-inset-right));
   width: min(92vw, 310px);
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 76px - max(12px, env(safe-area-inset-bottom)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 16px;
   border-radius: 20px;
   background: var(--hud-bg-strong);

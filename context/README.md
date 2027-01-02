@@ -68,6 +68,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [78-readme-screenshots-refresh.md](./78-readme-screenshots-refresh.md) — Captured 15 refreshed screenshots across all 11 biomes, 3 times of day, and 4 weather states (desktop `1280×720` + mobile `390×844`) and updated `README.md`.
 - [83-repo-rename-peaceful-walk.md](./83-repo-rename-peaceful-walk.md) — Renamed GitHub repository from `Healing-the-painful-life` to `peaceful-walk`, updated `origin` remote, GitHub homepage URL, and `README.md` live demo link.
 - [84-github-menu-icon-log.md](./84-github-menu-icon-log.md) — Added GitHub icon button in top-right HUD corner opening popover links for view project code, report issue, and feedback.
+- [85-audio-panel-redesign.md](./85-audio-panel-redesign.md) — Redesigned the audio popover into 3 calm responsive tabs (`Music`, `Playlist`, `Effects`) with sticky header/tabs, balanced 2-column grids, and global `.hud-panel` scroll/max-height constraints.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).

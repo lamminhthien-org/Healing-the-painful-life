@@ -1,0 +1,317 @@
+/* ---------- Redesigned Compact Tabbed Audio Panel ---------- */
+.hud-panel.panel-audio {
+  width: min(356px, calc(100vw - 24px));
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 76px - max(12px, env(safe-area-inset-bottom)));
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  overflow: hidden;
+}
+
+.panel-audio .panel-header {
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+}
+
+.panel-audio-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.audio-tabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.11);
+  border: 1px solid var(--hud-border);
+}
+
+.audio-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--hud-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.audio-tab:hover {
+  color: var(--hud-text);
+}
+
+.audio-tab.is-active {
+  background: var(--hud-active-bg);
+  color: var(--hud-active-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.audio-tab:focus-visible {
+  outline: 2px solid var(--hud-active-bg);
+  outline-offset: 1px;
+}
+
+.audio-tab-count {
+  font-size: 0.66rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+}
+
+.audio-tab-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 127, 127, 0.36) transparent;
+}
+
+.audio-tab-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.audio-tab-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.audio-tab-body::-webkit-scrollbar-thumb {
+  background: rgba(127, 127, 127, 0.36);
+  border-radius: 999px;
+}
+
+.audio-tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.audio-tab-pane--playlist {
+  gap: 8px;
+}
+
+/* Now Playing Card (refined spacing) */
+.panel-audio .now-playing {
+  margin-bottom: 0;
+  padding: 12px;
+  gap: 3px;
+}
+
+.panel-audio .now-playing-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-audio .now-playing-controls {
+  margin-top: 9px;
+}
+
+.panel-audio .track-ctrl-btn {
+  height: 34px;
+}
+
+/* Grouped Volume Card */
+.audio-volume-card {
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(127, 127, 127, 0.08);
+  border: 1px solid var(--hud-border);
+}
+
+.audio-volume-card .slider-list {
+  gap: 10px;
+}
+
+.audio-volume-card .slider-row {
+  gap: 4px;
+}
+
+.audio-volume-card .slider-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.panel-audio .panel-credit {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.69rem;
+  line-height: 1.4;
+}
+
+/* Playlist Tab */
+.audio-playlist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.audio-playlist-head .audio-section-label {
+  margin-bottom: 0;
+}
+
+.audio-mini-btn {
+  appearance: none;
+  border: 1px solid var(--hud-border);
+  background: rgba(127, 127, 127, 0.1);
+  color: var(--hud-text);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.audio-mini-btn:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+.audio-mini-btn:active {
+  transform: scale(0.96);
+}
+
+.panel-audio .audio-playlist {
+  margin-bottom: 0;
+}
+
+.panel-audio .playlist-scroll {
+  max-height: none;
+  overflow-y: visible;
+  padding: 5px;
+  gap: 3px;
+}
+
+.panel-audio .playlist-item {
+  min-height: 44px;
+  padding: 7px 10px;
+}
+
+/* Effects Tab — clean balanced 2-column grids */
+.audio-fx-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.audio-fx-section .audio-section-label {
+  margin-bottom: 0;
+}
+
+.audio-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.audio-chip-grid .audio-chip {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.audio-chip-grid .audio-chip > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audio-chip-grid--centered .audio-chip {
+  justify-content: center;
+  text-align: center;
+}
+
+.audio-fx-divider {
+  height: 1px;
+  background: rgba(127, 127, 127, 0.16);
+}
+
+/* Responsive adjustments */
+@media (max-width: 760px) {
+  .hud-panel.panel-audio {
+    top: calc(max(10px, env(safe-area-inset-top)) + 48px);
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: 420px;
+    margin-inline: auto;
+    max-height: calc(100dvh - max(10px, env(safe-area-inset-top)) - 62px - max(10px, env(safe-area-inset-bottom)));
+    padding: 13px;
+  }
+
+  .audio-tab {
+    font-size: 0.74rem;
+    height: 34px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .audio-chip-grid {
+    gap: 5px;
+  }
+
+  .audio-chip-grid .audio-chip {
+    font-size: 0.69rem;
+    padding: 6px 8px;
+  }
+
+  .audio-tab {
+    padding: 0 5px;
+    font-size: 0.71rem;
+  }
+}
+
+@media (max-height: 520px) {
+  .hud-panel.panel-audio {
+    top: calc(max(8px, env(safe-area-inset-top)) + 40px);
+    right: max(12px, env(safe-area-inset-right));
+    left: auto;
+    width: min(392px, calc(100vw - 24px));
+    max-height: calc(100dvh - max(8px, env(safe-area-inset-top)) - 52px - max(8px, env(safe-area-inset-bottom)));
+    padding: 12px;
+  }
+
+  .panel-audio .panel-header {
+    margin-bottom: 8px;
+  }
+
+  .audio-tabs {
+    margin-bottom: 8px;
+  }
+
+  .audio-tab {
+    height: 30px;
+  }
+}

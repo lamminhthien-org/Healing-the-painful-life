@@ -6,6 +6,7 @@
 @import "./styles/effects.css";
 @import "./styles/bubbles.css";
 @import "./styles/therapy.css";
+@import "./styles/audio-panel.css";
 @import "./styles/responsive.css";
 
 @layer base {
