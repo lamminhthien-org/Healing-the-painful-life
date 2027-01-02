@@ -128,7 +128,6 @@ function createAssetCache(ctx) {
     getImage('assets/terrain/rim-grass-wet.webp');
     getImage('assets/weather/rain-sheet.webp');
     getImage('assets/weather/water-ripple.webp');
-    getImage('assets/weather/wind-gust.webp');
     getImage('assets/town/bakery-cottage.webp');
     getImage('assets/town/bakery-cottage-rain.webp');
     getImage('assets/town/meadow-cottage.webp');

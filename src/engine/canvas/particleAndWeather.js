@@ -12,7 +12,6 @@ for (const [key, src] of Object.entries({
   ring: 'assets/effects/circle_02.png',
   blossom: 'assets/effects/blossom.svg',
   rainSheet: 'assets/weather/rain-sheet.webp',
-  windGust: 'assets/weather/wind-gust.webp',
   cloudBank: 'assets/atmosphere/cloud-bank.webp',
   waterRipple: 'assets/weather/water-ripple.webp',
 })) {
@@ -376,22 +375,26 @@ function createWeatherAndParticles() {
         ctx.restore();
       }
     } else if (weather === 'windy') {
-      const gustImg = particleImages.windGust;
-      if (gustImg && gustImg.complete && gustImg.naturalWidth > 0) {
-        const aspect = gustImg.naturalHeight / gustImg.naturalWidth;
-        ctx.save();
-        for (let i = 0; i < 4; i++) {
-          const w = windRibbons[i];
-          const gw = Math.max(280, w.w * 1.9);
-          const gh = gw * aspect;
-          const p = (elapsed * (w.speed * 0.72) * motionMult + w.phase) % 1;
-          const wx = -gw + p * (vw + gw * 2);
-          const wy = w.y * vh + Math.sin(p * Math.PI * 2 + i) * 14;
-          ctx.globalAlpha = Math.sin(p * Math.PI) * (isNight ? 0.22 : 0.36);
-          ctx.drawImage(gustImg, wx, wy, gw, gh);
-        }
-        ctx.restore();
+      // Gentle barely-there air shimmer & drifting breeze leaves (no heavy curly swirl stickers)
+      ctx.save();
+      for (let i = 0; i < windRibbons.length; i++) {
+        const w = windRibbons[i];
+        const p = (elapsed * (w.speed * 0.9) * motionMult + w.phase) % 1;
+        const wx = -220 + p * (vw + 440);
+        const wy = w.y * vh + Math.sin(p * Math.PI * 2 + i) * 10;
+        const a = Math.sin(p * Math.PI) * (isNight ? 0.07 : 0.12);
+        ctx.globalAlpha = a;
+        drawParticleImage(ctx, 'trace', wx + w.w * 0.5, wy, 5, w.w * 0.9, Math.PI / 2);
       }
+      // A few tiny detached leaves floating gently across the foreground breeze
+      for (let i = 0; i < 4; i++) {
+        const p = (elapsed * (0.14 + i * 0.028) * motionMult + i * 0.27) % 1;
+        const lx = vw + 50 - p * (vw + 100);
+        const ly = baseGroundY - 190 + i * 48 + Math.sin(elapsed * 2.2 * motionMult + i * 1.9) * 20;
+        ctx.globalAlpha = isNight ? 0.36 : 0.62;
+        drawParticleImage(ctx, 'leaf', lx, ly, 10 + (i % 2) * 2, 10 + (i % 2) * 2, elapsed * 2.6 + i);
+      }
+      ctx.restore();
     } else if (weather === 'mist') {
       const mistImg = particleImages.cloudBank;
       if (mistImg && mistImg.complete && mistImg.naturalWidth > 0) {

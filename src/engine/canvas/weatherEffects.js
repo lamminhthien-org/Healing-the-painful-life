@@ -17,7 +17,7 @@ import { withAssetVersion } from '../../lib/cacheReset.js';
 const WEATHER_SPRITES = {
   rainSheet: 'assets/weather/rain-sheet.webp',
   waterRipple: 'assets/weather/water-ripple.webp',
-  windGust: 'assets/weather/wind-gust.webp',
+  skyCirrus: 'assets/atmosphere/sky-cirrus.webp',
   cloudBank: 'assets/atmosphere/cloud-bank.webp',
   cloudStorm: 'assets/atmosphere/cloud-storm.webp',
 };
@@ -61,14 +61,6 @@ const WIND_GUST_SHEETS = Array.from({ length: 5 }, (_, i) => ({
   w: 320 + (i % 3) * 120,
   speed: 0.12 + (i % 3) * 0.04,
   phase: (i * 0.21) % 1,
-}));
-
-const GROUND_DUST_WISPS = Array.from({ length: 6 }, (_, i) => ({
-  x: ((i * 71.3 + 13) % 100) / 100,
-  yOff: 6 + (i % 3) * 6,
-  w: 160 + (i % 3) * 70,
-  speed: 0.16 + (i % 3) * 0.045,
-  phase: i * 0.72,
 }));
 
 function getWeatherProfile(weather, time, elapsed, reducedMotion = false) {
@@ -178,17 +170,17 @@ function drawDistantWeatherPass(ctx, params) {
   const profile = getWeatherProfile(weather, time, elapsed, reducedMotion);
 
   if (profile.isRain) {
-    // Low sweeping storm cloud bank behind distant trees and villages
-    const stormCloud = getWeatherSprite(cache, WEATHER_SPRITES.cloudStorm);
-    if (stormCloud) {
-      const w = Math.max(480, vw * 0.62);
-      const h = w * ((stormCloud.naturalHeight || 435) / (stormCloud.naturalWidth || 1024));
+    // Soft dreamy misty cloud bank behind distant trees and villages (welcoming rain, never gloomy storm wall)
+    const mistImg = getWeatherSprite(cache, WEATHER_SPRITES.cloudBank);
+    if (mistImg) {
+      const w = Math.max(460, vw * 0.54);
+      const h = w * ((mistImg.naturalHeight || 400) / (mistImg.naturalWidth || 1200));
       const span = Math.max(vw + w, 1700);
       ctx.save();
-      ctx.globalAlpha = isNight ? 0.34 : time === 'sunset' ? 0.38 : 0.44;
+      ctx.globalAlpha = isNight ? 0.16 : time === 'sunset' ? 0.22 : 0.28;
       for (let i = 0; i < 3; i++) {
-        const cx = mod(i * (span / 3) - elapsed * 14 * profile.motionMult - camX * 0.08, span) - w * 0.5;
-        ctx.drawImage(stormCloud, cx, Math.max(0, baseGroundY - h * 1.18 - (i % 2) * 34), w, h);
+        const cx = mod(i * (span / 3) - elapsed * 10 * profile.motionMult - camX * 0.08, span) - w * 0.5;
+        ctx.drawImage(mistImg, cx, Math.max(0, baseGroundY - h * 0.95 - (i % 2) * 28), w, h);
       }
       ctx.restore();
     }
@@ -223,18 +215,20 @@ function drawDistantWeatherPass(ctx, params) {
       ctx.restore();
     }
   } else if (profile.isWindy) {
-    // Hand-painted ink-and-wash wind gust ribbons drifting across hills & sky
-    const gustImg = getWeatherSprite(cache, WEATHER_SPRITES.windGust);
-    if (gustImg) {
-      const aspect = (gustImg.naturalHeight || 423) / (gustImg.naturalWidth || 960);
+    // Ultra-soft drifting painted cirrus wisps high in the breeze (no harsh swirl stickers)
+    const cirrusImg = getWeatherSprite(cache, WEATHER_SPRITES.skyCirrus);
+    if (cirrusImg) {
+      const aspect = (cirrusImg.naturalHeight || 220) / (cirrusImg.naturalWidth || 960);
       ctx.save();
-      for (let i = 0; i < WIND_GUST_SHEETS.length; i++) {
+      for (let i = 0; i < 3; i++) {
         const s = WIND_GUST_SHEETS[i];
-        const p = (elapsed * s.speed * profile.motionMult + s.phase) % 1;
-        const x = -s.w + p * (vw + s.w * 2);
-        const y = s.y * baseGroundY + Math.sin(p * Math.PI * 2 + i) * 10;
-        ctx.globalAlpha = Math.sin(p * Math.PI) * (isNight ? 0.24 : 0.42);
-        ctx.drawImage(gustImg, x, y, s.w, s.w * aspect);
+        const w = Math.max(360, vw * 0.34);
+        const h = w * aspect * 0.65;
+        const p = (elapsed * (s.speed * 0.55) * profile.motionMult + s.phase) % 1;
+        const x = -w + p * (vw + w * 2);
+        const y = s.y * baseGroundY * 0.72 + Math.sin(p * Math.PI * 2 + i) * 8;
+        ctx.globalAlpha = Math.sin(p * Math.PI) * (isNight ? 0.11 : 0.18);
+        ctx.drawImage(cirrusImg, x, y, w, h);
       }
       ctx.restore();
     }
@@ -367,22 +361,8 @@ function drawWetGroundOverlay(ctx, params) {
       ctx.restore();
     }
   } else if (profile.isWindy) {
-    // Painted wind wisps skimming across the rolling path
-    const gustImg = getWeatherSprite(cache, WEATHER_SPRITES.windGust);
-    if (gustImg) {
-      const aspect = (gustImg.naturalHeight || 423) / (gustImg.naturalWidth || 960);
-      ctx.save();
-      for (let i = 0; i < GROUND_DUST_WISPS.length; i++) {
-        const w = GROUND_DUST_WISPS[i];
-        const p = mod(w.x + elapsed * w.speed * profile.motionMult - camX * 0.0005, 1.25);
-        const sx = p * vw - w.w * 0.5;
-        const wx = camX + (sx - anchorX);
-        const sy = baseGroundY - getBlockHeightAt(wx, biome) + w.yOff - w.w * aspect * 0.4;
-        ctx.globalAlpha = Math.sin(Math.min(1, p) * Math.PI) * (isNight ? 0.20 : 0.34);
-        ctx.drawImage(gustImg, sx, sy, w.w, w.w * aspect * 0.72);
-      }
-      ctx.restore();
-    }
+    // Keep the rolling path clean and natural during wind (let swaying grass & drifting leaves carry the breeze)
+    return;
   }
 }
 
@@ -484,17 +464,6 @@ function drawWaterWeatherFX(ctx, params) {
       ctx.globalAlpha = isNight ? 0.26 : 0.38;
       for (let x = scrollX - tileW; x < vw + tileW; x += tileW) {
         ctx.drawImage(rippleImg, x, topY, tileW + 2, h);
-      }
-    }
-    const gustImg = getWeatherSprite(cache, WEATHER_SPRITES.windGust);
-    if (gustImg) {
-      const aspect = (gustImg.naturalHeight || 423) / (gustImg.naturalWidth || 960);
-      const gw = isOcean ? 260 : 200;
-      const gh = Math.min(h * 0.65, gw * aspect);
-      for (let i = 0; i < 3; i++) {
-        const p = mod(elapsed * (0.16 + i * 0.03) * profile.motionMult + i * 0.33, 1);
-        ctx.globalAlpha = Math.sin(p * Math.PI) * (isNight ? 0.22 : 0.34);
-        ctx.drawImage(gustImg, -gw + p * (vw + gw * 2), topY + h * (0.18 + i * 0.22), gw, gh);
       }
     }
     ctx.restore();

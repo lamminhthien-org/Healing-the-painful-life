@@ -46,3 +46,20 @@ During generation, the image model returned `HTTP 429 RESOURCE_EXHAUSTED` (reset
 - `npm run build` succeeded cleanly in `1.00s` (`dist/` generated with zero errors).
 - Visual alpha cutouts inspected directly for `bakery-cottage-rain.webp`, `hoian-house-merchant-rain.webp`, `rim-grass-wet.webp`, and `cloud-storm.webp` — clean feathered edges, zero white halo.
 - Browser check note: Playwright is not installed in `node_modules` in this environment, so live screenshot capture was not run in this session.
+
+### 2027-01-02 21:14 — Follow-up: Replace heavy curly `wind-gust.webp` ribbons
+- **User feedback**: The `wind-gust.webp` curly swirl ribbons looked jarring/unnatural when repeated across sky, ground, water, and foreground.
+- **Fix**:
+  - Removed all `wind-gust.webp` rendering from `weatherEffects.js`, `particleAndWeather.js`, and pre-warm in `assetCache.js`.
+  - In `drawDistantWeatherPass`: switched `windy` sky wisps to ultra-soft painted `assets/atmosphere/sky-cirrus.webp` drifting at low opacity (`0.11–0.18`).
+  - In `drawWetGroundOverlay`: kept the ground clean during `windy` so swaying grass & trees lead the breeze naturally.
+  - In `drawWaterWeatherFX`: kept clean scrolling `water-ripple.webp` waves without swirl stickers overlaid on top.
+  - In `particleAndWeather.js`: used whisper-soft `trace` air shimmer (`alpha <= 0.12`) paired with a few delicate drifting `maple-leaf.svg` leaves.
+  - Verified with `node --check` and `npm run build` (`940ms`).
+
+### 2027-01-02 21:15 — Follow-up: Soften rain clouds to keep sky welcoming
+- **User feedback**: Dense dark storm clouds during `rain` looked too gloomy/unfriendly.
+- **Fix**:
+  - `skyLayers.js`: Stopped replacing every cloud layer with `cloud-storm.webp`. Blended soft `cloud-bank.webp` and `sky-cumulus.webp` with only occasional brightened, low-opacity `cloud-storm.webp` accents (`0.46–0.48` relative alpha with `brightness(1.36) saturate(0.48)` in daytime). Softened `getCloudFilter` for `rain`.
+  - `weatherEffects.js`: Replaced the 3 heavy distant `cloud-storm.webp` horizon banks in `drawDistantWeatherPass` with soft misty `cloud-bank.webp` (`alpha 0.16–0.28`).
+  - Re-checked with `node --check` and `npm run build`.
