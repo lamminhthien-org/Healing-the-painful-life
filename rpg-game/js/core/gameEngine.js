@@ -13,6 +13,7 @@ import { createFxManager } from '../fx/fxRuntime.js';
 import { createWorldRenderer } from '../world/worldRenderer.js';
 import { createPlayer, recalcPlayerStats, createEnemy, createLootOrb, createProjectile, rollDamage } from '../combat/entities.js';
 import { castSkill, performDash, performAirSlamImpact } from '../combat/skills.js';
+import { updateCreeps } from '../combat/creepAI.js';
 import { createBoss, updateBossAI, applyBossStagger } from '../combat/bossAI.js';
 import { createRpgAudio } from '../audio/rpgAudio.js';
 
@@ -109,7 +110,7 @@ export function createGameEngine(canvas, onHudUpdate) {
   let banner = null;
 
   let rafId = 0, lastFrameTime = 0, accumulator = 0, presentationTime = 0;
-  let hitStopTimer = 0, screenShake = 0, camX = 0, viewWidth = 1280, viewHeight = 720;
+  let hitStopTimer = 0, screenShake = 0, shakeVecX = 0, shakeVecY = 0, camX = 0, viewWidth = 1280, viewHeight = 720;
   let hudPushTimer = 0, ultimateDimTimer = 0;
 
   const input = { left: false, right: false, jump: false, dash: false, run: false, interact: false, attack: false };
@@ -119,7 +120,15 @@ export function createGameEngine(canvas, onHudUpdate) {
   const localized = (v) => (typeof v === 'string' ? v : v?.[lang] || v?.vi || v?.en || '');
   const scheduleEvent = (delaySec, fn) => pendingEvents.push({ delay: Math.max(0, delaySec), fn });
   const triggerHitStop = (sec) => { if (!reducedMotion) hitStopTimer = Math.max(hitStopTimer, clamp(sec, 0.025, 0.11)); };
-  const addScreenShake = (amt) => { screenShake = Math.max(screenShake, clamp(amt * (reducedMotion ? 0.25 : 1), 0, 14)); };
+  const addScreenShake = (amt, dirX = 0, dirY = 0) => {
+    const scaled = clamp(amt * (reducedMotion ? 0.25 : 1), 0, 15);
+    screenShake = Math.max(screenShake, scaled);
+    const len = Math.hypot(dirX, dirY);
+    if (len > 0.01) {
+      shakeVecX = clamp(shakeVecX + (dirX / len) * scaled * 0.9, -18, 18);
+      shakeVecY = clamp(shakeVecY + (dirY / len) * scaled * 0.9, -18, 18);
+    }
+  };
   const showBanner = (text, durationSec = 2.2, kind = 'info') => { banner = { text, kind, timer: durationSec, maxTimer: durationSec }; pushHud(true); };
 
   const engineCtx = {
@@ -230,13 +239,19 @@ export function createGameEngine(canvas, onHudUpdate) {
 
   function damageTarget(target, amount, isCrit = false, opts = {}) {
     if (!target || target.dead) return;
+    if ((target.invulnTimer || 0) > 0 || (target.phase2Invuln || 0) > 0 || (target.phaseTransitionTimer || 0) > 0) {
+      fx.spawnFloatingText?.({ x: target.x, y: target.y + (target.h || 80) + 14, text: lang === 'en' ? 'GUARD' : 'MIỄN', color: '#d6e8ff', size: 15, lifeMs: 560 });
+      return;
+    }
     let finalDmg = Math.max(1, Math.round(amount));
     if (target.isBoss && target.state === 'staggered') finalDmg = Math.round(finalDmg * 1.35);
 
     target.hp = Math.max(0, target.hp - finalDmg);
     target.hitFlash = target.hurtFlash = 1;
-    target.hurtTimer = target.isBoss ? 0.08 : 0.2;
-    target.scaleX = 0.88; target.scaleY = 1.14;
+    target.hitFlashFrames = isCrit ? 4 : 3;
+    target.hurtTimer = target.isBoss ? 0.08 : 0.22;
+    target.scaleX = isCrit ? 0.82 : 0.88;
+    target.scaleY = isCrit ? 1.19 : 1.14;
     const resist = target.knockbackResist ?? 0.25;
     if (opts.knockbackX) target.vx += opts.knockbackX * (1 - resist);
     if (opts.knockbackY && !target.isFlying) { target.vy = Math.max(target.vy, opts.knockbackY * (1 - resist * 0.7)); target.grounded = false; }
@@ -247,9 +262,12 @@ export function createGameEngine(canvas, onHudUpdate) {
     if (player.comboCount > player.maxCombo) player.maxCombo = player.comboCount;
 
     const cy = target.y + (target.h || target.height || 58) * 0.52;
-    fx.spawnFlash({ x: target.x, y: cy, radius: isCrit ? 28 : 18, rays: isCrit ? 7 : 5, rayLength: isCrit ? 52 : 34, lifeMs: isCrit ? 190 : 140, ramp: isCrit ? 'gold' : 'blade' });
-    fx.spawnSparks({ x: target.x, y: cy, count: isCrit ? 14 : 8, angleDeg: 90, spreadDeg: 170, speed: isCrit ? 280 : 190, lifeMs: isCrit ? 340 : 240, ramp: isCrit ? 'gold' : 'fire' });
-    fx.spawnFloatingText({ x: target.x, y: target.y + (target.h || 58) + 18, text: isCrit ? `${finalDmg}!` : `${finalDmg}`, color: isCrit ? '#ffe169' : '#fff8e8', size: isCrit ? 27 : 19, isCrit, lifeMs: isCrit ? 1050 : 850 });
+    const strikeDir = (opts.knockbackX ?? (target.x - player.x)) >= 0 ? 1 : -1;
+    fx.spawnFlash({ x: target.x, y: cy, radius: isCrit ? 32 : 20, rays: isCrit ? 8 : 5, rayLength: isCrit ? 58 : 36, lifeMs: isCrit ? 190 : 140, ramp: isCrit ? 'gold' : 'blade' });
+    fx.spawnRing?.({ x: target.x, y: cy, radiusFrom: 8, radiusTo: isCrit ? 68 : 42, widthFrom: isCrit ? 6 : 4, widthTo: 1, squash: 0.92, lifeMs: isCrit ? 220 : 150, ramp: isCrit ? 'gold' : 'blade' });
+    fx.spawnSparks({ x: target.x, y: cy, count: isCrit ? 16 : 9, angleDeg: strikeDir > 0 ? -22 : -158, spreadDeg: 115, speed: isCrit ? 310 : 210, lifeMs: isCrit ? 380 : 260, ramp: isCrit ? 'gold' : 'fire' });
+    fx.spawnDust?.({ x: target.x - strikeDir * 10, y: Math.max(2, target.y + 4), count: isCrit ? 6 : 3, spread: 34, rise: 20, lifeMs: 360 });
+    fx.spawnFloatingText({ x: target.x, y: target.y + (target.h || 58) + 20, text: isCrit ? `${finalDmg}!` : `${finalDmg}`, color: isCrit ? '#ffe169' : '#fff8e8', size: isCrit ? 29 : 19, isCrit, lifeMs: isCrit ? 1080 : 860, vx: strikeDir * (45 + Math.random() * 42) });
     audio.playHit(isCrit);
 
     if (target.isBoss && opts.stagger) applyBossStagger(target, opts.stagger, engineCtx);
@@ -260,7 +278,16 @@ export function createGameEngine(canvas, onHudUpdate) {
     if (target.dead) return;
     target.dead = true; target.deathTimer = 0;
     const cy = target.y + (target.h || 60) * 0.45;
-    fx.spawnRing({ x: target.x, y: target.y + 8, radiusFrom: 16, radiusTo: target.isBoss ? 220 : 84, widthFrom: target.isBoss ? 14 : 9, widthTo: 1.5, lifeMs: target.isBoss ? 780 : 380, ramp: target.isBoss ? 'gold' : 'jade' });
+    if (target.isBoss) {
+      if (!target.deathBurstDone) {
+        target.deathBurstDone = true;
+        fx.spawnExplosion?.({ x: target.x, y: cy, radius: 220, ramp: 'fire', intensity: 1.5, withScorch: true, withSmoke: true, withShockwave: true });
+        fx.spawnDeathBurst?.({ x: target.x, y: cy, color: target.phase2Aura || '#e86858', ramp: 'gold', count: 32, isBoss: true });
+      }
+    } else if (!target.deathBurstDone) {
+      target.deathBurstDone = true;
+      fx.spawnDeathBurst?.({ x: target.x, y: cy, color: target.auraColor || '#88d8b0', ramp: 'jade', count: 16, isBoss: false });
+    }
     fx.spawnPetalBurst({ x: target.x, y: cy, count: target.isBoss ? 26 : 10, speed: target.isBoss ? 260 : 165, lifeMs: target.isBoss ? 1200 : 800, spriteSrc: stage.leafEffect || 'assets/effects/blossom.svg' });
 
     if (target.isBoss) {
@@ -301,10 +328,10 @@ export function createGameEngine(canvas, onHudUpdate) {
     } else {
       fx.spawnFloatingText({ x: player.x, y: player.y + 114, text: t('shield'), color: '#ffe599', size: 16, lifeMs: 720 });
     }
-    player.invulnTimer = 0.72; player.hurtTimer = 0.28; player.hitFlash = 0.9;
+    player.invulnTimer = 0.72; player.hurtTimer = 0.28; player.hitFlash = 0.9; player.hitFlashFrames = 3;
     player.scaleX = 0.88; player.scaleY = 1.12;
     if (pushDir) { player.vx = pushDir * knockbackX; player.vy = Math.max(player.vy, 175); }
-    addScreenShake(6.2);
+    addScreenShake(6.5, pushDir || 0, 0.35);
     if (player.hp <= 0) { player.dead = true; player.deathTimer = 0; mode = 'defeat'; audio.playDefeat(); pushHud(true); }
   }
 
@@ -399,53 +426,7 @@ export function createGameEngine(canvas, onHudUpdate) {
   }
 
   function updateEnemies(dt) {
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i];
-      e.bobPhase += dt * 3.1; e.hitFlash = Math.max(0, e.hitFlash - dt * 5);
-      e.hurtFlash = Math.max(0, e.hurtFlash - dt * 5); e.hurtTimer = Math.max(0, e.hurtTimer - dt);
-      e.scaleX = lerp(e.scaleX || 1, 1, Math.min(1, dt * 10)); e.scaleY = lerp(e.scaleY || 1, 1, Math.min(1, dt * 10));
-      if (e.dead) { if ((e.deathTimer += dt) > 0.35) enemies.splice(i, 1); continue; }
-
-      const dx = player.x - e.x, dist = Math.abs(dx), dir = dx >= 0 ? 1 : -1;
-      if (e.hurtTimer > 0) e.vx *= 0.88;
-      else {
-        e.attackCooldown = Math.max(0, e.attackCooldown - dt); e.stateTimer -= dt;
-        if (e.state === 'patrol') {
-          e.vx = e.patrolDir * e.speed * 0.45; e.facing = e.patrolDir;
-          if (Math.abs(e.x - e.homeX) > 150 || e.stateTimer <= 0) { e.patrolDir *= -1; e.stateTimer = 1.6 + Math.random() * 1.4; }
-          if (dist < e.aggroRange) e.state = 'chase';
-        } else if (e.state === 'chase') {
-          e.facing = dir; e.vx = e.ai === 'turret' ? e.vx * 0.8 : lerp(e.vx, dir * e.speed, Math.min(1, dt * 5));
-          if (e.ai === 'hopper' && e.grounded && e.stateTimer <= 0) { e.vy = 290; e.grounded = false; e.stateTimer = 0.85 + Math.random() * 0.45; }
-          if (dist <= e.attackRange && e.attackCooldown <= 0) {
-            e.state = 'telegraph'; e.telegraphTimer = e.telegraph = Math.max(0.45, e.telegraphDuration);
-            e.chargeDir = dir; e.attackHitDone = false; e.vx *= 0.35;
-            fx.spawnTelegraph({ kind: e.ai === 'charger' ? 'line' : 'circle', x: e.ai === 'charger' ? (dir > 0 ? e.x : e.x - 240) : e.x, y: e.isFlying ? e.y : 2, radius: e.isRanged ? 42 : 68, width: 240, height: 44, color: '#f28b68', durationMs: Math.round(e.telegraphDuration * 1000) });
-          }
-        } else if (e.state === 'telegraph') {
-          e.vx *= 0.82; e.telegraphTimer = e.telegraph = Math.max(0, e.telegraphTimer - dt);
-          if (e.telegraphTimer <= 0) {
-            e.state = 'attack'; e.stateTimer = e.ai === 'charger' ? 0.42 : 0.34;
-            if (e.projectile) {
-              const oy = e.y + e.h * 0.52, ang = Math.atan2(player.y + 46 - oy, player.x - e.x), spd = e.projectile.speed ?? 380;
-              projectiles.push(createProjectile({ owner: 'enemy', kind: 'enemyOrb', x: e.x + dir * 22, y: oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, speed: spd, radius: e.projectile.radius ?? 9, damage: e.atk, life: 2.6, color: e.projectile.color || '#ffbe5c', glowColor: e.projectile.glow || 'rgba(255,190,92,0.65)', spriteSrc: 'assets/effects/star.png' }));
-              e.attackHitDone = true;
-            } else if (e.ai === 'charger') e.vx = e.chargeDir * e.speed * 2.1;
-            else { e.vx = e.chargeDir * 240; if (!e.isFlying && e.grounded) { e.vy = 200; e.grounded = false; } }
-          }
-        } else if (e.state === 'attack') {
-          e.telegraph = 0;
-          if (!e.attackHitDone && Math.abs(player.x - e.x) <= e.halfW + 34 && Math.abs(player.y - e.y) <= e.h + 26) {
-            e.attackHitDone = true;
-            damagePlayer(rollDamage(e.atk, player.def, 0.04, 1.25).amount, player.x >= e.x ? 1 : -1, 220);
-          }
-          if (e.stateTimer <= 0) { e.state = 'recover'; e.stateTimer = 0.52; e.attackCooldown = e.attackCooldownBase + Math.random() * 0.45; }
-        } else { e.vx *= 0.85; if (e.stateTimer <= 0) e.state = 'chase'; }
-      }
-      e.x = clamp(e.x + e.vx * dt, 90, WORLD_W - 90);
-      if (e.isFlying) e.y = e.baseY + Math.sin(e.bobPhase) * 14;
-      else if (!e.grounded || e.vy > 0) { e.vy -= GRAVITY * dt; e.y += e.vy * dt; if (e.y <= 0) { e.y = 0; e.vy = 0; e.grounded = true; } }
-    }
+    updateCreeps(enemies, dt, engineCtx, { worldWidth: WORLD_W, gravity: GRAVITY });
   }
 
   function updateProjectiles(dt) {
@@ -467,9 +448,12 @@ export function createGameEngine(canvas, onHudUpdate) {
         }
       }
       p.x += p.vx * dt; p.y += p.vy * dt;
+      if (!Array.isArray(p.trail)) p.trail = [];
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 12) p.trail.shift();
       if ((p.trailTimer -= dt) <= 0) {
-        p.trailTimer = 0.045;
-        fx.spawnSparks({ x: p.x, y: p.y, count: 2, angleDeg: 90, spreadDeg: 180, speed: 55, lifeMs: 180, gravity: 0, ramp: p.colorRamp, length: 10 });
+        p.trailTimer = 0.04;
+        fx.spawnSparks({ x: p.x, y: p.y, count: 2, angleDeg: 90, spreadDeg: 180, speed: 62, lifeMs: 180, gravity: 0, ramp: p.colorRamp, length: 10 });
       }
       if (p.x < -80 || p.x > WORLD_W + 80 || p.y < -40 || p.y > 760) { projectiles.splice(i, 1); continue; }
       if (p.owner === 'player') {
@@ -480,12 +464,18 @@ export function createGameEngine(canvas, onHudUpdate) {
             p.hitIds.add(tObj.id); p.hitsDone += 1;
             const dmg = rollDamage(p.damage, tObj.def, p.critChance, p.critMult, tObj.isBoss);
             damageTarget(tObj, dmg.amount, dmg.isCrit, { knockbackX: (p.vx >= 0 ? 1 : -1) * p.knockback, knockbackY: 85, stagger: p.staggerDamage, source: p.kind });
-            if (p.onHitEffect === 'boltBurst') fx.spawnRing({ x: p.x, y: p.y, radiusFrom: 10, radiusTo: 58, squash: 0.85, lifeMs: 240, ramp: 'blade' });
+            if (p.onHitEffect === 'boltBurst') {
+              fx.spawnExplosion?.({ x: p.x, y: p.y, radius: 68, ramp: 'ice', intensity: 0.65, withScorch: p.y < 85, withSmoke: false, withShockwave: true });
+              fx.spawnAsh?.({ x: p.x, y: p.y, count: 5, spread: 36, lifeMs: 1800, color: '#9ce6ff' });
+              audio.playExplosion?.(0.45);
+              addScreenShake(3.2, p.vx >= 0 ? 1 : -1, 0);
+            }
             if (!p.piercing || p.hitsDone >= p.maxHits) { p.dead = true; break; }
           }
         }
       } else if (Math.hypot(player.x - p.x, player.y + 48 - p.y) <= p.radius + 24) {
         damagePlayer(rollDamage(p.damage, player.def, 0.04, 1.25).amount, p.vx >= 0 ? 1 : -1, 190);
+        fx.spawnExplosion?.({ x: p.x, y: p.y, radius: 54, ramp: 'fire', intensity: 0.55, withScorch: false, withSmoke: true, withShockwave: true });
         p.dead = true;
       }
     }
@@ -545,21 +535,37 @@ export function createGameEngine(canvas, onHudUpdate) {
       presentationTime += rawDt;
       fx.update(rawDt);
       screenShake = Math.max(0, screenShake - rawDt * 24);
+      shakeVecX *= Math.pow(0.001, rawDt);
+      shakeVecY *= Math.pow(0.001, rawDt);
+      if (Math.abs(shakeVecX) < 0.08) shakeVecX = 0;
+      if (Math.abs(shakeVecY) < 0.08) shakeVecY = 0;
       ultimateDimTimer = Math.max(0, ultimateDimTimer - rawDt);
       if (banner && (banner.timer -= rawDt) <= 0) { banner = null; pushHud(true); }
 
       if (hitStopTimer > 0) hitStopTimer = Math.max(0, hitStopTimer - rawDt);
-      else { accumulator += rawDt; while (accumulator >= FIXED_STEP) { fixedTick(FIXED_STEP); accumulator -= FIXED_STEP; } }
+      else {
+        accumulator += rawDt;
+        while (accumulator >= FIXED_STEP) {
+          if (player.hitFlashFrames > 0) player.hitFlashFrames -= 1;
+          fixedTick(FIXED_STEP);
+          accumulator -= FIXED_STEP;
+        }
+      }
     }
 
+    const bossIntroLock = boss && !boss.dead && boss.state === 'intro';
+    const focusX = bossIntroLock ? (player.x * 0.35 + boss.x * 0.65) : (player.x + player.facing * 90);
     const targetCam = mode === 'title' ? 240 + Math.sin(presentationTime * 0.14) * 160
-      : clamp(player.x + player.facing * 90 - viewWidth * 0.42, 0, Math.max(0, WORLD_W - viewWidth));
-    camX = lerp(camX, targetCam, Math.min(1, rawDt * 5.2));
+      : clamp(focusX - viewWidth * (bossIntroLock ? 0.5 : 0.42), 0, Math.max(0, WORLD_W - viewWidth));
+    camX = lerp(camX, targetCam, Math.min(1, rawDt * (bossIntroLock ? 6.5 : 5.2)));
     const theme = SKY_THEMES?.[stage.id]?.[stage.time] || SKY_THEMES?.meadow?.dawn;
 
+    const jitterX = screenShake > 0.1 ? Math.sin(presentationTime * 58) * screenShake * 0.55 + shakeVecX : shakeVecX;
+    const jitterY = screenShake > 0.1 ? Math.cos(presentationTime * 47) * screenShake * 0.42 + shakeVecY : shakeVecY;
     renderer?.render({
       biome: stage.id, time: stage.time, weather: stage.weather, elapsed: presentationTime, reducedMotion,
-      worldWidth: WORLD_W, camX, shake: screenShake, ultDim: ultimateDimTimer > 0 ? Math.min(0.42, ultimateDimTimer * 0.42) : 0,
+      worldWidth: WORLD_W, camX, shake: screenShake, shakeX: jitterX, shakeY: jitterY,
+      ultDim: ultimateDimTimer > 0 ? Math.min(0.45, ultimateDimTimer * 0.44) : 0,
       portal, portalUnlocked: portalOpen, npc, loot, enemies, boss, player: { ...player, altitude: player.y }, projectiles,
     }, stage, theme, fx, { playerAssets: PLAYER_ASSETS, npcAssets: NPC_ASSETS });
 
@@ -578,8 +584,14 @@ export function createGameEngine(canvas, onHudUpdate) {
         combo: player.comboCount, maxCombo: player.maxCombo, kills: player.kills, bossesDefeated: player.bossesDefeated,
         upgrades: { ...player.upgrades }, cooldowns: { ...player.cooldowns },
       },
-      boss: boss && !boss.dead ? { id: boss.bossId, name: boss.name, title: boss.title, hp: Math.round(boss.hp), maxHp: boss.maxHp, phase: boss.phase, staggered: boss.state === 'staggered', enrageLine: boss.enrageLine } : null,
-      banner: banner ? { text: banner.text, kind: banner.kind, alpha: clamp(banner.timer / 0.4, 0, 1) } : null,
+      boss: boss && !boss.dead ? {
+        id: boss.bossId, name: boss.name, title: boss.title,
+        hp: Math.round(boss.hp), maxHp: boss.maxHp, phase: boss.phase,
+        staggered: boss.state === 'staggered', recovering: Boolean(boss.recovering),
+        introProgress: Number.isFinite(boss.introProgress) ? boss.introProgress : 1,
+        enrageLine: boss.enrageLine,
+      } : null,
+      banner: banner ? { text: banner.text, title: banner.text, kind: banner.kind, tone: banner.kind, alpha: clamp(banner.timer / 0.4, 0, 1) } : null,
       damageDealt: player.damageDealt,
       skills: (SKILLS_DATA || []).map((s) => ({ ...s, cooldownLeft: player.cooldowns?.[s.id] || 0, ready: (player.cooldowns?.[s.id] || 0) <= 0 && player.mp >= (s.mpCost || 0) })),
       upgrades: (UPGRADES_DATA || []).map((u) => { const rank = player.upgrades?.[u.id] || 0; return { ...u, level: rank, rank, cost: upgradeCost(u, rank), maxed: rank >= (u.maxLevel || 8) }; }),

@@ -7,6 +7,7 @@ const HUD_EXTRA = {
   vi: {
     eyebrow: 'Lối nhỏ ẩn mình · Peaceful Walk',
     pauseSubtitle: 'Nhịp thở vẫn ở đây. Bạn có thể quay lại bất cứ lúc nào.',
+    bossRecovering: 'Hở đòn',
     interactPortal: 'Bước qua Cổng Miền Đất Mới',
     recLv: 'Gợi ý Lv',
     statLv: 'Cấp',
@@ -25,6 +26,7 @@ const HUD_EXTRA = {
   en: {
     eyebrow: 'Hidden Path · Peaceful Walk',
     pauseSubtitle: 'Take a gentle breath. Resume whenever you are ready.',
+    bossRecovering: 'Open',
     interactPortal: 'Enter Next Realm Portal',
     recLv: 'Rec. Lv',
     statLv: 'Level',
@@ -55,6 +57,7 @@ function getText(lang) {
     lv: base.lv,
     wave: base.wave,
     bossStaggered: base.staggered,
+    bossRecovering: extra.bossRecovering,
     combo: base.combo,
     mapTitle: base.worldMap,
     shrineTitle: base.shrineTitle,
@@ -603,9 +606,9 @@ export function createRpgHud(rootEl, actions = {}) {
     el.stageName.textContent = pickText(stage.name, lang) || '—';
     const totalWaves = snapshot.totalWaves ?? 3;
     const waveIdx = snapshot.waveIndex ?? 0;
-    const displayWave = Math.min(totalWaves, waveIdx + 1);
+    const displayWave = Math.max(1, Math.min(totalWaves, waveIdx || 1));
     el.waveLabel.textContent = `${t.wave} ${displayWave}/${totalWaves}`;
-    renderWavePips(totalWaves, waveIdx, Boolean(snapshot.waveCleared));
+    renderWavePips(totalWaves, Math.max(0, waveIdx - 1), Boolean(snapshot.waveCleared));
 
     el.muteBtn.innerHTML = snapshot.muted ? ICONS.soundOff : ICONS.soundOn;
 
@@ -619,29 +622,48 @@ export function createRpgHud(rootEl, actions = {}) {
     const showBoss = showGameplayHud && boss && (boss.hp ?? 0) > 0;
     el.bossWrap.classList.toggle('rpg-hidden', !showBoss);
     if (showBoss) {
-      el.bossWrap.classList.toggle('is-staggered', Boolean(boss.staggered));
+      const introProgress = typeof boss.introProgress === 'number'
+        ? Math.max(0, Math.min(1, boss.introProgress))
+        : 1;
+      const isPhase2 = (boss.phase || 1) >= 2;
+      const isRecovering = Boolean(boss.recovering);
+      const isStaggered = Boolean(boss.staggered);
+      el.bossWrap.classList.toggle('is-intro', introProgress < 0.999);
+      el.bossWrap.classList.toggle('is-phase2', isPhase2);
+      el.bossWrap.classList.toggle('is-staggered', isStaggered);
+      el.bossWrap.classList.toggle('is-recovering', isRecovering && !isStaggered);
       el.bossName.textContent = pickText(boss.name, lang);
       el.bossTitle.textContent = pickText(boss.title, lang);
       const bHp = Math.max(0, Math.round(boss.hp));
       const bMax = Math.max(1, Math.round(boss.maxHp || 1));
-      el.bossFill.style.width = `${clampPct(bHp, bMax)}%`;
+      el.bossFill.style.width = `${clampPct(bHp, bMax) * introProgress}%`;
       el.bossHpText.textContent = `${bHp}/${bMax}`;
-      el.bossTag.classList.toggle('rpg-hidden', !boss.staggered);
-      el.bossTag.textContent = t.bossStaggered;
+      const showTag = isStaggered || isRecovering;
+      el.bossTag.classList.toggle('rpg-hidden', !showTag);
+      el.bossTag.classList.toggle('is-open', !isStaggered && isRecovering);
+      if (showTag) el.bossTag.textContent = isStaggered ? t.bossStaggered : t.bossRecovering;
       const line = pickText(boss.enrageLine, lang);
       el.bossLine.classList.toggle('rpg-hidden', !line);
       if (line) el.bossLine.textContent = `“${line}”`;
     }
 
-    // Banner
+    // Banner (supports both { text, kind, alpha } from gameEngine and { title, subtitle, tone })
     const banner = snapshot.banner;
-    el.banner.classList.toggle('rpg-hidden', !banner || !banner.title);
-    if (banner && banner.title) {
-      el.banner.className = `rpg-banner rpg-banner--${banner.tone || 'normal'}`;
-      el.bannerTitle.textContent = pickText(banner.title, lang);
+    const bannerHeading = banner ? (banner.text || banner.title) : null;
+    const hasBanner = Boolean(banner && bannerHeading);
+    el.banner.classList.toggle('rpg-hidden', !hasBanner);
+    if (hasBanner) {
+      const kind = banner.kind || banner.tone || 'normal';
+      el.banner.className = `rpg-banner rpg-banner--${kind}`;
+      el.banner.style.opacity = typeof banner.alpha === 'number'
+        ? String(Math.max(0, Math.min(1, banner.alpha)))
+        : '';
+      el.bannerTitle.textContent = pickText(bannerHeading, lang);
       const sub = pickText(banner.subtitle, lang);
       el.bannerSub.classList.toggle('rpg-hidden', !sub);
       if (sub) el.bannerSub.textContent = sub;
+    } else {
+      el.banner.style.opacity = '';
     }
 
     // Interact prompt

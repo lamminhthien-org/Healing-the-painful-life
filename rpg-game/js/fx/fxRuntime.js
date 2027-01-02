@@ -1,160 +1,43 @@
 /* =========================================================================
- * Agent Sprite Forge FX Runtime (fx.v1 + watercolor asset blending)
- * - Deterministic 32-bit hash particles, hot-to-cold ramps
- * - Crescent slash arcs whose head reaches `toDeg` exactly at `impactMs`
- * - Ground rings, star-burst flashes, dust puffs, pillars, telegraphs,
- *   dash afterimages, sprite petal bursts, and floating combat numbers
+ * Agent Sprite Forge FX Runtime (fx.v1 + 3-phase additive watercolor FX)
+ * - White Core Rule + globalCompositeOperation = 'lighter' additive glow
+ * - Reuses 4 emitter presets from ./vfxPresets.js:
+ *   sparks, smoke, shockwave, slashArc
+ * - Phase 1 (spawnCharge), Phase 2 (spawnExplosion/Slash/Pillar),
+ *   Phase 3 (spawnScorch/spawnAsh) + parabolic damage numbers
  * - Runs on its own presentation clock so FX stay fluid during hit-stop!
  * ========================================================================= */
 
 import { clamp, lerp, getGroundHeightAt } from '../world/terrainMath.js';
-
-const RAMP_PRESETS = {
-  gold: ['#fffdf0', '#ffe492', '#f3a652', '#b95a3c'],
-  jade: ['#f4fff9', '#9cf2d6', '#4ab89b', '#22695e'],
-  blade: ['#ffffff', '#e6f7ff', '#9cd2f0', '#4876a8'],
-  fire: ['#fffbe0', '#ffd06b', '#ef7a48', '#a33245'],
-  ice: ['#ffffff', '#d6f5ff', '#7ac7ef', '#386da8'],
-  sakura: ['#fff7fa', '#ffd0e2', '#ee8cb5', '#9e4770'],
-  shadow: ['#f0e6ff', '#b98ef2', '#6a48a3', '#2e1d4a'],
-  violet: ['#faf2ff', '#d6a4ff', '#8b58d9', '#422875'],
-  water: ['#f2fcff', '#a8e6f5', '#4fa7cc', '#255a80'],
-  healing: ['#fafff4', '#c5f5b0', '#70c97e', '#347d58'],
-};
-
-const resolveRamp = (r) => (Array.isArray(r) && r.length ? r : RAMP_PRESETS[r] || RAMP_PRESETS.gold);
-const degToRad = (deg) => (deg * Math.PI) / 180;
-
-// Deterministic 32-bit hash matching Agent Sprite Forge FX specification
-function hash32(seed, primIdx, idx) {
-  let h = (seed | 0) ^ Math.imul((primIdx | 0) + 1, 0x9e3779b9);
-  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
-  h = Math.imul(h ^ ((idx | 0) + 0x7f4a7c15), 0xc2b2ae35);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
-
-function sampleRamp(ramp, t) {
-  const list = resolveRamp(ramp);
-  return list[clamp(Math.floor(clamp(t, 0, 0.9999) * list.length), 0, list.length - 1)];
-}
-
-function drawCrescentArc(ctx, radius, aStart, aEnd, width, squash, color, alpha) {
-  const steps = 16;
-  const da = aEnd - aStart;
-  if (Math.abs(da) < 0.015 || width <= 0.3 || alpha <= 0.01) return;
-  ctx.save();
-  ctx.scale(1, squash);
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const ang = aStart + da * u;
-    const r = radius + width * 0.5 * Math.sin(Math.pow(u, 0.65) * Math.PI);
-    if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
-    else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
-  }
-  for (let i = steps; i >= 0; i--) {
-    const u = i / steps;
-    const ang = aStart + da * u;
-    const r = Math.max(2, radius - width * 0.5 * Math.sin(Math.pow(u, 0.65) * Math.PI));
-    ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawStarBurst(ctx, cx, cy, radius, rays, rayLength, rotation, color, alpha) {
-  if (alpha <= 0.01 || rays < 2) return;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(rotation);
-  ctx.globalAlpha = alpha;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  const total = rays * 2;
-  for (let i = 0; i < total; i++) {
-    const ang = (i / total) * Math.PI * 2;
-    const r = i % 2 === 0 ? radius + rayLength : Math.max(2, radius * 0.42);
-    if (i === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
-    else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
+import {
+  resolveRamp, degToRad, hash32, sampleRamp,
+  buildSparksPreset, buildSmokePreset, buildShockwavePreset, buildSlashArcPreset,
+  buildChargePreset, buildScorchPreset, buildAshPreset,
+  drawCrescentArc, drawStarBurst, drawScorches, drawCharges, drawSmoke, drawAsh,
+} from './vfxPresets.js';
 
 export function createFxManager(loader) {
-  const slashes = [];
-  const sparks = [];
-  const rings = [];
-  const flashes = [];
-  const dust = [];
-  const pillars = [];
-  const afterimages = [];
-  const petals = [];
-  const texts = [];
-  const telegraphs = [];
-  const hitWaves = [];
+  const slashes = [], sparks = [], rings = [], flashes = [], dust = [], smoke = [];
+  const pillars = [], afterimages = [], petals = [], texts = [], telegraphs = [];
+  const hitWaves = [], charges = [], scorches = [], ash = [];
   let nextSeed = 101;
   let fxClock = 0;
 
   const allocSeed = (s) => (typeof s === 'number' && Number.isFinite(s) ? s | 0 : (nextSeed = (nextSeed + 7919) | 0));
-
-  function spawnSlash(o = {}) {
-    slashes.push({
-      x: o.x || 0, y: o.y ?? 52, facing: o.facing === -1 ? -1 : 1,
-      radius: o.radius ?? 92, fromDeg: o.fromDeg ?? -135, toDeg: o.toDeg ?? 35,
-      width: o.width ?? 20, squash: o.squash ?? 0.72, trail: o.trail ?? 0.62,
-      durationMs: Math.max(60, o.durationMs ?? 280), impactMs: Math.max(20, o.impactMs ?? 95),
-      ramp: resolveRamp(o.ramp), seed: allocSeed(o.seed), ageMs: 0,
-    });
-  }
-
-  function spawnSparks(o = {}) {
-    const count = clamp(Math.round(o.count ?? 12), 1, 48);
-    const seed = allocSeed(o.seed);
-    const angleDeg = o.angleDeg ?? -90;
-    const spreadDeg = o.spreadDeg ?? 160;
-    const baseSpeed = o.speed ?? 210;
-    const baseLife = Math.max(60, o.lifeMs ?? 300);
-    const gravity = o.gravity ?? 260;
-    const ramp = resolveRamp(o.ramp);
-    const width = o.width ?? 3;
-    const length = o.length ?? 18;
-    for (let i = 0; i < count; i++) {
-      const h0 = hash32(seed, 1, i * 3);
-      const h1 = hash32(seed, 2, i * 3 + 1);
-      const h2 = hash32(seed, 3, i * 3 + 2);
-      const ang = degToRad(angleDeg + (h0 - 0.5) * spreadDeg);
-      const spd = baseSpeed * (0.55 + h1 * 0.85);
-      // Screen-space angleDeg (-90 = up) converts cleanly to +vy altitude upward
-      sparks.push({
-        x: o.x || 0, y: o.y ?? 48,
-        vx: Math.cos(ang) * spd, vy: -Math.sin(ang) * spd,
-        lifeMs: baseLife * (0.68 + h2 * 0.54), ageMs: 0,
-        gravity, length: length * (0.65 + h1 * 0.7), width, ramp,
-      });
-    }
-  }
-
-  function spawnRing(o = {}) {
-    rings.push({
-      x: o.x || 0, y: o.y ?? 6,
-      radiusFrom: o.radiusFrom ?? 14, radiusTo: o.radiusTo ?? 104,
-      widthFrom: o.widthFrom ?? 9, widthTo: o.widthTo ?? 1.2,
-      squash: o.squash ?? 0.34, lifeMs: Math.max(80, o.lifeMs ?? 380),
-      ramp: resolveRamp(o.ramp), fxSprite: o.fxSprite || null, ageMs: 0,
-    });
-  }
+  const spawnSlash = (o = {}) => slashes.push(buildSlashArcPreset(o, allocSeed));
+  const spawnSparks = (o = {}) => sparks.push(...buildSparksPreset(o, allocSeed));
+  const spawnSmoke = (o = {}) => smoke.push(...buildSmokePreset(o, allocSeed));
+  const spawnRing = (o = {}) => rings.push(buildShockwavePreset(o));
+  const spawnCharge = (o = {}) => charges.push(buildChargePreset(o, allocSeed));
+  const spawnScorch = (o = {}) => scorches.push(buildScorchPreset(o));
+  const spawnAsh = (o = {}) => ash.push(...buildAshPreset(o, allocSeed));
 
   function spawnFlash(o = {}) {
     flashes.push({
       x: o.x || 0, y: o.y ?? 54,
       radius: o.radius ?? 24, rays: o.rays ?? 6, rayLength: o.rayLength ?? 58,
-      lifeMs: Math.max(60, o.lifeMs ?? 160), ramp: resolveRamp(o.ramp),
+      lifeMs: Math.max(40, o.lifeMs ?? 160), ramp: resolveRamp(o.ramp),
+      isCoreOrb: Boolean(o.isCoreOrb),
       rotation: o.rotation ?? (allocSeed() % 360) * (Math.PI / 180), ageMs: 0,
     });
   }
@@ -218,12 +101,23 @@ export function createFxManager(loader) {
   }
 
   function spawnFloatingText(o = {}) {
+    const isCrit = Boolean(o.isCrit);
+    const h = hash32(allocSeed(), 10, texts.length) - 0.5;
+    const baseSize = isCrit ? Math.max(o.size ?? 29, 29) : (o.size ?? 19);
+    // Support +y upward world impulse; invert legacy negative screen-space vy if passed
+    const initVy = o.vy !== undefined ? (o.vy < 0 ? -o.vy * 2.85 : o.vy) : (isCrit ? 228 : 176);
     texts.push({
-      x: (o.x || 0) + (hash32(allocSeed(), 10, texts.length) - 0.5) * 18,
-      y: o.y ?? 86, text: String(o.text ?? ''),
-      color: o.color || '#fff8e2', size: o.size ?? (o.isCrit ? 26 : 19),
-      lifeMs: Math.max(220, o.lifeMs ?? 920), isCrit: Boolean(o.isCrit),
-      vy: o.vy ?? (o.isCrit ? -78 : -58), ageMs: 0,
+      x: (o.x || 0) + h * 18,
+      y: o.y ?? 86,
+      vx: o.vx !== undefined ? o.vx : h * (isCrit ? 115 : 88),
+      vy: initVy,
+      gravity: o.gravity ?? (isCrit ? 520 : 490),
+      text: String(o.text ?? ''),
+      color: o.color || (isCrit ? '#ffe169' : '#fff8e2'),
+      size: baseSize,
+      lifeMs: Math.max(240, o.lifeMs ?? (isCrit ? 1050 : 880)),
+      isCrit,
+      ageMs: 0,
     });
   }
 
@@ -244,6 +138,85 @@ export function createFxManager(loader) {
     });
   }
 
+  // ---------- Phase 2 Multi-Layer White-Core Explosion ----------
+  function spawnExplosion({
+    x = 0,
+    y = 40,
+    radius = 92,
+    ramp = 'fire',
+    intensity = 1,
+    withScorch = true,
+    withSmoke = true,
+    withShockwave = true,
+  } = {}) {
+    const resolved = resolveRamp(ramp);
+    const k = clamp(intensity, 0.4, 2.5);
+    // (1) Bright white flash orb for 2-3 frames (~55ms) + lingering star-burst halo
+    spawnFlash({ x, y, radius: radius * 0.56 * k, rays: 8, rayLength: radius * 0.65 * k, lifeMs: 65, ramp: resolved, isCoreOrb: true });
+    spawnFlash({ x, y, radius: radius * 0.36 * k, rays: 6, rayLength: radius * 0.72 * k, lifeMs: 210, ramp: resolved });
+
+    // (2) Fast expanding shockwave ring (white inner core + saturated outer band)
+    if (withShockwave) {
+      spawnRing({
+        x, y: Math.max(4, y * 0.25),
+        radiusFrom: 12 * k, radiusTo: radius * 1.48 * k,
+        widthFrom: 14 * k, widthTo: 1.4,
+        squash: 0.36, lifeMs: Math.round(340 * Math.sqrt(k)), ramp: resolved,
+      });
+      spawnRing({
+        x, y,
+        radiusFrom: 8 * k, radiusTo: radius * 0.98 * k,
+        widthFrom: 8 * k, widthTo: 1.0,
+        squash: 0.92, lifeMs: Math.round(240 * Math.sqrt(k)), ramp: resolved,
+      });
+    }
+
+    // (3) Gravity + friction sparks flying outward
+    spawnSparks({
+      x, y,
+      count: Math.round(clamp(16 * k, 8, 42)),
+      angleDeg: -90, spreadDeg: 340,
+      speed: 250 * Math.sqrt(k),
+      gravity: 420, drag: 0.94,
+      length: 22 * Math.sqrt(k), width: 3.4,
+      lifeMs: Math.round(420 * Math.sqrt(k)),
+      ramp: resolved,
+    });
+
+    // (4) Slowly rising soft smoke puffs
+    if (withSmoke) {
+      spawnSmoke({
+        x, y: Math.max(10, y * 0.6),
+        count: Math.round(clamp(7 * k, 4, 16)),
+        spread: radius * 0.56, rise: 46 * Math.sqrt(k),
+        lifeMs: 1050, scale: Math.max(0.85, (radius / 92) * 0.95),
+        color: '#3f363f',
+      });
+    }
+
+    // (5) Phase 3 scorch mark + radial ground glow + drifting ash embers
+    if (withScorch) {
+      spawnScorch({ x, y: 0, radius: radius * 0.68, lifeMs: 3400, color: '#1e1618', glowRamp: resolved });
+      spawnAsh({ x, y: 12, count: Math.round(clamp(10 * k, 6, 22)), spread: radius * 0.72, lifeMs: 2800, color: resolved[1] || '#f7be7c' });
+    }
+  }
+
+  // ---------- Creep / Boss Death Burst ----------
+  function spawnDeathBurst({ x = 0, y = 48, color = '#7c5d8a', ramp = 'jade', count = 16, isBoss = false } = {}) {
+    const resolved = resolveRamp(ramp);
+    if (isBoss) {
+      spawnExplosion({ x, y, radius: 155, ramp: 'gold', intensity: 1.55, withScorch: true, withSmoke: true, withShockwave: true });
+      spawnExplosion({ x: x - 48, y: y + 18, radius: 96, ramp: resolved, intensity: 1.0, withScorch: false, withSmoke: true, withShockwave: true });
+      spawnExplosion({ x: x + 48, y: y + 14, radius: 96, ramp: 'fire', intensity: 1.0, withScorch: false, withSmoke: true, withShockwave: false });
+      spawnSparks({ x, y, count: Math.max(count, 28), angleDeg: -90, spreadDeg: 360, speed: 340, gravity: 380, drag: 0.95, lifeMs: 680, ramp: 'gold', length: 28, width: 4 });
+      return;
+    }
+    spawnFlash({ x, y, radius: 34, rays: 7, rayLength: 52, lifeMs: 140, ramp: resolved, isCoreOrb: true });
+    spawnRing({ x, y: Math.max(6, y * 0.2), radiusFrom: 12, radiusTo: 92, widthFrom: 10, widthTo: 1.2, lifeMs: 340, ramp: resolved });
+    spawnSparks({ x, y, count, angleDeg: -90, spreadDeg: 340, speed: 225, gravity: 360, drag: 0.94, lifeMs: 420, ramp: resolved, length: 19, width: 3.2 });
+    spawnSmoke({ x, y: Math.max(10, y * 0.5), count: 7, spread: 42, rise: 40, lifeMs: 920, color, scale: 0.92 });
+  }
+
   function updateList(list, dtMs, stepFn) {
     for (let i = list.length - 1; i >= 0; i--) {
       const item = list[i];
@@ -256,6 +229,7 @@ export function createFxManager(loader) {
   function update(dtSec) {
     const dt = clamp(Number(dtSec) || 0, 0, 0.1);
     const dtMs = dt * 1000;
+    const dragStep = dt * 60;
     fxClock += dt;
     updateList(slashes, dtMs);
     updateList(rings, dtMs);
@@ -264,17 +238,40 @@ export function createFxManager(loader) {
     updateList(afterimages, dtMs);
     updateList(telegraphs, dtMs);
     updateList(hitWaves, dtMs);
-    updateList(sparks, dtMs, (s) => { s.vy -= s.gravity * dt; s.x += s.vx * dt; s.y += s.vy * dt; });
+    updateList(charges, dtMs);
+    updateList(scorches, dtMs);
+    updateList(sparks, dtMs, (s) => {
+      const d = Math.pow(s.drag ?? 0.96, dragStep);
+      s.vx *= d;
+      s.vy = s.vy * d - s.gravity * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+    });
     updateList(dust, dtMs, (d) => {
       if (d.ageMs < d.delayMs) return;
       d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 0.94; d.vy *= 0.94;
+    });
+    updateList(smoke, dtMs, (sm) => {
+      if (sm.ageMs < sm.delayMs) return;
+      sm.x += sm.vx * dt; sm.y += sm.vy * dt; sm.vx *= 0.96; sm.vy *= 0.975;
+    });
+    updateList(ash, dtMs, (a) => {
+      if (a.ageMs < a.delayMs) return;
+      a.x += (a.vx + Math.sin(fxClock * 2.6 + a.phase) * 16) * dt;
+      a.y += a.vy * dt;
     });
     updateList(petals, dtMs, (p) => {
       p.vy -= 130 * dt; p.vx *= 0.97;
       p.x += (p.vx + Math.sin(fxClock * 4.5 + p.rot) * 18) * dt;
       p.y += p.vy * dt; p.rot += p.rotSpeed * dt;
     });
-    updateList(texts, dtMs, (t) => { t.y -= t.vy * dt; t.vy *= 0.94; });
+    // Parabolic damage numbers: launch upward (+y) with vx, pulled down by gravity
+    updateList(texts, dtMs, (t) => {
+      t.vy -= t.gravity * dt;
+      t.x += t.vx * dt;
+      t.y += t.vy * dt;
+      t.vx *= Math.pow(0.985, dragStep);
+    });
   }
 
   function drawWorldFx(ctx, camX, baseGroundY, vw, vh, biome, elapsed = fxClock, opts = {}) {
@@ -291,21 +288,24 @@ export function createFxManager(loader) {
     const rpgTempestImg = loader ? loader.getImage('assets/rpg/fx/fx-tempest-vortex.webp') : null;
     const rpgSealImg = loader ? loader.getImage('assets/rpg/fx/fx-sanctuary-seal.webp') : null;
 
-    // 1. Telegraphs
+    // 0. Phase 3 Aftermath: ground scorch marks & pulsing radial glow
+    drawScorches(ctx, scorches, toSX, toSY, vw, elapsed, reducedMotion);
+
+    // 1. Telegraphs (expanding center->edge inner fill on top of translucent outer zone)
     for (let i = 0; i < telegraphs.length; i++) {
       const tg = telegraphs[i];
       const p = clamp(tg.ageMs / tg.durationMs, 0, 1);
       const sx = toSX(tg.x);
       if (sx < -260 || sx > vw + 260) continue;
-      const pulse = reducedMotion ? 0.72 : 0.62 + 0.25 * Math.sin(elapsed * 12);
+      const pulse = reducedMotion ? 0.72 : 0.68 + 0.24 * Math.sin(elapsed * 12);
       ctx.save();
       ctx.translate(sx, toSY(tg.x, tg.y));
       if (tg.kind === 'line') {
         ctx.rotate(tg.angle);
         ctx.fillStyle = tg.color;
-        ctx.globalAlpha = (0.18 + p * 0.28) * pulse;
+        ctx.globalAlpha = (0.18 + p * 0.22) * pulse;
         ctx.fillRect(0, -tg.height * 0.5, tg.width, tg.height);
-        ctx.globalAlpha = 0.55 + p * 0.4;
+        ctx.globalAlpha = 0.52 + p * 0.42;
         ctx.fillRect(0, -tg.height * 0.5, tg.width * p, tg.height);
         ctx.strokeStyle = tg.color;
         ctx.lineWidth = 2;
@@ -317,44 +317,55 @@ export function createFxManager(loader) {
         ctx.strokeStyle = tg.color;
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-        ctx.globalAlpha = 0.16 + p * 0.2; ctx.fill();
-        ctx.globalAlpha = (0.58 + p * 0.36) * pulse; ctx.stroke();
+        ctx.globalAlpha = 0.16 + p * 0.18; ctx.fill();
+        ctx.globalAlpha = (0.62 + p * 0.34) * pulse; ctx.stroke();
         ctx.beginPath(); ctx.ellipse(0, 0, Math.max(4, rx * p), Math.max(2, ry * p), 0, 0, Math.PI * 2);
-        ctx.globalAlpha = 0.32 + p * 0.34; ctx.fill();
+        ctx.globalAlpha = 0.34 + p * 0.4; ctx.fill();
       }
       ctx.restore();
     }
 
-    // 2. Ground rings & hit waves
+    // 1.5 Phase 1 Anticipation: rotating rune circles + converging energy motes
+    drawCharges(ctx, charges, toSX, toSY, vw, reducedMotion);
+
+    // 2. Ground Shockwave Rings (white inner core + saturated outer band, additive glow)
     for (let i = 0; i < rings.length; i++) {
       const r = rings[i];
       const t = clamp(r.ageMs / r.lifeMs, 0, 1);
       const sx = toSX(r.x);
-      if (sx < -220 || sx > vw + 220) continue;
+      if (sx < -260 || sx > vw + 260) continue;
       const sy = toSY(r.x, r.y);
-      const rad = lerp(r.radiusFrom, r.radiusTo, 1 - Math.pow(1 - t, 2.2));
+      const rad = lerp(r.radiusFrom, r.radiusTo, 1 - Math.pow(1 - t, 2.35));
+      const lw = lerp(r.widthFrom, r.widthTo, t);
       ctx.save();
-      ctx.globalAlpha = (1 - t) * 0.92;
+      ctx.globalCompositeOperation = 'lighter';
+      // Saturated outer band
+      ctx.globalAlpha = (1 - t) * 0.78;
+      ctx.strokeStyle = r.ramp[2] || sampleRamp(r.ramp, t);
+      ctx.lineWidth = lw * 1.45;
+      ctx.beginPath(); ctx.ellipse(sx, sy, rad, Math.max(3, rad * r.squash), 0, 0, Math.PI * 2); ctx.stroke();
+      // Mid hue band
+      ctx.globalAlpha = (1 - t) * 0.9;
       ctx.strokeStyle = sampleRamp(r.ramp, t);
-      ctx.lineWidth = lerp(r.widthFrom, r.widthTo, t);
+      ctx.lineWidth = lw * 0.92;
+      ctx.beginPath(); ctx.ellipse(sx, sy, rad, Math.max(3, rad * r.squash), 0, 0, Math.PI * 2); ctx.stroke();
+      // Pure white inner core ring
+      ctx.globalAlpha = (1 - t) * 0.95;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1, lw * 0.42);
       ctx.beginPath(); ctx.ellipse(sx, sy, rad, Math.max(3, rad * r.squash), 0, 0, Math.PI * 2); ctx.stroke();
       if (circleImg && t < 0.72) {
-        ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = (1 - t / 0.72) * 0.36;
         ctx.drawImage(circleImg, sx - rad, sy - rad * r.squash, rad * 2, rad * 2 * r.squash);
       }
-      // Composite dedicated painted watercolor FX rings (tempest cyclone / sanctuary golden mandala)
+      ctx.globalCompositeOperation = 'source-over';
       if (r.fxSprite === 'sanctuarySeal' && rpgSealImg) {
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(t * 0.9);
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 0.9);
         ctx.globalAlpha = Math.max(0, 1 - t * 0.9) * 0.95;
         ctx.drawImage(rpgSealImg, -rad * 0.98, -rad * r.squash * 1.15, rad * 1.96, rad * r.squash * 2.3);
         ctx.restore();
       } else if (r.fxSprite === 'tempestVortex' && rpgTempestImg) {
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(t * 4.2);
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(t * 4.2);
         ctx.globalAlpha = Math.max(0, 1 - t * 0.85) * 0.92;
         ctx.drawImage(rpgTempestImg, -rad * 1.08, -rad * r.squash * 1.35, rad * 2.16, rad * r.squash * 2.7);
         ctx.restore();
@@ -365,19 +376,15 @@ export function createFxManager(loader) {
     for (let i = 0; i < hitWaves.length; i++) {
       const hw = hitWaves[i];
       const t = clamp(hw.ageMs / hw.lifeMs, 0, 1);
-      const sx = toSX(hw.x);
-      const sy = toSY(hw.x, hw.y);
-      const w = hw.width * (0.45 + t * 0.85);
-      const h = hw.height * (0.65 + (1 - t) * 0.55);
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = (1 - t) * 0.65;
+      const sx = toSX(hw.x), sy = toSY(hw.x, hw.y);
+      const w = hw.width * (0.45 + t * 0.85), h = hw.height * (0.65 + (1 - t) * 0.55);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (1 - t) * 0.65;
       if (traceImg) ctx.drawImage(traceImg, sx - w * 0.5, sy - h * 0.5, w, h);
       else { ctx.fillStyle = hw.color; ctx.beginPath(); ctx.ellipse(sx, sy, w * 0.5, h * 0.5, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
 
-    // 3. Celestial Pillars / Boss Meteors (soft sky-feathered fade)
+    // 3. Celestial Pillars / Beams (additive + pure white core)
     for (let i = 0; i < pillars.length; i++) {
       const pl = pillars[i];
       if (pl.ageMs < pl.delayMs) continue;
@@ -386,28 +393,21 @@ export function createFxManager(loader) {
       if (sx < -240 || sx > vw + 240) continue;
       const sy = toSY(pl.x, pl.y);
       const swell = t < 0.14 ? t / 0.14 : Math.max(0, 1 - (t - 0.14) / 0.86);
-      const wOuter = pl.width * (0.65 + swell * 0.55);
-      const wCore = pl.width * 0.42 * swell;
-      const alpha = reducedMotion ? swell * 0.65 : swell * 0.9;
+      const wOuter = pl.width * (0.65 + swell * 0.55), wCore = pl.width * 0.36 * swell;
+      const alpha = reducedMotion ? swell * 0.65 : swell * 0.94;
       const topY = sy - pl.height;
       const makeBeamGrad = (hex, bottomAlpha = 1) => {
         const g = ctx.createLinearGradient(0, topY, 0, sy + 12);
-        g.addColorStop(0, 'rgba(255,255,255,0)');
-        g.addColorStop(0.28, hex);
-        g.addColorStop(0.92, hex);
+        g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.28, hex); g.addColorStop(0.92, hex);
         g.addColorStop(1, bottomAlpha < 1 ? 'rgba(255,255,255,0)' : hex);
         return g;
       };
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = alpha * 0.44;
-      ctx.fillStyle = makeBeamGrad(pl.ramp[2] || pl.ramp[0], 0);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * 0.48; ctx.fillStyle = makeBeamGrad(pl.ramp[2] || pl.ramp[0], 0);
       ctx.fillRect(sx - wOuter * 0.5, topY, wOuter, pl.height + 12);
-      ctx.globalAlpha = alpha * 0.68;
-      ctx.fillStyle = makeBeamGrad(pl.ramp[1] || pl.ramp[0], 0);
+      ctx.globalAlpha = alpha * 0.72; ctx.fillStyle = makeBeamGrad(pl.ramp[1] || pl.ramp[0], 0);
       ctx.fillRect(sx - wOuter * 0.28, topY, wOuter * 0.56, pl.height + 8);
-      ctx.globalAlpha = alpha * 0.92;
-      ctx.fillStyle = makeBeamGrad(pl.ramp[0], 0.9);
+      ctx.globalAlpha = alpha * 0.96; ctx.fillStyle = makeBeamGrad('#ffffff', 0.92);
       ctx.fillRect(sx - wCore * 0.5, topY, wCore, pl.height + 4);
       if (lightImg) {
         const gR = pl.width * (1.3 + swell * 0.85);
@@ -432,17 +432,15 @@ export function createFxManager(loader) {
       ctx.globalAlpha = (1 - t) * 0.42;
       if (img) {
         const isAtk = src.includes('hero-attack');
-        const dh = isAtk ? 116 : 114;
-        const dw = isAtk ? 196 : 122;
+        const dh = isAtk ? 116 : 114, dw = isAtk ? 196 : 122;
         const nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
         const s = Math.min(dw / nw, dh / nh);
         ctx.drawImage(img, -dw * 0.45 + (dw - nw * s) * 0.5, 6 - nh * s, nw * s, nh * s);
-      }
-      else { ctx.fillStyle = ai.color; ctx.beginPath(); ctx.ellipse(0, -48, 20, 44, 0, 0, Math.PI * 2); ctx.fill(); }
+      } else { ctx.fillStyle = ai.color; ctx.beginPath(); ctx.ellipse(0, -48, 20, 44, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }
 
-    // 5. Crescent Slash Arcs (head reaches `toDeg` exactly at `impactMs`)
+    // 5. Crescent Slash Arcs (multi-hue crescent + bright white core edge + additive glow)
     for (let i = 0; i < slashes.length; i++) {
       const sl = slashes[i];
       const sx = toSX(sl.x);
@@ -452,75 +450,36 @@ export function createFxManager(loader) {
       const headDeg = lerp(sl.fromDeg, sl.toDeg, 1 - Math.pow(1 - sweepP, 1.85));
       const tailLag = (sl.toDeg - sl.fromDeg) * sl.trail;
       const rawTailDeg = sl.ageMs <= sl.impactMs ? headDeg - tailLag * sweepP : lerp(sl.toDeg - tailLag, sl.toDeg, Math.pow(fadeP, 1.15));
-      const aStart = degToRad(rawTailDeg);
-      const aEnd = degToRad(headDeg);
-      const w = sl.width * (sl.ageMs <= sl.impactMs ? 0.72 + sweepP * 0.32 : Math.max(0, 1 - fadeP));
-      const alpha = (1 - fadeP * 0.92) * 0.95;
+      const aStart = degToRad(rawTailDeg), aEnd = degToRad(headDeg);
+      const w = sl.width * (sl.ageMs <= sl.impactMs ? 0.74 + sweepP * 0.34 : Math.max(0, 1 - fadeP));
+      const alpha = (1 - fadeP * 0.92) * 0.96;
       ctx.save();
       ctx.translate(sx, toSY(sl.x, sl.y));
       ctx.scale(sl.facing, 1);
-      if (sl.ramp.length >= 3) drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 1.18, sl.squash, sl.ramp[2], alpha * 0.56);
-      if (sl.ramp.length >= 2) drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 0.78, sl.squash, sl.ramp[1], alpha * 0.85);
-      drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 0.38, sl.squash, sl.ramp[0], alpha);
+      ctx.globalCompositeOperation = 'lighter';
+      if (sl.ramp.length >= 4) drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 1.38, sl.squash, sl.ramp[3], alpha * 0.42);
+      if (sl.ramp.length >= 3) drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 1.08, sl.squash, sl.ramp[2], alpha * 0.65);
+      if (sl.ramp.length >= 2) drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 0.72, sl.squash, sl.ramp[1], alpha * 0.88);
+      drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 0.34, sl.squash, '#ffffff', alpha);
+      ctx.globalCompositeOperation = 'source-over';
       if (rpgSlashImg) {
-        ctx.save();
-        ctx.globalAlpha = Math.min(1, alpha * 0.94);
+        ctx.save(); ctx.globalAlpha = Math.min(1, alpha * 0.85);
         ctx.rotate((headDeg * Math.PI) / 180 * 0.25);
         const sSz = sl.radius * 2.25;
         ctx.drawImage(rpgSlashImg, -sSz * 0.42, -sSz * 0.54, sSz, sSz);
         ctx.restore();
       }
       if (traceImg && sweepP > 0.35 && fadeP < 0.75) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = alpha * 0.42;
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha * 0.46;
         ctx.drawImage(traceImg, Math.cos(aEnd) * sl.radius - 32, Math.sin(aEnd) * sl.radius * sl.squash - 32, 64, 64);
       }
       ctx.restore();
     }
 
-    // 6. Star-burst Hit Flashes
-    for (let i = 0; i < flashes.length; i++) {
-      const fl = flashes[i];
-      const t = clamp(fl.ageMs / fl.lifeMs, 0, 1);
-      const sx = toSX(fl.x);
-      if (sx < -160 || sx > vw + 160) continue;
-      const sy = toSY(fl.x, fl.y);
-      const scale = Math.max(0, 1 - t * 0.86);
-      const alpha = reducedMotion ? (1 - t) * 0.58 : (1 - t) * 0.92;
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      if (lightImg) {
-        const gR = (fl.radius + fl.rayLength * 0.65) * (0.85 + t * 0.35);
-        ctx.globalAlpha = alpha * 0.72;
-        ctx.drawImage(lightImg, sx - gR, sy - gR, gR * 2, gR * 2);
-      }
-      drawStarBurst(ctx, sx, sy, fl.radius * scale, fl.rays, fl.rayLength * scale, fl.rotation, fl.ramp[1] || fl.ramp[0], alpha * 0.7);
-      drawStarBurst(ctx, sx, sy, fl.radius * 0.56 * scale, fl.rays, fl.rayLength * 0.6 * scale, fl.rotation + Math.PI / fl.rays, fl.ramp[0], alpha);
-      ctx.restore();
-    }
+    // 6. Soft Smoke Puffs (drawn before additive bright core so explosions stay vivid)
+    drawSmoke(ctx, smoke, toSX, toSY, vw);
 
-    // 7. Sparks
-    ctx.save();
-    ctx.lineCap = 'round';
-    for (let i = 0; i < sparks.length; i++) {
-      const s = sparks[i];
-      const t = clamp(s.ageMs / s.lifeMs, 0, 1);
-      const sx = toSX(s.x);
-      if (sx < -60 || sx > vw + 60) continue;
-      const sy = toSY(s.x, s.y);
-      const spd = Math.hypot(s.vx, s.vy) || 1;
-      const len = s.length * (1 - t * 0.65);
-      ctx.strokeStyle = sampleRamp(s.ramp, t);
-      ctx.lineWidth = Math.max(1, s.width * (1 - t * 0.55));
-      ctx.globalAlpha = 1 - t * 0.85;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(sx - (s.vx / spd) * len, sy - (-s.vy / spd) * len);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 8. Dust Puffs
+    // 7. Dust Puffs
     ctx.save();
     for (let i = 0; i < dust.length; i++) {
       const d = dust[i];
@@ -534,7 +493,65 @@ export function createFxManager(loader) {
     }
     ctx.restore();
 
-    // 9. Sprite Petal Bursts
+    // 8. Star-burst Hit Flashes & Pure White Core Orbs (additive)
+    for (let i = 0; i < flashes.length; i++) {
+      const fl = flashes[i];
+      const t = clamp(fl.ageMs / fl.lifeMs, 0, 1);
+      const sx = toSX(fl.x);
+      if (sx < -220 || sx > vw + 220) continue;
+      const sy = toSY(fl.x, fl.y);
+      const scale = fl.isCoreOrb ? lerp(1.0, 1.38, t) : Math.max(0, 1 - t * 0.86);
+      const alpha = (reducedMotion ? 0.65 : 1.0) * (1 - t);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      if (lightImg) {
+        const gR = (fl.radius + fl.rayLength * 0.65) * (0.88 + t * 0.35);
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.drawImage(lightImg, sx - gR, sy - gR, gR * 2, gR * 2);
+      }
+      if (fl.isCoreOrb) {
+        const outerG = ctx.createRadialGradient(sx, sy, 2, sx, sy, fl.radius * scale * 1.45);
+        outerG.addColorStop(0, '#ffffff');
+        outerG.addColorStop(0.45, fl.ramp[1] || fl.ramp[0]);
+        outerG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = alpha * 0.92; ctx.fillStyle = outerG;
+        ctx.beginPath(); ctx.arc(sx, sy, fl.radius * scale * 1.45, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = Math.min(1, alpha * 1.15); ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(sx, sy, fl.radius * scale * 0.72, 0, Math.PI * 2); ctx.fill();
+      }
+      drawStarBurst(ctx, sx, sy, fl.radius * scale, fl.rays, fl.rayLength * scale, fl.rotation, fl.ramp[1] || fl.ramp[0], alpha * 0.76);
+      drawStarBurst(ctx, sx, sy, fl.radius * 0.56 * scale, fl.rays, fl.rayLength * 0.62 * scale, fl.rotation + Math.PI / fl.rays, '#ffffff', alpha);
+      ctx.restore();
+    }
+
+    // 9. Additive White-Core Sparks (gravity + friction streaks)
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (let i = 0; i < sparks.length; i++) {
+      const s = sparks[i];
+      const t = clamp(s.ageMs / s.lifeMs, 0, 1);
+      const sx = toSX(s.x);
+      if (sx < -60 || sx > vw + 60) continue;
+      const sy = toSY(s.x, s.y);
+      const spd = Math.hypot(s.vx, s.vy) || 1;
+      const len = s.length * (1 - t * 0.62);
+      const tx = sx - (s.vx / spd) * len, ty = sy - (-s.vy / spd) * len;
+      ctx.strokeStyle = sampleRamp(s.ramp, Math.min(0.95, 0.25 + t * 0.75));
+      ctx.lineWidth = Math.max(1.4, s.width * 1.5 * (1 - t * 0.5));
+      ctx.globalAlpha = (1 - t * 0.85) * 0.82;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(0.8, s.width * 0.58 * (1 - t * 0.55));
+      ctx.globalAlpha = 1 - t * 0.88;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(lerp(sx, tx, 0.68), lerp(sy, ty, 0.68)); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 10. Phase 3 Drifting Ash / Ember Motes
+    drawAsh(ctx, ash, toSX, toSY, vw, elapsed);
+
+    // 11. Sprite Petal Bursts
     for (let i = 0; i < petals.length; i++) {
       const p = petals[i];
       const t = clamp(p.ageMs / p.lifeMs, 0, 1);
@@ -552,23 +569,31 @@ export function createFxManager(loader) {
       ctx.restore();
     }
 
-    // 10. Floating Combat Numbers
+    // 12. Parabolic Floating Combat Numbers (1.5x gold-to-crimson crits with pop scale)
     ctx.save();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (let i = 0; i < texts.length; i++) {
       const ft = texts[i];
       const t = clamp(ft.ageMs / ft.lifeMs, 0, 1);
-      const pop = ft.isCrit && t < 0.16 && !reducedMotion ? lerp(1.38, 1.0, t / 0.16) : 1.0;
-      ctx.globalAlpha = t < 0.65 ? 1 : Math.max(0, 1 - (t - 0.65) / 0.35);
-      ctx.font = `${ft.isCrit ? '800' : '700'} ${Math.round(ft.size * pop)}px system-ui, -apple-system, sans-serif`;
-      ctx.lineWidth = ft.isCrit ? 4.5 : 3.5;
+      const pop = ft.isCrit && t < 0.16 && !reducedMotion ? lerp(1.48, 1.0, t / 0.16) : 1.0;
+      const fontSize = Math.round(ft.size * pop);
+      ctx.globalAlpha = t < 0.68 ? 1 : Math.max(0, 1 - (t - 0.68) / 0.32);
+      ctx.font = `${ft.isCrit ? '900' : '700'} ${fontSize}px system-ui, -apple-system, sans-serif`;
+      ctx.lineWidth = ft.isCrit ? 5.6 : 3.6;
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(26, 20, 28, 0.82)';
-      const sx = toSX(ft.x);
-      const sy = toSY(ft.x, ft.y);
+      ctx.strokeStyle = ft.isCrit ? 'rgba(38, 10, 18, 0.94)' : 'rgba(26, 20, 28, 0.84)';
+      const sx = toSX(ft.x), sy = toSY(ft.x, ft.y);
       ctx.strokeText(ft.text, sx, sy);
-      ctx.fillStyle = ft.color;
+      if (ft.isCrit) {
+        const g = ctx.createLinearGradient(0, sy - fontSize * 0.55, 0, sy + fontSize * 0.55);
+        g.addColorStop(0, '#fff7a8');
+        g.addColorStop(0.52, '#ffe169');
+        g.addColorStop(1, '#e63946');
+        ctx.fillStyle = g;
+      } else {
+        ctx.fillStyle = ft.color;
+      }
       ctx.fillText(ft.text, sx, sy);
     }
     ctx.restore();
@@ -576,13 +601,15 @@ export function createFxManager(loader) {
 
   function clear() {
     slashes.length = sparks.length = rings.length = flashes.length = 0;
-    dust.length = pillars.length = afterimages.length = petals.length = 0;
-    texts.length = telegraphs.length = hitWaves.length = 0;
+    dust.length = smoke.length = pillars.length = afterimages.length = 0;
+    petals.length = texts.length = telegraphs.length = hitWaves.length = 0;
+    charges.length = scorches.length = ash.length = 0;
   }
 
   return {
-    spawnSlash, spawnSparks, spawnRing, spawnFlash, spawnDust, spawnPillar,
-    spawnAfterimage, spawnPetalBurst, spawnFloatingText, spawnTelegraph,
-    spawnHitWave, update, drawWorldFx, clear,
+    spawnSlash, spawnSparks, spawnRing, spawnFlash, spawnDust, spawnSmoke,
+    spawnPillar, spawnAfterimage, spawnPetalBurst, spawnFloatingText,
+    spawnTelegraph, spawnHitWave, spawnCharge, spawnScorch, spawnAsh,
+    spawnExplosion, spawnDeathBurst, update, drawWorldFx, clear,
   };
 }

@@ -95,7 +95,7 @@ export function createWorldRenderer(canvas, loader) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return null;
 
-  let vw = 1280, vh = 720, dpr = 1, lastStageId = '', veilAlpha = 0;
+  let vw = 1280, vh = 720, dpr = 1, lastStageId = '', veilAlpha = 0, bossDim = 0;
   let skyGradKey = '', skyGrad = null, vigGrad = null;
   const isMobile = typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent || '');
 
@@ -421,9 +421,21 @@ export function createWorldRenderer(canvas, loader) {
     veilAlpha = Math.max(0, veilAlpha - 0.018);
 
     const rawCamX = state.camX ?? clamp((state.player?.x || 0) - vw * 0.38, 0, Math.max(0, worldWidth - vw));
-    const shakeMag = (state.shake || 0) * (reducedMotion ? 0.25 : 1);
+    const hasDirShake = typeof state.shakeX === 'number' || typeof state.shakeY === 'number';
+    const shakeScale = reducedMotion ? 0.25 : 1;
+    let camShakeX = 0, camShakeY = 0;
+    if (hasDirShake && (Math.abs(state.shakeX || 0) > 0.05 || Math.abs(state.shakeY || 0) > 0.05)) {
+      camShakeX = (state.shakeX || 0) * shakeScale;
+      camShakeY = (state.shakeY || 0) * shakeScale;
+    } else {
+      const shakeMag = (state.shake || 0) * shakeScale;
+      if (shakeMag > 0.1) {
+        camShakeX = Math.sin(elapsed * 58) * shakeMag;
+        camShakeY = Math.cos(elapsed * 47) * shakeMag * 0.75;
+      }
+    }
     ctx.save();
-    ctx.translate(shakeMag > 0.1 ? Math.sin(elapsed * 58) * shakeMag : 0, shakeMag > 0.1 ? Math.cos(elapsed * 47) * shakeMag * 0.75 : 0);
+    ctx.translate(camShakeX, camShakeY);
 
     drawSkyAndCelestial(elapsed, time, weather, activeTheme, reducedMotion);
     drawClouds(rawCamX, elapsed, time, weather, activeTheme, motionMult);
@@ -448,6 +460,14 @@ export function createWorldRenderer(canvas, loader) {
     drawMidgroundObjects(stage, rawCamX, baseGroundY, biome, worldWidth, elapsed, weather, time, motionMult);
     drawTerrain(stage, rawCamX, baseGroundY, biome, worldWidth, elapsed, weather, time, activeTheme, motionMult);
 
+    const hasLiveEnemies = Array.isArray(state.enemies) && state.enemies.some((e) => e && !e.dead);
+    const targetBossDim = state.boss && !state.boss.dead ? 0.14 : hasLiveEnemies ? 0.06 : 0;
+    bossDim += (targetBossDim - bossDim) * (reducedMotion ? 0.14 : 0.08);
+    if (bossDim > 0.005) {
+      ctx.fillStyle = `rgba(18,14,22,${bossDim.toFixed(3)})`;
+      ctx.fillRect(-24, -24, vw + 48, vh + 48);
+    }
+
     const toSX = (wx) => wx - rawCamX;
     const toSY = (wx, wy = 0) => baseGroundY - getGroundHeightAt(wx, biome, worldWidth) - wy;
     const portal = state.portal || stage.portal;
@@ -459,10 +479,10 @@ export function createWorldRenderer(canvas, loader) {
     if (state.boss && !state.boss.dead) drawBossSprite(ctx, state.boss, toSX(state.boss.x), toSY(state.boss.x, state.boss.y || 0), { loader, elapsed, theme: activeTheme, time, weather, reducedMotion });
 
     const ultDim = clamp(state.ultDim ?? (state.ultimateActive ? 0.34 : 0), 0, 0.55);
-    if (ultDim > 0.01) { ctx.fillStyle = `rgba(14,16,28,${ultDim})`; ctx.fillRect(-16, -16, vw + 32, vh + 32); }
+    if (ultDim > 0.01) { ctx.fillStyle = `rgba(14,16,28,${ultDim})`; ctx.fillRect(-24, -24, vw + 48, vh + 48); }
 
     if (state.player) drawPlayerRig(ctx, state.player, toSX(state.player.x), toSY(state.player.x, state.player.y || 0), { loader, elapsed, theme: activeTheme, time, weather, playerAssets: assets.playerAssets, reducedMotion });
-    if (Array.isArray(state.projectiles)) for (let i = 0; i < state.projectiles.length; i++) drawProjectile(ctx, state.projectiles[i], toSX(state.projectiles[i].x), toSY(state.projectiles[i].x, state.projectiles[i].y ?? 48), { loader, elapsed, reducedMotion });
+    if (Array.isArray(state.projectiles)) for (let i = 0; i < state.projectiles.length; i++) drawProjectile(ctx, state.projectiles[i], toSX(state.projectiles[i].x), toSY(state.projectiles[i].x, state.projectiles[i].y ?? 48), { loader, elapsed, reducedMotion, toSX, toSY, camX: rawCamX, baseGroundY, biome, worldWidth });
     if (fxManager && typeof fxManager.drawWorldFx === 'function') fxManager.drawWorldFx(ctx, rawCamX, baseGroundY, vw, vh, biome, elapsed, { worldWidth, reducedMotion });
     drawForegroundEffects(stage, elapsed, weather, time, reducedMotion, motionMult);
     ctx.restore();

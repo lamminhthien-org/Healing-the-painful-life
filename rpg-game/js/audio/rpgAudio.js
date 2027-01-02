@@ -12,6 +12,10 @@ function clamp01(v) {
   return Math.max(0, Math.min(1, v));
 }
 
+function pitchJitter(freqOrRate, pct = 0.10) {
+  return freqOrRate * (1 + (Math.random() * 2 - 1) * pct);
+}
+
 function inferAssetPrefix(src) {
   if (typeof src !== 'string') return 'assets/';
   const idx = src.indexOf('assets/');
@@ -330,21 +334,21 @@ export function createRpgAudio() {
     lastStepAt = now;
     const key = STEP_BIOME_ALIAS[biome] || biome || 'meadow';
     const idx = Math.random() < 0.5 ? 1 : 2;
-    playFileSfx(`sfx/step-${key}-${idx}.mp3`, 0.32, 0.94 + Math.random() * 0.14);
+    playFileSfx(`sfx/step-${key}-${idx}.mp3`, 0.32, pitchJitter(1.0, 0.10));
   }
 
   function playJump() {
     const idx = Math.random() < 0.5 ? 1 : 2;
-    playFileSfx(`sfx/jump-${idx}.mp3`, 0.44, 0.98 + Math.random() * 0.08);
+    playFileSfx(`sfx/jump-${idx}.mp3`, 0.44, pitchJitter(1.0, 0.08));
   }
 
   function playLand() {
-    playFileSfx('sfx/land.mp3', 0.5, 0.95 + Math.random() * 0.1);
+    playFileSfx('sfx/land.mp3', 0.5, pitchJitter(1.0, 0.10));
   }
 
   function playHurt() {
-    playFileSfx('sfx/thorn.mp3', 0.62, 0.92);
-    playTone(170, { type: 'triangle', duration: 0.2, volume: 0.16, endFreq: 95 });
+    playFileSfx('sfx/thorn.mp3', 0.62, pitchJitter(0.92, 0.08));
+    playTone(pitchJitter(170, 0.10), { type: 'triangle', duration: 0.2, volume: 0.16, endFreq: pitchJitter(95, 0.10) });
   }
 
   function playRestChime() {
@@ -356,10 +360,107 @@ export function createRpgAudio() {
   }
 
   // ---------- Warm Combat & UI SFX ----------
+  function playCharge(element = 'magic') {
+    const profile = {
+      fire: { start: 340, end: 1180, tone: 293.66, endTone: 587.33 },
+      ice: { start: 680, end: 2450, tone: 587.33, endTone: 1174.66 },
+      gold: { start: 460, end: 1850, tone: 440, endTone: 880 },
+      shadow: { start: 260, end: 940, tone: 220, endTone: 415.3 },
+      jade: { start: 520, end: 1920, tone: 392, endTone: 783.99 },
+      magic: { start: 420, end: 1980, tone: 392, endTone: 880 },
+    }[element] || { start: 420, end: 1980, tone: 392, endTone: 880 };
+    playNoiseBurst({
+      duration: 0.20,
+      volume: 0.11,
+      startHz: pitchJitter(profile.start, 0.10),
+      endHz: pitchJitter(profile.end, 0.10),
+      q: 2.0,
+    });
+    playTone(pitchJitter(profile.tone, 0.10), {
+      type: 'sine',
+      duration: 0.22,
+      volume: 0.085,
+      attack: 0.035,
+      endFreq: pitchJitter(profile.endTone, 0.10),
+    });
+    playTone(pitchJitter(profile.tone * 1.5, 0.10), {
+      type: 'triangle',
+      duration: 0.18,
+      volume: 0.05,
+      delay: 0.025,
+      attack: 0.03,
+      endFreq: pitchJitter(profile.endTone * 1.5, 0.10),
+      filterHz: 2600,
+    });
+  }
+
+  function playExplosion(intensity = 1) {
+    const k = Math.max(0.4, Math.min(2.2, Number(intensity) || 1));
+    // Sub-bass punch (sine 95 -> 32Hz)
+    playTone(pitchJitter(95, 0.10), {
+      type: 'sine',
+      duration: 0.28 + k * 0.12,
+      volume: Math.min(0.28, 0.20 * Math.sqrt(k)),
+      attack: 0.006,
+      endFreq: pitchJitter(32, 0.10),
+    });
+    // Low body thump
+    playTone(pitchJitter(145, 0.10), {
+      type: 'triangle',
+      duration: 0.18 + k * 0.06,
+      volume: Math.min(0.2, 0.12 * Math.sqrt(k)),
+      attack: 0.005,
+      endFreq: pitchJitter(46, 0.10),
+      filterHz: 420,
+    });
+    // Mid crackle noise burst
+    playNoiseBurst({
+      duration: 0.22 + k * 0.08,
+      volume: Math.min(0.26, 0.18 * Math.sqrt(k)),
+      startHz: pitchJitter(1150, 0.10),
+      endHz: pitchJitter(220, 0.10),
+      q: 1.1,
+    });
+    // Subtle debris sizzle tail
+    playNoiseBurst({
+      duration: 0.34 + k * 0.14,
+      volume: Math.min(0.14, 0.085 * Math.sqrt(k)),
+      startHz: pitchJitter(3200, 0.10),
+      endHz: pitchJitter(720, 0.10),
+      q: 1.6,
+      delay: 0.06,
+    });
+  }
+
+  function playAlert() {
+    playTone(pitchJitter(880, 0.08), { type: 'triangle', duration: 0.075, volume: 0.12, attack: 0.004, endFreq: pitchJitter(1320, 0.08), filterHz: 3200 });
+    playTone(pitchJitter(1318.51, 0.08), { type: 'sine', duration: 0.11, volume: 0.095, delay: 0.04, attack: 0.004 });
+  }
+
+  function playBossTeleport() {
+    playNoiseBurst({ duration: 0.15, volume: 0.14, startHz: pitchJitter(2100, 0.10), endHz: pitchJitter(380, 0.10), q: 1.8 });
+    playTone(pitchJitter(560, 0.10), { type: 'sine', duration: 0.14, volume: 0.1, endFreq: pitchJitter(160, 0.10) });
+    playNoiseBurst({ duration: 0.18, volume: 0.13, startHz: pitchJitter(340, 0.10), endHz: pitchJitter(1950, 0.10), q: 1.7, delay: 0.12 });
+    playTone(pitchJitter(190, 0.10), { type: 'sine', duration: 0.16, volume: 0.09, delay: 0.12, endFreq: pitchJitter(620, 0.10) });
+  }
+
+  function playBossPhase2() {
+    // Deep seismic bass swell
+    playTone(pitchJitter(68, 0.08), { type: 'sine', duration: 1.25, volume: 0.24, attack: 0.14, endFreq: 38 });
+    playTone(pitchJitter(98, 0.08), { type: 'sawtooth', duration: 1.15, volume: 0.13, attack: 0.18, endFreq: 62, filterHz: 360 });
+    // Resonant ceremonial gong
+    playTone(pitchJitter(146.83, 0.05), { type: 'triangle', duration: 1.4, volume: 0.16, delay: 0.12, attack: 0.01, filterHz: 1100 });
+    playTone(pitchJitter(220, 0.05), { type: 'sine', duration: 1.2, volume: 0.11, delay: 0.12, attack: 0.01 });
+    playTone(pitchJitter(440, 0.05), { type: 'sine', duration: 0.9, volume: 0.075, delay: 0.15, attack: 0.02 });
+    // Rising aura roar
+    playNoiseBurst({ duration: 0.92, volume: 0.17, startHz: 260, endHz: 1450, q: 1.2, delay: 0.08 });
+    playNoiseBurst({ duration: 0.55, volume: 0.13, startHz: 1450, endHz: 280, q: 1.0, delay: 0.62 });
+  }
+
   function playSlash(comboStep = 0) {
     const step = Math.max(0, Math.min(2, comboStep));
-    const startHz = step === 2 ? 2200 : step === 1 ? 1850 : 1550;
-    const endHz = step === 2 ? 320 : 480;
+    const startHz = pitchJitter(step === 2 ? 2200 : step === 1 ? 1850 : 1550, 0.10);
+    const endHz = pitchJitter(step === 2 ? 320 : 480, 0.10);
     playNoiseBurst({
       duration: step === 2 ? 0.24 : 0.15,
       volume: step === 2 ? 0.24 : 0.16,
@@ -368,33 +469,44 @@ export function createRpgAudio() {
       q: 1.3,
     });
     // Subtle singing harmonic edge
-    playTone(step === 2 ? 440 : 520 + step * 70, {
+    playTone(pitchJitter(step === 2 ? 440 : 520 + step * 70, 0.10), {
       type: 'triangle',
       duration: step === 2 ? 0.22 : 0.12,
       volume: 0.09,
-      endFreq: step === 2 ? 210 : 310,
+      endFreq: pitchJitter(step === 2 ? 210 : 310, 0.10),
       filterHz: 1800,
     });
   }
 
   function playHit(isCrit = false) {
-    playTone(isCrit ? 190 : 140, {
+    // Layered sub-bass thump with ±10% pitch jitter
+    playTone(pitchJitter(isCrit ? 195 : 145, 0.10), {
       type: 'sine',
-      duration: isCrit ? 0.16 : 0.1,
-      volume: isCrit ? 0.22 : 0.14,
-      endFreq: 58,
+      duration: isCrit ? 0.18 : 0.11,
+      volume: isCrit ? 0.24 : 0.15,
+      attack: 0.004,
+      endFreq: pitchJitter(isCrit ? 48 : 56, 0.10),
     });
-    playNoiseBurst({ duration: 0.06, volume: isCrit ? 0.16 : 0.09, startHz: 950, endHz: 260, q: 1.8 });
+    // Crisp crackle transient
+    playNoiseBurst({
+      duration: isCrit ? 0.09 : 0.06,
+      volume: isCrit ? 0.18 : 0.10,
+      startHz: pitchJitter(isCrit ? 1350 : 950, 0.10),
+      endHz: pitchJitter(260, 0.10),
+      q: 1.8,
+    });
+    // Shimmering crit chime
     if (isCrit) {
-      playTone(880, { type: 'sine', duration: 0.28, volume: 0.11, delay: 0.01 });
-      playTone(1174.66, { type: 'sine', duration: 0.34, volume: 0.09, delay: 0.04 });
+      playTone(pitchJitter(880, 0.10), { type: 'sine', duration: 0.28, volume: 0.115, delay: 0.01 });
+      playTone(pitchJitter(1174.66, 0.10), { type: 'sine', duration: 0.34, volume: 0.095, delay: 0.04 });
+      playTone(pitchJitter(1567.98, 0.10), { type: 'sine', duration: 0.26, volume: 0.065, delay: 0.065 });
     }
   }
 
   function playBolt() {
-    playTone(660, { type: 'sine', duration: 0.18, volume: 0.11, endFreq: 1020 });
-    playTone(990, { type: 'triangle', duration: 0.22, volume: 0.08, delay: 0.03, endFreq: 1320, filterHz: 3200 });
-    playNoiseBurst({ duration: 0.12, volume: 0.07, startHz: 2600, endHz: 1200, q: 2.2 });
+    playTone(pitchJitter(660, 0.10), { type: 'sine', duration: 0.18, volume: 0.11, endFreq: pitchJitter(1020, 0.10) });
+    playTone(pitchJitter(990, 0.10), { type: 'triangle', duration: 0.22, volume: 0.08, delay: 0.03, endFreq: pitchJitter(1320, 0.10), filterHz: 3200 });
+    playNoiseBurst({ duration: 0.12, volume: 0.07, startHz: pitchJitter(2600, 0.10), endHz: pitchJitter(1200, 0.10), q: 2.2 });
   }
 
   function playTempest() {
@@ -514,6 +626,11 @@ export function createRpgAudio() {
     playHurt,
     playRestChime,
     playTransitionBreeze,
+    playCharge,
+    playExplosion,
+    playAlert,
+    playBossTeleport,
+    playBossPhase2,
     playSlash,
     playHit,
     playBolt,
