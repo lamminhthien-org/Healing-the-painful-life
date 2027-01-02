@@ -37,6 +37,17 @@ const FOREGROUND_FLORA = [
   { x: 1740, kind: 'flower', w: 48, h: 46 },
 ];
 
+const COAST_EXTRA_FLORA = [
+  { x: 10, kind: 'bush', w: 196, h: 124 },
+  { x: 350, kind: 'bush', w: 138, h: 92 },
+  { x: 640, kind: 'flower', w: 72, h: 54 },
+  { x: 890, kind: 'bush', w: 154, h: 102 },
+  { x: 1140, kind: 'flower', w: 68, h: 50 },
+  { x: 1380, kind: 'bush', w: 184, h: 116 },
+  { x: 1640, kind: 'bush', w: 146, h: 96 },
+  { x: 1820, kind: 'flower', w: 76, h: 56 },
+];
+
 function cloudSource(src, index = 0) {
   if (src === 'assets/world/prop-cloud-1.png') {
     return index % 2 === 0 ? 'assets/atmosphere/sky-cumulus.webp' : 'assets/painted-props/cloud.webp';
@@ -212,9 +223,11 @@ function drawForegroundFlora(ctx, params) {
       ? 'brightness(0.46) sepia(0.32) saturate(0.84)'
       : 'brightness(0.56) saturate(0.82)';
 
+  const isCoast = biome === 'coast';
+  const floraList = isCoast ? FOREGROUND_FLORA.concat(COAST_EXTRA_FLORA) : FOREGROUND_FLORA;
   ctx.save();
-  for (let i = 0; i < FOREGROUND_FLORA.length; i++) {
-    const f = FOREGROUND_FLORA[i];
+  for (let i = 0; i < floraList.length; i++) {
+    const f = floraList[i];
     const startX = mod(f.x - camX * 1.22, span) - span;
     for (let sx = startX; sx < vw + 40; sx += span) {
       if (sx + f.w < -40) continue;
@@ -222,7 +235,10 @@ function drawForegroundFlora(ctx, params) {
       // Keep the center band slightly softer so the bottom dock stays crisp and readable
       const centerX = sx + f.w * 0.5;
       const distFromCenter = Math.abs(centerX - vw * 0.5) / Math.max(1, vw * 0.5);
-      const alpha = f.kind === 'bush' ? 0.28 + Math.min(1, distFromCenter * 1.35) * 0.5 : 0.4 + Math.min(1, distFromCenter * 1.2) * 0.4;
+      const baseAlpha = f.kind === 'bush'
+        ? (isCoast ? 0.36 : 0.28) + Math.min(1, distFromCenter * 1.35) * 0.5
+        : (isCoast ? 0.5 : 0.4) + Math.min(1, distFromCenter * 1.2) * 0.4;
+      const alpha = Math.min(0.92, baseAlpha);
 
       const propMap = biomePropAssets[f.kind];
       const src = propMap && (propMap[biome] || propMap.meadow);

@@ -12,16 +12,18 @@ function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, win
   const filter = getPropTimeFilter(time);
   const img = (filter && cache.getTintedStrip(src, filter, 0)) || cache.getImage(src);
   if (!img) return;
+  const isCoast = biome === 'coast';
+  const threshold = isCoast ? 0.46 : 0.78;
   for (let i = 1; i < pts.length - 1; i++) {
     const p = pts[i];
     const wx = Math.round((camX + p.x - anchorX) / 28);
     const hash = Math.abs(Math.sin(wx * 12.9898) * 43758.5453) % 1;
-    if (hash < 0.78) continue;
-    const size = 10 + hash * 6;
+    if (hash < threshold) continue;
+    const size = isCoast ? 14 + (hash - threshold) * 32 : 10 + hash * 6;
     ctx.save();
-    ctx.translate(p.x, p.y + 1);
+    ctx.translate(p.x, p.y + (isCoast ? 3 : 1));
     ctx.transform(1, 0, Math.sin(elapsed * 1.9 + wx * 0.7) * 0.04 * windSwayMult, 1, 0, 0);
-    drawSpriteContain(ctx, img, -size / 2, 0, size, size);
+    drawSpriteContain(ctx, img, -size / 2, 0, size, size * (isCoast ? 0.72 : 1));
     ctx.restore();
   }
 }

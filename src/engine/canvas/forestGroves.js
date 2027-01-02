@@ -72,6 +72,20 @@ const FOREST_GROVE_CONFIGS = {
       { x: 2980, trees: [{ ox: -34, h: 162, kind: 'tree' }, { ox: 24, h: 142, kind: 'tree', flip: true }], shrub: true },
     ],
   },
+  coast: {
+    backSpacing: 380,
+    backParallax: 0.42,
+    backAlpha: 0.34,
+    backScale: 0.72,
+    midClusters: [
+      { x: 160, trees: [{ ox: -38, h: 176, kind: 'tree', flip: true }, { ox: 26, h: 204, kind: 'tree' }], shrub: true },
+      { x: 760, trees: [{ ox: -34, h: 164, kind: 'tree' }, { ox: 30, h: 188, kind: 'tree', flip: true }], shrub: true },
+      { x: 1360, trees: [{ ox: -42, h: 182, kind: 'tree', flip: true }, { ox: 18, h: 212, kind: 'tree' }, { ox: 68, h: 158, kind: 'tree', flip: true }], shrub: true },
+      { x: 1960, trees: [{ ox: -36, h: 174, kind: 'tree' }, { ox: 28, h: 198, kind: 'tree', flip: true }], shrub: true },
+      { x: 2560, trees: [{ ox: -44, h: 184, kind: 'tree', flip: true }, { ox: 16, h: 208, kind: 'tree' }, { ox: 66, h: 162, kind: 'tree' }], shrub: true },
+      { x: 3120, trees: [{ ox: -34, h: 170, kind: 'tree' }, { ox: 30, h: 194, kind: 'tree', flip: true }], shrub: true },
+    ],
+  },
   meadow: {
     backSpacing: 460,
     backParallax: 0.4,

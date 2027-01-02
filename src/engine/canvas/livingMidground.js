@@ -219,6 +219,21 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, ca
       const y = mod(i * 85 + elapsed * 17 + Math.sin(elapsed * 1.3 + i) * 16, groundY + 12);
       sprite(ctx, isSapa ? 'blossom' : 'leaf', x, y, 9, 9, elapsed * 0.8 + i, isNight ? 0.5 : 0.8);
     }
+  } else if (biome === 'coast') {
+    // Sea-breeze sunlight/moonlight sparkles drifting gently over the water surface
+    for (let i = 0; i < 10; i++) {
+      const x = mod(i * 175 + 60 - camX * 0.18 + Math.sin(elapsed * 0.65 + i * 1.9) * 28, vw + 120) - 60;
+      const y = groundY - 26 - (i % 4) * 24 + Math.sin(elapsed * 1.8 + i * 1.4) * 4;
+      const pulse = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 1.9 + i * 1.1));
+      sprite(ctx, 'light', x, y, 10 + (i % 3) * 4, 10 + (i % 3) * 4, 0, (isNight ? 0.42 : 0.58) * pulse);
+    }
+    // Delicate sea-spray wisps drifting softly above the tide line
+    for (let i = 0; i < 3; i++) {
+      const p = (elapsed * (0.055 + i * 0.015) + i * 0.33) % 1;
+      const x = -180 + p * (vw + 360);
+      const y = groundY - 18 - i * 18;
+      sprite(ctx, 'trace', x, y, 16, 170, Math.PI / 2, isNight ? 0.14 : 0.22);
+    }
   }
 }
 

@@ -165,9 +165,12 @@ const BIOME_TOWN_LAYOUTS = {
     { key: 'meadowCottage', x: 3090, scale: 0.90, flip: true, tint: 'saturate(0.58) brightness(1.12) hue-rotate(10deg)' },
   ],
   coast: [
+    { key: 'meadowCottage', x: 190, scale: 0.84, flip: true, tint: 'brightness(1.12) saturate(0.76) hue-rotate(8deg)' },
     { key: 'meadowCottage', x: 540, scale: 0.88, tint: 'brightness(1.12) saturate(0.76) hue-rotate(8deg)' },
     { key: 'windmill', x: 840, scale: 0.86 },
+    { key: 'bakery', x: 1480, scale: 0.84, flip: true, tint: 'brightness(1.10) saturate(0.80) hue-rotate(6deg)' },
     { key: 'meadowCottage', x: 2220, scale: 0.86, flip: true, tint: 'brightness(1.10) saturate(0.78) hue-rotate(6deg)' },
+    { key: 'bakery', x: 2740, scale: 0.82, tint: 'brightness(1.12) saturate(0.76) hue-rotate(8deg)' },
     { key: 'windmill', x: 3180, scale: 0.88 },
   ],
 };
