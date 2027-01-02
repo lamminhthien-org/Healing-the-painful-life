@@ -18,13 +18,23 @@
   will-change: opacity, transform;
 }
 
-/* Canvas-visible floating thought release pills */
+/* Canvas-visible floating thought release pills (below open panels) */
 .release-orbs-layer {
   position: fixed;
   inset: 0;
-  z-index: 41;
+  z-index: 38;
   pointer-events: none;
   overflow: hidden;
+}
+
+/* Top HUD quick calm-now sanctuary pill */
+.pill-calm-now {
+  background: color-mix(in srgb, var(--orb-color-1) 24%, var(--hud-bg));
+  border-color: color-mix(in srgb, var(--orb-color-1) 45%, var(--hud-border));
+}
+
+.pill-calm-now:hover {
+  background: color-mix(in srgb, var(--orb-color-1) 36%, var(--hud-bg));
 }
 
 /* Top HUD quick breathing pulse while running */
@@ -91,6 +101,49 @@
   text-align: center;
   font-size: 0.76rem;
   color: var(--hud-muted);
+}
+
+.breath-affirmation {
+  position: relative;
+  z-index: 2;
+  margin: -2px 0 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--orb-color-1) 42%, var(--hud-border));
+  background: color-mix(in srgb, var(--orb-color-1) 14%, transparent);
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--hud-text);
+  font-style: italic;
+}
+
+.release-reply {
+  margin: 10px 0 2px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--orb-color-1) 40%, var(--hud-border));
+  background: color-mix(in srgb, var(--orb-color-1) 13%, transparent);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--hud-text);
+  font-style: italic;
+  animation: gentleFadeIn 0.45s ease both;
+}
+
+.release-reply.is-reduced-motion {
+  animation: none;
+}
+
+@keyframes gentleFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.breath-orb.is-reduced-motion,
+.breath-halo.is-reduced-motion {
+  transition: opacity 0.4s ease;
+  transform: none !important;
 }
 
 .breath-tools {
@@ -302,7 +355,7 @@
   color: var(--hud-active-text);
 }
 
-/* Keep top HUD compact even with the quick breathing button on narrow phones */
+/* Keep top HUD compact even with the quick breathing + calm-now buttons on narrow phones */
 @media (max-width: 760px) {
   .hud-top {
     gap: 4px;
@@ -316,17 +369,33 @@
   .hud-right > .icon-only-btn,
   .pill-auto,
   .pill-mood,
-  .pill-breath {
+  .pill-breath,
+  .pill-calm-now {
     width: 32px;
     height: 32px;
+    padding: 0;
     flex: 0 0 32px;
+    justify-content: center;
+  }
+
+  .pill-calm-now .btn-label {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .breath-screen-aura,
-  .pill-breath.is-active {
+  .pill-breath.is-active,
+  .breath-orb,
+  .breath-halo,
+  .grounding-dot,
+  .release-reply {
     animation: none;
     transition: none;
+  }
+
+  .breath-orb,
+  .breath-halo {
+    transform: none !important;
   }
 }

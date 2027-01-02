@@ -10,6 +10,7 @@ import {
   Volume2,
   VolumeX,
   Wind,
+  Sparkles,
   MoreHorizontal,
   Github,
 } from 'lucide-react';
@@ -110,6 +111,21 @@ export function TopHud() {
           )}
         >
           <Wind className="ui-icon" strokeWidth={1.85} />
+        </button>
+
+        <button
+          type="button"
+          id="btn-calm-now"
+          aria-label={t('calmNowAria')}
+          title={t('calmNowAria')}
+          onClick={(e) => {
+            e.stopPropagation();
+            actions.calmNow?.();
+          }}
+          className="pill-btn pill-calm-now"
+        >
+          <Sparkles className="ui-icon" strokeWidth={1.85} />
+          <span className="btn-label">{t('calmNowBtn')}</span>
         </button>
 
         <div className={cn('music-bar-pill', activePanel === 'audio' && 'is-open')}>

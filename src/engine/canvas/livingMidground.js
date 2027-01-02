@@ -147,31 +147,34 @@ function sprite(ctx, key, x, y, width, height, angle = 0, alpha = 1) {
   ctx.restore();
 }
 
-function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, camX) {
+function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, camX, theme, reducedMotion = false) {
   const isNight = time === 'night';
+  const motionMult = reducedMotion ? 0.42 : 1;
   if (biome === 'meadow') {
+    const flapSpeed = reducedMotion ? 2.2 : 5.0;
     for (let i = 0; i < 4; i++) {
-      const x = mod(i * 290 + 120 - camX * 0.72 + Math.sin(elapsed * 0.9 + i * 1.7) * 38, vw + 160) - 80;
-      const y = groundY - 38 - (i % 3) * 18 + Math.sin(elapsed * 2.6 + i * 2.2) * 12;
-      const flap = 0.5 + 0.5 * Math.abs(Math.sin(elapsed * 11 + i * 1.4));
+      const x = mod(i * 290 + 120 - camX * 0.72 + Math.sin(elapsed * 0.9 * motionMult + i * 1.7) * 38, vw + 160) - 80;
+      const y = groundY - 38 - (i % 3) * 18 + Math.sin(elapsed * 2.2 * motionMult + i * 2.2) * 12;
+      const flap = 0.5 + 0.5 * Math.abs(Math.sin(elapsed * flapSpeed + i * 1.4));
       sprite(ctx, 'butterfly', x, y, 15 * flap, 13, 0, isNight ? 0.55 : 0.9);
     }
     for (let i = 0; i < 5; i++) {
-      const p = (elapsed * 0.045 + i * 0.21) % 1;
+      const p = (elapsed * 0.045 * motionMult + i * 0.21) % 1;
       const x = mod(p * (vw + 160) - camX * 0.4, vw + 160) - 80;
-      const y = groundY - 36 - (i % 3) * 28 + Math.sin(elapsed * 1.4 + i) * 14;
+      const y = groundY - 36 - (i % 3) * 28 + Math.sin(elapsed * 1.4 * motionMult + i) * 14;
       sprite(ctx, 'light', x, y, 9, 9, 0, 0.6);
     }
   } else if (biome === 'desert') {
     for (let i = 0; i < 4; i++) {
-      const p = (elapsed * (0.14 + i * 0.03) + i * 0.26) % 1;
+      const p = (elapsed * (0.14 + i * 0.03) * motionMult + i * 0.26) % 1;
       const x = -180 + p * (vw + 360);
       const y = groundY - 12 - (i % 3) * 20;
       sprite(ctx, 'trace', x, y, 18, 180, Math.PI / 2, isNight ? 0.26 : 0.35);
     }
     if (!isNight) {
       const x = mod(480 - camX * 0.85, vw + 260) - 130;
-      const scurry = Math.sin(elapsed * 0.65) > 0.7 ? (elapsed * 40) % 28 : 0;
+      const scurryWave = 0.5 - 0.5 * Math.cos(elapsed * (reducedMotion ? 0.24 : 0.52));
+      const scurry = scurryWave * 28;
       sprite(ctx, 'lizard', x + scurry, groundY - 3, 28, 12, 0, 0.48);
     }
   } else if (biome === 'autumn') {
@@ -229,10 +232,25 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, ca
     }
     // Delicate sea-spray wisps drifting softly above the tide line
     for (let i = 0; i < 3; i++) {
-      const p = (elapsed * (0.055 + i * 0.015) + i * 0.33) % 1;
+      const p = (elapsed * (0.055 + i * 0.015) * motionMult + i * 0.33) % 1;
       const x = -180 + p * (vw + 360);
       const y = groundY - 18 - i * 18;
       sprite(ctx, 'trace', x, y, 16, 170, Math.PI / 2, isNight ? 0.14 : 0.22);
+    }
+  } else if (biome === 'halong') {
+    // Soft emerald bay water shimmer sparkles drifting gently across Ha Long Bay
+    for (let i = 0; i < 8; i++) {
+      const x = mod(i * 190 + 70 - camX * 0.16 + Math.sin(elapsed * 0.55 * motionMult + i * 1.7) * 24, vw + 120) - 60;
+      const y = groundY - 24 - (i % 4) * 22 + Math.sin(elapsed * 1.4 * motionMult + i * 1.3) * 3.5;
+      const pulse = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 1.5 * motionMult + i * 1.1));
+      sprite(ctx, 'light', x, y, 10 + (i % 3) * 4, 10 + (i % 3) * 4, 0, (isNight ? 0.38 : 0.52) * pulse);
+    }
+    // Slow drifting sea-mist wisps weaving past the bay horizon
+    for (let i = 0; i < 3; i++) {
+      const p = (elapsed * (0.035 + i * 0.012) * motionMult + i * 0.34) % 1;
+      const x = -180 + p * (vw + 360);
+      const y = groundY - 22 - i * 20;
+      sprite(ctx, 'trace', x, y, 18, 190, Math.PI / 2, isNight ? 0.12 : 0.2);
     }
   }
 }

@@ -1,14 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useGameStore } from '../../store/useGameStore.js';
+import { cn } from '../../lib/utils.js';
 import { PanelShell, useI18n } from './PanelShell.jsx';
 
 export function ReleasePanel() {
   const activePanel = useGameStore((s) => s.activePanel);
+  const reducedMotion = useGameStore((s) => s.reducedMotion);
   const actions = useGameStore((s) => s.actions);
   const { t } = useI18n();
 
   const [text, setText] = useState('');
   const [status, setStatus] = useState('');
+  const [sentReply, setSentReply] = useState(false);
   const inputRef = useRef(null);
   const timerRef = useRef(null);
 
@@ -30,9 +33,13 @@ export function ReleasePanel() {
     actions.submitRelease?.(trimmed);
     setText('');
     setStatus(t('releaseSent'));
+    setSentReply(true);
 
     clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => setStatus(''), 3400);
+    timerRef.current = setTimeout(() => {
+      setStatus('');
+      setSentReply(false);
+    }, 5200);
   }
 
   return (
@@ -64,6 +71,15 @@ export function ReleasePanel() {
           </button>
         </div>
       </form>
+      {sentReply && (
+        <p
+          className={cn('release-reply', reducedMotion && 'is-reduced-motion')}
+          role="status"
+          aria-live="polite"
+        >
+          {t('releaseReply')}
+        </p>
+      )}
       <p className="panel-note">{t('releasePrivacy')}</p>
     </PanelShell>
   );

@@ -3,6 +3,7 @@ import {
   AlertCircle,
   Bell,
   Bird,
+  Clock,
   Footprints,
   ListMusic,
   MessageCircle,
@@ -53,6 +54,15 @@ const AUDIO_TABS = [
   { id: 'effects', labelKey: 'audioTabEffects', Icon: SlidersHorizontal },
 ];
 
+const SLEEP_TIMER_OPTIONS = [0, 10, 20, 30];
+
+function formatSleepRemaining(secs) {
+  const safe = Math.max(0, Math.floor(Number(secs) || 0));
+  const mins = Math.floor(safe / 60);
+  const rem = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
 export function AudioPanel() {
   const weather = useGameStore((s) => s.weather);
   const muted = useGameStore((s) => s.muted);
@@ -65,6 +75,8 @@ export function AudioPanel() {
   const trackMeta = useGameStore((s) => s.trackMeta);
   const trackIndex = useGameStore((s) => s.trackIndex);
   const trackTotal = useGameStore((s) => s.trackTotal);
+  const sleepTimerMins = useGameStore((s) => s.sleepTimerMins);
+  const sleepTimerRemaining = useGameStore((s) => s.sleepTimerRemaining);
   const activePanel = useGameStore((s) => s.activePanel);
   const closePanel = useGameStore((s) => s.closePanel);
   const actions = useGameStore((s) => s.actions);
@@ -180,7 +192,7 @@ export function AudioPanel() {
                 </button>
                 <button
                   type="button"
-                  id="btn-panel-shuffle"
+                  id="btn-panel-shuffle-now"
                   aria-label={t('audioShuffleBtn')}
                   title={t('audioShuffleBtn')}
                   onClick={() => actions.shuffleTracks?.()}
@@ -286,7 +298,7 @@ export function AudioPanel() {
               </span>
               <button
                 type="button"
-                id="btn-panel-shuffle"
+                id="btn-panel-shuffle-list"
                 aria-label={t('audioShuffleBtn')}
                 onClick={() => actions.shuffleTracks?.()}
                 className="audio-mini-btn"
@@ -414,6 +426,43 @@ export function AudioPanel() {
                 </div>
               </>
             )}
+
+            <div className="audio-fx-divider" aria-hidden="true" />
+
+            <div className="audio-fx-section">
+              <div className="audio-sleep-head">
+                <span className="audio-section-label inline-flex items-center gap-1">
+                  <Clock className="h-3 w-3" strokeWidth={2} />
+                  <span>{t('sleepTimerLabel')}</span>
+                </span>
+                {sleepTimerRemaining > 0 && (
+                  <span className="audio-sleep-remaining" aria-live="polite">
+                    {formatSleepRemaining(sleepTimerRemaining)}
+                  </span>
+                )}
+              </div>
+              <div
+                className="audio-segmented"
+                role="group"
+                aria-label={t('sleepTimerLabel')}
+              >
+                {SLEEP_TIMER_OPTIONS.map((mins) => {
+                  const active = (sleepTimerMins || 0) === mins;
+                  return (
+                    <button
+                      key={mins}
+                      type="button"
+                      id={`btn-sleep-timer-${mins}`}
+                      aria-pressed={active}
+                      onClick={() => actions.setSleepTimer?.(mins)}
+                      className={cn('audio-seg-btn', active && 'is-active')}
+                    >
+                      {mins === 0 ? t('sleepTimerOff') : `${mins}m`}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
       </div>

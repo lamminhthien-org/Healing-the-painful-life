@@ -96,7 +96,7 @@ function createCanvasRenderer(canvas, config) {
   function applyCanvasSize() {
     if (vw === 0 || vh === 0) return;
     const rawDpr = window.devicePixelRatio || 1;
-    dpr = hasExplicitDpr ? Math.min(rawDpr, maxDpr) : Math.min(rawDpr, maxDpr);
+    dpr = Math.min(rawDpr, maxDpr);
     const targetW = Math.max(1, Math.round(vw * dpr));
     const targetH = Math.max(1, Math.round(vh * dpr));
     if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -177,12 +177,24 @@ function createCanvasRenderer(canvas, config) {
 
   const fxPool = createWeatherAndParticles();
 
-  // Track gentle biome crossfade veil
+  // Track gentle biome & time-of-day crossfade veil
   let veilAlpha = 0;
   let lastBiomeSeen = '';
+  let lastTimeSeen = '';
+  let comfortAlpha = 0;
+  let breathAura = 0;
+
+  function parseVeilRgb(theme, time) {
+    const raw = typeof theme?.veil === 'string' ? theme.veil : '';
+    const match = raw.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (match) return `${match[1]},${match[2]},${match[3]}`;
+    if (time === 'night') return '18,30,58';
+    if (time === 'sunset') return '255,196,150';
+    return '238,244,248';
+  }
 
   function triggerBiomeVeil() {
-    veilAlpha = 0.72;
+    veilAlpha = 0.55;
   }
 
   // Main render entry called once per rAF frame
@@ -196,6 +208,10 @@ function createCanvasRenderer(canvas, config) {
       time,
       weather,
       softComfort,
+      reducedMotion = false,
+      breathRunning = false,
+      breathScale = 1,
+      breathPhaseKey = '',
       camX,
       anchorX,
       clouds,
@@ -218,11 +234,30 @@ function createCanvasRenderer(canvas, config) {
     const baseGroundY = vh - groundOffset;
 
     if (lastBiomeSeen && lastBiomeSeen !== biome) {
-      veilAlpha = Math.max(veilAlpha, 0.58);
+      veilAlpha = Math.max(veilAlpha, 0.55);
       cache.warmupBiome?.(biome);
+    } else if (lastTimeSeen && lastTimeSeen !== time) {
+      veilAlpha = Math.max(veilAlpha, 0.42);
     }
     lastBiomeSeen = biome;
-    if (veilAlpha > 0) veilAlpha = Math.max(0, veilAlpha - dt * 1.1);
+    lastTimeSeen = time;
+    if (veilAlpha > 0) veilAlpha = Math.max(0, veilAlpha - dt * 0.95);
+
+    const targetComfort = softComfort ? 0.14 : 0;
+    const comfortStep = (0.14 / 0.45) * dt;
+    if (comfortAlpha < targetComfort) {
+      comfortAlpha = Math.min(targetComfort, comfortAlpha + comfortStep);
+    } else if (comfortAlpha > targetComfort) {
+      comfortAlpha = Math.max(targetComfort, comfortAlpha - comfortStep);
+    }
+
+    const targetBreathAura = breathRunning ? 1 : 0;
+    const breathStep = dt * 1.6;
+    if (breathAura < targetBreathAura) {
+      breathAura = Math.min(targetBreathAura, breathAura + breathStep);
+    } else if (breathAura > targetBreathAura) {
+      breathAura = Math.max(targetBreathAura, breathAura - breathStep);
+    }
 
     // Runtime adaptive DPR down-scaling when sustained frame times exceed ~30ms
     if (!hasExplicitDpr && dpr > 1.0) {
@@ -259,7 +294,7 @@ function createCanvasRenderer(canvas, config) {
 
     // 2. Twinkling Night Stars & Soft Aurora Glow
     drawNightAurora(ctx, vw, vh, elapsed, biome, time, weather);
-    fxPool.drawNightStars(ctx, vw, vh, elapsed, theme);
+    fxPool.drawNightStars(ctx, vw, vh, elapsed, theme, reducedMotion);
 
     // 3. Celestial Body (Sun / Moon + soft atmospheric halo)
     ctx.fillStyle = grads.halo;
@@ -291,8 +326,6 @@ function createCanvasRenderer(canvas, config) {
     ctx.restore();
 
     // 5. Drifting Fluffy PNG Clouds (3 depth bands, time-tinted)
-    const cloudSpeedMult =
-      weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
     drawLayeredClouds(ctx, {
       vw,
       vh,
@@ -328,10 +361,13 @@ function createCanvasRenderer(canvas, config) {
     drawSoftMistBand(ctx, vw, baseGroundY - 12, 110, theme.mistMid);
 
     // Wind sway multiplier so trees, bushes & flowers breathe gently in every weather
+    const motionMult = reducedMotion ? 0.38 : 1;
     const windSwayMult =
-      weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0;
+      (weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0) *
+      motionMult;
     const windFreq =
-      weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
+      (weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25) *
+      (reducedMotion ? 0.55 : 1);
     const propTimeFilter = getPropTimeFilter(time);
 
     // 7c. Intertwined Forest Groves (dense natural clusters with scenic vista clearings)
@@ -385,8 +421,8 @@ function createCanvasRenderer(canvas, config) {
       cache,
     });
 
-    // 8b. Living Mid-Ground Accents (butterflies, sand wisps, leaf eddy, canopy shafts, bamboo)
-    drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, theme);
+    // 8b. Living Mid-Ground Accents (butterflies, sand wisps, leaf eddy, canopy shafts, bamboo, bay mist)
+    drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, theme, reducedMotion);
 
     drawSoftMistBand(ctx, vw, baseGroundY + 18, 90, theme.mistNear);
 
@@ -427,6 +463,7 @@ function createCanvasRenderer(canvas, config) {
       anchorX,
       baseGroundY,
       biome,
+      time,
       theme,
       isNight,
       biomeGroundAssets,
@@ -531,6 +568,9 @@ function createCanvasRenderer(canvas, config) {
       time,
       elapsed,
       isNight,
+      breathAura,
+      breathScale,
+      breathPhaseKey,
       playerAssets,
       cache,
     });
@@ -552,28 +592,37 @@ function createCanvasRenderer(canvas, config) {
       cache,
     });
 
-    // 19. Weather Layers (ONLY drawn when active — always alive even under Reduce Motion)
-    fxPool.drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight);
+    // 19. Weather Layers (ONLY drawn when active — gently damped under Reduce Motion)
+    fxPool.drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight, reducedMotion);
 
     // 20. Star Burst & Release Light Particles
     fxPool.updateAndDrawParticles(ctx, dt);
 
-    // 21. Subtle Cinema Vignette & Top HUD AO
-    ctx.fillStyle = grads.vig;
-    ctx.fillRect(0, 0, vw, vh);
+    // 21. Subtle Cinema Vignette (gently softened during guided breathing) & Top HUD AO
+    if (breathAura > 0.001) {
+      ctx.save();
+      ctx.globalAlpha = 1 - breathAura * 0.3;
+      ctx.fillStyle = grads.vig;
+      ctx.fillRect(0, 0, vw, vh);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = grads.vig;
+      ctx.fillRect(0, 0, vw, vh);
+    }
 
     ctx.fillStyle = grads.topAo;
     ctx.fillRect(0, 0, vw, 88);
 
-    // Warm Eye-Comfort Overlay
-    if (softComfort) {
-      ctx.fillStyle = 'rgba(255,204,132,0.14)';
+    // Warm Eye-Comfort Overlay (smoothly lerped)
+    if (comfortAlpha > 0.001) {
+      ctx.fillStyle = `rgba(255,204,132,${comfortAlpha.toFixed(3)})`;
       ctx.fillRect(0, 0, vw, vh);
     }
 
-    // Biome Crossfade Mist Veil
+    // Night-safe Biome / Time-of-Day Crossfade Mist Veil
     if (veilAlpha > 0.01) {
-      ctx.fillStyle = `rgba(240,248,255,${(veilAlpha * 0.7).toFixed(3)})`;
+      const veilRgb = parseVeilRgb(theme, time);
+      ctx.fillStyle = `rgba(${veilRgb},${veilAlpha.toFixed(3)})`;
       ctx.fillRect(0, 0, vw, vh);
     }
   }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Bell, BellOff, Sparkles } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
@@ -6,6 +6,7 @@ import { PanelShell, useI18n } from './PanelShell.jsx';
 import { GroundingSection } from './GroundingSection.jsx';
 
 const PATTERNS = ['4-7-8', '4-4-6', '4-6'];
+const TABS = ['rhythm', 'grounding'];
 
 export function BreathPanel() {
   const breathPattern = useGameStore((s) => s.breathPattern);
@@ -16,9 +17,12 @@ export function BreathPanel() {
   const breathScale = useGameStore((s) => s.breathScale);
   const breathSoundEnabled = useGameStore((s) => s.breathSoundEnabled);
   const breathCycles = useGameStore((s) => s.breathCycles);
+  const breathAffirmation = useGameStore((s) => s.breathAffirmation);
+  const reducedMotion = useGameStore((s) => s.reducedMotion);
   const actions = useGameStore((s) => s.actions);
   const { t } = useI18n();
   const [tab, setTab] = useState('rhythm');
+  const tabRefs = useRef({});
 
   const desc =
     breathPattern === '4-7-8'
@@ -27,6 +31,18 @@ export function BreathPanel() {
         ? t('breathDesc446')
         : t('breathDesc46');
   const transitionSecs = breathRunning ? Math.max(0.5, breathPhaseSecs || 4) : 0.5;
+  const cyclesText = breathCycles > 0
+    ? t('breathCyclesWarm').replace('{n}', String(breathCycles))
+    : '';
+
+  function handleTabKeyDown(e, currentIdx) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const delta = e.key === 'ArrowRight' ? 1 : -1;
+    const nextTab = TABS[(currentIdx + delta + TABS.length) % TABS.length];
+    setTab(nextTab);
+    tabRefs.current[nextTab]?.focus();
+  }
 
   return (
     <PanelShell
@@ -38,19 +54,29 @@ export function BreathPanel() {
     >
       <div className="breath-tabs" role="tablist" aria-label={t('breathAria')}>
         <button
+          ref={(el) => { tabRefs.current.rhythm = el; }}
+          id="breath-tab-rhythm"
           type="button"
           role="tab"
           aria-selected={tab === 'rhythm'}
+          aria-controls="breath-tabpanel-rhythm"
+          tabIndex={tab === 'rhythm' ? 0 : -1}
           onClick={() => setTab('rhythm')}
+          onKeyDown={(e) => handleTabKeyDown(e, 0)}
           className={cn('breath-tab', tab === 'rhythm' && 'is-active')}
         >
           {t('breathTabRhythm')}
         </button>
         <button
+          ref={(el) => { tabRefs.current.grounding = el; }}
+          id="breath-tab-grounding"
           type="button"
           role="tab"
           aria-selected={tab === 'grounding'}
+          aria-controls="breath-tabpanel-grounding"
+          tabIndex={tab === 'grounding' ? 0 : -1}
           onClick={() => setTab('grounding')}
+          onKeyDown={(e) => handleTabKeyDown(e, 1)}
           className={cn('breath-tab', tab === 'grounding' && 'is-active')}
         >
           {t('breathTabGround')}
@@ -58,9 +84,19 @@ export function BreathPanel() {
       </div>
 
       {tab === 'grounding' ? (
-        <GroundingSection onSoften={() => actions.softenScene?.()} />
+        <div
+          id="breath-tabpanel-grounding"
+          role="tabpanel"
+          aria-labelledby="breath-tab-grounding"
+        >
+          <GroundingSection onSoften={() => actions.softenScene?.()} />
+        </div>
       ) : (
-        <>
+        <div
+          id="breath-tabpanel-rhythm"
+          role="tabpanel"
+          aria-labelledby="breath-tab-rhythm"
+        >
           <div
             className="breath-patterns"
             role="group"
@@ -89,20 +125,32 @@ export function BreathPanel() {
 
           <div className="breath-stage">
             <div
-              className={cn('breath-halo', breathRunning && 'is-active')}
-              style={{
-                transform: `scale(${breathRunning ? breathScale * 1.12 : 1})`,
-                transitionDuration: `${transitionSecs}s`,
-              }}
+              className={cn(
+                'breath-halo',
+                breathRunning && 'is-active',
+                reducedMotion && 'is-reduced-motion'
+              )}
+              style={
+                reducedMotion
+                  ? { opacity: breathRunning ? 0.55 : 0.25 }
+                  : {
+                      transform: `scale(${breathRunning ? breathScale * 1.12 : 1})`,
+                      transitionDuration: `${transitionSecs}s`,
+                    }
+              }
               aria-hidden="true"
             />
             <div
               id="breath-orb"
-              className="breath-orb"
-              style={{
-                transform: `scale(${breathScale})`,
-                transitionDuration: `${transitionSecs}s`,
-              }}
+              className={cn('breath-orb', reducedMotion && 'is-reduced-motion')}
+              style={
+                reducedMotion
+                  ? undefined
+                  : {
+                      transform: `scale(${breathScale})`,
+                      transitionDuration: `${transitionSecs}s`,
+                    }
+              }
             >
               <span id="breath-phase" className="breath-phase">
                 {t(breathPhaseKey || 'breathReady')}
@@ -113,9 +161,13 @@ export function BreathPanel() {
             </div>
           </div>
 
-          {breathCycles > 0 && (
-            <p className="breath-cycle-meta">
-              {t('breathCycleLabel')}: <strong>{breathCycles}</strong>
+          {cyclesText && (
+            <p className="breath-cycle-meta">{cyclesText}</p>
+          )}
+
+          {!breathRunning && breathAffirmation && (
+            <p className="breath-affirmation" role="status" aria-live="polite">
+              {breathAffirmation}
             </p>
           )}
 
@@ -154,7 +206,7 @@ export function BreathPanel() {
               {breathRunning ? t('breathPause') : t('breathStart')}
             </button>
           </div>
-        </>
+        </div>
       )}
     </PanelShell>
   );

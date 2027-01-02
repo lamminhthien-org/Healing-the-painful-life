@@ -155,8 +155,8 @@
 .release-orb {
   position: fixed;
   left: 50%;
-  bottom: 18%;
-  z-index: 42;
+  top: 16%;
+  z-index: 38;
   max-width: min(360px, 84vw);
   padding: 12px 20px;
   border-radius: 999px;
@@ -175,7 +175,21 @@
 @keyframes releaseFloat {
   0% { opacity: 0; transform: translate(-50%, 24px) scale(0.92); }
   12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  75% { opacity: 0.88; transform: translate(-50%, -220px) scale(0.96); }
-  100% { opacity: 0; transform: translate(-50%, -320px) scale(0.75); }
+  75% { opacity: 0.88; transform: translate(-50%, -86px) scale(0.96); }
+  100% { opacity: 0; transform: translate(-50%, -132px) scale(0.84); }
+}
+
+@keyframes releaseFade {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  78% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .release-orb {
+    transform: translate(-50%, 0);
+    animation: releaseFade 3.4s ease forwards;
+  }
 }
 

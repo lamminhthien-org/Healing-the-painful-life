@@ -55,6 +55,8 @@ export const useGameStore = create((set) => ({
   trackMeta: 'Kevin MacLeod · CC BY 4.0',
   trackIndex: 0,
   trackTotal: 21,
+  sleepTimerMins: 0, // 0 = off, else 10 | 20 | 30
+  sleepTimerRemaining: 0, // seconds remaining
 
   // Breathing & grounding panel state
   breathPattern: '4-4-6',
@@ -65,6 +67,13 @@ export const useGameStore = create((set) => ({
   breathScale: 1,
   breathSoundEnabled: true,
   breathCycles: 0,
+  breathAffirmation: '',
+  groundingStep: 0,
+
+  // Accessibility preference (updated dynamically via matchMedia)
+  reducedMotion: typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    : false,
 
   // Floating release thought pills (rendered above Canvas 2D)
   releaseOrbs: [],

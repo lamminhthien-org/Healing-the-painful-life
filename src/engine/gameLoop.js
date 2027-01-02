@@ -475,6 +475,35 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       syncStoreState();
       resetHudIdle();
     },
+    calmNow: () => {
+      audioEngine.ensureAudio();
+      markInteracted();
+      htmlEl.dataset.soft = 'true';
+      if (state.activeWeather === 'windy') {
+        scene.setActiveWeather('mist', { announce: false });
+      }
+      if (!state.resting) {
+        state.resting = true;
+        if (state.autoWalk) scene.toggleAutoWalk();
+      }
+      emotions.setEmotionOverride('calm', 'rest', 24.0, [], 2);
+      audioEngine.playRestChimeSfx?.();
+      syncEmotionToStore();
+      syncStoreState();
+      useGameStore.getState().setStatePatch({ activePanel: 'breath' });
+      const curStore = useGameStore.getState();
+      if (!curStore.breathRunning) {
+        breathController.setBreathPattern('4-6');
+        breathController.toggleBreath();
+      }
+      showSceneToast(t('calmNowToast'));
+      resetHudIdle();
+    },
+    setSleepTimer: (mins) => {
+      audioEngine.ensureAudio();
+      audioEngine.setSleepTimer?.(mins);
+      resetHudIdle();
+    },
     softenScene: () => {
       audioEngine.ensureAudio();
       markInteracted();
@@ -870,6 +899,8 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
 
     if (canvasRenderer) {
       const collections = worldEntities.getCanvasCollections();
+      const storeSnap = useGameStore.getState();
+      const liveReducedMotion = storeSnap.reducedMotion || REDUCED_MOTION;
       canvasRenderer.render({
         dt,
         elapsed: state.elapsed,
@@ -877,7 +908,10 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
         time: scene.getActiveTime(),
         weather: state.activeWeather,
         softComfort: htmlEl.dataset.soft === 'true',
-        reducedMotion: REDUCED_MOTION,
+        reducedMotion: liveReducedMotion,
+        breathRunning: Boolean(storeSnap.breathRunning),
+        breathScale: typeof storeSnap.breathScale === 'number' ? storeSnap.breathScale : 1,
+        breathPhaseKey: storeSnap.breathPhaseKey || 'breathReady',
         camX,
         anchorX: state.playerAnchorX,
         ...collections,

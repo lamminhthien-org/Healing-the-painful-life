@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
 import { I18N } from '../../data/i18n.js';
@@ -25,13 +25,39 @@ export function PanelShell({
   const activePanel = useGameStore((s) => s.activePanel);
   const closePanel = useGameStore((s) => s.closePanel);
   const { t } = useI18n();
+  const isOpen = activePanel === panelKey;
+  const prevFocusRef = useRef(null);
 
-  if (activePanel !== panelKey) return null;
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    prevFocusRef.current = document.activeElement;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        closePanel(panelKey);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      const prev = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (prev && typeof prev.focus === 'function' && document.contains(prev)) {
+        prev.focus();
+      }
+    };
+  }, [isOpen, panelKey, closePanel]);
+
+  if (!isOpen) return null;
 
   return (
     <section
       id={id}
       role="dialog"
+      aria-modal="false"
       aria-label={ariaLabel || title}
       onClick={(e) => e.stopPropagation()}
       className={cn(

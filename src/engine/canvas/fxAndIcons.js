@@ -55,7 +55,9 @@ function drawEmotionFx(ctx, emotion, elapsed, isNight) {
   if (!icon) return;
   const size = emotion === 'happy' ? 19 : 17;
   ctx.save();
-  ctx.globalAlpha = 0.7 + 0.2 * Math.sin(elapsed * 2);
+  const baseAlpha = emotion === 'angry' ? 0.48 : 0.7;
+  const pulseAmp = emotion === 'angry' ? 0.1 : 0.2;
+  ctx.globalAlpha = baseAlpha + pulseAmp * Math.sin(elapsed * 2);
   ctx.drawImage(icon, 22, -126 + Math.sin(elapsed * 1.5) * 3, size, size);
   ctx.restore();
 }

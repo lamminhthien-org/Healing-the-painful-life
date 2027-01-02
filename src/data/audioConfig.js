@@ -2,7 +2,7 @@
 import { getBuildId } from '../lib/cacheReset.js';
 
 export const AUDIO_VER = getBuildId();
-export const AUDIO_FADE_MS = 1400;
+export const AUDIO_FADE_MS = 2600;
 export const AUDIO_TRACKS = {
   'meadow-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
   'meadow-sunset': { title: 'Almost Bliss', artist: 'Kevin MacLeod', src: `assets/audio/meadow-sunset.mp3?v=${AUDIO_VER}` },

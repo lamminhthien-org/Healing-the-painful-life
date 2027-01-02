@@ -114,13 +114,45 @@ const TERRAIN_RIM_BOUNDS = {
   autumn: { y: 129 / 320, h: 71 / 320 },
 };
 
+// Cached soft radial glow canvases keyed by inner CSS color to avoid per-frame createRadialGradient allocations
+const unitGlowCache = new Map();
+function getUnitGlowCanvas(color) {
+  if (unitGlowCache.has(color)) return unitGlowCache.get(color);
+  const off = document.createElement('canvas');
+  off.width = 128;
+  off.height = 128;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const grad = octx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, 128, 128);
+  }
+  unitGlowCache.set(color, off);
+  return off;
+}
+
+function drawGlowHalo(ctx, cx, cy, radius, color, alpha = 1) {
+  const glow = getUnitGlowCanvas(color);
+  const prevAlpha = ctx.globalAlpha;
+  if (alpha !== 1) ctx.globalAlpha = prevAlpha * alpha;
+  ctx.drawImage(glow, cx - radius, cy - radius, radius * 2, radius * 2);
+  if (alpha !== 1) ctx.globalAlpha = prevAlpha;
+}
+
 // Place small repeating artwork along the actual terrain curve; collision stays unchanged.
-function drawTerrainRim(ctx, { vw, camX, anchorX, biome, baseGroundY, getBlockHeightAt, isNight, cache }) {
+function drawTerrainRim(ctx, { vw, camX, anchorX, biome, time, baseGroundY, getBlockHeightAt, isNight, cache }) {
   const kind = TERRAIN_RIMS[biome] || 'grass';
   const src = `assets/terrain/rim-${kind}.webp`;
   const raw = cache.getImage(src);
   if (!raw) return;
-  const image = (isNight && cache.getTintedStrip(src, 'brightness(0.48) saturate(0.7)', 0)) || raw;
+  const rimFilter = isNight
+    ? 'brightness(0.48) saturate(0.7)'
+    : time === 'sunset'
+      ? 'sepia(0.26) brightness(0.86) saturate(0.95)'
+      : '';
+  const image = (rimFilter && cache.getTintedStrip(src, rimFilter, 0)) || raw;
   const bounds = TERRAIN_RIM_BOUNDS[kind];
   const width = 96;
   const height = 22;
@@ -147,6 +179,7 @@ function drawRollingGround(ctx, params) {
     anchorX,
     baseGroundY,
     biome,
+    time,
     theme,
     isNight,
     biomeGroundAssets,
@@ -229,7 +262,7 @@ function drawRollingGround(ctx, params) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.globalAlpha = 1;
-  drawTerrainRim(ctx, { vw, camX, anchorX, biome, baseGroundY, getBlockHeightAt, isNight, cache });
+  drawTerrainRim(ctx, { vw, camX, anchorX, biome, time, baseGroundY, getBlockHeightAt, isNight, cache });
   ctx.restore();
 
   return pts;
@@ -263,13 +296,7 @@ function drawSignposts(ctx, params) {
     const bottomY = baseGroundY - sy + 3;
     drawShadowEllipse(ctx, sx + 39, bottomY - 1, 22, 5, theme.ao, 0.8);
     if (i === activeSignIdx) {
-      const glow = ctx.createRadialGradient(sx + 39, bottomY - 40, 6, sx + 39, bottomY - 40, 52);
-      glow.addColorStop(0, 'rgba(255,232,150,0.45)');
-      glow.addColorStop(1, 'rgba(255,232,150,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(sx + 39, bottomY - 40, 52, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlowHalo(ctx, sx + 39, bottomY - 40, 52, 'rgba(255,232,150,0.45)');
     }
     drawSpriteContain(ctx, signImg, sx, bottomY, 78, 86);
     // Subtle carved-wood icon on the signpost board
@@ -336,13 +363,7 @@ function drawNpcs(ctx, params) {
     drawShadowEllipse(ctx, 0, 0, meta.shadowRx * vScale, 6.5, theme.ao, 0.84);
     ctx.restore();
 
-    const npcGlow = ctx.createRadialGradient(sx, bottomY - drawH * 0.45, 6, sx, bottomY - drawH * 0.45, 52 * vScale);
-    npcGlow.addColorStop(0, variant.glow);
-    npcGlow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = npcGlow;
-    ctx.beginPath();
-    ctx.arc(sx, bottomY - drawH * 0.45, 52 * vScale, 0, Math.PI * 2);
-    ctx.fill();
+    drawGlowHalo(ctx, sx, bottomY - drawH * 0.45, 52 * vScale, variant.glow);
 
     const npcSrc = variant.sprite || npcSrcByType[npc.type] || playerAssets.idle;
     const combinedFilter = [variant.tint, todNpcFilter].filter(Boolean).join(' ');
@@ -361,13 +382,9 @@ function drawNpcs(ctx, params) {
       const pulse = 0.24 + 0.1 * Math.sin(elapsed * 3.1 + i);
       const lx = drawW * 0.34;
       const ly = -drawH * 0.34;
-      const lantern = ctx.createRadialGradient(lx, ly, 2, lx, ly, (isNight ? 44 : 26) * vScale);
-      lantern.addColorStop(0, `rgba(255,222,140,${isNight ? (pulse + 0.24).toFixed(3) : pulse.toFixed(3)})`);
-      lantern.addColorStop(1, 'rgba(255,200,110,0)');
-      ctx.fillStyle = lantern;
-      ctx.beginPath();
-      ctx.arc(lx, ly, (isNight ? 44 : 26) * vScale, 0, Math.PI * 2);
-      ctx.fill();
+      const lanternR = (isNight ? 44 : 26) * vScale;
+      const lanternAlpha = isNight ? pulse + 0.24 : pulse;
+      drawGlowHalo(ctx, lx, ly, lanternR, 'rgba(255,222,140,1)', lanternAlpha);
     }
     ctx.restore();
   }
@@ -459,13 +476,7 @@ function drawCollectibleStars(ctx, params) {
     const bob = Math.sin(elapsed * 2.4 + st.phase) * 8;
     const groundAtStar = getBlockHeightAt(st.x, biome);
     const sy = baseGroundY - (Math.max(st.y, groundAtStar + 52) + bob);
-    const sGlow = ctx.createRadialGradient(sx, sy, 3, sx, sy, 28);
-    sGlow.addColorStop(0, 'rgba(255,228,112,0.58)');
-    sGlow.addColorStop(1, 'rgba(255,228,112,0)');
-    ctx.fillStyle = sGlow;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 28, 0, Math.PI * 2);
-    ctx.fill();
+    drawGlowHalo(ctx, sx, sy, 28, 'rgba(255,228,112,0.58)');
     drawSpriteContain(ctx, cache.getImage(starAsset), sx - 20, sy + 20, 40, 40);
   }
 }
@@ -479,6 +490,8 @@ function drawPlayer(ctx, params) {
     time,
     elapsed,
     isNight,
+    breathAura = 0,
+    breathScale = 1,
     playerAssets,
     cache,
   } = params;
@@ -511,14 +524,14 @@ function drawPlayer(ctx, params) {
   ctx.rotate((player.slopeDeg * Math.PI) / 180);
   ctx.scale(player.scaleX * player.facing, player.scaleY);
 
-  // Soft warm/moonlight rim halo behind hero (zero drop-shadow texture cost!)
-  const pGlow = ctx.createRadialGradient(0, -52, 8, 0, -52, 62);
-  pGlow.addColorStop(0, theme.heroGlow);
-  pGlow.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = pGlow;
-  ctx.beginPath();
-  ctx.arc(0, -52, 62, 0, Math.PI * 2);
-  ctx.fill();
+  // Soft warm/moonlight rim halo behind hero (cached radial glow, gently synced with guided breathing)
+  const auraBoost = Math.max(0, Math.min(1, breathAura));
+  const safeBreathScale = Number.isFinite(breathScale) ? Math.max(0.75, Math.min(1.6, breathScale)) : 1;
+  const haloR = 62 * (1 + auraBoost * (safeBreathScale - 1) * 0.65 + auraBoost * 0.16);
+  drawGlowHalo(ctx, 0, -52, haloR, theme.heroGlow, 0.78 + auraBoost * 0.22);
+  if (auraBoost > 0.02) {
+    drawGlowHalo(ctx, 0, -52, haloR * 1.28, theme.heroGlow, auraBoost * 0.36);
+  }
 
   const bodyImg = !player.resting ? getCharImg(playerAssets.body) : null;
   const legBackImg = !player.resting ? getCharImg(playerAssets.legBack) : null;

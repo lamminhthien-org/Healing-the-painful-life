@@ -1,17 +1,24 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Check, RotateCcw } from 'lucide-react';
+import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
 import { useI18n } from './PanelShell.jsx';
 
 export function GroundingSection({ onSoften }) {
   const { dict, t } = useI18n();
   const steps = dict.groundingSteps || [];
-  const [stepIdx, setStepIdx] = useState(0);
+  const stepIdx = useGameStore((s) => s.groundingStep || 0);
+  const setStatePatch = useGameStore((s) => s.setStatePatch);
 
   if (!steps.length) return null;
 
-  const isDone = stepIdx >= steps.length;
-  const activeStep = steps[Math.min(stepIdx, steps.length - 1)];
+  const safeIdx = Math.max(0, Math.min(stepIdx, steps.length));
+  const isDone = safeIdx >= steps.length;
+  const activeStep = steps[Math.min(safeIdx, steps.length - 1)];
+
+  const setStepIdx = (next) => {
+    setStatePatch({ groundingStep: Math.max(0, Math.min(steps.length, next)) });
+  };
 
   return (
     <div className="grounding-wrap">
@@ -23,8 +30,8 @@ export function GroundingSection({ onSoften }) {
             key={step.count}
             className={cn(
               'grounding-dot',
-              idx < stepIdx && 'is-done',
-              idx === stepIdx && !isDone && 'is-active'
+              idx < safeIdx && 'is-done',
+              idx === safeIdx && !isDone && 'is-active'
             )}
           />
         ))}
@@ -63,15 +70,15 @@ export function GroundingSection({ onSoften }) {
             <button
               type="button"
               className="secondary-btn"
-              disabled={stepIdx === 0}
-              onClick={() => setStepIdx((n) => Math.max(0, n - 1))}
+              disabled={safeIdx === 0}
+              onClick={() => setStepIdx(safeIdx - 1)}
             >
               {t('groundingPrev')}
             </button>
             <button
               type="button"
               className="primary-btn"
-              onClick={() => setStepIdx((n) => n + 1)}
+              onClick={() => setStepIdx(safeIdx + 1)}
             >
               {t('groundingNext')}
             </button>

@@ -242,24 +242,26 @@ function createWeatherAndParticles() {
     }
   }
 
-  function drawNightStars(ctx, vw, vh, elapsed, theme) {
+  function drawNightStars(ctx, vw, vh, elapsed, theme, reducedMotion = false) {
     if (theme.starsAlpha <= 0.01) return;
     ctx.save();
     for (let i = 0; i < bgStars.length; i++) {
       const s = bgStars[i];
-      const tw = 0.45 + 0.55 * Math.sin(elapsed * s.speed + s.phase);
+      const tw = 0.45 + 0.55 * Math.sin(elapsed * s.speed * (reducedMotion ? 0.5 : 1) + s.phase);
       ctx.globalAlpha = theme.starsAlpha * tw;
       drawParticleImage(ctx, 'star', s.x * vw, s.y * vh, s.r * 5.8, s.r * 5.8);
     }
     // Occasional gentle shooting star drifting diagonally across the upper sky
-    const cycle = elapsed % 11;
-    if (cycle < 1.15 && theme.starsAlpha > 0.6) {
-      const p = cycle / 1.15;
-      const sx = vw * (0.28 + p * 0.42);
-      const sy = vh * (0.08 + p * 0.18);
-      ctx.globalAlpha = Math.sin(p * Math.PI) * 0.72;
-      drawParticleImage(ctx, 'trace', sx, sy, 10, 96, -1.16);
-      drawParticleImage(ctx, 'light', sx + 22, sy + 9, 18, 18);
+    if (!reducedMotion && theme.starsAlpha > 0.6) {
+      const cycle = elapsed % 24;
+      if (cycle < 1.35) {
+        const p = cycle / 1.35;
+        const sx = vw * (0.28 + p * 0.42);
+        const sy = vh * (0.08 + p * 0.18);
+        ctx.globalAlpha = Math.sin(p * Math.PI) * 0.45;
+        drawParticleImage(ctx, 'trace', sx, sy, 10, 96, -1.16);
+        drawParticleImage(ctx, 'light', sx + 22, sy + 9, 18, 18);
+      }
     }
     ctx.restore();
   }
@@ -336,15 +338,16 @@ function createWeatherAndParticles() {
     ctx.restore();
   }
 
-  function drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight) {
+  function drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight, reducedMotion = false) {
     if (weather === 'rain') {
+      const rainSpeedMult = reducedMotion ? 0.48 : 1;
       ctx.save();
       ctx.lineWidth = 1.3;
       ctx.lineCap = 'round';
       for (let i = 0; i < rainDrops.length; i++) {
         const r = rainDrops[i];
-        r.y += r.speed * dt;
-        r.x -= r.speed * 0.14 * dt;
+        r.y += r.speed * rainSpeedMult * dt;
+        r.x -= r.speed * 0.14 * rainSpeedMult * dt;
         if (r.y > 1.04) {
           r.y = -0.06;
           r.x = Math.random();
@@ -381,9 +384,10 @@ function createWeatherAndParticles() {
       // Ground rain ripples (clean stroked ellipses, no screen blend or drawImage)
       ctx.strokeStyle = isNight ? 'rgba(186,218,255,0.42)' : 'rgba(255,255,255,0.54)';
       ctx.lineWidth = 1.2;
+      const rippleMult = reducedMotion ? 0.5 : 1;
       for (let i = 0; i < rainRipples.length; i++) {
         const rp = rainRipples[i];
-        const p = (elapsed * rp.speed + rp.phase) % 1;
+        const p = (elapsed * rp.speed * rippleMult + rp.phase) % 1;
         ctx.globalAlpha = (1 - p) * 0.55;
         ctx.beginPath();
         ctx.ellipse(rp.x * vw, baseGroundY + rp.yOff, 5 + p * 17.5, 2 + p * 4.5, 0, 0, Math.PI * 2);
@@ -391,10 +395,11 @@ function createWeatherAndParticles() {
       }
       ctx.restore();
     } else if (weather === 'windy') {
+      const windSpeedMult = reducedMotion ? 0.35 : 1;
       ctx.save();
       for (let i = 0; i < windRibbons.length; i++) {
         const w = windRibbons[i];
-        const p = (elapsed * w.speed + w.phase) % 1;
+        const p = (elapsed * w.speed * windSpeedMult + w.phase) % 1;
         const wx = -240 + p * (vw + 480);
         const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 12;
         const a = Math.sin(p * Math.PI) * w.alpha;
@@ -404,11 +409,12 @@ function createWeatherAndParticles() {
       ctx.restore();
     } else if (weather === 'mist') {
       const mistPuff = getMistPuffCanvas();
+      const mistSpeedMult = reducedMotion ? 0.45 : 1;
       ctx.save();
       ctx.globalAlpha = isNight ? 0.18 : 0.25;
       for (let i = 0; i < mistWisps.length; i++) {
         const mw = mistWisps[i];
-        const cx = ((mw.x + Math.sin(elapsed * mw.speed * 10 + mw.phase) * 0.14) % 1.2) * vw;
+        const cx = mod(mw.x + Math.sin(elapsed * mw.speed * 10 * mistSpeedMult + mw.phase) * 0.14, 1.2) * vw;
         const cy = mw.y * vh;
         const rad = mw.rx * vw;
         const ry = mw.ry * vh;
@@ -419,6 +425,8 @@ function createWeatherAndParticles() {
   }
 
   function updateAndDrawParticles(ctx, dt) {
+    if (particles.length === 0) return;
+    const prevAlpha = ctx.globalAlpha;
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
       pt.life += dt;
@@ -431,12 +439,11 @@ function createWeatherAndParticles() {
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
       if (pt.kind === 'spark') pt.vy += 90 * dt;
-      ctx.save();
-      ctx.globalAlpha = (1 - t) * (pt.kind === 'release' ? 0.85 : 1);
+      ctx.globalAlpha = prevAlpha * (1 - t) * (pt.kind === 'release' ? 0.85 : 1);
       const size = pt.r * (pt.kind === 'release' ? 4 + t * 3.2 : 3 - t);
       drawParticleImage(ctx, pt.kind === 'release' ? 'light' : 'star', pt.x, pt.y, size, size);
-      ctx.restore();
     }
+    ctx.globalAlpha = prevAlpha;
   }
 
   return {

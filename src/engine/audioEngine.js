@@ -1,4 +1,16 @@
 import { REDUCED_MOTION } from '../data/constants.js';
+import { t as i18nT } from '../data/i18n.js';
+import { useGameStore } from '../store/useGameStore.js';
+import {
+  stopAndClearDeck,
+  createVolumeRamper,
+  createCrossfadeLane,
+  createSleepTimer,
+  buildShuffledQueue as shuffleKeys,
+  createAudioDeck,
+  createMediaSessionBridge,
+  createOneShotPlayer,
+} from './audioFade.js';
 import { playSynthChime } from './chimeSynth.js';
 import {
   AUDIO_FADE_MS,
@@ -41,16 +53,7 @@ export function createAudioEngine({
   const savedSfxOptions = readSavedSfxOptions();
 
   function buildShuffledQueue(avoidFirstKey = null) {
-    const arr = [...PLAYLIST_KEYS];
-    for (let i = arr.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    if (avoidFirstKey && arr.length > 1 && arr[0] === avoidFirstKey) {
-      const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
-      [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
-    }
-    return arr;
+    return shuffleKeys(PLAYLIST_KEYS, avoidFirstKey);
   }
 
   const initialQueue = buildShuffledQueue();
@@ -70,21 +73,27 @@ export function createAudioEngine({
     activeDeck: null,
     activeAmbDeck: null,
     activeWeatherDeck: null,
-    fadeRaf: null,
-    fadeFlush: null,
-    ambFadeRaf: null,
-    mediaSessionBound: false,
     backgroundRecoveryBound: false,
     endedHandledDeck: null,
     endWatchdog: null,
     lastMediaRecoveryAt: 0,
+    lastAppliedMuted: false,
+    breathDuckActive: false,
+    breathDuckMult: 1,
+    sleepMasterMult: 1,
     wildlifeTimer: 16,
     stepIdx: 0,
     lastStepMs: 0,
     lastVoiceMs: 0,
     lastJumpMs: 0,
-    sfxCache: new Map(),
+    lastChimeMs: 0,
   };
+
+  const ramper = createVolumeRamper();
+  const playPooledSfx = createOneShotPlayer();
+  const musicLane = createCrossfadeLane(ramper);
+  const ambLane = createCrossfadeLane(ramper);
+  const weatherLane = createCrossfadeLane(ramper);
 
   function saveAudioVolumes() {
     persistAudioVolumes(audio.volume, audio.sfxVolume, audio.ambVolume);
@@ -117,21 +126,7 @@ export function createAudioEngine({
 
   function playOneShot(src, baseVol = 0.25, rate = 1.0) {
     if (!audio.unlocked || audio.muted || audio.sfxVolume <= 0) return;
-    let pool = audio.sfxCache.get(src);
-    if (!pool) {
-      pool = [new Audio(src), new Audio(src)];
-      pool.forEach((a) => { a.preload = 'auto'; });
-      audio.sfxCache.set(src, pool);
-    }
-    const el = pool.find((a) => a.paused || a.ended) || pool[0];
-    try {
-      el.currentTime = 0;
-      el.playbackRate = rate;
-      el.volume = Math.max(0, Math.min(1, baseVol * audio.sfxVolume));
-      el.play().catch(() => {});
-    } catch (_) {
-      // Ignore autoplay / rapid retrigger issues silently
-    }
+    playPooledSfx(src, baseVol * audio.sfxVolume, rate);
   }
 
   function playStepSfx(isJog = false) {
@@ -184,11 +179,15 @@ export function createAudioEngine({
 
   function playChimeSfx() {
     if (!audio.sfxOptions.chime || !audio.unlocked || audio.muted || audio.sfxVolume <= 0) return;
+    const now = performance.now();
+    if (now - audio.lastChimeMs < 500) return;
+    audio.lastChimeMs = now;
     const time = getTime();
     const prof = getTimeProfile();
     const style = audio.sfxOptions.chimeStyle || 'auto';
     if (style === 'windchime' || style === 'harp' || style === 'water') {
-      playSynthChime(style, audio.sfxVolume * prof.chimeVol * 3.1);
+      const gentleVol = Math.min(0.85, audio.sfxVolume * prof.chimeVol * 1.4);
+      playSynthChime(style, gentleVol);
       return;
     }
     if (style === 'soft') {
@@ -219,41 +218,25 @@ export function createAudioEngine({
     return idx >= 0 ? idx : 0;
   }
 
-  function syncMediaSessionPlaybackState() {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    try {
-      navigator.mediaSession.playbackState =
-        audio.unlocked && !audio.muted && audio.activeDeck && !audio.activeDeck.paused
-          ? 'playing'
-          : 'paused';
-    } catch (_) {
-      // Ignore unsupported Media Session playbackState errors
-    }
-  }
-
-  function bindMediaSessionHandlers() {
-    if (audio.mediaSessionBound || typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
-    audio.mediaSessionBound = true;
-    const setHandler = (action, handler) => {
-      try {
-        navigator.mediaSession.setActionHandler(action, handler);
-      } catch (_) {
-        // Ignore unsupported Media Session actions
-      }
-    };
-    setHandler('previoustrack', () => prevTrack());
-    setHandler('nexttrack', () => nextTrack());
-    setHandler('play', () => {
+  const mediaSession = createMediaSessionBridge({
+    isPlaying: () => Boolean(audio.unlocked && !audio.muted && audio.activeDeck && !audio.activeDeck.paused),
+    onPrev: () => prevTrack(),
+    onNext: () => nextTrack(),
+    onPlay: () => {
       audio.muted = false;
       ensureAudio();
       applyAudioVolume();
       syncMediaSessionPlaybackState();
-    });
-    setHandler('pause', () => {
+    },
+    onPause: () => {
       audio.muted = true;
       applyAudioVolume();
       syncMediaSessionPlaybackState();
-    });
+    },
+  });
+
+  function syncMediaSessionPlaybackState() {
+    mediaSession.syncState();
   }
 
   function bindBackgroundRecovery() {
@@ -367,26 +350,7 @@ export function createAudioEngine({
         total,
       });
     }
-    if (typeof navigator !== 'undefined' && 'mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
-      bindMediaSessionHandlers();
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: track.title,
-          artist: track.artist,
-          album: 'Peaceful Walk',
-        });
-      } catch (_) {
-        // Ignore MediaMetadata errors on older browsers
-      }
-    }
-  }
-
-  function createAudioDeck(src, { loop = false } = {}) {
-    const el = new Audio(src);
-    el.loop = loop;
-    el.preload = 'auto';
-    el.volume = 0;
-    return el;
+    mediaSession.setMetadata({ title: track.title, artist: track.artist });
   }
 
   function clearEndWatchdog() {
@@ -456,63 +420,63 @@ export function createAudioEngine({
   }
 
   function cancelAudioFade() {
-    if (audio.fadeRaf !== null) {
-      cancelAnimationFrame(audio.fadeRaf);
-      audio.fadeRaf = null;
-    }
-    audio.fadeFlush = null;
+    musicLane.cancel();
   }
 
   function flushAudioFade() {
-    if (typeof audio.fadeFlush === 'function') {
-      const fn = audio.fadeFlush;
-      cancelAudioFade();
-      fn();
-    }
+    musicLane.flush();
   }
 
   function targetMusicVolume() {
-    return audio.muted ? 0 : Math.max(0, Math.min(1, audio.volume));
+    if (audio.muted) return 0;
+    return Math.max(0, Math.min(1, audio.volume * audio.breathDuckMult * audio.sleepMasterMult));
   }
 
   function targetAmbVolume() {
     if (audio.muted) return 0;
     const prof = getTimeProfile();
-    return Math.max(0, Math.min(1, prof.ambVol * audio.ambVolume));
+    return Math.max(0, Math.min(1, prof.ambVol * audio.ambVolume * audio.sleepMasterMult));
   }
 
   function targetWeatherVolume() {
     if (audio.muted) return 0;
     const w = getWeather();
     const base = w === 'rain' ? 0.56 : w === 'windy' ? 0.48 : w === 'mist' ? 0.34 : 0;
-    return Math.max(0, Math.min(1, base * audio.ambVolume));
+    return Math.max(0, Math.min(1, base * audio.ambVolume * audio.sleepMasterMult));
   }
 
   function syncWeatherAudio() {
     const w = getWeather();
     const src = WEATHER_AUDIO_FILES[w] || null;
-    if (audio.currentWeatherKey === (src ? w : null)) {
+    const nextKey = src ? w : null;
+    if (audio.currentWeatherKey === nextKey) {
       if (audio.activeWeatherDeck) {
-        audio.activeWeatherDeck.volume = targetWeatherVolume();
+        ramper.ramp(audio.activeWeatherDeck, targetWeatherVolume(), REDUCED_MOTION ? 0 : 80);
         if (audio.unlocked && !audio.muted && audio.activeWeatherDeck.paused) {
           audio.activeWeatherDeck.play().catch(() => {});
         }
       }
       return;
     }
-    if (audio.activeWeatherDeck) {
-      audio.activeWeatherDeck.pause();
-      audio.activeWeatherDeck.src = '';
-      audio.activeWeatherDeck = null;
+
+    const oldDeck = audio.activeWeatherDeck;
+    audio.currentWeatherKey = nextKey;
+    const newDeck = src ? createAudioDeck(src, { loop: true }) : null;
+    audio.activeWeatherDeck = newDeck;
+
+    if (!audio.unlocked) {
+      weatherLane.cancel();
+      stopAndClearDeck(oldDeck);
+      return;
     }
-    audio.currentWeatherKey = src ? w : null;
-    if (!src) return;
-    const deck = createAudioDeck(src);
-    deck.volume = targetWeatherVolume();
-    audio.activeWeatherDeck = deck;
-    if (audio.unlocked && !audio.muted) {
-      deck.play().catch(() => {});
-    }
+    if (newDeck && !audio.muted) newDeck.play().catch(() => {});
+    weatherLane.run({
+      oldDeck,
+      newDeck,
+      durationMs: AUDIO_FADE_MS,
+      getTargetVol: targetWeatherVolume,
+      immediate: REDUCED_MOTION,
+    });
   }
 
   function playTransitionBreezeSfx() {
@@ -526,8 +490,7 @@ export function createAudioEngine({
   }
 
   function playBreathCueSfx(phaseKey) {
-    if (!audio.unlocked || audio.muted) return;
-    const cueBase = Math.max(0.18, audio.sfxVolume);
+    if (!audio.unlocked || audio.muted || audio.sfxVolume <= 0) return;
     const prof = getTimeProfile();
     const src =
       phaseKey === 'breathInhale'
@@ -541,22 +504,7 @@ export function createAudioEngine({
         : phaseKey === 'breathHold'
           ? 0.94
           : 0.9;
-    const vol = phaseKey === 'breathExhale' ? 0.16 * cueBase : 0.18 * cueBase;
-    let pool = audio.sfxCache.get(src);
-    if (!pool) {
-      pool = [new Audio(src), new Audio(src)];
-      pool.forEach((a) => { a.preload = 'auto'; });
-      audio.sfxCache.set(src, pool);
-    }
-    const el = pool.find((a) => a.paused || a.ended) || pool[0];
-    try {
-      el.currentTime = 0;
-      el.playbackRate = rate;
-      el.volume = Math.max(0, Math.min(1, vol));
-      el.play().catch(() => {});
-    } catch (_) {
-      // Ignore autoplay issues silently
-    }
+    playOneShot(src, phaseKey === 'breathExhale' ? 0.16 : 0.18, rate);
   }
 
   function maybePlayWildlifeCue(dt) {
@@ -572,13 +520,6 @@ export function createAudioEngine({
       playOneShot(WILDLIFE_FILES.bamboo, 0.22, 0.97 + Math.random() * 0.06);
     } else if (time === 'night' && (biome === 'forest' || biome === 'snow' || biome === 'autumn' || biome === 'sapa')) {
       playOneShot(WILDLIFE_FILES.owl, 0.20, 0.96 + Math.random() * 0.08);
-    }
-  }
-
-  function cancelAmbFade() {
-    if (audio.ambFadeRaf !== null) {
-      cancelAnimationFrame(audio.ambFadeRaf);
-      audio.ambFadeRaf = null;
     }
   }
 
@@ -599,57 +540,85 @@ export function createAudioEngine({
     audio.currentAmbKey = ambKey;
     audio.activeAmbDeck = newAmb;
 
-    if (!audio.unlocked) return;
-
-    const ambGoal = targetAmbVolume();
-    const startOldAmb = oldAmb ? oldAmb.volume : 0;
-
-    if (!audio.muted) {
-      newAmb.play().catch(() => {});
-    }
-
-    const finishAmb = () => {
-      if (oldAmb) { oldAmb.pause(); oldAmb.src = ''; }
-      newAmb.volume = targetAmbVolume();
-    };
-
-    if (REDUCED_MOTION || document.hidden || !oldAmb) {
-      cancelAmbFade();
-      newAmb.volume = ambGoal;
-      finishAmb();
+    if (!audio.unlocked) {
+      ambLane.cancel();
+      stopAndClearDeck(oldAmb);
       return;
     }
-
-    cancelAmbFade();
-    const startTs = performance.now();
-    const step = (now) => {
-      const p = Math.max(0, Math.min(1, (now - startTs) / AUDIO_FADE_MS));
-      const currentAmbGoal = targetAmbVolume();
-      newAmb.volume = Math.max(0, Math.min(1, currentAmbGoal * p));
-      oldAmb.volume = Math.max(0, Math.min(1, startOldAmb * (1 - p)));
-      if (p < 1) {
-        audio.ambFadeRaf = requestAnimationFrame(step);
-      } else {
-        audio.ambFadeRaf = null;
-        finishAmb();
-      }
-    };
-    audio.ambFadeRaf = requestAnimationFrame(step);
+    if (!audio.muted) newAmb.play().catch(() => {});
+    ambLane.run({
+      oldDeck: oldAmb,
+      newDeck: newAmb,
+      durationMs: AUDIO_FADE_MS,
+      getTargetVol: targetAmbVolume,
+      immediate: REDUCED_MOTION,
+    });
   }
 
-  function applyAudioVolume() {
-    cancelAudioFade();
-    cancelAmbFade();
+  function applyAudioVolume({ durationMs } = {}) {
+    const muteChanged = audio.muted !== audio.lastAppliedMuted;
+    audio.lastAppliedMuted = audio.muted;
+    const ms = REDUCED_MOTION ? 0 : (durationMs ?? (muteChanged ? 220 : 60));
+
+    musicLane.cancel();
+    ambLane.cancel();
+    weatherLane.cancel();
+
+    ramper.ramp(audio.activeDeck, targetMusicVolume(), ms);
+    ramper.ramp(audio.activeAmbDeck, targetAmbVolume(), ms);
+    ramper.ramp(audio.activeWeatherDeck, targetWeatherVolume(), ms);
+  }
+
+  function setBreathDuck(active) {
+    audio.breathDuckActive = Boolean(active);
+    audio.breathDuckMult = audio.breathDuckActive ? 0.82 : 1;
     if (audio.activeDeck) {
-      audio.activeDeck.volume = targetMusicVolume();
-    }
-    if (audio.activeAmbDeck) {
-      audio.activeAmbDeck.volume = targetAmbVolume();
-    }
-    if (audio.activeWeatherDeck) {
-      audio.activeWeatherDeck.volume = targetWeatherVolume();
+      ramper.ramp(audio.activeDeck, targetMusicVolume(), REDUCED_MOTION ? 0 : 420);
     }
   }
+
+  const sleepTimer = createSleepTimer({
+    onTick: (mins, remaining) => {
+      if (remaining > 0 && remaining <= 60) {
+        audio.sleepMasterMult = remaining / 60;
+        const rampMs = REDUCED_MOTION ? 0 : 900;
+        ramper.ramp(audio.activeDeck, targetMusicVolume(), rampMs);
+        ramper.ramp(audio.activeAmbDeck, targetAmbVolume(), rampMs);
+        ramper.ramp(audio.activeWeatherDeck, targetWeatherVolume(), rampMs);
+      } else {
+        audio.sleepMasterMult = 1;
+      }
+      useGameStore.getState().setStatePatch({ sleepTimerMins: mins, sleepTimerRemaining: remaining });
+    },
+    onCancel: () => {
+      audio.sleepMasterMult = 1;
+      useGameStore.getState().setStatePatch({ sleepTimerMins: 0, sleepTimerRemaining: 0 });
+      if (!audio.muted) applyAudioVolume({ durationMs: 260 });
+    },
+    onFinish: () => {
+      audio.muted = true;
+      audio.lastAppliedMuted = true;
+      audio.sleepMasterMult = 1;
+      ramper.cancelAll();
+      musicLane.cancel();
+      ambLane.cancel();
+      weatherLane.cancel();
+      [audio.activeDeck, audio.activeAmbDeck, audio.activeWeatherDeck].forEach((d) => {
+        if (!d) return;
+        try { d.volume = 0; d.pause(); } catch (_) { /* ignore */ }
+      });
+      syncMediaSessionPlaybackState();
+      const st = useGameStore.getState();
+      st.setStatePatch({
+        sleepTimerMins: 0,
+        sleepTimerRemaining: 0,
+        muted: true,
+        toastText: i18nT(st.lang, 'sleepTimerDone', 'Audio faded gently. Rest softly.'),
+        toastVisible: true,
+      });
+    },
+    onToastClear: () => useGameStore.getState().setStatePatch({ toastVisible: false }),
+  });
 
   function crossfadeToTrack(key, { forceImmediate = false } = {}) {
     const track = AUDIO_TRACKS[key];
@@ -675,45 +644,20 @@ export function createAudioEngine({
     attachMusicDeckEndHandler(newDeck);
     audio.activeDeck = newDeck;
 
-    if (!audio.unlocked) return;
-
-    const goal = targetMusicVolume();
-    const startOldVol = oldDeck ? oldDeck.volume : 0;
-
-    if (!audio.muted) {
-      newDeck.play().catch(() => {});
-    }
-
-    const finishFade = () => {
-      if (oldDeck) { oldDeck.pause(); oldDeck.src = ''; }
-      newDeck.volume = targetMusicVolume();
-      syncMediaSessionPlaybackState();
-    };
-
-    if (REDUCED_MOTION || forceImmediate || document.hidden || !oldDeck) {
-      cancelAudioFade();
-      newDeck.volume = goal;
-      finishFade();
+    if (!audio.unlocked) {
+      musicLane.cancel();
+      stopAndClearDeck(oldDeck);
       return;
     }
-
-    cancelAudioFade();
-    audio.fadeFlush = finishFade;
-    const startTs = performance.now();
-    const step = (now) => {
-      const p = Math.max(0, Math.min(1, (now - startTs) / AUDIO_FADE_MS));
-      const currentGoal = targetMusicVolume();
-      newDeck.volume = Math.max(0, Math.min(1, currentGoal * p));
-      oldDeck.volume = Math.max(0, Math.min(1, startOldVol * (1 - p)));
-      if (p < 1) {
-        audio.fadeRaf = requestAnimationFrame(step);
-      } else {
-        audio.fadeRaf = null;
-        audio.fadeFlush = null;
-        finishFade();
-      }
-    };
-    audio.fadeRaf = requestAnimationFrame(step);
+    if (!audio.muted) newDeck.play().catch(() => {});
+    musicLane.run({
+      oldDeck,
+      newDeck,
+      durationMs: AUDIO_FADE_MS,
+      getTargetVol: targetMusicVolume,
+      immediate: REDUCED_MOTION || forceImmediate,
+      onFinish: syncMediaSessionPlaybackState,
+    });
   }
 
   function stepTrack(delta, { preserveUnlock = false } = {}) {
@@ -844,5 +788,8 @@ export function createAudioEngine({
     nextTrack,
     selectTrack,
     shuffleNow,
+    setBreathDuck,
+    setSleepTimer: sleepTimer.set,
+    getSleepTimer: sleepTimer.get,
   };
 }

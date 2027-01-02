@@ -257,6 +257,74 @@
   background: rgba(127, 127, 127, 0.16);
 }
 
+/* Unwind / Sleep Timer Segmented Control */
+.audio-sleep-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.audio-sleep-head .audio-section-label {
+  margin-bottom: 0;
+}
+
+.audio-sleep-remaining {
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--hud-text);
+  opacity: 0.85;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.14);
+}
+
+.audio-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.11);
+  border: 1px solid var(--hud-border);
+}
+
+.audio-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--hud-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.audio-seg-btn:hover {
+  color: var(--hud-text);
+}
+
+.audio-seg-btn.is-active {
+  background: var(--hud-active-bg);
+  color: var(--hud-active-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+.audio-seg-btn:focus-visible {
+  outline: 2px solid var(--hud-active-bg);
+  outline-offset: 1px;
+}
+
 /* Responsive adjustments */
 @media (max-width: 760px) {
   .hud-panel.panel-audio {
