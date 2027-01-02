@@ -25,3 +25,16 @@
 ### Verification
 - `node --check` passed on `src/engine/audioEngine.js`, `src/engine/sceneController.js`, `src/engine/gameLoop.js`, `src/store/useGameStore.js`, `src/data/i18nVi.js`, and `src/data/i18nEn.js`.
 - `npm run build` (`vite build`) succeeded with 0 errors (`dist/bundle/index-D9mySlBG.css`, `dist/bundle/index-CUFPyxI-.js`).
+
+## 2027-01-02 09:34 — Fixed 2.5-minute auto scene/time/weather timer
+
+### Request
+- Automatically switch scene (biome), time of day (dawn/sunset/night), and weather every **2.5 minutes (150s)** instead of tying scene rotation to music track duration.
+
+### Changes
+- Updated `AUTO_BIOME_INTERVAL` from `45` to `150` in [constants.js](file:///Users/thienlam/Code/Personal/Healing-the-painful-life/src/data/constants.js).
+- Updated `updateAutoProgress(dt)` in [sceneController.js](file:///Users/thienlam/Code/Personal/Healing-the-painful-life/src/engine/sceneController.js) to accumulate `state.autoBiomeTimer += dt` during auto-walk and trigger `advanceAutoScene()` at `AUTO_BIOME_INTERVAL` (150s), completely independent of music playback duration.
+- Removed `onAutoTrackEnded()` call from `handleMusicDeckEnd()` in [audioEngine.js](file:///Users/thienlam/Code/Personal/Healing-the-painful-life/src/engine/audioEngine.js) so music ending only advances/shuffles the music queue.
+
+### Verification
+- `node --check` and `npm run build` (`vite build`) both pass.

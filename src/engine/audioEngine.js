@@ -363,9 +363,6 @@ export function createAudioEngine({
     audio.endedHandledDeck = deck;
     clearEndWatchdog();
     stepTrack(1, { preserveUnlock: true });
-    if (isAutoWalk()) {
-      onAutoTrackEnded();
-    }
   }
 
   function scheduleEndWatchdog(deck) {

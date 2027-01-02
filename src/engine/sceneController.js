@@ -131,21 +131,21 @@ export function createSceneController(deps) {
   }
 
   function handleAutoTrackEnded() {
-    if (!state.autoWalk) return;
-    if (state.resting || keys.left || keys.right) {
-      state.autoTrackEnded = true;
-      return;
-    }
-    advanceAutoScene();
+    // Scene/time/weather rotation now runs on the fixed 2.5-minute timer, independent of music.
   }
 
-  function updateAutoProgress() {
+  function updateAutoProgress(dt = 0) {
     let ratio = 0;
     if (state.autoWalk) {
-      const deck = audio.activeDeck;
-      if (isAutoMusicActive() && deck && Number.isFinite(deck.duration) && deck.duration > 0) {
-        ratio = deck.currentTime / deck.duration;
-      } else if (!isAutoMusicActive()) {
+      if (!state.resting && !keys.left && !keys.right && dt > 0) {
+        state.autoBiomeTimer += dt;
+        if (state.autoBiomeTimer >= AUTO_BIOME_INTERVAL) {
+          advanceAutoScene();
+          ratio = 0;
+        } else {
+          ratio = state.autoBiomeTimer / AUTO_BIOME_INTERVAL;
+        }
+      } else {
         ratio = state.autoBiomeTimer / AUTO_BIOME_INTERVAL;
       }
       ratio = Math.max(0, Math.min(1, ratio));
