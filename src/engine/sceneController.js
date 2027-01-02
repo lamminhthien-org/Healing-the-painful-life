@@ -33,7 +33,7 @@ export function createSceneController(deps) {
     markInteracted,
     ensureAudio,
     syncMusicLoopMode,
-    syncAudioTrack,
+    syncAmbience,
     syncWeatherAudio,
     playTransitionBreezeSfx,
     rebuildLevel,
@@ -321,7 +321,7 @@ export function createSceneController(deps) {
       const messages = signMap[biome] || signMap.meadow;
       signBannerText.textContent = messages[state.activeSignIdx % messages.length];
     }
-    syncAudioTrack();
+    syncAmbience?.();
     playTransitionBreezeSfx();
     if (typeof syncEmotionState === 'function') syncEmotionState();
   }
@@ -451,7 +451,7 @@ export function createSceneController(deps) {
       b.setAttribute('aria-pressed', String(active));
     });
     if (panelStory && !panelStory.hidden) renderCurrentStory();
-    syncAudioTrack();
+    syncAmbience?.();
   }
 
   function syncSceneSelectionButtons() {

@@ -48,6 +48,7 @@ export const useGameStore = create((set) => ({
   musicVol: 45,
   ambVol: 70,
   sfxVol: 50,
+  trackKey: '',
   trackTitle: 'Morning',
   trackMeta: 'Kevin MacLeod · CC BY 4.0',
   trackIndex: 0,

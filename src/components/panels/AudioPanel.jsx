@@ -1,46 +1,36 @@
-import React from 'react';
-import { SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { AUDIO_TRACKS, PLAYLIST_KEYS } from '../../data/audioConfig.js';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
 import { PanelShell, useI18n } from './PanelShell.jsx';
 import { WEATHER_OPTIONS } from './WeatherPanel.jsx';
 
-const BIOME_KEY_MAP = {
-  meadow: 'biomeMeadow',
-  desert: 'biomeDesert',
-  snow: 'biomeSnow',
-  autumn: 'biomeAutumn',
-  forest: 'biomeForest',
-  coast: 'biomeCoast',
-  asia: 'biomeAsia',
-  halong: 'biomeHalong',
-  hoian: 'biomeHoian',
-  hanoi: 'biomeHanoi',
-  sapa: 'biomeSapa',
-};
-
-const TIME_KEY_MAP = {
-  dawn: 'timeDawn',
-  sunset: 'timeSunset',
-  night: 'timeNight',
-};
+const PLAYLIST_ITEMS = PLAYLIST_KEYS
+  .map((key) => ({ key, ...(AUDIO_TRACKS[key] || {}) }))
+  .filter((item) => item.title && item.src);
 
 export function AudioPanel() {
-  const biome = useGameStore((s) => s.biome);
-  const time = useGameStore((s) => s.time);
   const weather = useGameStore((s) => s.weather);
   const muted = useGameStore((s) => s.muted);
   const musicVol = useGameStore((s) => s.musicVol);
   const ambVol = useGameStore((s) => s.ambVol);
   const sfxVol = useGameStore((s) => s.sfxVol);
+  const trackKey = useGameStore((s) => s.trackKey);
   const trackTitle = useGameStore((s) => s.trackTitle);
   const trackMeta = useGameStore((s) => s.trackMeta);
   const trackIndex = useGameStore((s) => s.trackIndex);
   const trackTotal = useGameStore((s) => s.trackTotal);
+  const activePanel = useGameStore((s) => s.activePanel);
   const actions = useGameStore((s) => s.actions);
   const { t } = useI18n();
+  const activeItemRef = useRef(null);
 
-  const sceneLabel = `${t(BIOME_KEY_MAP[biome] || biome)} · ${t(TIME_KEY_MAP[time] || time)}`;
+  useEffect(() => {
+    if (activePanel === 'audio' && activeItemRef.current) {
+      activeItemRef.current.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activePanel, trackKey]);
 
   return (
     <PanelShell
@@ -68,7 +58,10 @@ export function AudioPanel() {
     >
       <div className="now-playing">
         <div className="now-playing-top">
-          <span className="now-playing-label">{sceneLabel}</span>
+          <span className="now-playing-label inline-flex items-center gap-1">
+            <Shuffle className="h-3 w-3" strokeWidth={2} />
+            <span>{t('audioShuffleBadge')}</span>
+          </span>
           <span className="now-playing-count">{trackIndex + 1} / {trackTotal}</span>
         </div>
         <span className="now-playing-title">{trackTitle}</span>
@@ -87,6 +80,17 @@ export function AudioPanel() {
           </button>
           <button
             type="button"
+            id="btn-panel-shuffle"
+            aria-label={t('audioShuffleBtn')}
+            title={t('audioShuffleBtn')}
+            onClick={() => actions.shuffleTracks?.()}
+            className="track-ctrl-btn"
+          >
+            <Shuffle className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>{t('audioShuffleBtn')}</span>
+          </button>
+          <button
+            type="button"
             id="btn-panel-next"
             aria-label={t('audioNextTrack')}
             title={t('audioNextTrack')}
@@ -96,6 +100,41 @@ export function AudioPanel() {
             <span>{t('audioNextTrack')}</span>
             <SkipForward className="h-3.5 w-3.5" strokeWidth={2} />
           </button>
+        </div>
+      </div>
+
+      <div className="audio-playlist">
+        <span className="audio-section-label">
+          {t('audioPlaylistLabel')} ({PLAYLIST_ITEMS.length})
+        </span>
+        <div className="playlist-scroll" role="listbox" aria-label={t('audioPlaylistLabel')}>
+          {PLAYLIST_ITEMS.map((item, idx) => {
+            const isActive = trackKey
+              ? item.key === trackKey
+              : idx === trackIndex;
+            return (
+              <button
+                key={item.key}
+                ref={isActive ? activeItemRef : null}
+                type="button"
+                role="option"
+                aria-selected={isActive}
+                onClick={() => actions.selectTrack?.(item.key)}
+                className={cn('playlist-item', isActive && 'is-active')}
+              >
+                <span className="playlist-num">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span className="playlist-text">
+                  <span className="playlist-title">{item.title}</span>
+                  <span className="playlist-artist">{item.artist}</span>
+                </span>
+                {isActive && (
+                  <Volume2 className="playlist-playing-icon h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 

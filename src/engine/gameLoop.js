@@ -196,8 +196,9 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       return t(`time${tm[0].toUpperCase()}${tm.slice(1)}`);
     },
     onAutoTrackEnded: () => scene?.handleAutoTrackEnded?.(),
-    onTrackMetaChange: ({ title, meta, index, total }) => {
+    onTrackMetaChange: ({ key, title, meta, index, total }) => {
       useGameStore.getState().setStatePatch({
+        trackKey: String(key || ''),
         trackTitle: String(title || ''),
         trackMeta: String(meta || ''),
         trackIndex: index,
@@ -357,7 +358,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     markInteracted,
     ensureAudio: () => audioEngine.ensureAudio(),
     syncMusicLoopMode: () => audioEngine.syncMusicLoopMode(),
-    syncAudioTrack: () => audioEngine.syncAudioTrack(),
+    syncAmbience: () => audioEngine.syncAmbience(),
     syncWeatherAudio: () => audioEngine.syncWeatherAudio(),
     playTransitionBreezeSfx: () => audioEngine.playTransitionBreezeSfx(),
     rebuildLevel: () => {
@@ -563,6 +564,16 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     nextTrack: () => {
       markInteracted();
       audioEngine.nextTrack?.();
+      resetHudIdle();
+    },
+    selectTrack: (key) => {
+      markInteracted();
+      audioEngine.selectTrack?.(key);
+      resetHudIdle();
+    },
+    shuffleTracks: () => {
+      markInteracted();
+      audioEngine.shuffleNow?.();
       resetHudIdle();
     },
     setBreathPattern: breathController.setBreathPattern,
