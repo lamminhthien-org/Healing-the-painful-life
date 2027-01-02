@@ -9,6 +9,7 @@ import { composeWeatherFilter, drawEaveRainDrips } from './weatherEffects.js';
 const TOWN_BUILDINGS = {
   bakery: {
     src: 'assets/town/bakery-cottage.webp',
+    rainSrc: 'assets/town/bakery-cottage-rain.webp',
     w: 222,
     h: 201,
     glows: [
@@ -31,6 +32,7 @@ const TOWN_BUILDINGS = {
   },
   hoianMerchant: {
     src: 'assets/vietnam/hoian-house-merchant.png',
+    rainSrc: 'assets/vietnam/hoian-house-merchant-rain.webp',
     w: 244,
     h: 138,
     glows: [
@@ -244,7 +246,9 @@ function drawTownStreet(ctx, params) {
     if (sx + drawW * 0.5 < -80 || sx - drawW * 0.5 > vw + 80) continue;
 
     const filter = composeWeatherFilter(getTimeFilter(time, item.tint || biomeTint), weather, 'building');
-    const img = (filter ? cache.getTintedStrip(def.src, filter, 0) : null) || cache.getImage(def.src);
+    const useRainSprite = weather === 'rain' && def.rainSrc;
+    const activeSrc = (useRainSprite && cache.getImage(def.rainSrc)) ? def.rainSrc : def.src;
+    const img = (filter ? cache.getTintedStrip(activeSrc, filter, 0) : null) || cache.getImage(activeSrc);
     if (!img) continue;
 
     const groundY = getBlockHeightAt(item.x, biome);

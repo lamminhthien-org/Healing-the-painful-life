@@ -32,14 +32,16 @@ Commands:
 - `npm run build` — production build (`dist/`)
 - `npm run preview` — serve built `dist/` locally for QA
 
-## Weather-reactive world (all 4 states)
+## Weather-reactive world (all 4 states — art-asset driven)
 
-Every scene element in **Peaceful Walk** must visibly respond to the active weather (`clear`, `rain`, `windy`, `mist`) using the shared engine in `src/engine/canvas/weatherEffects.js` — never render only a flat foreground overlay over unchanged dry objects:
+Every scene element in **Peaceful Walk** must visibly respond to the active weather (`clear`, `rain`, `windy`, `mist`) using **distinct hand-painted watercolor graphical assets** under `public/assets/` wired through `src/engine/canvas/weatherEffects.js` — **never** draw weather effects procedurally with Canvas gradients, straight `lineTo` rain strokes, `quadraticCurveTo` wave lines, or geometric ovals, and never just apply a flat CSS brightness filter over unchanged dry sprites:
 
+- **Weather-specific sky & atmosphere assets**: Use distinct painted sky/cloud/FX artwork per weather (`cloud-storm.webp` for `rain`, `cloud-bank.webp` for `mist` valley fog, `rain-sheet.webp` tiled multi-depth falling rain curtains, `wind-gust.webp` ink-and-wash breeze ribbons for `windy`, `water-ripple.webp` organic waves & raindrop ripples for all water bodies).
 - **Characters & companions**: Every playable character and roadside NPC must have a matching hand-painted watercolor raincoat variant (`*-rain.webp`) in `public/assets/characters/` swapped in automatically during `rain` (with graceful dry-sprite fallback while decoding), plus gentle wind lean in `windy` and warmer lantern halo glow in `rain`/`mist`.
-- **Foliage, props & buildings**: Apply cached weather tints (`composeWeatherFilter`), directional `windLean` + gust sway on trees/groves/bushes/flowers/bamboo, canopy & eave rain drips in `rain`, detached blowing leaves/petals in `windy`, and cozy warm window glow on buildings even during daytime `rain`/`mist`.
-- **Ground & terrain**: Use `drawWetGroundOverlay` for darkened wet surfaces, specular rim sheen, cached soft irregular puddles with raindrop ripples/splashes in `rain`, dewy ground fog in `mist`, and skimming ground dust/snow wisps in `windy`.
-- **Multi-depth atmosphere & water**: Render distant rain curtains/fog/wind gusts behind groves and town (`drawDistantWeatherPass`) and midground layers (`drawMidWeatherPass`) between houses and the hero. All water bodies (`coast`, `halong`, `hoian`, `hanoi`) must call `drawWaterWeatherFX` with organic segmented wave arcs, raindrop ripples, wind whitecaps, and boat rocking/tilt.
+- **Wet buildings & architecture**: Pair town/heritage buildings with rain-soaked watercolor variants (`*-rain.webp`, e.g., `bakery-cottage-rain.webp`, `hoian-house-merchant-rain.webp`) showing wet glistening roofs, damp walls, dripping eave beads, and cozy warm glowing windows (with graceful dry fallback while decoding or awaiting remaining variants).
+- **Wet terrain & puddles**: Swap terrain fill & rim textures during `rain` on earth/grass biomes (`assets/terrain/soil-wet.webp` and `assets/terrain/rim-grass-wet.webp`), and render ground puddle ripples & dewy mist using painted sprites (`water-ripple.webp`, `cloud-bank.webp`, `wind-gust.webp`).
+- **Foliage & motion**: Apply cached weather tints (`composeWeatherFilter`), directional `windLean` + gust sway on trees/groves/bushes/flowers/bamboo, painted canopy & eave rain drips (`rain-sheet.webp`), and detached blowing leaves/petals in `windy`.
+- **Multi-depth atmosphere & water**: Render distant rain curtains/fog/wind gusts behind groves and town (`drawDistantWeatherPass`) and midground layers (`drawMidWeatherPass`) between houses and the hero. All water bodies (`coast`, `halong`, `hoian`, `hanoi`) must call `drawWaterWeatherFX` using painted `water-ripple.webp` / `wind-gust.webp` / `cloud-bank.webp` assets plus boat rocking/tilt.
 - **Wildlife realism**: Shelter fair-weather critters (bees, butterflies, seabirds) during `rain` while keeping rain-friendly life (snails, frogs).
 
 ## Graphical assets

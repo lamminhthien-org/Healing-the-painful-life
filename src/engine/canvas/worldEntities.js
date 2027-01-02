@@ -158,9 +158,11 @@ function drawGlowHalo(ctx, cx, cy, radius, color, alpha = 1) {
 }
 
 // Place small repeating artwork along the actual terrain curve; collision stays unchanged.
-function drawTerrainRim(ctx, { vw, camX, anchorX, biome, time, baseGroundY, getBlockHeightAt, isNight, cache }) {
+function drawTerrainRim(ctx, { vw, camX, anchorX, biome, time, weather = 'clear', baseGroundY, getBlockHeightAt, isNight, cache }) {
   const kind = TERRAIN_RIMS[biome] || 'grass';
-  const src = `assets/terrain/rim-${kind}.webp`;
+  const wetRimSrc = weather === 'rain' && kind === 'grass' ? 'assets/terrain/rim-grass-wet.webp' : '';
+  const drySrc = `assets/terrain/rim-${kind}.webp`;
+  const src = (wetRimSrc && cache.getImage(wetRimSrc)) ? wetRimSrc : drySrc;
   const raw = cache.getImage(src);
   if (!raw) return;
   const rimFilter = isNight
@@ -169,9 +171,9 @@ function drawTerrainRim(ctx, { vw, camX, anchorX, biome, time, baseGroundY, getB
       ? 'sepia(0.26) brightness(0.86) saturate(0.95)'
       : '';
   const image = (rimFilter && cache.getTintedStrip(src, rimFilter, 0)) || raw;
-  const bounds = TERRAIN_RIM_BOUNDS[kind];
+  const bounds = src === wetRimSrc ? { y: 0, h: 1 } : TERRAIN_RIM_BOUNDS[kind];
   const width = 96;
-  const height = 22;
+  const height = src === wetRimSrc ? 24 : 22;
   const offset = -mod(camX - anchorX, width) - width;
   for (let x = offset; x < vw + width; x += width) {
     const wx = camX + x - anchorX;
@@ -196,6 +198,7 @@ function drawRollingGround(ctx, params) {
     baseGroundY,
     biome,
     time,
+    weather = 'clear',
     theme,
     isNight,
     biomeGroundAssets,
@@ -210,7 +213,11 @@ function drawRollingGround(ctx, params) {
     pts.push({ x: sx, y: baseGroundY - getBlockHeightAt(wx, biome) });
   }
 
-  const groundPat = cache.getPattern(biomeGroundAssets[biome] || biomeGroundAssets.meadow);
+  const baseGroundSrc = biomeGroundAssets[biome] || biomeGroundAssets.meadow;
+  const rimKind = TERRAIN_RIMS[biome] || 'grass';
+  const useWetSoil = weather === 'rain' && rimKind === 'grass';
+  const wetSoilPat = useWetSoil ? cache.getPattern('assets/terrain/soil-wet.webp') : null;
+  const groundPat = wetSoilPat || cache.getPattern(baseGroundSrc);
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(pts[0].x, pts[0].y);
@@ -278,7 +285,7 @@ function drawRollingGround(ctx, params) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.globalAlpha = 1;
-  drawTerrainRim(ctx, { vw, camX, anchorX, biome, time, baseGroundY, getBlockHeightAt, isNight, cache });
+  drawTerrainRim(ctx, { vw, camX, anchorX, biome, time, weather, baseGroundY, getBlockHeightAt, isNight, cache });
   ctx.restore();
 
   return pts;

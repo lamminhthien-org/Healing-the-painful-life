@@ -367,7 +367,7 @@ function createCanvasRenderer(canvas, config) {
     drawDistantBoats(ctx, { biome, time, weather, vw, baseGroundY, camX, elapsed, reducedMotion, cache });
 
     // 7b-w. Distant multi-depth weather curtain (rain pouring across ridges/bay/villages, valley mist, wind gusts)
-    drawDistantWeatherPass(ctx, { vw, vh, baseGroundY, elapsed, weather, time, isNight, camX, reducedMotion });
+    drawDistantWeatherPass(ctx, { vw, vh, baseGroundY, elapsed, weather, time, isNight, camX, reducedMotion, cache });
 
     drawDistantTreeLine(ctx, { biome, time, weather, vw, baseGroundY, camX, biomePropAssets, cache });
     drawSoftMistBand(ctx, vw, baseGroundY - 12, 110, theme.mistMid);
@@ -474,7 +474,7 @@ function createCanvasRenderer(canvas, config) {
     });
 
     // 9b. Mid-depth weather pass (rain sheets & fog weaving between houses/trees and player)
-    drawMidWeatherPass(ctx, { vw, vh, baseGroundY, elapsed, weather, time, isNight, camX, reducedMotion });
+    drawMidWeatherPass(ctx, { vw, vh, baseGroundY, elapsed, weather, time, isNight, camX, reducedMotion, cache });
 
     // 10. Curved Rolling Mountain / Hill Ground (CanvasPattern + Calm Depth Fade + Cap + Wet Puddles/Mist/Dust)
     const pts = drawRollingGround(ctx, {
@@ -485,6 +485,7 @@ function createCanvasRenderer(canvas, config) {
       baseGroundY,
       biome,
       time,
+      weather,
       theme,
       isNight,
       biomeGroundAssets,
@@ -507,6 +508,7 @@ function createCanvasRenderer(canvas, config) {
       isNight,
       getBlockHeightAt,
       reducedMotion,
+      cache,
     });
 
     // 10b. Living Swaying Rim Flora, Wildflowers, Petals, Shells & Snowdrifts

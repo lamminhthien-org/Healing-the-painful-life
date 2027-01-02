@@ -11,6 +11,10 @@ for (const [key, src] of Object.entries({
   trace: 'assets/effects/trace_01.png',
   ring: 'assets/effects/circle_02.png',
   blossom: 'assets/effects/blossom.svg',
+  rainSheet: 'assets/weather/rain-sheet.webp',
+  windGust: 'assets/weather/wind-gust.webp',
+  cloudBank: 'assets/atmosphere/cloud-bank.webp',
+  waterRipple: 'assets/weather/water-ripple.webp',
 })) {
   const image = new Image();
   image.decoding = 'async';
@@ -339,89 +343,71 @@ function createWeatherAndParticles() {
   }
 
   function drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight, reducedMotion = false) {
+    const motionMult = reducedMotion ? 0.42 : 1;
     if (weather === 'rain') {
-      const rainSpeedMult = reducedMotion ? 0.48 : 1;
-      const gustSlant = 0.24 + 0.08 * Math.sin(elapsed * 0.55 * rainSpeedMult);
-      ctx.save();
-      ctx.lineWidth = 1.45;
-      ctx.lineCap = 'round';
-      for (let i = 0; i < rainDrops.length; i++) {
-        const r = rainDrops[i];
-        r.y += r.speed * rainSpeedMult * dt;
-        r.x -= r.speed * gustSlant * rainSpeedMult * dt;
-        if (r.y > 1.04) {
-          r.y = -0.06;
-          r.x = Math.random();
+      // Foreground hand-painted watercolor rain sheet drifting briskly across the camera
+      const rainImg = particleImages.rainSheet;
+      if (rainImg && rainImg.complete && rainImg.naturalWidth > 0) {
+        const tile = 520;
+        const offY = mod(elapsed * 540 * motionMult, tile);
+        const offX = mod(-elapsed * 145 * motionMult, tile);
+        ctx.save();
+        ctx.globalAlpha = isNight ? 0.42 : 0.56;
+        for (let y = offY - tile; y < vh + tile; y += tile) {
+          for (let x = offX - tile; x < vw + tile; x += tile) {
+            ctx.drawImage(rainImg, x, y, tile, tile);
+          }
         }
-        if (r.x < -0.04) r.x = 1.04;
+        ctx.restore();
       }
-      // Batched raindrops: 2 alpha buckets (light & medium) = 2 stroke calls total
-      const lightStroke = isNight ? 'rgba(186,214,255,0.34)' : 'rgba(220,240,255,0.44)';
-      const medStroke = isNight ? 'rgba(196,222,255,0.58)' : 'rgba(232,246,255,0.68)';
-      ctx.strokeStyle = lightStroke;
-      ctx.beginPath();
-      for (let i = 0; i < rainDrops.length; i++) {
-        const r = rainDrops[i];
-        if (r.alpha >= 0.45) continue;
-        const rx = r.x * vw;
-        const ry = r.y * vh;
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - r.len * gustSlant, ry + r.len);
+      // Subtle painted foreground ground splash texture
+      const rippleImg = particleImages.waterRipple;
+      if (rippleImg && rippleImg.complete && rippleImg.naturalWidth > 0) {
+        const rw = rippleImg.naturalWidth;
+        const rh = rippleImg.naturalHeight;
+        ctx.save();
+        for (let i = 0; i < 6; i++) {
+          const p = (elapsed * (0.85 + (i % 3) * 0.14) * motionMult + i * 0.29) % 1;
+          const rx = ((i * 0.19 + 0.06) % 0.92) * vw;
+          const ry = baseGroundY + 14 + (i % 3) * 14;
+          ctx.globalAlpha = Math.sin(p * Math.PI) * (isNight ? 0.30 : 0.42);
+          ctx.drawImage(rippleImg, (i % 3) * rw * 0.28, (i % 2) * rh * 0.4, rw * 0.38, rh * 0.28, rx - 34, ry - 9, 68, 18);
+        }
+        ctx.restore();
       }
-      ctx.stroke();
-
-      ctx.strokeStyle = medStroke;
-      ctx.beginPath();
-      for (let i = 0; i < rainDrops.length; i++) {
-        const r = rainDrops[i];
-        if (r.alpha < 0.45) continue;
-        const rx = r.x * vw;
-        const ry = r.y * vh;
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - r.len * gustSlant, ry + r.len);
-      }
-      ctx.stroke();
-
-      // Ground rain ripples (clean stroked ellipses, no screen blend or drawImage)
-      ctx.strokeStyle = isNight ? 'rgba(186,218,255,0.42)' : 'rgba(255,255,255,0.54)';
-      ctx.lineWidth = 1.2;
-      const rippleMult = reducedMotion ? 0.5 : 1;
-      for (let i = 0; i < rainRipples.length; i++) {
-        const rp = rainRipples[i];
-        const p = (elapsed * rp.speed * rippleMult + rp.phase) % 1;
-        ctx.globalAlpha = (1 - p) * 0.55;
-        ctx.beginPath();
-        ctx.ellipse(rp.x * vw, baseGroundY + rp.yOff, 5 + p * 17.5, 2 + p * 4.5, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
     } else if (weather === 'windy') {
-      const windSpeedMult = reducedMotion ? 0.35 : 1;
-      ctx.save();
-      for (let i = 0; i < windRibbons.length; i++) {
-        const w = windRibbons[i];
-        const p = (elapsed * w.speed * windSpeedMult + w.phase) % 1;
-        const wx = -240 + p * (vw + 480);
-        const wy = w.y * vh + Math.sin(p * Math.PI * 2) * 12;
-        const a = Math.sin(p * Math.PI) * w.alpha;
-        ctx.globalAlpha = a;
-        drawParticleImage(ctx, 'trace', wx + w.w / 2, wy, 18, w.w, Math.PI / 2);
+      const gustImg = particleImages.windGust;
+      if (gustImg && gustImg.complete && gustImg.naturalWidth > 0) {
+        const aspect = gustImg.naturalHeight / gustImg.naturalWidth;
+        ctx.save();
+        for (let i = 0; i < 4; i++) {
+          const w = windRibbons[i];
+          const gw = Math.max(280, w.w * 1.9);
+          const gh = gw * aspect;
+          const p = (elapsed * (w.speed * 0.72) * motionMult + w.phase) % 1;
+          const wx = -gw + p * (vw + gw * 2);
+          const wy = w.y * vh + Math.sin(p * Math.PI * 2 + i) * 14;
+          ctx.globalAlpha = Math.sin(p * Math.PI) * (isNight ? 0.22 : 0.36);
+          ctx.drawImage(gustImg, wx, wy, gw, gh);
+        }
+        ctx.restore();
       }
-      ctx.restore();
     } else if (weather === 'mist') {
-      const mistPuff = getMistPuffCanvas();
-      const mistSpeedMult = reducedMotion ? 0.45 : 1;
-      ctx.save();
-      ctx.globalAlpha = isNight ? 0.18 : 0.25;
-      for (let i = 0; i < mistWisps.length; i++) {
-        const mw = mistWisps[i];
-        const cx = mod(mw.x + Math.sin(elapsed * mw.speed * 10 * mistSpeedMult + mw.phase) * 0.14, 1.2) * vw;
-        const cy = mw.y * vh;
-        const rad = mw.rx * vw;
-        const ry = mw.ry * vh;
-        ctx.drawImage(mistPuff, cx - rad, cy - ry, rad * 2, ry * 2);
+      const mistImg = particleImages.cloudBank;
+      if (mistImg && mistImg.complete && mistImg.naturalWidth > 0) {
+        const aspect = mistImg.naturalHeight / mistImg.naturalWidth;
+        ctx.save();
+        ctx.globalAlpha = isNight ? 0.16 : 0.24;
+        for (let i = 0; i < mistWisps.length; i++) {
+          const mw = mistWisps[i];
+          const width = Math.max(420, vw * 0.52);
+          const height = width * aspect;
+          const cx = mod(mw.x + Math.sin(elapsed * mw.speed * 8 * motionMult + mw.phase) * 0.14, 1.3) * vw - width * 0.4;
+          const cy = mw.y * vh - height * 0.45;
+          ctx.drawImage(mistImg, cx, cy, width, height);
+        }
+        ctx.restore();
       }
-      ctx.restore();
     }
   }
 

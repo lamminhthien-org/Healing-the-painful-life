@@ -14,10 +14,11 @@ Use this skill whenever adding features, polishing visuals or audio, adjusting H
 - **Unhurried motion**: Keep looping motion slow and soothing (e.g., butterfly flaps around `~5 rad/s`, spaced/soft shooting stars, smooth ping-pong easing instead of `%` teleports, `mod()` for negative wrap coordinates).
 - **Canvas performance**: Cache reusable soft radial glow canvases and puddle lobe canvases instead of allocating `createRadialGradient` inside per-frame entity/puddle loops. Batch rain streaks into minimal `stroke()` calls.
 - **Honor `reducedMotion`**: Pass live `reducedMotion` from `useGameStore` into `renderer.render(...)`; damp sway/rain/wind speeds, hide shooting stars, and avoid sudden zooms.
-- **Weather reactivity consistency**: Route weather behavior through `src/engine/canvas/weatherEffects.js` (`getWeatherProfile`, `composeWeatherFilter`, `drawDistantWeatherPass`, `drawMidWeatherPass`, `drawWetGroundOverlay`, `drawTreeRainDrips`, `drawEaveRainDrips`, `drawWaterWeatherFX`):
+- **Weather reactivity consistency (asset-driven)**: Route weather behavior through `src/engine/canvas/weatherEffects.js` (`getWeatherProfile`, `composeWeatherFilter`, `drawDistantWeatherPass`, `drawMidWeatherPass`, `drawWetGroundOverlay`, `drawTreeRainDrips`, `drawEaveRainDrips`, `drawWaterWeatherFX`):
+  - **Distinct graphical assets per weather**: Verify rain, windy, mist, and clear each use their dedicated hand-painted watercolor WebP sprites (`cloud-storm.webp`, `soil-wet.webp`, `rim-grass-wet.webp`, `rain-sheet.webp`, `water-ripple.webp`, `wind-gust.webp`, `cloud-bank.webp`, plus `*-rain.webp` wet buildings) rather than repeating dry assets with CSS tint filters or procedural Canvas strokes/gradients/ovals.
   - **All** characters (player + every NPC type) must wear matching `*-rain.webp` raincoats in `rain` weather.
-  - Water FX (`coast`, `halong`, `hoian`, `hanoi`) must use organic segmented tapered wave arcs (never rigid unbroken edge-to-edge lines), perspective-scaled raindrop ripples, wind whitecaps, and mist drift.
-  - Puddles must use soft irregular cached radial lobes (never crisp flat geometric ovals) anchored to world coordinates along the rolling ground.
+  - Water FX (`coast`, `halong`, `hoian`, `hanoi`) must composite scrolling painted `water-ripple.webp` / `wind-gust.webp` / `cloud-bank.webp` sprites (never rigid unbroken procedural lines or geometric ellipses).
+  - Wet ground must swap to painted muddy soil/grass (`soil-wet.webp`, `rim-grass-wet.webp`) in `rain` with world-anchored painted ripple patches (`water-ripple.webp`).
   - Keep rain comforting with warm cozy building window glows and lantern halos during `rain` and `mist`, and shelter fair-weather critters (bees, butterflies, seabirds) during `rain`.
 
 ## 2. Audio & Sound Therapy Guardrails

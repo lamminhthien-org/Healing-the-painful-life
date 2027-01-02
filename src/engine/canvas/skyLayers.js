@@ -49,7 +49,13 @@ const COAST_EXTRA_FLORA = [
   { x: 1820, kind: 'flower', w: 76, h: 56 },
 ];
 
-function cloudSource(src, index = 0) {
+function cloudSource(src, index = 0, weather = 'clear') {
+  if (weather === 'rain') {
+    return 'assets/atmosphere/cloud-storm.webp';
+  }
+  if (weather === 'windy' && index % 3 === 0) {
+    return 'assets/atmosphere/sky-cirrus.webp';
+  }
   if (src === 'assets/world/prop-cloud-1.png') {
     return index % 2 === 0 ? 'assets/atmosphere/sky-cumulus.webp' : 'assets/painted-props/cloud.webp';
   }
@@ -83,17 +89,17 @@ function drawLayeredClouds(ctx, params) {
   const cloudFilter = getCloudFilter(time, weather);
 
   // A softly painted cloud bank bridges the open sky and distant horizon.
-  const bankSrc = 'assets/atmosphere/cloud-bank.webp';
+  const bankSrc = weather === 'rain' ? 'assets/atmosphere/cloud-storm.webp' : 'assets/atmosphere/cloud-bank.webp';
   const bank = (cloudFilter ? cache.getTintedStrip(bankSrc, cloudFilter, 0) : null) || cache.getImage(bankSrc);
   if (bank) {
-    const width = Math.max(520, Math.min(920, vw * 0.78));
+    const width = Math.max(520, Math.min(980, vw * (weather === 'rain' ? 0.88 : 0.78)));
     const height = width * (bank.naturalHeight || bank.height) / (bank.naturalWidth || bank.width);
-    const gap = width * 1.12;
+    const gap = width * (weather === 'rain' ? 0.76 : 1.12);
     const offset = mod(camX * 0.035 + elapsed * 2.1 * speedMult, gap);
     ctx.save();
-    ctx.globalAlpha = baseAlpha * (time === 'night' ? 0.16 : 0.28);
+    ctx.globalAlpha = baseAlpha * (weather === 'rain' ? (time === 'night' ? 0.56 : 0.76) : (time === 'night' ? 0.16 : 0.28));
     for (let x = -offset - width * 0.35; x < vw + width * 0.2; x += gap) {
-      ctx.drawImage(bank, x, vh * 0.21, width, height);
+      ctx.drawImage(bank, x, vh * (weather === 'rain' ? 0.04 : 0.21), width, height);
     }
     ctx.restore();
   }
@@ -103,13 +109,15 @@ function drawLayeredClouds(ctx, params) {
   ctx.save();
   for (let i = 0; i < HIGH_CIRRUS_CLOUDS.length; i++) {
     const c = HIGH_CIRRUS_CLOUDS[i];
-    const img = (cloudFilter ? cache.getTintedStrip(c.src, cloudFilter, 0) : null) || cache.getImage(c.src);
+    const cirrusSrc = weather === 'rain' ? 'assets/atmosphere/cloud-storm.webp' : c.src;
+    const img = (cloudFilter ? cache.getTintedStrip(cirrusSrc, cloudFilter, 0) : null) || cache.getImage(cirrusSrc);
     if (!img) continue;
     const sz = getImgSize(img);
     const sx = mod(c.x - camX * 0.02 - elapsed * c.drift * speedMult, cirrusSpan) - 340;
-    const ch = (sz.h / sz.w) * c.w;
-    ctx.globalAlpha = baseAlpha * c.alpha * (time === 'night' ? 0.55 : 0.9);
-    ctx.drawImage(img, sx, vh * c.y, c.w, ch);
+    const cw = weather === 'rain' ? c.w * 1.18 : c.w;
+    const ch = (sz.h / sz.w) * cw;
+    ctx.globalAlpha = baseAlpha * c.alpha * (weather === 'rain' ? (time === 'night' ? 0.72 : 0.96) : (time === 'night' ? 0.55 : 0.9));
+    ctx.drawImage(img, sx, vh * c.y, cw, ch);
   }
   ctx.restore();
 
@@ -118,13 +126,13 @@ function drawLayeredClouds(ctx, params) {
   ctx.save();
   for (let i = 0; i < HIGH_CLOUDS.length; i++) {
     const c = HIGH_CLOUDS[i];
-    const src = cloudSource(c.src, i);
+    const src = cloudSource(c.src, i, weather);
     const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
     const sx = mod(c.x - camX * 0.03 - elapsed * c.drift * speedMult, highSpan) - 250;
-    const ch = (sz.h / sz.w) * c.w * 0.84;
-    ctx.globalAlpha = baseAlpha * c.alpha;
+    const ch = (sz.h / sz.w) * c.w * (weather === 'rain' ? 1.0 : 0.84);
+    ctx.globalAlpha = baseAlpha * c.alpha * (weather === 'rain' ? 0.95 : 1);
     ctx.drawImage(img, sx, c.y, c.w, ch);
   }
   ctx.restore();
@@ -135,12 +143,12 @@ function drawLayeredClouds(ctx, params) {
   ctx.globalAlpha = baseAlpha * 0.94;
   for (let i = 0; i < clouds.length; i++) {
     const c = clouds[i];
-    const src = cloudSource(c.src, i + 1);
+    const src = cloudSource(c.src, i + 1, weather);
     const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
     const sx = mod(c.x - camX * 0.08 - elapsed * c.drift * speedMult, midSpan) - 260;
-    const drawW = c.w * 1.28;
+    const drawW = c.w * (weather === 'rain' ? 1.48 : 1.28);
     const ch = (sz.h / sz.w) * drawW;
     ctx.drawImage(img, sx, c.y - 10, drawW, ch);
   }
@@ -151,13 +159,13 @@ function drawLayeredClouds(ctx, params) {
   ctx.save();
   for (let i = 0; i < LOW_HORIZON_CLOUDS.length; i++) {
     const c = LOW_HORIZON_CLOUDS[i];
-    const src = cloudSource(c.src);
+    const src = cloudSource(c.src, i, weather);
     const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
     const sx = mod(c.x - camX * 0.05 - elapsed * c.drift * speedMult, lowSpan) - 280;
     const ch = (sz.h / sz.w) * c.w * 0.88;
-    ctx.globalAlpha = baseAlpha * c.alpha;
+    ctx.globalAlpha = baseAlpha * c.alpha * (weather === 'rain' ? 0.82 : 1);
     ctx.drawImage(img, sx, vh * c.y - ch * 0.55, c.w, ch);
   }
   ctx.restore();
