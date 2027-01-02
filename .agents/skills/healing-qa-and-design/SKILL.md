@@ -1,11 +1,19 @@
 ---
 name: healing-qa-and-design
-description: Design guardrails and verification checklist for improving Peaceful Walk's calming visuals, soothing audio, therapy UX, accessibility, and mobile responsiveness.
+description: Design guardrails and verification checklist for this dual-game repo: Peaceful Walk (calming healing sanctuary in `index.html`/`src/`) and the hidden 2D Action RPG (`game.html`/`rpg-game/`), keeping shared assets cohesive and both games cleanly isolated.
 ---
 
-# Healing Design & QA Checklist
+# Healing & Dual-Game Design & QA Checklist
 
-Use this skill whenever adding features, polishing visuals or audio, adjusting HUD/panels, or auditing **Peaceful Walk**.
+Use this skill whenever adding features, polishing visuals or audio, adjusting HUD/panels, updating shared assets, or auditing **Peaceful Walk** and its hidden **RPG** (`game.html`).
+
+## 0. Dual-Game Separation & Shared Asset Guardrails
+
+- **Two distinct games, one asset library (`public/assets/`)**:
+  1. **Peaceful Walk** (`index.html` + `src/`): gentle, zero-goal healing sanctuary. **Never** add scores, combat UI, urgent alerts, or noisy banners to its main screen. Keep the hidden RPG entry inside the three-dot menu (`MenuPanel.jsx` -> `#btn-secret-rpg`) subtle and understated.
+  2. **Hồi Âm Con Đường / Echoes of the Path** (`game.html` + `rpg-game/`): hidden 2D Action RPG (stroll, monsters, skills, 2-phase telegraphed bosses). Keep its code **self-contained inside `rpg-game/`** (no imports from `src/`).
+- **Reuse the entire Healing landscape**: Share `public/assets/` directly across both games (never duplicate image/audio files). When adding or updating a biome, building (`*-rain.webp`), character (`*-rain.webp`), terrain/rim, or weather sheet in Peaceful Walk, ensure it remains reusable and wire it into `rpg-game/js/data/` (`worldStages.js`, `skyThemes.js`, `enemiesData.js`) whenever appropriate.
+- **Keep both pages healthy**: Always verify both `index.html` and `game.html` after multi-page Vite or shared-asset changes (`npm run build` outputs both `dist/index.html` and `dist/game.html`).
 
 ## 1. Visual Calm Guardrails
 

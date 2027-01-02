@@ -1,6 +1,10 @@
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const gitSha = process.env.GITHUB_SHA ? `${process.env.GITHUB_SHA.slice(0, 8)}-` : '';
 const buildId = `${gitSha}${Date.now().toString(36)}`;
@@ -44,6 +48,12 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'bundle',
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        game: resolve(__dirname, 'game.html'),
+      },
+    },
   },
   server: {
     port: 5173,

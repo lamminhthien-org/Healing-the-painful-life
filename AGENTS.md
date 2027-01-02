@@ -15,17 +15,29 @@ Postman CLI is installed on this device, and can be used for API Engineering wor
 - Preserve accessibility: `aria-controls`/keyboard tab switching, focus save & restore on panel close/`Escape`, readable contrast over scenes, and single-row non-overflowing top HUD on mobile (`390×844`).
 - Follow `.agents/skills/healing-qa-and-design/SKILL.md` for visual, audio, UX, and browser QA checklists.
 
-## Current architecture (React + Vite + Tailwind + Zustand)
+## Current architecture (Dual-game React + Vite multi-page app)
 
-This project is a **2D React + Vite + Tailwind CSS v4 + Zustand** app (the old zero-build classic `<script>` and 3D modes were removed):
+This repository hosts **two distinct games** sharing a single `public/assets/` library so every landscape, prop, weather sprite, character, and audio asset is reused easily across both (multi-page Vite build via `vite.config.js`):
 
-- **`src/components/`** — React UI (`hud/`, `panels/`, `world/`).
-- **`src/store/useGameStore.js`** — Zustand state bridging React HUD and the engine loop.
-- **`src/data/`** — Data-only modules (`audioConfig.js`, `biomeNpcs.js`, `constants.js`, `i18n.js`, `i18nVi.js`, `i18nEn.js`, `worldData.js`).
-- **`src/engine/`** — Game loop, audio engine (`audioEngine.js`, `audioFade.js`, `chimeSynth.js`), breathing (`breathController.js`), emotions, bubbles, and scene/entity controllers.
-- **`src/engine/canvas/`** — Layered Canvas 2D world renderer (`renderer.js`, `assetCache.js`, `skyLayers.js`, `livingMidground.js`, `particleAndWeather.js`, `worldEntities.js`, etc.).
-- **`src/styles/`** — Split stylesheets imported in exact cascade order by `src/index.css`.
-- **`public/assets/`** — All locally bundled artwork, music, ambience, weather loops, and SFX (offline-safe & GitHub Pages compatible).
+1. **Peaceful Walk — Healing Sanctuary (`index.html` + `src/`)** — zero-goal calming 2D world (keep completely gentle and intact; no scores, penalties, or combat UI leaked onto the main stage).
+   - **`src/components/`** — React UI (`hud/`, `panels/`, `world/`).
+   - **`src/store/useGameStore.js`** — Zustand state bridging React HUD and the engine loop.
+   - **`src/data/`** — Data-only modules (`audioConfig.js`, `biomeNpcs.js`, `constants.js`, `i18n.js`, `i18nVi.js`, `i18nEn.js`, `worldData.js`).
+   - **`src/engine/`** — Game loop, audio engine (`audioEngine.js`, `audioFade.js`, `chimeSynth.js`), breathing (`breathController.js`), emotions, bubbles, and scene/entity controllers.
+   - **`src/engine/canvas/`** — Layered Canvas 2D world renderer (`renderer.js`, `assetCache.js`, `skyLayers.js`, `livingMidground.js`, `particleAndWeather.js`, `worldEntities.js`, etc.).
+   - **`src/styles/`** — Split stylesheets imported in exact cascade order by `src/index.css`.
+2. **Hồi Âm Con Đường / Echoes of the Path — Hidden 2D Action RPG (`game.html` + `rpg-game/`)** — self-contained side-scrolling Action RPG (stroll, fight monsters, cast skills, 2-phase telegraphed bosses) entered discreetly through the three-dot menu (`MenuPanel.jsx` -> `#btn-secret-rpg`).
+   - **`rpg-game/js/data/`** — Self-contained stage, sky theme, enemy/boss, skill, and bilingual copy data reusing `public/assets/` paths.
+   - **`rpg-game/js/world/`** — Shared-asset Canvas 2D parallax renderer, terrain math, asset loader, and articulated sprite drawer.
+   - **`rpg-game/js/fx/`** — Agent Sprite Forge `codeart2d.fx.v1` runtime FX (slashes, sparks, rings, hit flashes, pillars, telegraphs).
+   - **`rpg-game/js/combat/` & `rpg-game/js/core/` & `rpg-game/js/audio/`** — Fixed-timestep 60Hz loop, hit-stop, combo/skills, boss AI, audio mixer.
+   - **`rpg-game/js/ui/` & `rpg-game/styles/`** — Bilingual HUD, world map, shrine upgrades, mobile touch controls.
+- **`public/assets/`** — Single shared source of locally bundled artwork, music, ambience, weather loops, and SFX for **both** games (never duplicate binary assets; offline-safe & GitHub Pages compatible).
+
+**Dual-game asset reuse rule**:
+- Whenever adding, updating, or replacing a biome, scenery plate, building, tree, prop, weather sheet, or character in **Peaceful Walk**, author it under `public/assets/` with clean neutral naming and weather variants (`*-rain.webp`) so **both** games can reuse the entire landscape directly, and mirror the update in `rpg-game/js/data/` (`worldStages.js`, `skyThemes.js`, `enemiesData.js`).
+- Likewise, any new art or FX sprite created for the **RPG** must stay cohesive with the watercolor / ink-and-wash palette, avoid baking combat HUD into scenery, and live under `public/assets/` so the Healing game can reuse it too.
+- Agent Sprite Forge skills are installed under `.agents/skills/` (`generate2dsprite`, `generate2dmap`, `generate2dmedia`, `video2dsprite`, `codeart2d`).
 
 Commands:
 - `npm run dev` — local Vite dev server

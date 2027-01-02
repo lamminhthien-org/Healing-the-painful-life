@@ -69,6 +69,8 @@ export const vi = {
   forceReloadTitle: 'Xoá cache trình duyệt và tải lại bản mới nhất (giữ nguyên cài đặt của bạn)',
   supportAria: 'Thông tin hỗ trợ',
   supportShort: 'Hỗ trợ',
+  secretRealm: 'Cõi ẩn',
+  secretRealmTitle: 'Lối nhỏ ẩn mình sang một chuyến phiêu lưu nhẹ khác',
   menuAria: 'Tiện ích khác',
   githubAria: 'Mở tùy chọn GitHub',
   githubTitle: 'GitHub',

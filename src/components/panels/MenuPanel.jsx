@@ -10,6 +10,7 @@ import {
   RotateCcw,
   Info,
   Languages,
+  Compass,
 } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
@@ -195,6 +196,17 @@ export function MenuPanel() {
           <Languages className="h-3.5 w-3.5" strokeWidth={2} />
           <span>{lang === 'vi' ? 'VI' : 'EN'}</span>
         </button>
+      </div>
+      <div className="mt-2 flex justify-center">
+        <a
+          id="btn-secret-rpg"
+          href="./game.html"
+          title={t('secretRealmTitle')}
+          className="menu-sub-btn w-full no-underline opacity-75 transition-opacity hover:opacity-100"
+        >
+          <Compass className="h-3.5 w-3.5" strokeWidth={1.85} />
+          <span>{t('secretRealm')}</span>
+        </a>
       </div>
       <p className="panel-credit">
         {lang === 'vi' ? 'Cây thông: ' : 'Pine tree: '}

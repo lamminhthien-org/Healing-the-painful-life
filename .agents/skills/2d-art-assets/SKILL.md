@@ -1,11 +1,24 @@
 ---
 name: 2d-art-assets
-description: Source, prepare, and integrate cohesive 2D artwork under `public/assets/` for Peaceful Walk's watercolor world, scenery, props, and characters.
+description: Source, prepare, and integrate cohesive 2D artwork under `public/assets/` shared across BOTH games in this repository — Peaceful Walk (healing sanctuary) and Hồi Âm Con Đường (hidden 2D Action RPG).
 ---
 
-# 2D Art Assets
+# 2D Art Assets (Shared Dual-Game Library)
 
 For world artwork, use existing 2D visual assets rather than drawing backdrops, scenery, or decorative artwork with JavaScript or CSS. Code may position, animate, tint, and composite assets and handle interactive behavior.
+
+## Dual-Game Compatibility Rule (Healing + RPG)
+
+This repository contains **two games** sharing ONE `public/assets/` directory (never duplicate binary assets into `rpg-game/`):
+
+1. **Peaceful Walk (Healing Game)** — `index.html` + `src/`
+2. **Hồi Âm Con Đường / Echoes of the Path (Hidden 2D Action RPG)** — `game.html` + `rpg-game/` (entered from the three-dot menu `#btn-secret-rpg`)
+
+Whenever creating, updating, or replacing an asset:
+- **Design for dual reuse**: Author neutral, clean watercolor / ink-and-wash art with transparent feathered edges and consistent ground/foot baselines so **both** games can render it directly without re-cutting or duplicating files.
+- **Reuse the entire Healing landscape in the RPG**: Every biome backdrop plate, sky/cloud sheet, wet/dry terrain texture, rim strip, building (plus `*-rain.webp`), flora prop, lantern, boat, weather sheet, character/NPC (plus `*-rain.webp`), and audio/SFX loop added for Peaceful Walk should also be wired into `rpg-game/js/data/worldStages.js`, `skyThemes.js`, or `enemiesData.js` when applicable.
+- **Keep RPG-specific assets harmonious**: If adding new combat/boss/monster/weapon/FX artwork under `public/assets/`, follow the same watercolor / ink-and-wash aesthetic, keep poses modular (no baked UI, hit bars, or text), and pre-warm/reference cleanly via relative `assets/...` paths (`./assets/...` at runtime).
+- **Use Agent Sprite Forge** (`.agents/skills/generate2dsprite`, `generate2dmap`, `video2dsprite`, `generate2dmedia`, `codeart2d`) for sprite/FX planning, matte/alpha hygiene, registration roots, and runtime timing contracts.
 
 ## Style & Quality Rules
 

@@ -69,6 +69,8 @@ export const en = {
   forceReloadTitle: 'Clear browser caches and reload the latest version (keeps your settings)',
   supportAria: 'Support resources',
   supportShort: 'Support',
+  secretRealm: 'Secret Realm',
+  secretRealmTitle: 'A quiet hidden path to another gentle adventure',
   menuAria: 'More tools',
   githubAria: 'Open GitHub options',
   githubTitle: 'GitHub',
