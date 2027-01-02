@@ -14,6 +14,7 @@ if (canvas && hudRoot) {
 
   function releaseAllInputs() {
     heldKeys.clear();
+    hud?.releaseTouchInputs?.();
     if (!engine) return;
     engine.setInput('left', false);
     engine.setInput('right', false);
@@ -103,9 +104,13 @@ if (canvas && hudRoot) {
       e.preventDefault();
     }
 
-    if (code === 'Escape' || code === 'KeyP') {
+    if (code === 'Escape' || e.key === 'Escape' || code === 'KeyP') {
       if (e.repeat) return;
-      if (hud?.closeLocalMap()) return;
+      e.preventDefault();
+      if (hud?.closeLocalMap()) {
+        releaseAllInputs();
+        return;
+      }
       if (latestSnapshot?.activeModal) {
         engine.closeModal();
       } else if (latestSnapshot?.mode === 'playing' || latestSnapshot?.mode === 'paused') {

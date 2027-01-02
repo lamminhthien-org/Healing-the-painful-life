@@ -506,7 +506,7 @@ export function createGameEngine(canvas, onHudUpdate) {
       if (dist < 38) {
         orb.dead = true;
         if (orb.kind === 'hp') { player.hp = Math.min(player.maxHp, player.hp + orb.value); fx.spawnFloatingText({ x: player.x, y: player.y + 92, text: `+${orb.value} HP`, color: '#ff9fae', size: 15, lifeMs: 680 }); }
-        else if (orb.kind === 'mp') { player.mp = Math.min(player.maxMp, player.mp + orb.value); fx.spawnFloatingText({ x: player.x, y: player.y + 92, text: `+${orb.value} MP`, color: '#9cd8ff', size: 15, lifeMs: 680 }); }
+        else if (orb.kind === 'mp') { player.mp = Math.min(player.maxMp, player.mp + orb.value); fx.spawnFloatingText({ x: player.x + 18, y: player.y + 148, text: `+${orb.value} MP`, color: '#9cd8ff', size: 15, lifeMs: 740 }); }
         else awardXpAndGold(orb.kind === 'xp' ? orb.value : 0, orb.kind === 'gold' ? orb.value : 0, player.x, player.y + 60);
         audio.playPickup(orb.kind); loot.splice(i, 1);
       }

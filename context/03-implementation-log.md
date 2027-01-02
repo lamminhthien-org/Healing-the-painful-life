@@ -50,3 +50,26 @@
 
 - Syntax check executed: `node --check app.js` (passed with exit code 0).
 - Confirmed no `canvas`, `getContext`, `localStorage`, or external CDN references exist in `index.html`, `styles.css`, or `app.js`.
+
+
+---
+
+## 2027-01-02 22:28 — RPG Mobile Touch Joystick & MOBA/MMO Arc Skill Layout
+
+### Why
+- The user requested a touch joystick (núm xoay cảm ứng) for movement on mobile in RPG mode (`game.html`) and an ergonomic MMO/MOBA-style skill cluster layout.
+- `rpg-game/js/ui/rpgHud.js` was at 807 lines (near the 850-line soft ceiling), so mobile controls were extracted into a dedicated module `rpg-game/js/ui/mobileControls.js`.
+
+### Changes
+- **`rpg-game/js/ui/mobileControls.js`** (353 lines):
+  - Multi-touch analog virtual joystick (`pointerId`-tracked) with deadzone (`0.16`), walk/run threshold (`0.68`), directional glow ring, optional upward jump gesture (tracked independently from the dedicated Jump button so they never conflict), and safe `setPointerCapture` wrapper.
+  - MOBA/MMO right-thumb arc skill pad: large hold-to-combo primary Attack button (`slash`), flanking utility buttons (`dash`, `jump`), curved active skills (`bolt`, `tempest`, `sanctuary`), and elevated Ultimate crown (`judgment`).
+  - Supports both numeric (`gameEngine.js`) and object (`{ remaining, duration }`) cooldown shapes, radial cooldown sweeps, and low-MP states.
+- **`rpg-game/js/ui/rpgHud.js`** (768 lines, down from 807):
+  - Replaced legacy `.rpg-touch-left` / `.rpg-touch-right` arrow buttons with `createMobileControls`.
+  - Fixed desktop dock cooldown reading to handle numeric `player.cooldowns[id]` values.
+  - Exposed `releaseTouchInputs()`.
+- **`rpg-game/js/main.js`** (207 lines):
+  - Calls `hud?.releaseTouchInputs?.()` inside `releaseAllInputs()` on blur, visibility change, Escape, and map toggle.
+- **`rpg-game/styles/rpg.css`** (581 lines):
+  - Styled the watercolor/lantern-gold joystick and MOBA arc skill cluster; hid the desktop horizontal `.rpg-bottom-area` dock on `@media (pointer: coarse), (max-width: 900px)` and added `prefers-reduced-motion` transition guards.

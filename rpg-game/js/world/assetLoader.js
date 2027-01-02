@@ -36,6 +36,9 @@ const COMMON_WEATHER_AND_FX_ASSETS = [
   'assets/backdrops/world-sprites/torii.png',
   // Dedicated RPG assets
   'assets/rpg/characters/hero-idle.webp',
+  'assets/rpg/characters/hero-run-1.webp',
+  'assets/rpg/characters/hero-run-2.webp',
+  'assets/rpg/characters/hero-jump.webp',
   'assets/rpg/characters/hero-attack.webp',
   'assets/rpg/characters/hero-rain.webp',
   'assets/rpg/enemies/moss-slime.webp',

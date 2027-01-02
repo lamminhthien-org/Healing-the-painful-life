@@ -1,6 +1,7 @@
 /* ---------- Echoes of the Path — Watercolor Fantasy RPG HUD ---------- */
 import { RPG_I18N, SKILLS_DATA, UPGRADES_DATA } from '../data/rpgConfig.js';
 import { BIOME_ORDER, WORLD_STAGES } from '../data/worldStages.js';
+import { createMobileControls } from './mobileControls.js';
 
 const HUD_EXTRA = {
   vi: {
@@ -244,16 +245,6 @@ export function createRpgHud(rootEl, actions = {}) {
       <div class="rpg-skill-dock" data-el="skillDock" role="toolbar" aria-label="Skills"></div>
     </div>
 
-    <div class="rpg-touch-left" data-el="touchLeft">
-      <button type="button" class="rpg-touch-btn" data-hold="left" aria-label="Move left">${ICONS.left}</button>
-      <button type="button" class="rpg-touch-btn" data-hold="right" aria-label="Move right">${ICONS.right}</button>
-    </div>
-
-    <div class="rpg-touch-right" data-el="touchRight">
-      <button type="button" class="rpg-touch-btn" data-act="dash" aria-label="Dash">${ICONS.dash}</button>
-      <button type="button" class="rpg-touch-btn" data-hold="jump" aria-label="Jump">${ICONS.jump}</button>
-    </div>
-
     <div class="rpg-backdrop rpg-hidden" data-el="overlayBackdrop"></div>
   `;
 
@@ -292,10 +283,10 @@ export function createRpgHud(rootEl, actions = {}) {
     promptText: q('[data-el="promptText"]'),
     bottomArea: q('[data-el="bottomArea"]'),
     skillDock: q('[data-el="skillDock"]'),
-    touchLeft: q('[data-el="touchLeft"]'),
-    touchRight: q('[data-el="touchRight"]'),
     overlayBackdrop: q('[data-el="overlayBackdrop"]'),
   };
+
+  const mobileControls = createMobileControls(rootEl, ICONS, actions);
 
   let skillButtons = new Map();
 
@@ -589,8 +580,6 @@ export function createRpgHud(rootEl, actions = {}) {
     const showGameplayHud = !isTitle;
     el.topbar.classList.toggle('rpg-hidden', isTitle);
     el.bottomArea.classList.toggle('rpg-hidden', !showGameplayHud);
-    el.touchLeft.classList.toggle('rpg-hidden', !showGameplayHud);
-    el.touchRight.classList.toggle('rpg-hidden', !showGameplayHud);
 
     const player = snapshot.player || {};
     const hp = Math.max(0, Math.round(player.hp ?? 0));
@@ -675,8 +664,8 @@ export function createRpgHud(rootEl, actions = {}) {
       const ref = skillButtons.get(sk.id);
       if (!ref) continue;
       const cd = cooldowns[sk.id];
-      const rem = cd && cd.remaining > 0 ? cd.remaining : 0;
-      const dur = cd && cd.duration > 0 ? cd.duration : 1;
+      const rem = typeof cd === 'number' ? cd : (cd && cd.remaining > 0 ? cd.remaining : 0);
+      const dur = typeof cd === 'number' ? (sk.cooldown || 1) : (cd && cd.duration > 0 ? cd.duration : (sk.cooldown || 1));
       const pct = rem > 0 ? Math.min(100, (rem / dur) * 100) : 0;
       ref.btn.style.setProperty('--cd-pct', pct.toFixed(1));
       ref.btn.classList.toggle('is-cooldown', rem > 0.04);
@@ -685,6 +674,7 @@ export function createRpgHud(rootEl, actions = {}) {
       ref.btn.classList.toggle('is-low-mp', cost > 0 && mp < cost);
     }
 
+    mobileControls.update(snapshot, lang);
     renderOverlay(snapshot);
   }
 
@@ -746,38 +736,16 @@ export function createRpgHud(rootEl, actions = {}) {
     }
   }
 
-  // Touch hold buttons (← → Jump)
-  const activePointers = new Map();
-  function handlePointerDown(e) {
-    const holdBtn = e.target.closest('[data-hold]');
-    if (!holdBtn) return;
-    e.preventDefault();
-    const key = holdBtn.dataset.hold;
-    holdBtn.setPointerCapture?.(e.pointerId);
-    holdBtn.classList.add('is-pressed');
-    activePointers.set(e.pointerId, { btn: holdBtn, key });
-    actions.onInput?.(key, true);
-  }
-
-  function releasePointer(e) {
-    const entry = activePointers.get(e.pointerId);
-    if (!entry) return;
-    activePointers.delete(e.pointerId);
-    entry.btn.classList.remove('is-pressed');
-    actions.onInput?.(entry.key, false);
-  }
-
   rootEl.addEventListener('click', handleClick);
-  rootEl.addEventListener('pointerdown', handlePointerDown);
-  rootEl.addEventListener('pointerup', releasePointer);
-  rootEl.addEventListener('pointercancel', releasePointer);
-  rootEl.addEventListener('lostpointercapture', releasePointer);
 
   renderStaticLabels();
   buildSkillDock(SKILLS_DATA);
 
   return {
     update,
+    releaseTouchInputs() {
+      mobileControls.releaseAll();
+    },
     toggleLocalMap() {
       localMapOpen = !localMapOpen;
       if (lastSnapshot) update(lastSnapshot);
@@ -794,14 +762,7 @@ export function createRpgHud(rootEl, actions = {}) {
     },
     destroy() {
       rootEl.removeEventListener('click', handleClick);
-      rootEl.removeEventListener('pointerdown', handlePointerDown);
-      rootEl.removeEventListener('pointerup', releasePointer);
-      rootEl.removeEventListener('pointercancel', releasePointer);
-      rootEl.removeEventListener('lostpointercapture', releasePointer);
-      for (const entry of activePointers.values()) {
-        actions.onInput?.(entry.key, false);
-      }
-      activePointers.clear();
+      mobileControls.destroy();
     },
   };
 }

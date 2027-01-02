@@ -34,3 +34,18 @@
 
 ## 4. Open Notes
 - Automated headless browser visual verification was not performed in this pass; the user can open the app directly to review colors, Web Audio volume balance, and breathing rhythm, and adjust further if desired (for example, adding a lightweight PNG/GIF companion such as a capybara or firefly).
+
+
+---
+
+## 2027-01-02 22:28 — RPG Mobile Touch Joystick & MOBA/MMO Verification
+
+- **`node --check`**: passed for `rpg-game/js/ui/mobileControls.js`, `rpg-game/js/ui/rpgHud.js`, `rpg-game/js/main.js`.
+- **Line counts**: `mobileControls.js` (353), `rpgHud.js` (768), `main.js` (207), `rpg.css` (581) — all well below the 850-line soft ceiling.
+- **`npm run build`**: clean production build (`dist/index.html` + `dist/game.html`).
+- **Headless Chromium QA (`vite preview`)**:
+  - Caught & fixed a `setPointerCapture` `NotFoundError` when synthetic/non-active pointer events fire.
+  - Mobile portrait (`390×844`): `scrollWidth === innerWidth` (390), `overlaps: []`, `joyRight: 146`, `padLeft: 174`, `dockVisible: false`, `mobileVisible: true`, dragging joystick right sets `is-active dir-right is-running` and moves hero, tapping `bolt` enters cooldown (`0.5s`).
+  - Mobile landscape (`844×390`): visually verified comfortable layout with no clipping.
+  - Desktop (`1280×720`): `dockVisible: true`, `mobileVisible: false` — desktop experience untouched.
+  - `CONSOLE_ERRORS: 0`, `NOT_FOUNDS: 0`.

@@ -192,9 +192,24 @@ export function createWorldRenderer(canvas, loader) {
     const img = (filter ? loader.getTinted(src, filter) : null) || loader.getImage(src);
     if (!img) return;
     const drawH = Math.max(120, vh * heightFrac), drawW = drawH * ((img.naturalWidth || 1024) / (img.naturalHeight || 512));
-    const off = mod(camX * parallax, drawW);
+    const period = drawW * 2;
+    const scrollX = camX * parallax;
+    const firstTile = Math.floor(scrollX / drawW) - 1;
     ctx.save(); ctx.globalAlpha = alpha;
-    for (let x = -off - drawW; x < vw + drawW; x += drawW - 1) ctx.drawImage(img, x, baseGroundY - drawH + yShift, drawW, drawH);
+    for (let i = firstTile; ; i++) {
+      const sx = i * drawW - scrollX;
+      if (sx > vw + drawW) break;
+      const mirror = Math.abs(i) % 2 === 1;
+      if (mirror) {
+        ctx.save();
+        ctx.translate(sx + drawW, baseGroundY - drawH + yShift);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, 0, drawW + 1, drawH);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, sx, baseGroundY - drawH + yShift, drawW + 1, drawH);
+      }
+    }
     ctx.restore();
   }
 

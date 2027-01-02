@@ -146,7 +146,7 @@ export function createFxManager(loader) {
       radiusFrom: o.radiusFrom ?? 14, radiusTo: o.radiusTo ?? 104,
       widthFrom: o.widthFrom ?? 9, widthTo: o.widthTo ?? 1.2,
       squash: o.squash ?? 0.34, lifeMs: Math.max(80, o.lifeMs ?? 380),
-      ramp: resolveRamp(o.ramp), ageMs: 0,
+      ramp: resolveRamp(o.ramp), fxSprite: o.fxSprite || null, ageMs: 0,
     });
   }
 
@@ -344,21 +344,19 @@ export function createFxManager(loader) {
         ctx.drawImage(circleImg, sx - rad, sy - rad * r.squash, rad * 2, rad * 2 * r.squash);
       }
       // Composite dedicated painted watercolor FX rings (tempest cyclone / sanctuary golden mandala)
-      const isGoldSeal = r.ramp && r.ramp[1] && (r.ramp[1].toLowerCase().includes('fff3') || r.ramp[1].toLowerCase().includes('ffe9') || r.ramp[1].toLowerCase().includes('f7c9'));
-      const isJadeCyclone = r.ramp && r.ramp[1] && (r.ramp[1].toLowerCase().includes('69d4') || r.ramp[1].toLowerCase().includes('d8ff') || r.ramp[1].toLowerCase().includes('9df2'));
-      if (isGoldSeal && rpgSealImg && r.radiusTo >= 140) {
+      if (r.fxSprite === 'sanctuarySeal' && rpgSealImg) {
         ctx.save();
         ctx.translate(sx, sy);
         ctx.rotate(t * 0.9);
-        ctx.globalAlpha = (1 - t) * 0.88;
-        ctx.drawImage(rpgSealImg, -rad * 0.95, -rad * r.squash * 0.95, rad * 1.9, rad * r.squash * 1.9);
+        ctx.globalAlpha = Math.max(0, 1 - t * 0.9) * 0.95;
+        ctx.drawImage(rpgSealImg, -rad * 0.98, -rad * r.squash * 1.15, rad * 1.96, rad * r.squash * 2.3);
         ctx.restore();
-      } else if (isJadeCyclone && rpgTempestImg && r.radiusTo >= 120) {
+      } else if (r.fxSprite === 'tempestVortex' && rpgTempestImg) {
         ctx.save();
         ctx.translate(sx, sy);
-        ctx.rotate(t * 3.8);
-        ctx.globalAlpha = (1 - t) * 0.86;
-        ctx.drawImage(rpgTempestImg, -rad * 1.05, -rad * r.squash * 1.15, rad * 2.1, rad * r.squash * 2.3);
+        ctx.rotate(t * 4.2);
+        ctx.globalAlpha = Math.max(0, 1 - t * 0.85) * 0.92;
+        ctx.drawImage(rpgTempestImg, -rad * 1.08, -rad * r.squash * 1.35, rad * 2.16, rad * r.squash * 2.7);
         ctx.restore();
       }
       ctx.restore();
@@ -425,14 +423,21 @@ export function createFxManager(loader) {
       const t = clamp(ai.ageMs / ai.lifeMs, 0, 1);
       const sx = toSX(ai.x);
       if (sx < -100 || sx > vw + 100) continue;
-      const src = ai.src || (ai.isRain ? 'assets/characters/player-body-rain.webp' : 'assets/characters/player-body.webp');
-      const img = loader ? loader.getTinted(src, 'brightness(1.65) saturate(0.45) opacity(0.85)') || loader.getImage(src) : null;
+      const src = ai.src || (ai.isRain ? 'assets/rpg/characters/hero-rain.webp' : 'assets/rpg/characters/hero-idle.webp');
+      const img = loader ? loader.getTinted(src, 'brightness(1.45) saturate(0.55) opacity(0.85)') || loader.getImage(src) : null;
       ctx.save();
       ctx.translate(sx, toSY(ai.x, ai.y));
       ctx.rotate((ai.slopeDeg * Math.PI) / 180);
       ctx.scale(ai.scaleX * ai.facing, ai.scaleY);
-      ctx.globalAlpha = (1 - t) * 0.44;
-      if (img) { const dw = 169 * (108 / 320); ctx.drawImage(img, -dw * 0.5, 4 - 108, dw, 108); }
+      ctx.globalAlpha = (1 - t) * 0.42;
+      if (img) {
+        const isAtk = src.includes('hero-attack');
+        const dh = isAtk ? 116 : 114;
+        const dw = isAtk ? 196 : 122;
+        const nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
+        const s = Math.min(dw / nw, dh / nh);
+        ctx.drawImage(img, -dw * 0.45 + (dw - nw * s) * 0.5, 6 - nh * s, nw * s, nh * s);
+      }
       else { ctx.fillStyle = ai.color; ctx.beginPath(); ctx.ellipse(0, -48, 20, 44, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }

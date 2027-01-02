@@ -29,9 +29,19 @@ function getAllActiveTargets(engine) {
 function spawnAfterimage(engine, color = '#9df2d6') {
   const p = engine.player;
   if (!p || !engine.fx?.spawnAfterimage) return;
+  const isAtk = (p.attackTimer || 0) > 0.04;
+  const isAir = !p.grounded && (p.y || 0) > 6;
+  const isRun = Math.abs(p.vx || 0) > 20;
+  const runSrc = Math.floor((p.stridePhase || 0) * 2) % 2 === 0
+    ? 'assets/rpg/characters/hero-run-1.webp'
+    : 'assets/rpg/characters/hero-run-2.webp';
+  const src = isAtk ? 'assets/rpg/characters/hero-attack.webp'
+    : isAir ? 'assets/rpg/characters/hero-jump.webp'
+    : isRun ? runSrc
+    : (engine.stage?.weather === 'rain' ? 'assets/rpg/characters/hero-rain.webp' : 'assets/rpg/characters/hero-idle.webp');
   engine.fx.spawnAfterimage({
     x: p.x, y: p.y, facing: p.facing, scaleX: p.scaleX || 1, scaleY: p.scaleY || 1,
-    slopeDeg: p.slopeDeg || 0, isRain: engine.stage?.weather === 'rain', lifeMs: 240, color,
+    slopeDeg: p.slopeDeg || 0, isRain: engine.stage?.weather === 'rain', src, lifeMs: 240, color,
   });
 }
 
@@ -243,7 +253,7 @@ function castTempest(engine, skill) {
   const executePulse = (pulseIndex) => {
     const px = player.x + player.facing * 42;
     const py = player.y + 42;
-    fx?.spawnRing?.({ x: px, y: player.y + 12, radiusFrom: 28, radiusTo: pulseIndex === 0 ? radius : radius * 0.92, widthFrom: 11, widthTo: 1.5, squash: 0.34, lifeMs: 440, ramp: pulseIndex === 0 ? 'jade' : 'sakura' });
+    fx?.spawnRing?.({ x: px, y: player.y + 12, radiusFrom: 28, radiusTo: pulseIndex === 0 ? radius : radius * 0.92, widthFrom: 11, widthTo: 1.5, squash: 0.46, lifeMs: 520, ramp: pulseIndex === 0 ? 'jade' : 'sakura', fxSprite: 'tempestVortex' });
     fx?.spawnPetalBurst?.({ x: px, y: py, count: 14, speed: 220, lifeMs: 920, spriteSrc: 'assets/effects/maple-leaf.svg' });
     fx?.spawnPetalBurst?.({ x: px, y: py + 12, count: 10, speed: 195, lifeMs: 980, spriteSrc: 'assets/effects/blossom.svg' });
     fx?.spawnPetalBurst?.({ x: px, y: py + 6, count: 4, speed: 250, lifeMs: 650, spriteSrc: 'assets/weather/wind-gust.webp' });
@@ -291,7 +301,7 @@ function castSanctuary(engine, skill) {
   player.invulnTimer = Math.max(player.invulnTimer, 0.6);
 
   fx?.spawnPillar?.({ x: player.x, y: player.y, width: 118, height: 460, lifeMs: 720, ramp: 'gold' });
-  fx?.spawnRing?.({ x: player.x, y: player.y + 8, radiusFrom: 20, radiusTo: radius, widthFrom: 12, widthTo: 1.5, lifeMs: 680, ramp: 'gold' });
+  fx?.spawnRing?.({ x: player.x, y: player.y + 8, radiusFrom: 24, radiusTo: radius, widthFrom: 12, widthTo: 1.5, squash: 0.42, lifeMs: 760, ramp: 'gold', fxSprite: 'sanctuarySeal' });
   fx?.spawnRing?.({ x: player.x, y: player.y + 16, radiusFrom: 14, radiusTo: radius * 0.68, widthFrom: 7, widthTo: 1.2, lifeMs: 520, ramp: 'healing' });
   fx?.spawnSparks?.({ x: player.x, y: player.y + 42, count: 20, angleDeg: 90, spreadDeg: 130, speed: 170, lifeMs: 680, gravity: -80, ramp: 'gold' });
   fx?.spawnFloatingText?.({ x: player.x, y: player.y + 118, text: `+${healAmt}`, color: '#96f7c0', size: 24, isCrit: true, lifeMs: 1100 });

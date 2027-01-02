@@ -27,6 +27,9 @@ export const RPG_CONSTANTS = {
 
 export const PLAYER_ASSETS = {
   rpgIdle: 'assets/rpg/characters/hero-idle.webp',
+  rpgRun1: 'assets/rpg/characters/hero-run-1.webp',
+  rpgRun2: 'assets/rpg/characters/hero-run-2.webp',
+  rpgJump: 'assets/rpg/characters/hero-jump.webp',
   rpgAttack: 'assets/rpg/characters/hero-attack.webp',
   rpgRain: 'assets/rpg/characters/hero-rain.webp',
   body: 'assets/characters/player-body.webp',

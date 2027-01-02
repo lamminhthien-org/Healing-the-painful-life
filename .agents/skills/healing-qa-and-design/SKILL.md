@@ -13,6 +13,7 @@ Use this skill whenever adding features, polishing visuals or audio, adjusting H
   1. **Peaceful Walk** (`index.html` + `src/`): gentle, zero-goal healing sanctuary. **Never** add scores, combat UI, urgent alerts, or noisy banners to its main screen. Keep the hidden RPG entry inside the three-dot menu (`MenuPanel.jsx` -> `#btn-secret-rpg`) subtle and understated.
   2. **Hồi Âm Con Đường / Echoes of the Path** (`game.html` + `rpg-game/`): hidden 2D Action RPG (stroll, monsters, skills, 2-phase telegraphed bosses). Keep its code **self-contained inside `rpg-game/`** (no imports from `src/`).
 - **Reuse the entire Healing landscape**: Share `public/assets/` directly across both games (never duplicate image/audio files). When adding or updating a biome, building (`*-rain.webp`), character (`*-rain.webp`), terrain/rim, or weather sheet in Peaceful Walk, ensure it remains reusable and wire it into `rpg-game/js/data/` (`worldStages.js`, `skyThemes.js`, `enemiesData.js`) whenever appropriate.
+- **RPG visual quality & no legacy placeholders**: Audit `rpg-game/js/data/enemiesData.js`, `worldStages.js`, `rpgConfig.js`, and `spriteDrawer.js` so RPG enemies/bosses/items/FX use dedicated hand-painted watercolor sprites under `public/assets/rpg/` (not CSS-tinted trees, houses, gates, boats, critters, or low-res `backdrops/` / `kenney-forest/` / `sourced-props/` / `sourced-hazards/` placeholders). Confirm every asset added under `public/assets/rpg/` is actually referenced and rendered.
 - **Keep both pages healthy**: Always verify both `index.html` and `game.html` after multi-page Vite or shared-asset changes (`npm run build` outputs both `dist/index.html` and `dist/game.html`).
 
 ## 1. Visual Calm Guardrails
@@ -53,6 +54,7 @@ Use this skill whenever adding features, polishing visuals or audio, adjusting H
 3. Run a quick headless browser check against `vite preview` covering:
    - **Desktop (`1280×720`)**: changed biome/time/panel state, `#btn-calm-now` flow, and zero console errors / `404`s.
    - **Weather states** (when touching world rendering or characters): verify `clear` vs `rain` vs `windy` vs `mist` in at least one land biome (`meadow`) and one water biome (`coast`, `halong`, `hoian`, or `hanoi`), confirming all visible characters wear raincoats in `rain`, ground is wet with soft puddles, background rain/mist passes behind groves/town, and water surfaces ripple naturally.
+   - **RPG (`game.html`)** (when touching `rpg-game/` or shared `public/assets/rpg/`): verify no legacy placeholder sprites (`sourced-hazards/`, `sourced-props/`, `kenney-forest/`, `backdrops/nature/`, `backdrops/world-sprites/`, or CSS-tinted scenery) are used for enemies/bosses/props, and confirm all `public/assets/rpg/` files load with zero `404`s.
    - **Mobile (`390×844`)**: `document.documentElement.scrollWidth <= window.innerWidth` and clean single-row top HUD with no overlap.
 4. Visually inspect captured screenshots before reporting completion.
 5. Check line counts (`wc -l`) on touched files against the **850-line soft ceiling** and log results in `context/`.
