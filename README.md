@@ -44,20 +44,20 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
 
 ### Hidden Action RPG — Hồi Âm Con Đường (Echoes of the Path)
 
-Accessible discreetly via the three-dot menu inside Peaceful Walk (`game.html`), featuring crisp dark-ink + crimson enemy outlines, hostile ground markers, and always-visible overhead HP bars for clear figure-ground readability:
+Accessible discreetly via the three-dot menu inside Peaceful Walk (`game.html`), featuring crisp hand-inked dark contours, subtle grounded rings, and always-visible overhead HP bars for clear figure-ground readability without washing over the watercolor art:
 
-| Meadow · Enemy Telegraph & HP Bar | Meadow · Slash Combat VFX |
+| Meadow · Outlined Enemy & HP Bar | Meadow · Slash Combat VFX |
 | :---: | :---: |
-| ![RPG Meadow showing moss slime with crimson-ink outline, ground ring, telegraph glow, and overhead HP bar](docs/screenshots/rpg-meadow.png) | ![RPG Meadow mid-combat showing sword slash arc VFX, damage number, and highlighted slime](docs/screenshots/rpg-meadow-combat.png) |
+| ![RPG Meadow showing moss slime with clean dark-ink outline, subtle ground ring, and always-visible overhead HP bar](docs/screenshots/rpg-meadow.png) | ![RPG Meadow mid-combat showing sword slash arc VFX, damage number, and inked slime](docs/screenshots/rpg-meadow-combat.png) |
 
-| Autumn Valley · High-Contrast Enemies | Desert Dunes · Telegraph & Ground Ring |
+| Autumn Valley · High-Contrast Enemies | Desert Dunes · Inked Silhouettes & HP Bars |
 | :---: | :---: |
-| ![RPG Autumn Valley showing indigo-tinted shade enemies with crisp crimson-ink outlines and overhead HP bars](docs/screenshots/rpg-autumn.png) | ![RPG Desert Dunes showing dune enemies with glowing windup outlines and overhead HP bars](docs/screenshots/rpg-desert.png) |
+| ![RPG Autumn Valley showing smoky indigo shade enemies with crisp dark-ink outlines and overhead HP bars](docs/screenshots/rpg-autumn.png) | ![RPG Desert Dunes showing dune raiders with clean dark-ink outlines and overhead HP bars](docs/screenshots/rpg-desert.png) |
 
 <p align="center">
-  <img src="docs/screenshots/rpg-autumn-mobile.png" alt="RPG mobile view (390x844) in Autumn Valley with touch controls, outlined enemy, and overhead HP bar" width="280" />
+  <img src="docs/screenshots/rpg-autumn-mobile.png" alt="RPG mobile view (390x844) in Autumn Valley with touch controls, dark-ink outlined enemy, and overhead HP bar" width="280" />
   <br />
-  <sub><em>RPG mobile view (390×844) with touch controls, crimson-ink enemy outline, and always-visible HP bar</em></sub>
+  <sub><em>RPG mobile view (390×844) with touch controls, clean dark-ink enemy outline, and always-visible HP bar</em></sub>
 </p>
 
 ---

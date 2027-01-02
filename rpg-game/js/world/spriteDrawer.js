@@ -441,20 +441,17 @@ export function drawEnemySprite(ctx, enemy, screenX, screenY, opts = {}) {
   const img = rawImg || loadCharSprite(loader, spriteSrc, filter);
 
   if (isWindup) {
-    const pulse = reducedMotion ? 0.78 : 0.68 + Math.sin(elapsed * 18) * 0.28;
-    const auraR = Math.max(w, h) * (reducedMotion ? 0.88 : 0.84 + Math.sin(elapsed * 18) * 0.12);
-    drawGlow(ctx, loader, 'enemyTelegraphOuter', rx, drawY - h * 0.5, auraR * 1.15, 'rgba(255,66,38,0.82)', pulse);
+    const pulse = reducedMotion ? 0.52 : 0.4 + Math.sin(elapsed * 16) * 0.16;
+    const auraR = Math.max(w, h) * (reducedMotion ? 0.66 : 0.62 + Math.sin(elapsed * 16) * 0.06);
+    drawGlow(ctx, loader, 'enemyTelegraphOuter', rx, drawY - h * 0.48, auraR, 'rgba(255,156,74,0.52)', pulse * 0.55);
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(255, 108, 62, 0.82)';
-    ctx.lineWidth = reducedMotion ? 2.5 : 2.5 + Math.sin(elapsed * 18) * 1.2;
-    ctx.globalAlpha = pulse * 0.72;
+    ctx.strokeStyle = 'rgba(255, 178, 92, 0.78)';
+    ctx.lineWidth = 1.8;
+    ctx.globalAlpha = pulse;
     ctx.beginPath();
-    ctx.ellipse(rx, drawY - h * 0.46, w * 0.52, h * 0.52, 0, 0, Math.PI * 2);
+    ctx.ellipse(rx, drawY - h * 0.46, w * 0.48, h * 0.48, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
-  } else if (enemy.glow) {
-    drawGlow(ctx, loader, `enemyGlow_${enemy.typeId || 'e'}`, rx, drawY - h * 0.5, Math.max(w, h) * 0.7, enemy.glow, 0.24);
   }
 
   // All dedicated RPG enemy sprites face LEFT by default -> flip only when facing RIGHT (1).
@@ -559,7 +556,7 @@ export function drawBossSprite(ctx, boss, screenX, screenY, opts = {}) {
   const isBossWindup = boss.state === 'windup' || boss.state === 'charge' || boss.state === 'telegraph' || (boss.telegraph || 0) > 0;
   drawEnemyGroundMarker(ctx, rx, ry + (boss.y || 0) + 4, w * (isRecovering ? 0.52 : 0.48), 14, { isBoss: true, isWindup: isBossWindup, isPhase2, elapsed, reducedMotion });
   if (isBossWindup) {
-    drawGlow(ctx, loader, 'bossCharge', rx, drawY - h * 0.48, Math.max(w, h) * 0.88, 'rgba(255,92,58,0.84)', reducedMotion ? 0.72 : 0.58 + Math.sin(elapsed * 14) * 0.26);
+    drawGlow(ctx, loader, 'bossCharge', rx, drawY - h * 0.48, Math.max(w, h) * 0.68, 'rgba(255,152,72,0.48)', reducedMotion ? 0.42 : 0.34 + Math.sin(elapsed * 12) * 0.14);
   }
 
   const fIdx = Math.floor(elapsed * 4) % 2;

@@ -25,3 +25,11 @@
 - `npm run build` succeeded cleanly in `1.01s`.
 - Headless Chrome (`1280×720` and `390×844`) across `meadow`, `desert`, and `autumn`: `errors: []`, `badResponses: []` (zero console errors, zero `404`s).
 - Visual inspection confirmed crisp dark-ink + crimson outlines, hostile ground rings, fluttering butterflies, refined indigo `autumnShade`, visible slash VFX, non-overlapping `!` badges, and always-visible HP bars across desktop and mobile.
+
+## Follow-Up Visual Polish (2027-01-02 23:00)
+User feedback: the heavy red outline/glow wash ("đỏ lè") overpowered the hand-painted watercolor sprites.
+- Removed the solid red inner rim on normal enemies & Boss Phase 1 and removed the big red glow blob during idle/normal & windup.
+- Replaced with a crisp, thin **hand-inked dark charcoal contour** (`#1d1418`, `~2.0px` normal / `~2.6px` boss), slightly deepened natural value (`contrast(1.15) saturate(1.02) brightness(0.86)`), and muted dusty-rose/charcoal ground ring (`rgba(186, 72, 74, 0.44)`).
+- Kept a subtle warm-amber rim & light aura exclusively for attack windup (`enemyWindup` / `bossWindup`) and soft magenta rim for Boss Phase 2.
+- Softened `autumnShade` saturation slightly (`saturate(0.68) brightness(0.8)`).
+- Rebuilt (`1.01s`), re-verified in headless Chrome (`0` errors, `0` 404s), visually inspected all 5 screenshots, and refreshed `docs/screenshots/rpg-*.png` + `README.md`.
