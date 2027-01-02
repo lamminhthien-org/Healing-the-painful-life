@@ -26,19 +26,94 @@ function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, win
   }
 }
 
-// The image is stretched to the platform collision width and remains grounded at sy.
+const LEDGE_RIMS = {
+  meadow: { kind: 'grass', y: 150 / 320, h: 49 / 320, cap: '#6e8c50', rim: '#b9ce8d', shadow: '#425932' },
+  forest: { kind: 'grass', y: 150 / 320, h: 49 / 320, cap: '#5a7846', rim: '#9eb87a', shadow: '#364a2a' },
+  asia: { kind: 'grass', y: 150 / 320, h: 49 / 320, cap: '#6e8c50', rim: '#b9ce8d', shadow: '#425932' },
+  hanoi: { kind: 'grass', y: 150 / 320, h: 49 / 320, cap: '#68864e', rim: '#b0c686', shadow: '#3e5430' },
+  sapa: { kind: 'grass', y: 150 / 320, h: 49 / 320, cap: '#6a8850', rim: '#b2c888', shadow: '#405632' },
+  desert: { kind: 'sand', y: 138 / 320, h: 64 / 320, cap: '#d9c29a', rim: '#f0dfba', shadow: '#a28058' },
+  coast: { kind: 'sand', y: 138 / 320, h: 64 / 320, cap: '#d9c29a', rim: '#f0dfba', shadow: '#a28058' },
+  halong: { kind: 'sand', y: 138 / 320, h: 64 / 320, cap: '#d2bb94', rim: '#ecdbb6', shadow: '#9c7b56' },
+  snow: { kind: 'snow', y: 142 / 320, h: 63 / 320, cap: '#bed2db', rim: '#eef8fa', shadow: '#7692a2' },
+  autumn: { kind: 'autumn', y: 129 / 320, h: 71 / 320, cap: '#a78050', rim: '#d5b277', shadow: '#6e4e34' },
+  hoian: { kind: 'autumn', y: 129 / 320, h: 71 / 320, cap: '#a78050', rim: '#d5b277', shadow: '#6e4e34' },
+};
+
+// Organic floating grassy/earthy island ledge using the new painted terrain textures & rim art.
 function drawBiomeLedge(ctx, sx, sy, w, biome, theme, isNight, cache, groundAssets) {
   const baseSrc = groundAssets[biome] || groundAssets.meadow;
-  const filter = isNight ? 'brightness(0.55)' : '';
-  const img = (filter && cache.getTintedStrip(baseSrc, filter, 0)) || cache.getImage(baseSrc);
-  if (!img) return;
-  const topSrc = biome === 'snow' ? 'assets/biomes/snow/tile-top.png'
-    : biome === 'desert' || biome === 'coast' || biome === 'halong' ? 'assets/biomes/desert/tile-top.png'
-    : biome === 'autumn' || biome === 'hoian' ? 'assets/biomes/autumn/tile-top.png'
-    : 'assets/world/tile-grass-top.png';
-  const top = (filter && cache.getTintedStrip(topSrc, filter, 0)) || cache.getImage(topSrc);
-  ctx.drawImage(img, sx, sy, w, 24);
-  if (top) ctx.drawImage(top, sx, sy, w, 9);
+  const filter = isNight ? 'brightness(0.48) saturate(0.72)' : '';
+  const bodyImg = (filter && cache.getTintedStrip(baseSrc, filter, 0)) || cache.getImage(baseSrc);
+  const meta = LEDGE_RIMS[biome] || LEDGE_RIMS.meadow;
+  const rimSrc = `assets/terrain/rim-${meta.kind}.webp`;
+  const rimImg = (filter && cache.getTintedStrip(rimSrc, filter, 0)) || cache.getImage(rimSrc);
+
+  const depth = 28;
+  const r = 12;
+
+  ctx.save();
+  // Soft ambient shadow beneath the floating mound
+  const shadowGrad = ctx.createRadialGradient(
+    sx + w * 0.5,
+    sy + depth + 4,
+    w * 0.08,
+    sx + w * 0.5,
+    sy + depth + 4,
+    w * 0.5
+  );
+  shadowGrad.addColorStop(0, isNight ? 'rgba(6,10,18,0.34)' : 'rgba(28,36,28,0.22)');
+  shadowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shadowGrad;
+  ctx.beginPath();
+  ctx.ellipse(sx + w * 0.5, sy + depth + 3, w * 0.48, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Organic rounded island underside path
+  ctx.beginPath();
+  ctx.moveTo(sx + r, sy + 2);
+  ctx.lineTo(sx + w - r, sy + 2);
+  ctx.quadraticCurveTo(sx + w + 2, sy + 2, sx + w, sy + 12);
+  ctx.quadraticCurveTo(sx + w - 4, sy + depth, sx + w * 0.72, sy + depth - 1);
+  ctx.quadraticCurveTo(sx + w * 0.5, sy + depth + 4, sx + w * 0.28, sy + depth - 1);
+  ctx.quadraticCurveTo(sx + 4, sy + depth, sx, sy + 12);
+  ctx.quadraticCurveTo(sx - 2, sy + 2, sx + r, sy + 2);
+  ctx.closePath();
+
+  ctx.save();
+  ctx.clip();
+  if (bodyImg) {
+    ctx.drawImage(bodyImg, sx - 2, sy, w + 4, depth + 6);
+  } else {
+    ctx.fillStyle = meta.shadow;
+    ctx.fill();
+  }
+  // Subtle curved bottom shading so it reads like a floating watercolor earthen mound
+  const shade = ctx.createLinearGradient(0, sy, 0, sy + depth + 4);
+  shade.addColorStop(0, 'rgba(0,0,0,0)');
+  shade.addColorStop(0.55, 'rgba(22,18,16,0.12)');
+  shade.addColorStop(1, isNight ? 'rgba(6,10,18,0.48)' : 'rgba(28,22,18,0.38)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(sx - 2, sy, w + 4, depth + 6);
+  ctx.restore();
+
+  // Soft painterly top turf lip & rim highlight
+  ctx.beginPath();
+  ctx.moveTo(sx + 4, sy + 5);
+  ctx.quadraticCurveTo(sx + w * 0.5, sy - 1, sx + w - 4, sy + 5);
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = isNight ? meta.shadow : meta.cap;
+  ctx.globalAlpha = isNight ? 0.75 : 0.92;
+  ctx.stroke();
+
+  if (rimImg) {
+    const rw = rimImg.naturalWidth || rimImg.width;
+    const rh = rimImg.naturalHeight || rimImg.height;
+    ctx.globalAlpha = isNight ? 0.65 : 0.94;
+    ctx.drawImage(rimImg, 0, rh * meta.y, rw, rh * meta.h, sx - 2, sy - 9, w + 4, 18);
+  }
+  ctx.restore();
 }
 
 function drawBiomeThorn(ctx, sx, sy, w, angle, biome, isNight, cache) {

@@ -286,10 +286,28 @@ function drawNpcs(ctx, params) {
     baseGroundY,
     theme,
     time,
+    elapsed = 0,
     isNight,
     playerAssets,
     cache,
   } = params;
+
+  const npcSrcByType = {
+    rest: playerAssets.npcRest || playerAssets.rest,
+    guide: playerAssets.npcGuide || playerAssets.idle,
+    outlook: playerAssets.npcOutlook || playerAssets.idle,
+  };
+  const npcBoxByType = {
+    rest: { w: 72, h: 78 },
+    guide: { w: 92, h: 96 },
+    outlook: { w: 84, h: 90 },
+  };
+  const todNpcFilter =
+    isNight
+      ? 'brightness(0.74) saturate(0.84)'
+      : time === 'sunset'
+        ? 'sepia(0.2) brightness(0.92) saturate(1.02)'
+        : '';
 
   for (let i = 0; i < npcs.length; i++) {
     const npc = npcs[i];
@@ -297,35 +315,46 @@ function drawNpcs(ctx, params) {
     const sx = anchorX + dx;
     if (sx < -90 || sx > vw + 90) continue;
     const bottomY = baseGroundY - npc.baseY + 2;
-    drawShadowEllipse(ctx, sx, bottomY - 1, 26, 6, theme.ao, 0.85);
-    const npcGlow = ctx.createRadialGradient(sx, bottomY - 44, 6, sx, bottomY - 44, 48);
-    npcGlow.addColorStop(0, npc.type === 'rest' ? 'rgba(182,226,255,0.34)' : 'rgba(176,240,186,0.34)');
+    const box = npcBoxByType[npc.type] || { w: 84, h: 90 };
+    drawShadowEllipse(ctx, sx, bottomY - 1, box.w * 0.34, 6, theme.ao, 0.78);
+
+    const npcGlow = ctx.createRadialGradient(sx, bottomY - box.h * 0.45, 6, sx, bottomY - box.h * 0.45, 52);
+    npcGlow.addColorStop(
+      0,
+      npc.type === 'rest'
+        ? 'rgba(182,226,255,0.28)'
+        : npc.type === 'guide'
+          ? 'rgba(255,216,138,0.34)'
+          : 'rgba(216,204,255,0.28)'
+    );
     npcGlow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = npcGlow;
     ctx.beginPath();
-    ctx.arc(sx, bottomY - 44, 48, 0, Math.PI * 2);
+    ctx.arc(sx, bottomY - box.h * 0.45, 52, 0, Math.PI * 2);
     ctx.fill();
 
-    const npcSrc = npc.type === 'rest' ? playerAssets.rest : playerAssets.idle;
-    const baseNpcFilter =
-      npc.type === 'rest'
-        ? 'hue-rotate(56deg) saturate(0.95) brightness(1.04)'
-        : npc.type === 'guide'
-          ? 'hue-rotate(155deg) saturate(0.85) brightness(1.05)'
-          : 'hue-rotate(-32deg) saturate(0.95) brightness(1.05)';
-    const todNpcFilter =
-      isNight
-        ? `${baseNpcFilter} brightness(0.76) saturate(0.84)`
-        : time === 'sunset'
-          ? `${baseNpcFilter} sepia(0.18) brightness(0.92)`
-          : baseNpcFilter;
-    const npcImg = cache.getTintedStrip(npcSrc, todNpcFilter, 0) || cache.getImage(npcSrc);
+    const npcSrc = npcSrcByType[npc.type] || playerAssets.idle;
+    const npcImg = (todNpcFilter ? cache.getTintedStrip(npcSrc, todNpcFilter, 0) : null) || cache.getImage(npcSrc);
+    const breathe = 1 + Math.sin(elapsed * 2.1 + i * 1.7) * 0.018;
+    const facing = npc.facing || 1;
     ctx.save();
     ctx.translate(sx, bottomY);
-    ctx.scale(npc.facing || 1, 1);
+    ctx.scale(facing, breathe);
     if (npcImg) {
-      ctx.globalAlpha = isNight ? 0.84 : 0.95;
-      drawSpriteContain(ctx, npcImg, -46, 0, 92, 138);
+      ctx.globalAlpha = isNight ? 0.88 : 0.98;
+      drawSpriteContain(ctx, npcImg, -box.w * 0.5, 2, box.w, box.h);
+    }
+    if (npc.type === 'guide') {
+      const pulse = 0.24 + 0.1 * Math.sin(elapsed * 3.1 + i);
+      const lx = box.w * 0.34;
+      const ly = -box.h * 0.34;
+      const lantern = ctx.createRadialGradient(lx, ly, 2, lx, ly, isNight ? 44 : 26);
+      lantern.addColorStop(0, `rgba(255,222,140,${isNight ? (pulse + 0.24).toFixed(3) : pulse.toFixed(3)})`);
+      lantern.addColorStop(1, 'rgba(255,200,110,0)');
+      ctx.fillStyle = lantern;
+      ctx.beginPath();
+      ctx.arc(lx, ly, isNight ? 44 : 26, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -452,30 +481,39 @@ function drawPlayer(ctx, params) {
   ctx.restore();
 
   const py = baseGroundY - player.y;
+  const isWalking = player.sprite === 'walk-1' || player.sprite === 'walk-2';
+  const isJumping = player.sprite === 'jump';
+  const walkBob = isWalking ? Math.abs(Math.sin(elapsed * 9.5)) * 6 : 0;
+  const walkTilt = isWalking ? Math.sin(elapsed * 9.5) * 0.055 : 0;
+  const idleBreathe = !isWalking && !isJumping ? Math.sin(elapsed * 2.4) * 0.016 : 0;
+  const jumpTilt = isJumping ? 0.065 : 0;
+  const spriteH = player.resting ? 92 : 108;
+  const spriteW = player.resting ? 84 : 84;
+
   ctx.save();
-  ctx.translate(anchorX, py);
-  ctx.rotate((player.slopeDeg * Math.PI) / 180);
-  ctx.scale(player.scaleX * player.facing, player.scaleY);
+  ctx.translate(anchorX, py - walkBob);
+  ctx.rotate((player.slopeDeg * Math.PI) / 180 + (player.facing || 1) * (walkTilt + jumpTilt));
+  ctx.scale(player.scaleX * player.facing, player.scaleY + idleBreathe);
 
   // Soft warm/moonlight rim halo behind hero (zero drop-shadow texture cost!)
-  const pGlow = ctx.createRadialGradient(0, -68, 8, 0, -68, 68);
+  const pGlow = ctx.createRadialGradient(0, -54, 8, 0, -54, 62);
   pGlow.addColorStop(0, theme.heroGlow);
   pGlow.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = pGlow;
   ctx.beginPath();
-  ctx.arc(0, -68, 68, 0, Math.PI * 2);
+  ctx.arc(0, -54, 62, 0, Math.PI * 2);
   ctx.fill();
 
   const pSrc = playerAssets[player.sprite] || playerAssets.idle;
   const pFilter =
     isNight
-      ? 'brightness(0.76) saturate(0.86) hue-rotate(6deg)'
+      ? 'brightness(0.76) saturate(0.86)'
       : time === 'sunset'
-        ? 'sepia(0.18) brightness(0.92) saturate(1.04) hue-rotate(-6deg)'
+        ? 'sepia(0.18) brightness(0.92) saturate(1.04)'
         : '';
   const pImg = (pFilter ? cache.getTintedStrip(pSrc, pFilter, 0) : null) || cache.getImage(pSrc);
   if (pImg) {
-    drawSpriteContain(ctx, pImg, -52, 2, 104, 156);
+    drawSpriteContain(ctx, pImg, -spriteW * 0.5, 2, spriteW, spriteH);
   }
 
   // Restore horizontal flip before upright overlays (z / emotion FX)
@@ -490,7 +528,7 @@ function drawPlayer(ctx, params) {
     ctx.globalAlpha = Math.max(0, 1 - zOff / 24);
     ctx.fillStyle = isNight ? '#dfeaff' : '#4a6070';
     ctx.font = 'bold 16px system-ui, sans-serif';
-    ctx.fillText('z', 22, -108 - zOff);
+    ctx.fillText('z', 22, -92 - zOff);
   }
   ctx.restore();
 }

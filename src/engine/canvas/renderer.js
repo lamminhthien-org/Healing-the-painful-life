@@ -453,6 +453,7 @@ function createCanvasRenderer(canvas, config) {
       baseGroundY,
       theme,
       time,
+      elapsed,
       isNight,
       playerAssets,
       cache,

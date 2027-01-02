@@ -20,6 +20,7 @@ function createAssetCache(ctx) {
 
   function getImage(src) {
     if (!src) return null;
+    src = TERRAIN_TEXTURES[src] || src;
     let rec = imgCache.get(src);
     if (!rec) {
       const img = new Image();
