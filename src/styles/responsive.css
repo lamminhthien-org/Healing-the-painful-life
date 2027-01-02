@@ -356,10 +356,11 @@
     width: min(272px, calc(100vw - 20px));
   }
 
-  .panel-menu {
+  .panel-menu,
+  .panel-github {
     left: auto;
     right: 10px;
-    width: min(260px, calc(100vw - 20px));
+    width: min(268px, calc(100vw - 20px));
   }
 
   .panel-breath {
@@ -380,6 +381,40 @@
   .mood-btn {
     padding: 8px 4px;
     font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .hud-top {
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
+    gap: 4px;
+  }
+
+  .hud-group {
+    gap: 3px;
+  }
+
+  .time-pills .pill-btn {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+  }
+
+  .hud-right > .pill-btn,
+  .hud-right > .icon-only-btn,
+  .pill-auto,
+  .pill-mood,
+  .brand-pill,
+  .music-bar-pill {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .music-bar-main {
+    width: 28px;
+    height: 28px;
   }
 }
 

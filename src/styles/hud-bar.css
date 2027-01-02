@@ -218,10 +218,83 @@ input[type="range"]:focus-visible {
   opacity: 1;
 }
 
-/* ---------- More Tools Popover Menu ---------- */
+/* ---------- More Tools & GitHub Popover Menus ---------- */
 .panel-menu {
   width: min(268px, calc(100vw - 24px));
   padding: 12px;
+}
+
+.panel-github {
+  width: min(276px, calc(100vw - 24px));
+  padding: 12px;
+}
+
+.github-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.github-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 1px solid var(--hud-border);
+  background: rgba(127, 127, 127, 0.08);
+  color: var(--hud-text);
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+}
+
+.github-menu-item:hover {
+  background: rgba(127, 127, 127, 0.16);
+}
+
+.github-menu-item:active {
+  transform: scale(0.97);
+}
+
+.github-menu-item:focus-visible {
+  outline: 2px solid var(--hud-active-bg);
+  outline-offset: 2px;
+}
+
+.github-menu-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(127, 127, 127, 0.12);
+  flex: 0 0 32px;
+}
+
+.github-menu-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+
+.github-menu-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.github-menu-desc {
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--hud-muted);
+}
+
+.github-menu-ext {
+  color: var(--hud-muted);
+  opacity: 0.75;
+  flex: 0 0 auto;
 }
 
 .menu-grid {

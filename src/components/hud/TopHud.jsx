@@ -11,6 +11,7 @@ import {
   VolumeX,
   Wind,
   MoreHorizontal,
+  Github,
 } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
@@ -206,6 +207,25 @@ export function TopHud() {
           )}
         >
           <MoreHorizontal className="ui-icon" strokeWidth={2} />
+        </button>
+
+        <button
+          type="button"
+          id="btn-github"
+          aria-expanded={activePanel === 'github'}
+          aria-controls="panel-github"
+          aria-label={t('githubAria')}
+          title={t('githubTitle')}
+          onClick={(e) => {
+            e.stopPropagation();
+            setActivePanel('github');
+          }}
+          className={cn(
+            'pill-btn icon-only-btn pill-github',
+            activePanel === 'github' && 'is-active'
+          )}
+        >
+          <Github className="ui-icon" strokeWidth={1.85} />
         </button>
       </div>
     </header>

@@ -5,6 +5,7 @@ import { UnifiedDock } from './components/hud/UnifiedDock.jsx';
 import { TouchControls } from './components/hud/TouchControls.jsx';
 import { StatusOverlays } from './components/hud/StatusOverlays.jsx';
 import { MenuPanel } from './components/panels/MenuPanel.jsx';
+import { GithubPanel } from './components/panels/GithubPanel.jsx';
 import { AudioPanel } from './components/panels/AudioPanel.jsx';
 import { BreathPanel } from './components/panels/BreathPanel.jsx';
 import { StoryPanel } from './components/panels/StoryPanel.jsx';
@@ -40,6 +41,7 @@ export function App() {
       <TopHud />
 
       <MenuPanel />
+      <GithubPanel />
       <AudioPanel />
       <BreathPanel />
       <StoryPanel />
