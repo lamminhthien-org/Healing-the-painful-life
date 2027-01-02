@@ -169,11 +169,7 @@ export const BIOME_GROUND_ASSETS = {
 export const BIOME_LEVELS = {
   meadow: {
     blocks: [],
-    ledges: [
-      { x: 1290, w: 136, offsetY: 74 },
-      { x: 1475, w: 136, offsetY: 128 },
-      { x: 2860, w: 152, offsetY: 78 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2620, w: 46 },
     ],
@@ -185,11 +181,7 @@ export const BIOME_LEVELS = {
   },
   desert: {
     blocks: [],
-    ledges: [
-      { x: 1410, w: 142, offsetY: 74 },
-      { x: 1620, w: 158, offsetY: 124 },
-      { x: 1840, w: 132, offsetY: 74 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2140, w: 46 },
     ],
@@ -201,11 +193,7 @@ export const BIOME_LEVELS = {
   },
   snow: {
     blocks: [],
-    ledges: [
-      { x: 1540, w: 128, offsetY: 78 },
-      { x: 1730, w: 142, offsetY: 134 },
-      { x: 1930, w: 128, offsetY: 78 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2260, w: 46 },
     ],
@@ -217,11 +205,7 @@ export const BIOME_LEVELS = {
   },
   autumn: {
     blocks: [],
-    ledges: [
-      { x: 1380, w: 142, offsetY: 74 },
-      { x: 1590, w: 142, offsetY: 126 },
-      { x: 2880, w: 160, offsetY: 80 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2620, w: 46 },
     ],
@@ -233,11 +217,7 @@ export const BIOME_LEVELS = {
   },
   forest: {
     blocks: [],
-    ledges: [
-      { x: 1340, w: 138, offsetY: 76 },
-      { x: 1560, w: 148, offsetY: 130 },
-      { x: 2840, w: 148, offsetY: 76 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2440, w: 44 },
     ],
@@ -249,11 +229,7 @@ export const BIOME_LEVELS = {
   },
   coast: {
     blocks: [],
-    ledges: [
-      { x: 1420, w: 150, offsetY: 70 },
-      { x: 1660, w: 144, offsetY: 118 },
-      { x: 2920, w: 150, offsetY: 72 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2560, w: 44 },
     ],
@@ -265,11 +241,7 @@ export const BIOME_LEVELS = {
   },
   asia: {
     blocks: [],
-    ledges: [
-      { x: 1360, w: 140, offsetY: 74 },
-      { x: 1580, w: 150, offsetY: 126 },
-      { x: 2860, w: 146, offsetY: 76 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2490, w: 44 },
     ],
@@ -281,11 +253,7 @@ export const BIOME_LEVELS = {
   },
   halong: {
     blocks: [],
-    ledges: [
-      { x: 1380, w: 146, offsetY: 72 },
-      { x: 1610, w: 144, offsetY: 120 },
-      { x: 2880, w: 150, offsetY: 74 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2520, w: 44 },
     ],
@@ -297,11 +265,7 @@ export const BIOME_LEVELS = {
   },
   hoian: {
     blocks: [],
-    ledges: [
-      { x: 1360, w: 144, offsetY: 72 },
-      { x: 1590, w: 148, offsetY: 122 },
-      { x: 2860, w: 148, offsetY: 74 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2480, w: 44 },
     ],
@@ -313,11 +277,7 @@ export const BIOME_LEVELS = {
   },
   hanoi: {
     blocks: [],
-    ledges: [
-      { x: 1350, w: 142, offsetY: 72 },
-      { x: 1580, w: 144, offsetY: 124 },
-      { x: 2840, w: 148, offsetY: 74 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2500, w: 44 },
     ],
@@ -329,11 +289,7 @@ export const BIOME_LEVELS = {
   },
   sapa: {
     blocks: [],
-    ledges: [
-      { x: 1380, w: 140, offsetY: 76 },
-      { x: 1620, w: 146, offsetY: 128 },
-      { x: 2880, w: 148, offsetY: 78 },
-    ],
+    ledges: [],
     thorns: [
       { x: 2460, w: 44 },
     ],

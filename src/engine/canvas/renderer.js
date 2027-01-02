@@ -1,6 +1,6 @@
 import { SKY_THEMES, PARALLAX_ASSETS } from './skyThemes.js';
 import { mod, wrappedDelta } from './fxAndIcons.js';
-import { getPropTimeFilter, drawGroundRimDetails, drawBiomeLedge, drawBiomeThorn } from './props.js';
+import { getPropTimeFilter, drawGroundRimDetails, drawBiomeThorn } from './props.js';
 import { drawBiomeLivingBackdrop } from './livingBackdrop.js';
 import { drawDistantTreeLine, drawScenicRidges } from './sceneDepth.js';
 import { drawDistantBoats } from './scenicDetails.js';
@@ -437,15 +437,7 @@ function createCanvasRenderer(canvas, config) {
     // 10b. Living Swaying Rim Flora, Wildflowers, Petals, Shells & Snowdrifts
     drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult, cache, biomePropAssets);
 
-    // 11. One-Way Floating Ledges (biome-styled)
-    for (let i = 0; i < ledges.length; i++) {
-      const l = ledges[i];
-      const dx = wrappedDelta(l.x + l.w * 0.5, camX, worldWidth);
-      const sx = anchorX + dx - l.w * 0.5;
-      if (sx + l.w < -40 || sx > vw + 40) continue;
-      const sy = baseGroundY - l.y;
-      drawBiomeLedge(ctx, sx, sy, l.w, biome, theme, isNight, cache, biomeGroundAssets);
-    }
+    // 11. Floating ledges intentionally removed for a clean, calm horizon.
 
     // 12. Gentle Thorns (biome-matched natural tufts)
     for (let i = 0; i < thorns.length; i++) {

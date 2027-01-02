@@ -70,4 +70,10 @@ User noticed some NPCs' feet still appeared slightly off the ground.
 - Passed `biome`, `getBlockHeightAt`, and `getSlopeAngleDeg` into `drawNpcs` (`renderer.js` -> `worldEntities.js`).
 - Added per-NPC grounding metadata (`sinkY: 7–8`, `footOffsetX`, `shadowRx`) so shadows sit directly beneath each NPC's actual paws/feet, rotate along the slope, and both front/back paws rest firmly on the terrain.
 
+## 2027-01-02 09:49 — Remove Floating Horizontal Ledges
+
+- Emptied `ledges: []` across all 11 biomes in `src/data/worldData.js` so no floating horizontal bars appear or act as hidden platforms.
+- Removed the `drawBiomeLedge` import and render loop from `src/engine/canvas/renderer.js`.
+
+
 
