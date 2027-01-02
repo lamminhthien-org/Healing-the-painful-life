@@ -124,7 +124,9 @@ function createAssetCache(ctx) {
     getImage('assets/atmosphere/sky-cirrus.webp');
     getImage('assets/atmosphere/sky-cumulus.webp');
     getImage('assets/town/bakery-cottage.webp');
+    getImage('assets/town/meadow-cottage.webp');
     getImage('assets/painted-props/windmill.webp');
+    getImage('assets/vietnam/hanoi-shophouse.webp');
     getImage('assets/vietnam/hoian-house-merchant.png');
     getImage('assets/vietnam/hoian-house-shophouse.png');
     getImage('assets/vietnam/hoian-house-tube.png');

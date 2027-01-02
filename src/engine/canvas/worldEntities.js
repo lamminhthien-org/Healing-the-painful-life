@@ -1,5 +1,6 @@
 import { mod, wrappedDelta, drawSignIcon, drawEmotionFx } from './fxAndIcons.js';
 import { drawSpriteContain, drawShadowEllipse } from './assetCache.js';
+import { getBiomeNpcVariant } from '../../data/biomeNpcs.js';
 
 function drawFarTrees(ctx, params) {
   const {
@@ -323,31 +324,29 @@ function drawNpcs(ctx, params) {
     const meta = npcMetaByType[npc.type] || { w: 84, h: 90, sinkY: 7, footOffsetX: 0, shadowRx: 24 };
     const facing = npc.facing || 1;
     const bottomY = baseGroundY - liveY + 3;
-    const footScreenX = sx + facing * meta.footOffsetX * meta.w;
+    const variant = getBiomeNpcVariant(biome, npc.type);
+    const vScale = variant.scale || 1;
+    const drawW = meta.w * vScale;
+    const drawH = meta.h * vScale;
+    const footScreenX = sx + facing * meta.footOffsetX * drawW;
 
     ctx.save();
     ctx.translate(footScreenX, bottomY + 1);
     ctx.rotate(slopeRad * 0.75);
-    drawShadowEllipse(ctx, 0, 0, meta.shadowRx, 6.5, theme.ao, 0.84);
+    drawShadowEllipse(ctx, 0, 0, meta.shadowRx * vScale, 6.5, theme.ao, 0.84);
     ctx.restore();
 
-    const npcGlow = ctx.createRadialGradient(sx, bottomY - meta.h * 0.45, 6, sx, bottomY - meta.h * 0.45, 52);
-    npcGlow.addColorStop(
-      0,
-      npc.type === 'rest'
-        ? 'rgba(182,226,255,0.28)'
-        : npc.type === 'guide'
-          ? 'rgba(255,216,138,0.34)'
-          : 'rgba(216,204,255,0.28)'
-    );
+    const npcGlow = ctx.createRadialGradient(sx, bottomY - drawH * 0.45, 6, sx, bottomY - drawH * 0.45, 52 * vScale);
+    npcGlow.addColorStop(0, variant.glow);
     npcGlow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = npcGlow;
     ctx.beginPath();
-    ctx.arc(sx, bottomY - meta.h * 0.45, 52, 0, Math.PI * 2);
+    ctx.arc(sx, bottomY - drawH * 0.45, 52 * vScale, 0, Math.PI * 2);
     ctx.fill();
 
-    const npcSrc = npcSrcByType[npc.type] || playerAssets.idle;
-    const npcImg = (todNpcFilter ? cache.getTintedStrip(npcSrc, todNpcFilter, 0) : null) || cache.getImage(npcSrc);
+    const npcSrc = variant.sprite || npcSrcByType[npc.type] || playerAssets.idle;
+    const combinedFilter = [variant.tint, todNpcFilter].filter(Boolean).join(' ');
+    const npcImg = (combinedFilter ? cache.getTintedStrip(npcSrc, combinedFilter, 0) : null) || cache.getImage(npcSrc);
     const breathe = 1 + Math.sin(elapsed * 2.1 + i * 1.7) * 0.015;
     ctx.save();
     ctx.translate(sx, bottomY);
@@ -356,18 +355,18 @@ function drawNpcs(ctx, params) {
     if (npcImg) {
       ctx.globalAlpha = isNight ? 0.88 : 0.98;
       // Anchor feet/paws snugly inside the contact shadow ellipse
-      drawSpriteContain(ctx, npcImg, -meta.w * 0.5, meta.sinkY, meta.w, meta.h);
+      drawSpriteContain(ctx, npcImg, -drawW * 0.5, meta.sinkY * vScale, drawW, drawH);
     }
     if (npc.type === 'guide') {
       const pulse = 0.24 + 0.1 * Math.sin(elapsed * 3.1 + i);
-      const lx = meta.w * 0.34;
-      const ly = -meta.h * 0.34;
-      const lantern = ctx.createRadialGradient(lx, ly, 2, lx, ly, isNight ? 44 : 26);
+      const lx = drawW * 0.34;
+      const ly = -drawH * 0.34;
+      const lantern = ctx.createRadialGradient(lx, ly, 2, lx, ly, (isNight ? 44 : 26) * vScale);
       lantern.addColorStop(0, `rgba(255,222,140,${isNight ? (pulse + 0.24).toFixed(3) : pulse.toFixed(3)})`);
       lantern.addColorStop(1, 'rgba(255,200,110,0)');
       ctx.fillStyle = lantern;
       ctx.beginPath();
-      ctx.arc(lx, ly, isNight ? 44 : 26, 0, Math.PI * 2);
+      ctx.arc(lx, ly, (isNight ? 44 : 26) * vScale, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();

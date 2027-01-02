@@ -72,25 +72,49 @@ const TOWN_BUILDINGS = {
       { rx: 0.76, ry: 0.55, r: 18 },
     ],
   },
+  hanoiShophouse: {
+    src: 'assets/vietnam/hanoi-shophouse.webp',
+    w: 132,
+    h: 248,
+    glows: [
+      { rx: 0.42, ry: 0.80, r: 28 },
+      { rx: 0.34, ry: 0.48, r: 16 },
+      { rx: 0.66, ry: 0.28, r: 14 },
+    ],
+  },
+  meadowCottage: {
+    src: 'assets/town/meadow-cottage.webp',
+    w: 244,
+    h: 170,
+    glows: [
+      { rx: 0.30, ry: 0.45, r: 18 },
+      { rx: 0.72, ry: 0.44, r: 18 },
+      { rx: 0.30, ry: 0.68, r: 26 },
+      { rx: 0.72, ry: 0.68, r: 26 },
+    ],
+  },
 };
 
 // Subtle biome-specific material tinting so shared buildings harmonize seamlessly.
 const BIOME_TOWN_TINTS = {
   meadow: '',
-  autumn: 'sepia(0.14) saturate(1.06)',
-  snow: 'saturate(0.76) brightness(1.04) hue-rotate(6deg)',
-  coast: 'brightness(1.05) saturate(0.95)',
+  autumn: 'sepia(0.16) saturate(1.08)',
+  snow: 'saturate(0.68) brightness(1.08) hue-rotate(8deg)',
+  coast: 'brightness(1.08) saturate(0.84) hue-rotate(4deg)',
   desert: 'sepia(0.28) saturate(1.08) brightness(0.98)',
   hoian: '',
-  hanoi: 'saturate(0.88) hue-rotate(-4deg) brightness(0.97)',
+  hanoi: 'saturate(0.92) brightness(0.98)',
   halong: 'saturate(0.92) brightness(1.02)',
   asia: 'sepia(0.12) saturate(0.92)',
   sapa: 'saturate(0.84) brightness(0.95)',
 };
 
 // Curated nearby small-town street layouts per biome.
-// Buildings are grouped into cozy village pockets with scenic vistas in between.
-// `forest` is intentionally omitted (pure uninhabited woodland handled by forestGroves.js).
+// Hoi An heritage houses appear ONLY in `hoian`.
+// Hanoi Old Quarter uses the narrow French-colonial shophouse with weathered facade variations.
+// European cottages & windmills appear ONLY in countryside/coastal/winter biomes.
+// `forest` (woodland) and biomes awaiting dedicated custom watercolor architecture
+// (`asia`, `sapa`, `halong`, `desert`) remain unobstructed by mismatched houses.
 const BIOME_TOWN_LAYOUTS = {
   hoian: [
     { key: 'hoianMerchant', x: 100, scale: 0.96 },
@@ -102,68 +126,49 @@ const BIOME_TOWN_LAYOUTS = {
     { key: 'hoianTube', x: 1835, scale: 0.95, flip: true },
     { key: 'hoianMerchant', x: 2025, scale: 0.98 },
     { key: 'hoianShophouse', x: 2225, scale: 0.94 },
-    { key: 'bakery', x: 2425, scale: 0.86 },
-    { key: 'hoianTube', x: 2680, scale: 0.96 },
+    { key: 'hoianTube', x: 2410, scale: 0.94 },
+    { key: 'hoianMerchant', x: 2630, scale: 0.95, flip: true },
     { key: 'hoianMerchant', x: 3060, scale: 0.95, flip: true },
     { key: 'hoianShophouse', x: 3255, scale: 0.96 },
     { key: 'hoianTube', x: 3415, scale: 0.94 },
   ],
   hanoi: [
-    { key: 'hoianTube', x: 150, scale: 0.94 },
-    { key: 'hoianShophouse', x: 304, scale: 0.92 },
-    { key: 'hoianMerchant', x: 520, scale: 0.94 },
-    { key: 'bakery', x: 870, scale: 0.88 },
-    { key: 'hoianTube', x: 1055, scale: 0.96, flip: true },
-    { key: 'hoianShophouse', x: 2040, scale: 0.92 },
-    { key: 'hoianTube', x: 2195, scale: 0.94 },
-    { key: 'hoianMerchant', x: 2385, scale: 0.93, flip: true },
-    { key: 'hoianShophouse', x: 3110, scale: 0.94 },
-    { key: 'hoianTube', x: 3270, scale: 0.93 },
+    { key: 'hanoiShophouse', x: 180, scale: 0.94 },
+    { key: 'hanoiShophouse', x: 320, scale: 0.88, flip: true, tint: 'sepia(0.18) saturate(0.86) brightness(0.95)' },
+    { key: 'hanoiShophouse', x: 540, scale: 0.92, tint: 'hue-rotate(-4deg) saturate(0.88) brightness(0.99)' },
+    { key: 'hanoiShophouse', x: 980, scale: 0.90, flip: true, tint: 'sepia(0.10) saturate(0.95) brightness(0.96)' },
+    { key: 'hanoiShophouse', x: 2040, scale: 0.94 },
+    { key: 'hanoiShophouse', x: 2180, scale: 0.87, flip: true, tint: 'sepia(0.22) saturate(0.82) brightness(0.94)' },
+    { key: 'hanoiShophouse', x: 2390, scale: 0.91, tint: 'saturate(0.90) brightness(0.97)' },
+    { key: 'hanoiShophouse', x: 3110, scale: 0.93, flip: true },
+    { key: 'hanoiShophouse', x: 3260, scale: 0.88, tint: 'sepia(0.14) saturate(0.88) brightness(0.96)' },
   ],
   meadow: [
     { key: 'bakery', x: 560, scale: 0.92 },
     { key: 'windmill', x: 860, scale: 0.96 },
-    { key: 'bakery', x: 2060, scale: 0.88, flip: true },
-    { key: 'hoianMerchant', x: 2295, scale: 0.82, tint: 'sepia(0.18) saturate(0.86) brightness(1.02)' },
-    { key: 'windmill', x: 3160, scale: 0.9 },
+    { key: 'meadowCottage', x: 2060, scale: 0.94 },
+    { key: 'bakery', x: 2340, scale: 0.88, flip: true },
+    { key: 'meadowCottage', x: 2920, scale: 0.88, flip: true },
+    { key: 'windmill', x: 3180, scale: 0.90 },
   ],
   autumn: [
-    { key: 'bakery', x: 615, scale: 0.92 },
+    { key: 'meadowCottage', x: 580, scale: 0.92, tint: 'sepia(0.22) saturate(1.12) brightness(0.96)' },
+    { key: 'bakery', x: 860, scale: 0.90, flip: true },
     { key: 'windmill', x: 2020, scale: 0.92 },
-    { key: 'bakery', x: 2345, scale: 0.88, flip: true },
-    { key: 'hoianMerchant', x: 3140, scale: 0.82, tint: 'sepia(0.24) saturate(0.95) brightness(0.96)' },
+    { key: 'meadowCottage', x: 2345, scale: 0.90, flip: true, tint: 'sepia(0.26) saturate(1.06) brightness(0.94)' },
+    { key: 'bakery', x: 3140, scale: 0.88 },
   ],
   snow: [
-    { key: 'bakery', x: 620, scale: 0.92 },
-    { key: 'bakery', x: 1180, scale: 0.84, flip: true },
+    { key: 'meadowCottage', x: 600, scale: 0.92, tint: 'saturate(0.60) brightness(1.10) hue-rotate(12deg)' },
+    { key: 'bakery', x: 1180, scale: 0.86, flip: true },
     { key: 'windmill', x: 2160, scale: 0.86 },
-    { key: 'bakery', x: 3090, scale: 0.9 },
+    { key: 'meadowCottage', x: 3090, scale: 0.90, flip: true, tint: 'saturate(0.58) brightness(1.12) hue-rotate(10deg)' },
   ],
   coast: [
-    { key: 'bakery', x: 520, scale: 0.88 },
-    { key: 'hoianShophouse', x: 745, scale: 0.84 },
-    { key: 'hoianMerchant', x: 2060, scale: 0.86, flip: true },
-    { key: 'bakery', x: 2310, scale: 0.84 },
-    { key: 'windmill', x: 3180, scale: 0.86 },
-  ],
-  asia: [
-    { key: 'hoianMerchant', x: 520, scale: 0.88 },
-    { key: 'hoianTube', x: 710, scale: 0.86 },
-    { key: 'hoianMerchant', x: 2090, scale: 0.86, flip: true },
-    { key: 'bakery', x: 2330, scale: 0.82 },
-  ],
-  sapa: [
-    { key: 'hoianMerchant', x: 600, scale: 0.84 },
-    { key: 'bakery', x: 2140, scale: 0.84, flip: true },
-  ],
-  halong: [
-    { key: 'hoianMerchant', x: 470, scale: 0.86 },
-    { key: 'hoianShophouse', x: 765, scale: 0.84 },
-    { key: 'hoianMerchant', x: 2150, scale: 0.84, flip: true },
-  ],
-  desert: [
-    { key: 'hoianMerchant', x: 560, scale: 0.86 },
-    { key: 'hoianShophouse', x: 2180, scale: 0.82 },
+    { key: 'meadowCottage', x: 540, scale: 0.88, tint: 'brightness(1.12) saturate(0.76) hue-rotate(8deg)' },
+    { key: 'windmill', x: 840, scale: 0.86 },
+    { key: 'meadowCottage', x: 2220, scale: 0.86, flip: true, tint: 'brightness(1.10) saturate(0.78) hue-rotate(6deg)' },
+    { key: 'windmill', x: 3180, scale: 0.88 },
   ],
 };
 
