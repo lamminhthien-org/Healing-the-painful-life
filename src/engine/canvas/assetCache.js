@@ -122,6 +122,12 @@ function createAssetCache(ctx) {
     getImage('assets/atmosphere/cloud-bank.webp');
     getImage('assets/atmosphere/sky-cirrus.webp');
     getImage('assets/atmosphere/sky-cumulus.webp');
+    getImage('assets/town/bakery-cottage.webp');
+    getImage('assets/painted-props/windmill.webp');
+    getImage('assets/vietnam/hoian-house-merchant.png');
+    getImage('assets/vietnam/hoian-house-shophouse.png');
+    getImage('assets/vietnam/hoian-house-tube.png');
+    getImage('assets/vietnam/hoian-chua-cau.png');
     if (initialBiome) warmupBiome(initialBiome);
   }
 

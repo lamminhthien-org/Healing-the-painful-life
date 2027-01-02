@@ -4,6 +4,8 @@ import { getPropTimeFilter, drawGroundRimDetails, drawBiomeLedge, drawBiomeThorn
 import { drawBiomeLivingBackdrop } from './livingBackdrop.js';
 import { drawDistantTreeLine, drawScenicRidges } from './sceneDepth.js';
 import { drawDistantBoats } from './scenicDetails.js';
+import { drawForestGroves } from './forestGroves.js';
+import { drawTownStreet } from './townStreet.js';
 import { drawBiomeLivingMidground } from './livingMidground.js';
 import { createAssetCache, drawSoftMistBand } from './assetCache.js';
 import { createWeatherAndParticles } from './particleAndWeather.js';
@@ -332,6 +334,23 @@ function createCanvasRenderer(canvas, config) {
       weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25;
     const propTimeFilter = getPropTimeFilter(time);
 
+    // 7c. Intertwined Forest Groves (dense natural clusters with scenic vista clearings)
+    drawForestGroves(ctx, {
+      biome,
+      time,
+      elapsed,
+      vw,
+      baseGroundY,
+      camX,
+      worldWidth,
+      anchorX,
+      windFreq,
+      windSwayMult,
+      biomePropAssets,
+      getBlockHeightAt,
+      cache,
+    });
+
     // 8. Far Trees (0.64x depth parallax) with gentle canopy sway & time-of-day harmony
     drawFarTrees(ctx, {
       farTrees,
@@ -348,6 +367,21 @@ function createCanvasRenderer(canvas, config) {
       windSwayMult,
       propTimeFilter,
       biomePropAssets,
+      cache,
+    });
+
+    // 8a. Nearby Small-Town Houses, Shops & Landmarks (1.0x ground plane behind characters)
+    drawTownStreet(ctx, {
+      biome,
+      time,
+      elapsed,
+      vw,
+      baseGroundY,
+      camX,
+      worldWidth,
+      anchorX,
+      theme,
+      getBlockHeightAt,
       cache,
     });
 

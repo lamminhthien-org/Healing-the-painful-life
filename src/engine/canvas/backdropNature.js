@@ -85,10 +85,7 @@ function drawDesertBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 }
 
 function drawSnowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
-  const cottageX = mod(820 - camX * 0.18, 1500) - 180;
-  if (cottageX > -120 && cottageX < vw + 120) {
-    drawNatureSprite(ctx, 'cottage', cottageX, baseGroundY - 26, 72, 48, time, 0.85);
-  }
+  // Nearby alpine cottages are now rendered by townStreet.js using painted watercolor art.
   const ht = (elapsed * 0.9 + 3) % 12;
   if (ht < 6) {
     const x = mod(120 - camX * 0.24 + ht / 6 * 280, vw + 160) - 80;
@@ -123,34 +120,35 @@ function drawForestBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   const rawTree = getForestImage('tree');
   if (!rawPine || !rawTree) return;
 
+  // Soft distant silhouette ridge line only; dense intertwined grove clusters with
+  // vista clearings are drawn by forestGroves.js so distant scenery stays visible.
   const filter = time === 'night'
-    ? 'brightness(0.32) saturate(0.55)'
+    ? 'brightness(0.38) saturate(0.55)'
     : time === 'sunset'
-      ? 'brightness(0.55) sepia(0.35) saturate(0.7)'
-      : 'brightness(0.7) saturate(0.65)';
+      ? 'brightness(0.62) sepia(0.32) saturate(0.72)'
+      : 'brightness(0.82) saturate(0.62)';
   const pine = getTintedCanvas('forest-pine', rawPine, filter);
   const tree = getTintedCanvas('forest-tree', rawTree, filter);
   if (!pine || !tree) return;
 
-  const layers = [
-    { spacing: 106, speed: 0.12, height: 130, bottom: baseGroundY - 55, alpha: 0.62 },
-    { spacing: 128, speed: 0.24, height: 168, bottom: baseGroundY + 12, alpha: 0.9 },
-  ];
+  const spacing = 190;
+  const speed = 0.12;
+  const baseHeight = 96;
+  const bottom = baseGroundY - 52;
   ctx.save();
-  for (const layer of layers) {
-    ctx.globalAlpha = layer.alpha;
-    const scroll = camX * layer.speed;
-    const first = Math.floor(scroll / layer.spacing) - 1;
-    const last = Math.ceil((scroll + vw) / layer.spacing) + 1;
-    for (let i = first; i <= last; i++) {
-      const x = i * layer.spacing - scroll;
-      const image = mod(i, 4) === 2 ? tree : pine;
-      const imgW = image.naturalWidth || image.width;
-      const imgH = image.naturalHeight || image.height;
-      const height = layer.height * [0.82, 1, 0.92, 1.08, 0.87][mod(i, 5)];
-      const width = height * imgW / imgH;
-      ctx.drawImage(image, x - width * 0.5, layer.bottom - height, width, height);
-    }
+  ctx.globalAlpha = 0.34;
+  const scroll = camX * speed;
+  const first = Math.floor(scroll / spacing) - 1;
+  const last = Math.ceil((scroll + vw) / spacing) + 1;
+  for (let i = first; i <= last; i++) {
+    if (mod(i, 3) === 1) continue; // Keep soft horizon openings
+    const x = i * spacing - scroll;
+    const image = mod(i, 4) === 2 ? tree : pine;
+    const imgW = image.naturalWidth || image.width;
+    const imgH = image.naturalHeight || image.height;
+    const height = baseHeight * [0.84, 1, 0.92, 1.06, 0.88][mod(i, 5)];
+    const width = height * imgW / imgH;
+    ctx.drawImage(image, x - width * 0.5, bottom - height, width, height);
   }
   ctx.restore();
 }
