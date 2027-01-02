@@ -3,9 +3,9 @@
  * presentation clock, hit-stop, scenic world dressing, enemy AI, waves,
  * bosses, loot, upgrades, shrines, portals, and localStorage persistence.
  * ========================================================================= */
-import { RPG_CONSTANTS, PLAYER_ASSETS, NPC_ASSETS, SKILLS_DATA, UPGRADES_DATA, RPG_I18N } from '../data/rpgConfig.js';
+import { RPG_CONSTANTS, DIFFICULTIES, DIFFICULTY_ORDER, PLAYER_ASSETS, NPC_ASSETS, SKILLS_DATA, UPGRADES_DATA, RPG_I18N } from '../data/rpgConfig.js';
 import { SKY_THEMES } from '../data/skyThemes.js';
-import { BIOME_ORDER, WORLD_STAGES } from '../data/worldStages.js';
+import { ALL_STAGES, STAGE_ORDER } from '../data/stageVariants.js';
 import { ENEMY_TYPES, BOSS_TYPES } from '../data/enemiesData.js';
 import { createAssetLoader } from '../world/assetLoader.js';
 import { clamp, lerp, getSlopeAngleDeg } from '../world/terrainMath.js';
@@ -68,7 +68,7 @@ function buildRenderStage(raw) {
   for (const e of Object.values(ENEMY_TYPES || {})) { if (e?.sprite) extra.push(e.sprite); if (e?.spriteAlt) extra.push(e.spriteAlt); }
   if (BOSS_TYPES?.[raw.bossId]?.sprite) extra.push(BOSS_TYPES[raw.bossId].sprite);
 
-  return { ...raw, biome: raw.id, worldWidth, buildings: raw.buildings || [], trees, shrubs, lanterns, props, _extraPreload: extra };
+  return { ...raw, biome: raw.biome || raw.id, worldWidth, buildings: raw.buildings || [], trees, shrubs, lanterns, props, _extraPreload: extra };
 }
 
 function loadSavedProgress() {
@@ -91,16 +91,18 @@ export function createGameEngine(canvas, onHudUpdate) {
   const audio = createRpgAudio();
 
   let lang = detectInitialLang(saved);
-  let unlockedStages = clamp(saved?.unlockedStages || 1, 1, BIOME_ORDER.length);
+  let difficultyId = DIFFICULTY_ORDER.includes(saved?.difficulty) ? saved.difficulty : 'normal';
+  const getDifficulty = () => DIFFICULTIES[difficultyId] || DIFFICULTIES.normal;
+  let unlockedStages = clamp(saved?.unlockedStages || 1, 1, STAGE_ORDER.length);
   let clearedBiomes = new Set(Array.isArray(saved?.clearedBiomes) ? saved.clearedBiomes : []);
-  let stageIndex = clamp(saved?.stageIndex ?? 0, 0, BIOME_ORDER.length - 1);
+  let stageIndex = clamp(saved?.stageIndex ?? 0, 0, STAGE_ORDER.length - 1);
   if (saved?.muted != null) audio.setMuted(Boolean(saved.muted));
   if (Number.isFinite(saved?.musicVol)) audio.setMusicVolume(saved.musicVol);
   if (Number.isFinite(saved?.sfxVol)) audio.setSfxVolume(saved.sfxVol);
 
   let mode = 'title'; // 'title' | 'playing' | 'paused' | 'victory' | 'defeat'
   let activeModal = null; // null | 'shrine' | 'map'
-  let stage = buildRenderStage(WORLD_STAGES[BIOME_ORDER[stageIndex]]);
+  let stage = buildRenderStage(ALL_STAGES[STAGE_ORDER[stageIndex]] || ALL_STAGES[STAGE_ORDER[0]]);
   let player = createPlayer(saved);
   let enemies = [], boss = null, projectiles = [], loot = [], pendingEvents = [];
   let waveIndex = 0, totalWaves = Math.max(1, stage.waves?.length ?? 2), waveCleared = false, waveDelayTimer = 0;
@@ -133,6 +135,7 @@ export function createGameEngine(canvas, onHudUpdate) {
 
   const engineCtx = {
     get mode() { return mode; }, get lang() { return lang; }, get stage() { return stage; },
+    get difficulty() { return getDifficulty(); }, get difficultyId() { return difficultyId; },
     get stageIndex() { return stageIndex; }, get player() { return player; }, get enemies() { return enemies; },
     get boss() { return boss; }, get projectiles() { return projectiles; }, get fx() { return fx; },
     get audio() { return audio; }, get input() { return input; }, get viewWidth() { return viewWidth; }, get viewHeight() { return viewHeight; },
@@ -145,7 +148,7 @@ export function createGameEngine(canvas, onHudUpdate) {
     try {
       const vols = audio.getVolumes();
       window.localStorage.setItem(SAVE_KEY, JSON.stringify({
-        unlockedStages, clearedBiomes: Array.from(clearedBiomes), stageIndex,
+        unlockedStages, clearedBiomes: Array.from(clearedBiomes), stageIndex, difficulty: difficultyId,
         level: player.level, xp: player.xp, gold: player.gold, upgrades: { ...player.upgrades },
         bestCombo: player.maxCombo, kills: player.kills, bossesDefeated: player.bossesDefeated,
         lang, muted: audio.isMuted(), musicVol: vols.music, sfxVol: vols.sfx,
@@ -154,14 +157,14 @@ export function createGameEngine(canvas, onHudUpdate) {
   }
 
   function loadStage(idx, { preservePlayer = true, autoPlayAudio = true } = {}) {
-    stageIndex = clamp(idx, 0, BIOME_ORDER.length - 1);
-    stage = buildRenderStage(WORLD_STAGES[BIOME_ORDER[stageIndex]] || WORLD_STAGES[BIOME_ORDER[0]]);
+    stageIndex = clamp(idx, 0, STAGE_ORDER.length - 1);
+    stage = buildRenderStage(ALL_STAGES[STAGE_ORDER[stageIndex]] || ALL_STAGES[STAGE_ORDER[0]]);
     enemies = []; boss = null; projectiles = []; loot = []; pendingEvents = []; fx.clear();
     waveIndex = 0; totalWaves = Math.max(1, stage.waves?.length ?? 2);
     waveCleared = false; waveDelayTimer = 0.85;
     bossSpawned = bossPhase2Active = portalOpen = false;
     portal = { x: WORLD_W - 220, unlocked: false };
-    npc = { x: stage.shrine?.x ?? 260, y: 0, type: stage.shrine?.npcType || 'guide', facing: 1, nearPlayer: false, promptLabel: '[E]' };
+    npc = { x: stage.shrine?.x ?? 260, y: 0, type: stage.shrine?.npcType || 'guide', facing: 1, nearPlayer: false, promptLabel: '[F]' };
     activeModal = null; ultimateDimTimer = 0;
 
     if (!preservePlayer) player = createPlayer(null);
@@ -182,11 +185,24 @@ export function createGameEngine(canvas, onHudUpdate) {
   function spawnWave(index) {
     const waveDef = stage.waves?.[index];
     if (!Array.isArray(waveDef) || waveDef.length === 0) return;
+    const diff = getDifficulty();
     const list = waveDef.flatMap((e) => Array(e.count || 1).fill(e.id));
+    for (let extra = 0; extra < (diff.extraWaveMinions || 0); extra++) {
+      const pick = waveDef[extra % waveDef.length];
+      if (pick?.id) list.push(pick.id);
+    }
+    const baseScale = 1 + stageIndex * 0.055;
+    const atkStageScale = 0.85 + 0.15 * baseScale;
     const startX = Math.max(player.x + 280, 920), endX = Math.min(WORLD_W - 420, 2750);
     list.forEach((typeId, i) => {
       const x = clamp(lerp(startX, endX, list.length === 1 ? 0.5 : i / (list.length - 1)) + (Math.random() - 0.5) * 90, 620, WORLD_W - 360);
-      enemies.push(createEnemy(typeId, x, 0, 1 + stageIndex * 0.08));
+      const baseCfg = ENEMY_TYPES[typeId] || {};
+      const enemy = createEnemy(typeId, x, 0, baseScale * diff.enemyHpMult);
+      enemy.atk = Math.max(5, Math.round((baseCfg.atk ?? 12) * atkStageScale * diff.enemyAtkMult));
+      enemy.def = Math.max(0, Math.round((baseCfg.def ?? 2) * atkStageScale * diff.enemyDefMult));
+      enemy.xp = enemy.xpValue = Math.round((baseCfg.xp ?? 24) * baseScale * diff.rewardMult);
+      enemy.gold = enemy.goldValue = Math.round((baseCfg.gold ?? 12) * baseScale * diff.rewardMult);
+      enemies.push(enemy);
       fx.spawnRing({ x, y: 8, radiusFrom: 12, radiusTo: 66, widthFrom: 8, widthTo: 1.5, lifeMs: 420, ramp: 'jade' });
     });
     showBanner(`${t('wave')} ${index + 1} / ${totalWaves}`, 1.9, 'wave');
@@ -196,8 +212,14 @@ export function createGameEngine(canvas, onHudUpdate) {
 
   function spawnStageBoss() {
     bossSpawned = true;
+    const diff = getDifficulty();
     const bossX = clamp(Math.max(player.x + 480, 2480), 1500, WORLD_W - 440);
-    boss = createBoss(stage.bossId, bossX, 0, stageIndex);
+    boss = createBoss(stage.bossId, bossX, 0, stageIndex, {
+      hpMult: (stage.bossHpMult ?? 1) * diff.enemyHpMult,
+      atkMult: (stage.bossAtkMult ?? 1) * diff.enemyAtkMult,
+      defMult: diff.enemyDefMult,
+      rewardMult: diff.rewardMult,
+    });
     fx.spawnRing({ x: bossX, y: 14, radiusFrom: 30, radiusTo: 240, widthFrom: 16, widthTo: 2, lifeMs: 850, ramp: 'fire' });
     fx.spawnSparks({ x: bossX, y: 90, count: 26, angleDeg: 90, spreadDeg: 180, speed: 280, lifeMs: 650, ramp: 'gold' });
     showBanner(localized(boss.introLine) || t('bossIncoming'), 3.0, 'boss');
@@ -296,7 +318,7 @@ export function createGameEngine(canvas, onHudUpdate) {
       portalOpen = portal.unlocked = waveCleared = true;
       bossPhase2Active = false;
       clearedBiomes.add(stage.id);
-      if (stageIndex + 1 >= unlockedStages && unlockedStages < BIOME_ORDER.length) unlockedStages = stageIndex + 2;
+      if (stageIndex + 1 >= unlockedStages && unlockedStages < STAGE_ORDER.length) unlockedStages = stageIndex + 2;
       player.hp = Math.min(player.maxHp, player.hp + Math.round(player.maxHp * 0.4));
       player.mp = player.maxMp;
       enemies.forEach((e) => { if (!e.dead) e.dead = true; });
@@ -304,7 +326,7 @@ export function createGameEngine(canvas, onHudUpdate) {
       triggerHitStop(0.095); addScreenShake(12);
       audio.setMusicTrack?.('assets/rpg/audio/rpg-victory.mp3', 420, false);
       audio.playVictory(); saveProgress();
-      showBanner(stageIndex >= BIOME_ORDER.length - 1 ? t('campaignComplete') : t('victoryTitle'), 3.8, 'victory');
+      showBanner(stageIndex >= STAGE_ORDER.length - 1 ? t('campaignComplete') : t('victoryTitle'), 3.8, 'victory');
       scheduleEvent(1.45, () => { if (mode === 'playing') { mode = 'victory'; pushHud(true); } });
     } else {
       player.kills += 1;
@@ -350,7 +372,7 @@ export function createGameEngine(canvas, onHudUpdate) {
     for (const k of Object.keys(player.cooldowns)) if (player.cooldowns[k] > 0) player.cooldowns[k] = Math.max(0, player.cooldowns[k] - dt);
 
     player.mp = Math.min(player.maxMp, player.mp + player.mpRegen * dt);
-    player.hp = Math.min(player.maxHp, player.hp + player.hpRegen * dt);
+    player.hp = Math.min(player.maxHp, player.hp + player.hpRegen * (getDifficulty().hpRegenMult ?? 1) * dt);
     if (player.attackTimer > 0) {
       player.attackTimer = Math.max(0, player.attackTimer - dt);
       player.attackAnim = { active: true, t: 1 - player.attackTimer / Math.max(0.01, player.attackDuration), duration: 1, combo: (player.comboStep + 2) % 3 };
@@ -402,7 +424,7 @@ export function createGameEngine(canvas, onHudUpdate) {
     const dx = Math.abs(player.x - prevX);
     if (player.grounded && dx > 0.01) {
       player.stridePhase += dx / STRIDE_UNITS;
-      if (player.stridePhase - player.lastStepStride >= 0.5) { player.lastStepStride = player.stridePhase; audio.playStep(stage.id); }
+      if (player.stridePhase - player.lastStepStride >= 0.5) { player.lastStepStride = player.stridePhase; audio.playStep(stage.biome || stage.id); }
     }
 
     if (!player.grounded || player.vy > 0) {
@@ -415,7 +437,7 @@ export function createGameEngine(canvas, onHudUpdate) {
       }
     }
 
-    player.slopeDeg = getSlopeAngleDeg(player.x, stage.id, WORLD_W);
+    player.slopeDeg = getSlopeAngleDeg(player.x, stage.biome || stage.id, WORLD_W);
     player.isMoving = Math.abs(player.vx) > 12;
     player.isAirborne = !player.grounded;
     player.altitude = player.y;
@@ -558,12 +580,12 @@ export function createGameEngine(canvas, onHudUpdate) {
     const targetCam = mode === 'title' ? 240 + Math.sin(presentationTime * 0.14) * 160
       : clamp(focusX - viewWidth * (bossIntroLock ? 0.5 : 0.42), 0, Math.max(0, WORLD_W - viewWidth));
     camX = lerp(camX, targetCam, Math.min(1, rawDt * (bossIntroLock ? 6.5 : 5.2)));
-    const theme = SKY_THEMES?.[stage.id]?.[stage.time] || SKY_THEMES?.meadow?.dawn;
+    const theme = SKY_THEMES?.[stage.biome || stage.id]?.[stage.time] || SKY_THEMES?.meadow?.dawn;
 
     const jitterX = screenShake > 0.1 ? Math.sin(presentationTime * 58) * screenShake * 0.55 + shakeVecX : shakeVecX;
     const jitterY = screenShake > 0.1 ? Math.cos(presentationTime * 47) * screenShake * 0.42 + shakeVecY : shakeVecY;
     renderer?.render({
-      biome: stage.id, time: stage.time, weather: stage.weather, elapsed: presentationTime, reducedMotion,
+      biome: stage.biome || stage.id, time: stage.time, weather: stage.weather, elapsed: presentationTime, reducedMotion,
       worldWidth: WORLD_W, camX, shake: screenShake, shakeX: jitterX, shakeY: jitterY,
       ultDim: ultimateDimTimer > 0 ? Math.min(0.45, ultimateDimTimer * 0.44) : 0,
       portal, portalUnlocked: portalOpen, npc, loot, enemies, boss, player: { ...player, altitude: player.y }, projectiles,
@@ -573,9 +595,18 @@ export function createGameEngine(canvas, onHudUpdate) {
   }
 
   function getSnapshot() {
+    const diff = getDifficulty();
     return {
       mode, lang, muted: audio.isMuted(), volumes: audio.getVolumes(),
-      stage: { id: stage.id, index: stage.index, name: stage.name, subtitle: stage.subtitle, time: stage.time, weather: stage.weather, recommendedLevel: stage.recommendedLevel, cleared: clearedBiomes.has(stage.id) },
+      difficultyId, difficulty: { id: diff.id, name: diff.name, desc: diff.desc },
+      stages: STAGE_ORDER.map((id, idx) => {
+        const s = ALL_STAGES[id];
+        return {
+          id, index: idx, biome: s?.biome || id, time: s?.time || 'dawn', weather: s?.weather || 'clear',
+          recommendedLevel: s?.recommendedLevel ?? idx + 1, name: s?.name, subtitle: s?.subtitle,
+        };
+      }),
+      stage: { id: stage.id, biome: stage.biome || stage.id, index: stage.index, name: stage.name, subtitle: stage.subtitle, time: stage.time, weather: stage.weather, recommendedLevel: stage.recommendedLevel, cleared: clearedBiomes.has(stage.id) },
       stageIndex, unlockedStages, clearedBiomes: Array.from(clearedBiomes),
       waveIndex: Math.min(waveIndex, totalWaves), totalWaves, waveCleared, portalOpen, nearNpc, nearPortal, activeModal,
       player: {
@@ -606,8 +637,20 @@ export function createGameEngine(canvas, onHudUpdate) {
     start() { handleResize(); window.addEventListener('resize', handleResize); loadStage(stageIndex, { preservePlayer: true, autoPlayAudio: false }); lastFrameTime = performance.now(); rafId = window.requestAnimationFrame(frame); },
     destroy() { if (rafId) window.cancelAnimationFrame(rafId); window.removeEventListener('resize', handleResize); audio.destroy(); },
     startGame(idx = null) { audio.unlock(); audio.playUiClick(); mode = 'playing'; loadStage(idx != null ? idx : stageIndex, { preservePlayer: true, autoPlayAudio: true }); pushHud(true); },
-    selectStage(biomeId) { audio.unlock(); const idx = BIOME_ORDER.indexOf(biomeId); if (idx < 0 || idx >= unlockedStages) return false; mode = 'playing'; loadStage(idx, { preservePlayer: true, autoPlayAudio: true }); audio.playPortal(); return true; },
-    nextStage() { audio.unlock(); mode = 'playing'; loadStage(Math.min(BIOME_ORDER.length - 1, stageIndex + 1), { preservePlayer: true, autoPlayAudio: true }); audio.playPortal(); },
+    selectStage(stageId) { audio.unlock(); const idx = STAGE_ORDER.indexOf(stageId); if (idx < 0 || idx >= unlockedStages) return false; mode = 'playing'; loadStage(idx, { preservePlayer: true, autoPlayAudio: true }); audio.playPortal(); return true; },
+    setDifficulty(nextId) {
+      if (!DIFFICULTY_ORDER.includes(nextId)) return false;
+      difficultyId = nextId;
+      saveProgress();
+      audio.unlock();
+      audio.playUiClick();
+      const d = getDifficulty();
+      showBanner(`${t('difficultyLabel') || 'Độ khó'}: ${d.name?.[lang] || d.id}`, 1.8, 'info');
+      if (mode === 'playing') loadStage(stageIndex, { preservePlayer: true, autoPlayAudio: false });
+      else pushHud(true);
+      return true;
+    },
+    nextStage() { audio.unlock(); mode = 'playing'; loadStage(Math.min(STAGE_ORDER.length - 1, stageIndex + 1), { preservePlayer: true, autoPlayAudio: true }); audio.playPortal(); },
     retryStage() { audio.unlock(); mode = 'playing'; loadStage(stageIndex, { preservePlayer: true, autoPlayAudio: true }); audio.playRestChime(); },
     togglePause() { if (mode === 'playing') { mode = 'paused'; pushHud(true); } else if (mode === 'paused') { mode = 'playing'; lastFrameTime = performance.now(); pushHud(true); } },
     setInput(key, pressed) {

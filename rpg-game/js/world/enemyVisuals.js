@@ -107,7 +107,7 @@ function touchCache(key, entry) {
  *   3. Vivid crimson inner rim ("viền đỏ" hostile signifier)
  *   4. Contrast-boosted watercolor sprite aligned at exact (pad, pad)
  */
-function getOutlinedSprite(rawImg, key, variant, filterStr, scale) {
+export function getOutlinedSprite(rawImg, key, variant, filterStr, scale) {
   if (!rawImg || typeof document === 'undefined') return null;
   const nw = rawImg.naturalWidth || rawImg.width;
   const nh = rawImg.naturalHeight || rawImg.height;

@@ -16,6 +16,7 @@ import {
   drawEnemyHpBar,
   drawBossHpBar,
 } from './enemyVisuals.js';
+import { drawRiggedSprite } from './enemyRigDrawer.js';
 
 const DEFAULT_PLAYER_ASSETS = {
   rpgIdle: 'assets/rpg/characters/hero-idle.webp',
@@ -420,21 +421,31 @@ export function drawNpcCompanion(ctx, npc, screenX, screenY, opts = {}) {
 }
 
 export function drawEnemySprite(ctx, enemy, screenX, screenY, opts = {}) {
-  if (!enemy || enemy.dead) return;
+  if (!enemy) return;
+  const opacity = clamp(enemy.opacity ?? 1, 0, 1);
+  if (opacity <= 0.01) return;
   const { loader, elapsed = 0, theme = {}, time = 'day', weather = 'clear', reducedMotion = false } = opts;
   const rx = Math.round(screenX), ry = Math.round(screenY);
-  const isFlyer = Boolean(enemy.isFlyer || enemy.flying || enemy.ai === 'flyer');
-  const drawY = ry + (isFlyer ? Math.sin(elapsed * 4.2 + (enemy.phase || 0)) * (reducedMotion ? 3 : 8) : 0);
+  const groundY = ry + (enemy.y || 0) + 2;
+  const offX = reducedMotion ? (enemy.visualOffsetX || 0) * 0.35 : (enemy.visualOffsetX || 0);
+  const offY = reducedMotion ? (enemy.visualOffsetY || 0) * 0.3 : (enemy.visualOffsetY || 0);
+  const drawX = rx + offX;
+  const drawY = ry - offY;
+  const alt = Math.max(0, (enemy.y || 0) + offY);
   const w = enemy.w || enemy.width || 76, h = enemy.h || enemy.height || 72;
-  drawShadow(ctx, rx, ry + (enemy.y || 0) + 2, w * 0.38, 6, theme.ao || 'rgba(24,28,32,0.36)', isFlyer ? 0.48 : 0.78);
+  const isFlyer = Boolean(enemy.isFlyer || enemy.flying || enemy.ai === 'flyer');
+  const shadowScale = clamp(1 - alt / 260, 0.38, 1);
+  drawShadow(ctx, drawX, groundY, w * 0.38 * shadowScale, 6 * shadowScale, theme.ao || 'rgba(24,28,32,0.36)', (isFlyer ? 0.44 : 0.78) * shadowScale * opacity);
 
-  const fIdx = Math.floor(elapsed * 6 + (enemy.phase || 0)) % 2;
+  const fIdx = Math.floor(elapsed * 4.5 + (enemy.phase || 0)) % 2;
   let spriteSrc = enemy.sprite || enemy.src;
   if (enemy.frame1 && enemy.frame2) spriteSrc = fIdx === 0 ? enemy.frame1 : enemy.frame2;
   else if (Array.isArray(enemy.sprites) && enemy.sprites.length) spriteSrc = enemy.sprites[fIdx % enemy.sprites.length];
 
-  const isWindup = enemy.state === 'windup' || enemy.state === 'telegraph' || (enemy.telegraph || 0) > 0;
-  drawEnemyGroundMarker(ctx, rx, ry + (enemy.y || 0) + 2, w * 0.42, 7.5, { isWindup, elapsed, reducedMotion });
+  const isWindup = !enemy.dead && (enemy.state === 'windup' || enemy.state === 'telegraph' || (enemy.telegraph || 0) > 0);
+  if (!enemy.dead) {
+    drawEnemyGroundMarker(ctx, rx, groundY, w * 0.42, 7.5, { isWindup, elapsed, reducedMotion });
+  }
   const flashAlpha = getWhiteFlashAlpha(enemy);
   const filter = [enemy.tint || '', getCharFilter(time, weather), flashAlpha <= 0 && (enemy.hitFlash || 0) > 0 ? 'brightness(1.7) saturate(0.45)' : ''].filter(Boolean).join(' ');
   const rawImg = loader && spriteSrc ? loader.getImage(spriteSrc) : null;
@@ -443,27 +454,38 @@ export function drawEnemySprite(ctx, enemy, screenX, screenY, opts = {}) {
   if (isWindup) {
     const pulse = reducedMotion ? 0.52 : 0.4 + Math.sin(elapsed * 16) * 0.16;
     const auraR = Math.max(w, h) * (reducedMotion ? 0.66 : 0.62 + Math.sin(elapsed * 16) * 0.06);
-    drawGlow(ctx, loader, 'enemyTelegraphOuter', rx, drawY - h * 0.48, auraR, 'rgba(255,156,74,0.52)', pulse * 0.55);
+    drawGlow(ctx, loader, 'enemyTelegraphOuter', drawX, drawY - h * 0.48, auraR, 'rgba(255,156,74,0.52)', pulse * 0.55);
     ctx.save();
     ctx.strokeStyle = 'rgba(255, 178, 92, 0.78)';
     ctx.lineWidth = 1.8;
     ctx.globalAlpha = pulse;
     ctx.beginPath();
-    ctx.ellipse(rx, drawY - h * 0.46, w * 0.48, h * 0.48, 0, 0, Math.PI * 2);
+    ctx.ellipse(drawX, drawY - h * 0.46, w * 0.48, h * 0.48, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
 
-  // All dedicated RPG enemy sprites face LEFT by default -> flip only when facing RIGHT (1).
+  // Unified motion rig (single source of truth; base RPG enemy sprites face LEFT).
+  const faceScale = typeof enemy.facingScale === 'number' ? enemy.facingScale : (enemy.facing === 1 ? -1 : 1);
+  const sx = enemy.renderScaleX ?? (enemy.scaleX ?? 1);
+  const sy = enemy.renderScaleY ?? (enemy.scaleY ?? 1);
+  const shear = reducedMotion ? (enemy.visualShearX || 0) * 0.35 : (enemy.visualShearX || 0);
+  const tilt = reducedMotion ? (enemy.tiltAngle || 0) * 0.35 : (enemy.tiltAngle || 0);
+
   ctx.save();
-  ctx.translate(rx, drawY);
-  if (enemy.tiltAngle) ctx.rotate(enemy.tiltAngle);
-  ctx.scale((enemy.facing === 1 ? -1 : 1) * (enemy.scaleX ?? 1), (enemy.scaleY ?? 1) * (1 + Math.sin(elapsed * 3.4 + (enemy.phase || 0)) * (reducedMotion ? 0.008 : 0.03)));
+  ctx.globalAlpha *= opacity;
+  ctx.translate(drawX, drawY);
+  if (tilt) ctx.rotate(tilt);
+  if (Math.abs(shear) > 0.002) ctx.transform(1, 0, shear, 1, 0, 0);
+  ctx.scale(faceScale * sx, sy);
   if (img) {
-    drawOutlinedContain(ctx, img, spriteSrc, -w * 0.5, 4, w, h, {
-      variant: isWindup ? 'enemyWindup' : 'enemy',
-      filter,
+    const variant = isWindup ? 'enemyWindup' : 'enemy';
+    const drewRig = drawRiggedSprite(ctx, enemy, rawImg || img, spriteSrc, -w * 0.5, 4, w, h, {
+      variant, filter, elapsed, reducedMotion,
     });
+    if (!drewRig) {
+      drawOutlinedContain(ctx, img, spriteSrc, -w * 0.5, 4, w, h, { variant, filter });
+    }
   } else {
     ctx.fillStyle = enemy.color || '#7c5d8a';
     ctx.beginPath();
@@ -481,82 +503,95 @@ export function drawEnemySprite(ctx, enemy, screenX, screenY, opts = {}) {
   }
   ctx.restore();
 
+  if (enemy.dead) return;
+
   if (enemy.staggered || (enemy.staggerTimer || 0) > 0) {
     const starImg = loader ? loader.getAlphaSprite('assets/effects/star.png') : null;
     ctx.save();
     for (let i = 0; i < 3; i++) {
       const ang = elapsed * 4.5 + (i * Math.PI * 2) / 3;
-      const sx = rx + Math.cos(ang) * (w * 0.36), sy = drawY - h - 22 + Math.sin(ang) * 5;
-      if (starImg) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(starImg, sx - 9, sy - 9, 18, 18); }
-      else { ctx.fillStyle = '#ffe588'; ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill(); }
+      const sx2 = drawX + Math.cos(ang) * (w * 0.36), sy2 = drawY - h - 22 + Math.sin(ang) * 5;
+      if (starImg) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(starImg, sx2 - 9, sy2 - 9, 18, 18); }
+      else { ctx.fillStyle = '#ffe588'; ctx.beginPath(); ctx.arc(sx2, sy2, 4, 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.restore();
   }
 
-  const showHpBar = drawEnemyHpBar(ctx, enemy, rx, drawY - h, w, isWindup);
+  const showHpBar = drawEnemyHpBar(ctx, enemy, drawX, drawY - h, w, isWindup);
 
   if ((enemy.alertIconTimer || 0) > 0 || enemy.state === 'alert') {
-    drawAlertBadge(ctx, rx, drawY - h - (showHpBar ? 34 : 18), elapsed, enemy.alertIconTimer, reducedMotion);
+    drawAlertBadge(ctx, drawX, drawY - h - (showHpBar ? 34 : 18), elapsed, enemy.alertIconTimer, reducedMotion);
   }
 }
 
 export function drawBossSprite(ctx, boss, screenX, screenY, opts = {}) {
-  if (!boss || boss.dead) return;
+  if (!boss) return;
+  const opacity = clamp(boss.opacity ?? 1, 0, 1);
+  if (opacity <= 0.01) return;
   const { loader, elapsed = 0, theme = {}, time = 'day', weather = 'clear', reducedMotion = false } = opts;
   const rx = Math.round(screenX), ry = Math.round(screenY);
+  const groundY = ry + (boss.y || 0) + 4;
   const isPhase2 = (boss.phase || 1) >= 2 || (boss.hp / Math.max(1, boss.maxHp)) <= 0.5;
-  const isRecovering = Boolean(boss.recovering);
+  const isRecovering = Boolean(boss.recovering) && !boss.dead;
   const w = boss.w || boss.width || 240, h = boss.h || boss.height || 260;
-  const breathRate = isRecovering ? 1.2 : isPhase2 ? 3.2 : 1.8;
-  const breathAmp = reducedMotion ? 2 : isRecovering ? 2.5 : isPhase2 ? 7 : 4;
+  const offX = reducedMotion ? (boss.visualOffsetX || 0) * 0.35 : (boss.visualOffsetX || 0);
+  const offY = reducedMotion ? (boss.visualOffsetY || 0) * 0.3 : (boss.visualOffsetY || 0);
   const slumpY = isRecovering ? 6 : 0;
-  const drawY = ry + slumpY + Math.sin(elapsed * breathRate) * breathAmp;
-  drawShadow(ctx, rx, ry + (boss.y || 0) + 4, w * (isRecovering ? 0.48 : 0.44), 12, theme.ao || 'rgba(18,18,24,0.44)', 0.85);
+  const drawX = rx + offX;
+  const drawY = ry + slumpY - offY;
+  const alt = Math.max(0, (boss.y || 0) + offY);
+  const shadowScale = clamp(1 - alt / 320, 0.45, 1);
+
+  drawShadow(ctx, drawX, groundY, w * (isRecovering ? 0.48 : 0.44) * shadowScale, 12 * shadowScale, theme.ao || 'rgba(18,18,24,0.44)', 0.85 * shadowScale * opacity);
 
   const sealImg = loader ? loader.getImage('assets/rpg/fx/fx-sanctuary-seal.webp') : null;
   const lightImg = loader ? loader.getAlphaSprite('assets/effects/light.png') : null;
-  if (isPhase2) {
-    const ap = reducedMotion ? 1 : 0.92 + Math.sin(elapsed * 5.2) * 0.1;
-    drawGlow(ctx, loader, 'bossPhase2Outer', rx, drawY - h * 0.48, Math.max(w, h) * 0.96 * ap, 'rgba(196,42,108,0.68)', isRecovering ? 0.34 : 0.62);
-    if (lightImg) {
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      const lr = Math.max(w, h) * 0.84 * ap; ctx.globalAlpha = isRecovering ? 0.2 : 0.38;
-      ctx.drawImage(lightImg, rx - lr, drawY - h * 0.5 - lr, lr * 2, lr * 2);
+  if (!boss.dead) {
+    if (isPhase2) {
+      const ap = reducedMotion ? 1 : 0.92 + Math.sin(elapsed * 5.2) * 0.1;
+      drawGlow(ctx, loader, 'bossPhase2Outer', drawX, drawY - h * 0.48, Math.max(w, h) * 0.96 * ap, 'rgba(196,42,108,0.68)', (isRecovering ? 0.34 : 0.62) * opacity);
+      if (lightImg) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const lr = Math.max(w, h) * 0.84 * ap; ctx.globalAlpha = (isRecovering ? 0.2 : 0.38) * opacity;
+        ctx.drawImage(lightImg, drawX - lr, drawY - h * 0.5 - lr, lr * 2, lr * 2);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(255, 86, 138, 0.72)';
+      ctx.lineWidth = isRecovering ? 2 : 3.5;
+      ctx.globalAlpha = (isRecovering ? 0.28 : (reducedMotion ? 0.62 : 0.5 + Math.sin(elapsed * 6.5) * 0.22)) * opacity;
+      ctx.beginPath();
+      ctx.ellipse(rx, groundY - 2, w * 0.56 * ap, 18 * ap, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      if (sealImg) {
+        ctx.save(); ctx.translate(drawX, drawY - h * 0.5); ctx.rotate(-elapsed * (isRecovering ? 0.2 : 0.55));
+        const cr = Math.max(w, h) * 0.6 * ap; ctx.globalAlpha = (isRecovering ? 0.22 : 0.46) * opacity;
+        ctx.drawImage(sealImg, -cr, -cr, cr * 2, cr * 2);
+        ctx.restore();
+      }
+    } else {
+      const p1 = reducedMotion ? 1 : 0.95 + Math.sin(elapsed * 2.2) * 0.05;
+      drawGlow(ctx, loader, 'bossPhase1Aura', drawX, drawY - h * 0.48, Math.max(w, h) * 0.84 * p1, 'rgba(138,76,48,0.52)', (isRecovering ? 0.26 : 0.46) * opacity);
+    }
+    if (isRecovering) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248, 214, 132, 0.55)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([10, 7]);
+      ctx.beginPath();
+      ctx.ellipse(rx, groundY - 1, w * 0.48, 13, 0, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(255, 86, 138, 0.72)';
-    ctx.lineWidth = isRecovering ? 2 : 3.5;
-    ctx.globalAlpha = isRecovering ? 0.28 : (reducedMotion ? 0.62 : 0.5 + Math.sin(elapsed * 6.5) * 0.22);
-    ctx.beginPath();
-    ctx.ellipse(rx, ry + 2, w * 0.56 * ap, 18 * ap, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-    if (sealImg) {
-      ctx.save(); ctx.translate(rx, drawY - h * 0.5); ctx.rotate(-elapsed * (isRecovering ? 0.2 : 0.55));
-      const cr = Math.max(w, h) * 0.6 * ap; ctx.globalAlpha = isRecovering ? 0.22 : 0.46;
-      ctx.drawImage(sealImg, -cr, -cr, cr * 2, cr * 2);
-      ctx.restore();
-    }
-  } else {
-    const p1 = reducedMotion ? 1 : 0.95 + Math.sin(elapsed * 2.2) * 0.05;
-    drawGlow(ctx, loader, 'bossPhase1Aura', rx, drawY - h * 0.48, Math.max(w, h) * 0.84 * p1, 'rgba(138,76,48,0.52)', isRecovering ? 0.26 : 0.46);
   }
-  if (isRecovering) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(248, 214, 132, 0.55)';
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash([10, 7]);
-    ctx.beginPath();
-    ctx.ellipse(rx, ry + 3, w * 0.48, 13, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+  const isBossWindup = !boss.dead && (boss.state === 'windup' || boss.state === 'charge' || boss.state === 'telegraph' || (boss.telegraph || 0) > 0);
+  if (!boss.dead) {
+    drawEnemyGroundMarker(ctx, rx, groundY, w * (isRecovering ? 0.52 : 0.48), 14, { isBoss: true, isWindup: isBossWindup, isPhase2, elapsed, reducedMotion });
   }
-  const isBossWindup = boss.state === 'windup' || boss.state === 'charge' || boss.state === 'telegraph' || (boss.telegraph || 0) > 0;
-  drawEnemyGroundMarker(ctx, rx, ry + (boss.y || 0) + 4, w * (isRecovering ? 0.52 : 0.48), 14, { isBoss: true, isWindup: isBossWindup, isPhase2, elapsed, reducedMotion });
   if (isBossWindup) {
-    drawGlow(ctx, loader, 'bossCharge', rx, drawY - h * 0.48, Math.max(w, h) * 0.68, 'rgba(255,152,72,0.48)', reducedMotion ? 0.42 : 0.34 + Math.sin(elapsed * 12) * 0.14);
+    drawGlow(ctx, loader, 'bossCharge', drawX, drawY - h * 0.48, Math.max(w, h) * 0.68, 'rgba(255,152,72,0.48)', (reducedMotion ? 0.42 : 0.34 + Math.sin(elapsed * 12) * 0.14) * opacity);
   }
 
   const fIdx = Math.floor(elapsed * 4) % 2;
@@ -568,19 +603,27 @@ export function drawBossSprite(ctx, boss, screenX, screenY, opts = {}) {
   const rawImg = loader && spriteSrc ? loader.getImage(spriteSrc) : null;
   const img = rawImg || loadCharSprite(loader, spriteSrc, filter);
 
-  // All dedicated RPG boss sprites face LEFT by default -> flip only when facing RIGHT (1).
-  const slumpTilt = isRecovering ? (boss.facing === 1 ? 0.085 : -0.085) : 0;
-  const scaleX = (boss.facing === 1 ? -1 : 1) * (boss.scaleX ?? 1) * (isRecovering ? 1.04 : 1);
-  const scaleY = (boss.scaleY ?? 1) * (isRecovering ? 0.94 : 1) * (1 + Math.sin(elapsed * (isRecovering ? 1.4 : 2.1)) * (reducedMotion ? 0.008 : 0.025));
+  // Unified motion rig (single source of truth; base RPG boss sprites face LEFT).
+  const faceScale = typeof boss.facingScale === 'number' ? boss.facingScale : (boss.facing === 1 ? -1 : 1);
+  const scaleX = faceScale * (boss.renderScaleX ?? (boss.scaleX ?? 1));
+  const scaleY = boss.renderScaleY ?? (boss.scaleY ?? 1);
+  const shear = reducedMotion ? (boss.visualShearX || 0) * 0.35 : (boss.visualShearX || 0);
+  const tilt = reducedMotion ? (boss.tiltAngle || 0) * 0.35 : (boss.tiltAngle || 0);
+
   ctx.save();
-  ctx.translate(rx, drawY);
-  ctx.rotate((boss.tiltAngle || 0) + slumpTilt);
+  ctx.globalAlpha *= opacity;
+  ctx.translate(drawX, drawY);
+  if (tilt) ctx.rotate(tilt);
+  if (Math.abs(shear) > 0.002) ctx.transform(1, 0, shear, 1, 0, 0);
   ctx.scale(scaleX, scaleY);
   if (img) {
-    drawOutlinedContain(ctx, img, spriteSrc, -w * 0.5, 8, w, h, {
-      variant: isBossWindup ? 'bossWindup' : isPhase2 ? 'bossP2' : 'bossP1',
-      filter,
+    const variant = isBossWindup ? 'bossWindup' : isPhase2 ? 'bossP2' : 'bossP1';
+    const drewRig = drawRiggedSprite(ctx, boss, rawImg || img, spriteSrc, -w * 0.5, 8, w, h, {
+      variant, filter, elapsed, reducedMotion,
     });
+    if (!drewRig) {
+      drawOutlinedContain(ctx, img, spriteSrc, -w * 0.5, 8, w, h, { variant, filter });
+    }
   } else {
     ctx.fillStyle = isPhase2 ? '#7b2c42' : '#43355c';
     ctx.beginPath();
@@ -598,17 +641,19 @@ export function drawBossSprite(ctx, boss, screenX, screenY, opts = {}) {
   }
   ctx.restore();
 
-  drawBossHpBar(ctx, boss, rx, drawY - h, w, isPhase2, isBossWindup);
+  if (boss.dead) return;
+
+  drawBossHpBar(ctx, boss, drawX, drawY - h, w, isPhase2, isBossWindup);
 
   if (boss.staggered || (boss.staggerTimer || 0) > 0) {
     const starImg = loader ? loader.getAlphaSprite('assets/effects/star.png') : null;
     ctx.save(); ctx.strokeStyle = 'rgba(255, 228, 128, 0.85)'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.ellipse(rx, ry + 2, w * 0.5, 14, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(rx, groundY - 2, w * 0.5, 14, 0, 0, Math.PI * 2); ctx.stroke();
     if (starImg) {
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 4; i++) {
         const ang = elapsed * 4.2 + (i * Math.PI) / 2;
-        ctx.drawImage(starImg, rx + Math.cos(ang) * (w * 0.42) - 13, drawY - h - 34 + Math.sin(ang) * 7 - 13, 26, 26);
+        ctx.drawImage(starImg, drawX + Math.cos(ang) * (w * 0.42) - 13, drawY - h - 34 + Math.sin(ang) * 7 - 13, 26, 26);
       }
     }
     ctx.restore();

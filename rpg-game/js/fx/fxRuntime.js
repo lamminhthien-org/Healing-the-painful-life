@@ -73,6 +73,7 @@ export function createFxManager(loader) {
   function spawnAfterimage(o = {}) {
     afterimages.push({
       x: o.x || 0, y: o.y ?? 0, facing: o.facing === -1 ? -1 : 1,
+      isEnemy: Boolean(o.isEnemy), w: o.w ?? null, h: o.h ?? null,
       scaleX: o.scaleX ?? 1, scaleY: o.scaleY ?? 1, slopeDeg: o.slopeDeg ?? 0,
       isRain: Boolean(o.isRain), lifeMs: Math.max(60, o.lifeMs ?? 240),
       color: o.color || '#9df2d6', src: o.src || null, ageMs: 0,
@@ -428,14 +429,17 @@ export function createFxManager(loader) {
       ctx.save();
       ctx.translate(sx, toSY(ai.x, ai.y));
       ctx.rotate((ai.slopeDeg * Math.PI) / 180);
-      ctx.scale(ai.scaleX * ai.facing, ai.scaleY);
-      ctx.globalAlpha = (1 - t) * 0.42;
+      const faceScale = ai.isEnemy ? (ai.facing === 1 ? -1 : 1) : ai.facing;
+      ctx.scale(ai.scaleX * faceScale, ai.scaleY);
+      ctx.globalAlpha = (1 - t) * (ai.isEnemy ? 0.36 : 0.42);
       if (img) {
         const isAtk = src.includes('hero-attack');
-        const dh = isAtk ? 116 : 114, dw = isAtk ? 196 : 122;
+        const dh = ai.h || (isAtk ? 116 : 114);
+        const dw = ai.w || (isAtk ? 196 : 122);
         const nw = img.naturalWidth || 1, nh = img.naturalHeight || 1;
         const s = Math.min(dw / nw, dh / nh);
-        ctx.drawImage(img, -dw * 0.45 + (dw - nw * s) * 0.5, 6 - nh * s, nw * s, nh * s);
+        const anchorOffset = ai.isEnemy ? -dw * 0.5 : -dw * 0.45;
+        ctx.drawImage(img, anchorOffset + (dw - nw * s) * 0.5, (ai.isEnemy ? 8 : 6) - nh * s, nw * s, nh * s);
       } else { ctx.fillStyle = ai.color; ctx.beginPath(); ctx.ellipse(0, -48, 20, 44, 0, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
     }

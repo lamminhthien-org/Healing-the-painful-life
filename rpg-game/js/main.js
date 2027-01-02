@@ -27,14 +27,10 @@ if (canvas && hudRoot) {
 
   function handleToggleMap() {
     if (!engine) return;
-    if (typeof engine.toggleMap === 'function') {
+    if (typeof engine.openMapModal === 'function') {
+      engine.openMapModal();
+    } else if (typeof engine.toggleMap === 'function') {
       engine.toggleMap();
-    } else if (typeof engine.openModal === 'function') {
-      if (latestSnapshot?.activeModal === 'map') {
-        engine.closeModal?.();
-      } else {
-        engine.openModal('map');
-      }
     } else {
       hud?.toggleLocalMap();
     }
@@ -43,7 +39,8 @@ if (canvas && hudRoot) {
 
   hud = createRpgHud(hudRoot, {
     onStart: () => engine?.startGame(),
-    onSelectStage: (biomeId) => engine?.selectStage(biomeId),
+    onSelectStage: (stageId) => engine?.selectStage(stageId),
+    onSetDifficulty: (diffId) => engine?.setDifficulty(diffId),
     onNextStage: () => engine?.nextStage(),
     onRetryStage: () => engine?.retryStage(),
     onTogglePause: () => engine?.togglePause(),

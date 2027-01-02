@@ -39,51 +39,54 @@ Every active skill must read as **3 distinct phases** rather than a single sprit
 | **Hollow Knight** | Solid hit-ring flash at exact impact point, recoil knockback impulse, dust kicking opposite the strike |
 | **MapleStory / Sea of Stars** | Multi-stage layered skills (summon circle → energy pillar → chained bursts); slight backdrop dim during ultimates |
 
-## 3. Living Creeps (No "Statue" Enemies)
+## 3. Living Creeps & Articulated Motion (No "Statue" Enemies)
 
-- **Continuous Procedural Idle & Locomotion** (seeded with unique `randomOffset` per unit so crowds never bob in unison):
-  - **Idle Breathing:** Squash & stretch `3–6%` via `sin(time + randomOffset)`.
-  - **Flyers:** Smooth Y bobbing + velocity bank tilt.
-  - **Slimes / Hoppers:** Squish down before hop, stretch upward on launch, squash on landing.
-  - **Walkers / Brutes / Chargers:** Subtle left/right waddle `tiltAngle` while moving + small footstep dust puffs.
+- **Unified Spring Motion Rig (`rpg-game/js/combat/enemyMotion.js`):** Single source of truth for procedural transforms so AI and `spriteDrawer.js` never double-breathe or clobber hit squashes:
+  - Damped harmonic spring (`springScaleX/Y`, `springVelX/Y`) that absorbs external `scaleX/Y` impulses from `damageTarget` / landings.
+  - Hitbox-safe `visualOffsetX/Y`, feet-anchored dynamic skew `visualShearX`, `tiltAngle`, smooth 2.5D card-flip `facingScale`, and `opacity` + `deathProgress` animations (always render dying enemies/bosses until `opacity <= 0.01`, hiding HP bars once `dead`).
+- **Articulated 2D Cutout Rigs (`rpg-game/js/world/enemyRigDrawer.js`):** Slice the LRU-cached outlined watercolor sprite (`getOutlinedSprite`) into overlapping anatomical parts with **socket-only dark joint ovals** (never full-limb ghost silhouettes behind swinging weapons/arms/wings!):
+  - **Flyers — Wasp (`amber-wasp`):** Independently flapping translucent back & front wings + wings swept back during real **swoop-down dash-sting** dives (`swoopSting: true`, coil up → lock target → diagonal dive with nose-down pitch & afterimages → sting sparks → smooth pull-up).
+  - **Flyers — Lantern Wraith (`lantern-wraith` + `lantern-wraith-flap.webp`):** True 2-frame hand-painted silk ribbon alternation + swoop-lunge orb fire.
+  - **Walkers / Brutes / Hoppers / Chargers:** Thorn Imp (stepping legs + swinging/overhead club), Dune Beetle (5-group alternating tripod scuttle + charge afterimages), Stone Snail (heavy stepping legs + gentle shell rock), Moss Slime (elastic teardrop bounce even in `wander`).
+  - **Bosses:** Oak Guardian (stepping root legs, leaf cloak sway, swinging/raising outer arm), Crimson Oni (striding legs, billowing cape, hand-grip-pivoted glaive), Dune Colossus (stomping stone legs, spinning sun halo, fluttering cape, giant fist), Lantern Dragon (14-strip continuous serpentine spine wave from head to tail).
 - **5-State Finite State Machine (`rpg-game/js/combat/creepAI.js`):**
-  1. `wander`: Roam small radius around `homeX` for `2–3s`, pause `1–2s`, flip X facing direction.
-  2. `alert`: Player enters aggro range → pop `!` icon overhead, play short alert ping, perform 1 small hop before chasing.
-  3. `chase`: Move toward player with gentle **separation force** so creeps never stack onto the exact same coordinate.
-  4. `telegraph` & `attack`: Halt `0.35–0.5s` to wind up (squash back, subtle warm-amber rim/glow, ground telegraph) → strike or shoot → brief recovery cooldown.
-  5. `hurt` & `death`: Knockback + 2–3 frame pure-white silhouette flash on hit; on defeat trigger multi-layer burst + rising smoke + bouncing loot orbs instead of disappearing abruptly.
+  1. `wander`: Roam small radius around `homeX` (hoppers bounce, turrets sway & hop periodically).
+  2. `alert`: Player enters aggro range → pop `!` icon overhead, play short alert ping, perform 1 surprised jump before chasing.
+  3. `chase`: Move toward player with **separation force**; turrets actively weave/reposition instead of rooting in place.
+  4. `telegraph` & `attack`: Windup pose + ground telegraph → strike/charge/fire/swoop-sting with recoil kickback → brief recovery cooldown.
+  5. `hurt` & `death`: Knockback + 2–4 frame pure-white silhouette flash + horizontal hitshake; on defeat play hop-tilt-flatten death arc + multi-layer burst + rising smoke + bouncing loot orbs.
 
 ### Enemy Readability & Inked Watercolor Contrast (`rpg-game/js/world/enemyVisuals.js`)
 - **Always-Visible Overhead HP Bars:** Render an overhead HP bar on every live enemy **and** boss even at 100% HP (`hp > 0 && maxHp > 0`), framed with dark ink, a delayed cream-gold damage trail (`_hpTrail`), top sheen, and a `50%` Phase-2 notch tick on bosses. Position `!` alert badges and stagger stars cleanly **above** the HP bar so they never overlap.
-- **Hand-Inked Dark Contours (No Loud Red Wash):** Separate watercolor enemies from matching backgrounds using an **LRU-cached padded offscreen sprite** (`drawOutlinedContain`) with a thin dark-charcoal contour (`#1d1418`, `~2.0px` creeps / `~2.6px` bosses) and a gentle value adjustment (`contrast(1.15) saturate(1.02) brightness(0.86)`).
+- **Hand-Inked Dark Contours (No Loud Red Wash):** Separate watercolor enemies from matching backgrounds using an **LRU-cached padded offscreen sprite** (`getOutlinedSprite` / `drawOutlinedContain`) with a thin dark-charcoal contour (`#1d1418`, `~2.0px` creeps / `~2.6px` bosses) and a gentle value adjustment (`contrast(1.15) saturate(1.02) brightness(0.86)`).
   - **Avoid** thick solid-red outlines, heavy red glow blobs, or neon saturation boosts on idle/normal enemies — they wash out the hand-painted art.
   - Reserve a **subtle warm-amber inner rim & low-alpha glow** strictly for `windup`/`telegraph` states, and a **soft magenta rim** for Boss Phase 2.
-  - Ground every enemy with a subtle dark contact ring (`rgba(20,12,16,0.5)` + muted `rgba(186,72,74,0.44)` hairline); keep the heroine and peaceful NPCs **un-outlined** for instant figure-ground clarity.
-  - Keep biome `tint`/`filter` values in `enemiesData.js` harmonious and low-saturation (e.g. cool smoky indigo `saturate(0.68)` rather than harsh neon magenta) so enemies never clash with the scenery.
-- **Subtle Combat Backdrop Separation:** Apply a light cool-dark atmospheric veil (`0.06` when creeps are alive, `0.14` during bosses) in `worldRenderer.js` so actors, outlines, and additive FX pop without darkening the scenery harshly.
-- **Asset Path Hygiene:** Always reference full `assets/...` relative paths in `rpg-game/js/data/` (`worldStages.js`, `enemiesData.js`), including `leafEffect` entries like `assets/effects/butterfly.svg` (never bare filenames).
+  - Ground every enemy with a subtle dark contact ring (`rgba(20,12,16,0.5)` + muted `rgba(186,72,74,0.44)` hairline), keeping all rings strictly planted at `groundY = ry + (entity.y || 0)` during jumps/swoops and scaling shadows down with altitude. Keep the heroine and peaceful NPCs **un-outlined**.
+  - Keep biome `tint`/`filter` values in `enemiesData.js` harmonious and low-saturation.
+- **Subtle Combat Backdrop Separation:** Apply a light cool-dark atmospheric veil (`0.06` when creeps are alive, `0.14` during bosses) in `worldRenderer.js`.
+- **Asset Path Hygiene:** Always reference full `assets/...` relative paths in `rpg-game/js/data/` (`worldStages.js`, `stageVariants.js`, `enemiesData.js`).
+- **Afterimage Sizing & Orientation:** Always pass `{ isEnemy: true, w, h, src }` when spawning enemy/boss afterimages so `fxRuntime.js` uses actual sprite dimensions and left-facing orientation (never hero defaults).
 
 ## 4. Boss Presence & Combat Rhythm
 
-- **Presence & Intro:**
-  - Deeper, slower breathing cycle with continuous drifting aura embers/smoke matching Phase color.
-  - On spawn: short camera focus/lock + roar + expanding shockwave + screen shake while the Boss HP bar fills `0% → 100%`.
-- **Alternating Patterns (3–4+ distinct behaviors):**
-  - **Close Pressure:** Dash/Charge leaving afterimage ghosts, or Jump-Slam creating an AoE shockwave + scorch aftermath.
-  - **Ranged / Area Control:** Fan fireball volley with ribbon trails, meteor rain, or chasing flame pillars.
-  - **Tactical Reposition:** Smoke-burst teleport away/behind after heavy chains.
-  - **Recovery Window (`1.5–2.0s`):** Visible pause after major combos to reward dodging and invite counter-attacks.
-- **Ground Telegraphs (`0.6–1.0s`):** Translucent red circle/rectangle on the ground with a darker inner fill expanding smoothly from center → edge; damage triggers right when the fill reaches `100%`.
-- **Phase 2 Transition (`50% HP`):** `1.5s` invulnerable power-up, outward pushback shockwave, aura shifts (e.g. warm orange → blazing crimson/violet), shorter cooldowns, and denser/new attack combos.
+- **Never Frozen Like a Statue:**
+  - **Ground Bosses:** Feet stay planted during breathing (torso heave + shear, never floating PNG cutouts!). Purposeful stomp gait, dust puffs, and micro-screen rumble while moving; tactical pacing/back-step in `approach` even at close range.
+  - **Dragon Bosses (`FLYING_BOSS_IDS`):** Serpentine spine wave, figure-8 hover glide, velocity bank tilt, and swooping dives.
+- **Intro & Choreography:** Dramatic drop/swoop-in landing dust → coil crouch → towering roar stretch with shockwave while Boss HP bar fills `0% → 100%`. Distinct anticipation/active poses for `slam`, `charge`, `barrage` (per-volley recoil kickback!), `summon`, `meteor`, `leap`, and `teleport` (vertical warp squeeze + true `opacity` fade).
+- **Ground Telegraphs (`0.55–1.0s`):** Translucent circle/line expanding smoothly from center → edge.
+- **Phase 2 Transition (`50% HP`):** `1.5s` invulnerable levitating tremble power-up, outward pushback shockwave, aura shift, shorter cooldowns, and denser combos.
+- **Stagger & Recovery:** Dizzy side-to-side wobble when staggered; tired heavy panting slump during heavy recovery windows (`Hở đòn` / `Open`).
 
-## 5. Rollout Order & Verification
+## 5. Difficulty Modes & 24-Stage Variety
 
-1. **Batch 1 — Instant Life & Hit Weight:** `sin(t + randomOffset)` breathing + facing flip for creeps/bosses; pure-white Hit Flash, Knockback, Directional Screen Shake, parabolic Damage Numbers.
-2. **Batch 2 — Explosion VFX & Audio:** Additive Particle Emitter with 4 reusable presets (`sparks`, `smoke`, `shockwave`, `slashArc`), 3-phase skills, scorch/ash aftermath, Hitstop, multi-layer `±10%` pitch-jittered audio.
-3. **Batch 3 — AI & Boss Rhythm:** 5-state Creep FSM with Separation & `!` alert; Boss intro fill, 4+ patterns with expanding center→edge ground telegraphs, recovery windows, and `50% HP` Phase 2 shift.
+- **4 Difficulty Tiers (`DIFFICULTIES` in `rpgConfig.js`, persisted in `localStorage`):** `calm` (Gentle), `normal` (Balanced), `hard` (Hard: `+45%` loot, extra minions, bonus boss barrage wave), `nightmare` (Nightmare: `+100%` loot, fast telegraphs/projectiles, minimal HP regen). Always scale enemy `atk`/`def` directly from `ENEMY_TYPES[typeId]` base stats (never divide by `enemyHpMult`).
+- **24 Interleaved Stages (`rpg-game/js/data/stageVariants.js`):** Combine the 11 base biomes (`worldStages.js`) × `time` (`dawn`/`sunset`/`night`) × `weather` (`clear`/`rain`/`windy`/`mist`) with strictly ascending `recommendedLevel: 1..24`. Always read **`stage.biome || stage.id`** (never raw `stage.id`) for `SKY_THEMES`, terrain height/slope, water rendering, and footstep audio!
+- **UI & Pause Hygiene:** Render difficulty selector & time/weather stage badges via `rpg-game/js/ui/rpgMapModal.js`. Wire `main.js` map button/hotkey to `engine.openMapModal()` so gameplay properly pauses while browsing the map. Keep shrine interact hotkey copy aligned with `KeyF`.
 
-Before finishing changes:
+## 6. Verification Before Finishing
+
 - Keep every file focused and under the `850`-line soft ceiling (`1,000` hard limit).
 - Run `node --check` on every changed `.js` file under `rpg-game/`.
+- Verify zero missing asset paths referenced in `worldStages.js`, `stageVariants.js`, and `enemiesData.js`.
 - Run `npm run build` and verify zero build errors.
-- Capture and inspect mid-action frames in headless Chrome (`1280×720` and `390×844`) verifying zero console errors, zero `404`s, visible white-core additive VFX, living creeps, clean dark-ink outlines (no red glow wash over watercolor sprites), always-visible non-overlapping overhead HP bars, telegraphs, and boss bar fill.
+- Capture and inspect mid-action frames + a live rig pose showcase sheet (`rig_showcase.png`) in headless Chrome (`1280×720` and `390×844`) verifying `CONSOLE_ERRORS: 0`, zero asset `404`s, zero white joint gaps or ghost weapon silhouettes, visible flapping wings & swoop dives, living bosses, crisp dark-ink outlines, always-visible HP bars, difficulty selector, and 24-stage map.

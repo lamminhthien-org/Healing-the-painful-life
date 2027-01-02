@@ -238,6 +238,7 @@ export function createEnemy(typeId, x, groundY = 0, scaleMult = 1) {
     isFlying,
     isFlyer: isFlying,
     flyHeight,
+    swoopSting: Boolean(cfg.swoopSting),
     x,
     y: flyHeight, // 0 = ground, +y = altitude above ground
     baseY: flyHeight,

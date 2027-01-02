@@ -475,8 +475,8 @@ export function createWorldRenderer(canvas, loader) {
     const npc = state.npc || stage.npc;
     if (npc && typeof npc.x === 'number') drawNpcCompanion(ctx, npc, toSX(npc.x), toSY(npc.x, npc.y || 0), { loader, elapsed, theme: activeTheme, time, weather, npcAssets: assets.npcAssets, reducedMotion });
     if (Array.isArray(state.loot)) for (let i = 0; i < state.loot.length; i++) drawLootOrb(ctx, state.loot[i], toSX(state.loot[i].x), toSY(state.loot[i].x, state.loot[i].y ?? 24), { loader, elapsed, reducedMotion });
-    if (Array.isArray(state.enemies)) for (let i = 0; i < state.enemies.length; i++) if (state.enemies[i] && !state.enemies[i].dead) drawEnemySprite(ctx, state.enemies[i], toSX(state.enemies[i].x), toSY(state.enemies[i].x, state.enemies[i].y || 0), { loader, elapsed, theme: activeTheme, time, weather, reducedMotion });
-    if (state.boss && !state.boss.dead) drawBossSprite(ctx, state.boss, toSX(state.boss.x), toSY(state.boss.x, state.boss.y || 0), { loader, elapsed, theme: activeTheme, time, weather, reducedMotion });
+    if (Array.isArray(state.enemies)) for (let i = 0; i < state.enemies.length; i++) if (state.enemies[i] && (state.enemies[i].opacity ?? 1) > 0.01) drawEnemySprite(ctx, state.enemies[i], toSX(state.enemies[i].x), toSY(state.enemies[i].x, state.enemies[i].y || 0), { loader, elapsed, theme: activeTheme, time, weather, reducedMotion });
+    if (state.boss && (state.boss.opacity ?? 1) > 0.01) drawBossSprite(ctx, state.boss, toSX(state.boss.x), toSY(state.boss.x, state.boss.y || 0), { loader, elapsed, theme: activeTheme, time, weather, reducedMotion });
 
     const ultDim = clamp(state.ultDim ?? (state.ultimateActive ? 0.34 : 0), 0, 0.55);
     if (ultDim > 0.01) { ctx.fillStyle = `rgba(14,16,28,${ultDim})`; ctx.fillRect(-24, -24, vw + 48, vh + 48); }

@@ -1,6 +1,7 @@
 /* ---------- Echoes of the Path — Watercolor Fantasy RPG HUD ---------- */
 import { RPG_I18N, SKILLS_DATA, UPGRADES_DATA } from '../data/rpgConfig.js';
-import { BIOME_ORDER, WORLD_STAGES } from '../data/worldStages.js';
+import { ALL_STAGES, STAGE_ORDER } from '../data/stageVariants.js';
+import { renderDifficultySelector, renderWorldMapBody } from './rpgMapModal.js';
 import { createMobileControls } from './mobileControls.js';
 
 const HUD_EXTRA = {
@@ -98,10 +99,13 @@ function getText(lang) {
   };
 }
 
-const CANON_STAGES = BIOME_ORDER.map((id, idx) => {
-  const st = WORLD_STAGES[id];
+const CANON_STAGES = STAGE_ORDER.map((id, idx) => {
+  const st = ALL_STAGES[id];
   return {
     id,
+    biome: st?.biome || id,
+    time: st?.time || 'dawn',
+    weather: st?.weather || 'clear',
     index: idx,
     recommendedLevel: st?.recommendedLevel ?? idx + 1,
     name: st?.name ?? { vi: id, en: id },
@@ -407,11 +411,15 @@ export function createRpgHud(rootEl, actions = {}) {
     const upgradeSig = Array.isArray(snapshot.upgrades)
       ? snapshot.upgrades.map((u) => `${u.id}:${player.upgrades?.[u.id] || 0}`).join(',')
       : '';
+    const diffId = snapshot.difficultyId || 'normal';
+    const clearedSet = new Set(Array.isArray(snapshot.clearedBiomes) ? snapshot.clearedBiomes : []);
     const key = [
       modalType,
       lang,
+      diffId,
       snapshot.stageIndex,
       unlockedSet ? [...unlockedSet].join(',') : unlockedCount,
+      clearedSet.size,
       snapshot.muted ? 1 : 0,
       player.gold || 0,
       player.level || 1,
@@ -426,10 +434,11 @@ export function createRpgHud(rootEl, actions = {}) {
 
     if (modalType === 'title') {
       el.overlayBackdrop.innerHTML = `
-        <div class="rpg-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(t.title)}">
+        <div class="rpg-card rpg-card--title" role="dialog" aria-modal="true" aria-label="${escapeHtml(t.title)}">
           <p class="rpg-card-eyebrow">${escapeHtml(t.eyebrow)}</p>
           <h1 class="rpg-card-title">${escapeHtml(t.title)}</h1>
           <p class="rpg-card-subtitle">${escapeHtml(t.subtitle)}</p>
+          ${renderDifficultySelector(diffId, lang, false)}
           <div class="rpg-btn-row">
             <button type="button" class="rpg-btn rpg-btn--primary" data-act="start">${escapeHtml(t.begin)}</button>
             <button type="button" class="rpg-btn" data-act="map">${escapeHtml(t.openMap)}</button>
@@ -440,7 +449,8 @@ export function createRpgHud(rootEl, actions = {}) {
       `;
     } else if (modalType === 'victory' || modalType === 'defeat') {
       const isWin = modalType === 'victory';
-      const hasNext = (snapshot.stageIndex ?? 0) < (CANON_STAGES.length - 1);
+      const totalStages = Array.isArray(snapshot.stages) && snapshot.stages.length ? snapshot.stages.length : CANON_STAGES.length;
+      const hasNext = (snapshot.stageIndex ?? 0) < (totalStages - 1);
       el.overlayBackdrop.innerHTML = `
         <div class="rpg-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(isWin ? t.victoryTitle : t.defeatTitle)}">
           <p class="rpg-card-eyebrow">${escapeHtml(pickText(stage.name, lang))}</p>
@@ -462,10 +472,11 @@ export function createRpgHud(rootEl, actions = {}) {
       `;
     } else if (modalType === 'pause') {
       el.overlayBackdrop.innerHTML = `
-        <div class="rpg-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(t.pauseTitle)}">
+        <div class="rpg-card rpg-card--title" role="dialog" aria-modal="true" aria-label="${escapeHtml(t.pauseTitle)}">
           <p class="rpg-card-eyebrow">${escapeHtml(pickText(stage.name, lang))}</p>
           <h2 class="rpg-card-title">${escapeHtml(t.pauseTitle)}</h2>
           <p class="rpg-card-subtitle">${escapeHtml(t.pauseSubtitle)}</p>
+          ${renderDifficultySelector(diffId, lang, true)}
           <div class="rpg-btn-row">
             <button type="button" class="rpg-btn rpg-btn--primary" data-act="resume">${escapeHtml(t.resume)}</button>
             <button type="button" class="rpg-btn" data-act="retryStage">${escapeHtml(t.restart)}</button>
@@ -477,32 +488,14 @@ export function createRpgHud(rootEl, actions = {}) {
         </div>
       `;
     } else if (modalType === 'map') {
-      const stages = Array.isArray(snapshot.stages) && snapshot.stages.length
-        ? snapshot.stages
-        : CANON_STAGES;
-      const cards = stages.map((st, idx) => {
-        const isCurrent = st.id === stage.id || idx === snapshot.stageIndex;
-        const isUnlocked = unlockedSet
-          ? unlockedSet.has(st.id) || unlockedSet.has(idx)
-          : idx < unlockedCount;
-        return `
-          <button type="button" class="rpg-stage-card ${isCurrent ? 'is-current' : ''}" data-select-stage="${escapeHtml(st.id)}" ${isUnlocked ? '' : 'disabled'}>
-            <div class="rpg-stage-card-top">
-              <span>${escapeHtml(t.recLv)} ${st.recommendedLevel || idx + 1}</span>
-              <span>${escapeHtml(isCurrent ? t.current : isUnlocked ? `#${idx + 1}` : t.locked)}</span>
-            </div>
-            <div class="rpg-stage-card-name">${escapeHtml(pickText(st.name, lang) || st.id)}</div>
-            <div class="rpg-stage-card-sub">${escapeHtml(pickText(st.subtitle, lang))}</div>
-          </button>
-        `;
-      }).join('');
+      const stages = Array.isArray(snapshot.stages) && snapshot.stages.length ? snapshot.stages : CANON_STAGES;
       el.overlayBackdrop.innerHTML = `
         <div class="rpg-card rpg-card--wide" role="dialog" aria-modal="true" aria-label="${escapeHtml(t.mapTitle)}">
           <div class="rpg-card-head">
             <h2 class="rpg-card-title">${escapeHtml(t.mapTitle)}</h2>
             <button type="button" class="rpg-icon-btn" data-act="closeModal" aria-label="${escapeHtml(t.close)}">${ICONS.close}</button>
           </div>
-          <div class="rpg-map-grid">${cards}</div>
+          ${renderWorldMapBody(stages, stage.id, snapshot.stageIndex, unlockedCount, unlockedSet, clearedSet, lang, t, diffId)}
         </div>
       `;
     } else if (modalType === 'shrine') {
@@ -701,6 +694,12 @@ export function createRpgHud(rootEl, actions = {}) {
   }
 
   function handleClick(e) {
+    const diffBtn = e.target.closest('[data-set-difficulty]');
+    if (diffBtn) {
+      actions.onSetDifficulty?.(diffBtn.dataset.setDifficulty);
+      return;
+    }
+
     const buyBtn = e.target.closest('[data-buy]');
     if (buyBtn && !buyBtn.disabled) {
       actions.onBuyUpgrade?.(buyBtn.dataset.buy);

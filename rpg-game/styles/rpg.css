@@ -498,12 +498,34 @@ html, body {
   box-shadow: 0 24px 60px rgba(6, 4, 3, 0.62), inset 0 1px 0 rgba(244, 234, 212, 0.14);
   color: var(--rpg-parchment); text-align: center;
 }
-.rpg-card--wide { width: min(680px, 100%); text-align: left; }
+.rpg-card--wide { width: min(740px, 100%); text-align: left; }
+.rpg-card--title { width: min(560px, 100%); }
 .rpg-card-eyebrow { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rpg-gold); margin: 0 0 8px; }
 .rpg-card-title { font-family: var(--rpg-font-serif); font-size: clamp(1.45rem, 4vw, 2.05rem); font-weight: 700; color: var(--rpg-parchment); margin: 0 0 8px; letter-spacing: 0.02em; }
 .rpg-card-subtitle { font-size: 0.88rem; line-height: 1.55; color: var(--rpg-parchment-dim); margin: 0 0 18px; }
 .rpg-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(235, 200, 128, 0.2); }
 .rpg-card-head .rpg-card-title { font-size: 1.25rem; margin: 0; }
+
+/* Difficulty selector */
+.rpg-diff-wrap { margin: 0 0 18px; text-align: center; }
+.rpg-diff-wrap.is-compact { margin: 0 0 14px; }
+.rpg-diff-label { display: block; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rpg-parchment-muted); margin-bottom: 8px; }
+.rpg-diff-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.rpg-diff-btn {
+  appearance: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 9px 6px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(235, 200, 128, 0.24); background: rgba(20, 16, 13, 0.7);
+  color: var(--rpg-parchment-dim); font-family: var(--rpg-font-ui);
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+.rpg-diff-btn:hover { border-color: var(--rpg-gold-strong); color: var(--rpg-parchment); transform: translateY(-1px); }
+.rpg-diff-name { font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.rpg-diff-desc { font-size: 0.6rem; line-height: 1.25; color: var(--rpg-parchment-muted); }
+.rpg-diff-btn.is-active { color: #fff8e8; transform: none; }
+.rpg-diff-btn--calm.is-active { border-color: rgba(139, 198, 162, 0.85); background: rgba(62, 114, 86, 0.42); }
+.rpg-diff-btn--normal.is-active { border-color: rgba(235, 200, 128, 0.88); background: rgba(142, 108, 48, 0.42); }
+.rpg-diff-btn--hard.is-active { border-color: rgba(244, 152, 92, 0.9); background: rgba(154, 72, 36, 0.46); }
+.rpg-diff-btn--nightmare.is-active { border-color: rgba(238, 102, 146, 0.92); background: rgba(136, 32, 68, 0.52); box-shadow: 0 0 14px rgba(224, 72, 118, 0.28); }
 
 .rpg-btn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 .rpg-btn {
@@ -535,14 +557,22 @@ html, body {
   appearance: none; text-align: left; padding: 11px 12px; border-radius: 14px;
   border: 1px solid rgba(235, 200, 128, 0.22); background: rgba(20, 16, 13, 0.68);
   color: var(--rpg-parchment); cursor: pointer;
-  display: flex; flex-direction: column; gap: 3px;
+  display: flex; flex-direction: column; gap: 4px;
   transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
 }
 .rpg-stage-card:hover:not(:disabled) { border-color: var(--rpg-gold-strong); background: rgba(54, 44, 34, 0.72); transform: translateY(-1px); }
 .rpg-stage-card.is-current { border-color: var(--rpg-gold); background: rgba(110, 86, 46, 0.3); }
+.rpg-stage-card.is-cleared { border-color: rgba(139, 198, 162, 0.42); }
 .rpg-stage-card:disabled { opacity: 0.42; cursor: not-allowed; }
 .rpg-stage-card-top { display: flex; align-items: center; justify-content: space-between; font-size: 0.65rem; color: var(--rpg-gold); letter-spacing: 0.06em; text-transform: uppercase; }
 .rpg-stage-card-name { font-family: var(--rpg-font-serif); font-size: 0.9rem; font-weight: 600; color: var(--rpg-parchment); }
+.rpg-stage-badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 1px 0; }
+.rpg-env-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 6px; border-radius: 999px; font-size: 0.62rem; font-weight: 600;
+  color: var(--rpg-parchment-dim); background: rgba(244, 234, 212, 0.08);
+  border: 1px solid rgba(235, 200, 128, 0.18);
+}
 .rpg-stage-card-sub { font-size: 0.7rem; color: var(--rpg-parchment-muted); line-height: 1.35; }
 
 /* Shrine */
@@ -599,6 +629,7 @@ html, body {
   .rpg-skill-mp { font-size: 0.5rem; padding: 0 4px; bottom: -4px; right: -2px; }
   .rpg-combo-badge { top: 56px; left: 10px; padding: 3px 9px; }
   .rpg-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rpg-diff-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rpg-card { padding: 20px 16px 18px; }
 }
 
