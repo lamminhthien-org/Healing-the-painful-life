@@ -31,18 +31,12 @@ function drawNatureSprite(ctx, name, x, bottom, width, height, time, alpha = 1) 
 
 
 function drawMeadowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
-  const wmX = mod(540 - camX * 0.16, 1400) - 160;
-  if (wmX > -140 && wmX < vw + 140) {
-    drawNatureSprite(ctx, 'windmill', wmX, baseGroundY - 48, 96, 126, time, 0.82);
-  }
-  const sheepX = mod(980 - camX * 0.19, 1400) - 140;
-  for (let i = 0; i < 3; i++) {
-    drawNatureSprite(ctx, 'sheep', sheepX + i * 34, baseGroundY - 60 - (i % 2) * 5 + Math.sin(elapsed * 1.4 + i * 2.1), 28 - i * 2, 24 - i * 2, time, 0.82);
-  }
+  // Windmill and grazing sheep are now painted into meadow-village.png.
+  // Keep only the subtle hopping rabbit in the foreground meadow.
   const rt = (elapsed * 0.85) % 11.5;
   if (rt < 6.5) {
     const x = mod(320 - camX * 0.22 + rt / 6.5 * 260, vw + 160) - 80;
-    drawNatureSprite(ctx, 'rabbit', x, baseGroundY - 26 - Math.abs(Math.sin(rt * 3.4 * Math.PI)) * 6, 18, 22, time, 0.65);
+    drawNatureSprite(ctx, 'rabbit', x, baseGroundY - 26 - Math.abs(Math.sin(rt * 3.4 * Math.PI)) * 6, 18, 22, time, 0.7);
   }
 }
 
@@ -74,13 +68,10 @@ function drawSnowBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 }
 
 function drawAutumnBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
-  const cottageX = mod(680 - camX * 0.17, 1500) - 160;
-  if (cottageX > -120 && cottageX < vw + 120) {
-    drawNatureSprite(ctx, 'cottage', cottageX, baseGroundY - 24, 72, 48, time, 0.85);
-  }
+  // Cottage is now painted into autumn-village.png; keep the gentle deer accent.
   const deerX = mod(300 - camX * 0.21, 1400) - 140;
   if (deerX > -100 && deerX < vw + 100) {
-    drawNatureSprite(ctx, 'deer', deerX, baseGroundY - 28, 38, 42, time, 0.7);
+    drawNatureSprite(ctx, 'deer', deerX, baseGroundY - 28, 38, 42, time, 0.72);
   }
 }
 

@@ -96,6 +96,9 @@ function createAssetCache(ctx) {
     getImage(signAsset);
     getImage('assets/world/prop-cloud-1.png');
     getImage('assets/world/prop-cloud-2.png');
+    getImage('assets/atmosphere/cloud-bank.png');
+    getImage('assets/atmosphere/sky-cirrus.png');
+    getImage('assets/atmosphere/sky-cumulus.png');
   }
 
   return {

@@ -4,19 +4,26 @@ import { drawSpriteContain } from './assetCache.js';
 // High wispy distant clouds, low horizon puffs, and foreground ground framing
 // using locally bundled assets only.
 
+const HIGH_CIRRUS_CLOUDS = [
+  { src: 'assets/atmosphere/sky-cirrus.png', x: 40, y: 0.04, w: 340, drift: 3.2, alpha: 0.54 },
+  { src: 'assets/atmosphere/sky-cirrus.png', x: 520, y: 0.11, w: 390, drift: 3.8, alpha: 0.46 },
+  { src: 'assets/atmosphere/sky-cirrus.png', x: 1020, y: 0.05, w: 320, drift: 3.0, alpha: 0.5 },
+  { src: 'assets/atmosphere/sky-cirrus.png', x: 1490, y: 0.14, w: 370, drift: 3.6, alpha: 0.44 },
+];
+
 const HIGH_CLOUDS = [
-  { src: 'assets/world/prop-cloud-2.png', x: 60, y: 26, w: 112, drift: 4.5, alpha: 0.42 },
-  { src: 'assets/world/prop-cloud-1.png', x: 380, y: 46, w: 126, drift: 5.2, alpha: 0.36 },
-  { src: 'assets/world/prop-cloud-2.png', x: 740, y: 22, w: 104, drift: 4.0, alpha: 0.4 },
-  { src: 'assets/world/prop-cloud-1.png', x: 1100, y: 54, w: 134, drift: 5.6, alpha: 0.35 },
-  { src: 'assets/world/prop-cloud-2.png', x: 1480, y: 30, w: 118, drift: 4.8, alpha: 0.38 },
+  { src: 'assets/atmosphere/sky-cumulus.png', x: 80, y: 18, w: 220, drift: 4.6, alpha: 0.58 },
+  { src: 'assets/world/prop-cloud-1.png', x: 420, y: 42, w: 168, drift: 5.2, alpha: 0.5 },
+  { src: 'assets/atmosphere/sky-cirrus.png', x: 760, y: 16, w: 260, drift: 4.0, alpha: 0.48 },
+  { src: 'assets/atmosphere/sky-cumulus.png', x: 1120, y: 48, w: 240, drift: 5.6, alpha: 0.52 },
+  { src: 'assets/world/prop-cloud-2.png', x: 1500, y: 24, w: 210, drift: 4.8, alpha: 0.48 },
 ];
 
 const LOW_HORIZON_CLOUDS = [
-  { src: 'assets/world/prop-cloud-1.png', x: 180, y: 0.46, w: 220, drift: 2.8, alpha: 0.34 },
-  { src: 'assets/world/prop-cloud-2.png', x: 680, y: 0.42, w: 248, drift: 3.2, alpha: 0.3 },
-  { src: 'assets/world/prop-cloud-1.png', x: 1220, y: 0.47, w: 230, drift: 2.6, alpha: 0.32 },
-  { src: 'assets/world/prop-cloud-2.png', x: 1680, y: 0.43, w: 210, drift: 3.0, alpha: 0.28 },
+  { src: 'assets/atmosphere/cloud-bank.png', x: 140, y: 0.44, w: 340, drift: 2.6, alpha: 0.48 },
+  { src: 'assets/atmosphere/sky-cumulus.png', x: 640, y: 0.39, w: 310, drift: 3.1, alpha: 0.42 },
+  { src: 'assets/atmosphere/cloud-bank.png', x: 1180, y: 0.45, w: 360, drift: 2.4, alpha: 0.46 },
+  { src: 'assets/atmosphere/sky-cumulus.png', x: 1660, y: 0.41, w: 290, drift: 2.9, alpha: 0.4 },
 ];
 
 const FOREGROUND_FLORA = [
@@ -30,9 +37,13 @@ const FOREGROUND_FLORA = [
   { x: 1740, kind: 'flower', w: 48, h: 46 },
 ];
 
-function cloudSource(src) {
-  if (src === 'assets/world/prop-cloud-1.png') return 'assets/painted-props/cloud.png';
-  if (src === 'assets/world/prop-cloud-2.png') return 'assets/atmosphere/cloud-bank.png';
+function cloudSource(src, index = 0) {
+  if (src === 'assets/world/prop-cloud-1.png') {
+    return index % 2 === 0 ? 'assets/atmosphere/sky-cumulus.png' : 'assets/painted-props/cloud.png';
+  }
+  if (src === 'assets/world/prop-cloud-2.png') {
+    return index % 2 === 0 ? 'assets/atmosphere/cloud-bank.png' : 'assets/atmosphere/sky-cirrus.png';
+  }
   return src;
 }
 
@@ -60,47 +71,63 @@ function drawLayeredClouds(ctx, params) {
   const bankSrc = 'assets/atmosphere/cloud-bank.png';
   const bank = (cloudFilter ? cache.getTintedStrip(bankSrc, cloudFilter, 0) : null) || cache.getImage(bankSrc);
   if (bank) {
-    const width = Math.max(480, Math.min(820, vw * 0.68));
+    const width = Math.max(520, Math.min(920, vw * 0.78));
     const height = width * (bank.naturalHeight || bank.height) / (bank.naturalWidth || bank.width);
-    const gap = width * 1.35;
-    const offset = mod(camX * 0.035 + elapsed * 2 * speedMult, gap);
+    const gap = width * 1.12;
+    const offset = mod(camX * 0.035 + elapsed * 2.1 * speedMult, gap);
     ctx.save();
-    ctx.globalAlpha = baseAlpha * (time === 'night' ? 0.08 : 0.12);
-    for (let x = -offset - width * 0.3; x < vw; x += gap) {
-      ctx.drawImage(bank, x, vh * 0.25, width, height);
+    ctx.globalAlpha = baseAlpha * (time === 'night' ? 0.16 : 0.28);
+    for (let x = -offset - width * 0.35; x < vw + width * 0.2; x += gap) {
+      ctx.drawImage(bank, x, vh * 0.21, width, height);
     }
     ctx.restore();
   }
 
-  // Far high-altitude wisps
-  const highSpan = Math.max(vw + 480, 1900);
+  // Sweeping high-altitude cirrus ribbons across the upper sky
+  const cirrusSpan = Math.max(vw + 560, 1980);
+  ctx.save();
+  for (let i = 0; i < HIGH_CIRRUS_CLOUDS.length; i++) {
+    const c = HIGH_CIRRUS_CLOUDS[i];
+    const img = (cloudFilter ? cache.getTintedStrip(c.src, cloudFilter, 0) : null) || cache.getImage(c.src);
+    if (!img) continue;
+    const sz = getImgSize(img);
+    const sx = mod(c.x - camX * 0.02 - elapsed * c.drift * speedMult, cirrusSpan) - 340;
+    const ch = (sz.h / sz.w) * c.w;
+    ctx.globalAlpha = baseAlpha * c.alpha * (time === 'night' ? 0.55 : 0.9);
+    ctx.drawImage(img, sx, vh * c.y, c.w, ch);
+  }
+  ctx.restore();
+
+  // Far high-altitude clouds
+  const highSpan = Math.max(vw + 520, 1920);
   ctx.save();
   for (let i = 0; i < HIGH_CLOUDS.length; i++) {
     const c = HIGH_CLOUDS[i];
-    const src = cloudSource(c.src);
+    const src = cloudSource(c.src, i);
     const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
-    const sx = mod(c.x - camX * 0.03 - elapsed * c.drift * speedMult, highSpan) - 220;
-    const ch = (sz.h / sz.w) * c.w * 0.76;
+    const sx = mod(c.x - camX * 0.03 - elapsed * c.drift * speedMult, highSpan) - 250;
+    const ch = (sz.h / sz.w) * c.w * 0.84;
     ctx.globalAlpha = baseAlpha * c.alpha;
     ctx.drawImage(img, sx, c.y, c.w, ch);
   }
   ctx.restore();
 
   // Mid hero clouds (slightly larger span across the sky height)
-  const midSpan = Math.max(vw + 480, 2100);
+  const midSpan = Math.max(vw + 520, 2100);
   ctx.save();
-  ctx.globalAlpha = baseAlpha * 0.92;
+  ctx.globalAlpha = baseAlpha * 0.94;
   for (let i = 0; i < clouds.length; i++) {
     const c = clouds[i];
-    const src = cloudSource(c.src);
+    const src = cloudSource(c.src, i + 1);
     const img = (cloudFilter ? cache.getTintedStrip(src, cloudFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const sz = getImgSize(img);
-    const sx = mod(c.x - camX * 0.08 - elapsed * c.drift * speedMult, midSpan) - 230;
-    const ch = (sz.h / sz.w) * c.w;
-    ctx.drawImage(img, sx, c.y, c.w, ch);
+    const sx = mod(c.x - camX * 0.08 - elapsed * c.drift * speedMult, midSpan) - 260;
+    const drawW = c.w * 1.28;
+    const ch = (sz.h / sz.w) * drawW;
+    ctx.drawImage(img, sx, c.y - 10, drawW, ch);
   }
   ctx.restore();
 

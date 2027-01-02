@@ -43,13 +43,21 @@ function createWeatherAndParticles() {
     speed: 1.4 + (i % 4) * 0.45,
   }));
 
-  const skyBirds = Array.from({ length: 7 }, (_, i) => ({
-    baseX: 0.08 + i * 0.14,
-    y: 0.09 + (i % 3) * 0.055 + (i % 2) * 0.025,
-    scale: 1.05 + (i % 3) * 0.28,
-    speed: 0.012 + (i % 3) * 0.004,
+  const skyBirds = Array.from({ length: 11 }, (_, i) => ({
+    baseX: 0.06 + i * 0.095,
+    y: 0.08 + (i % 4) * 0.048 + (i % 2) * 0.02,
+    scale: i < 7 ? 1.05 + (i % 3) * 0.28 : 0.65 + (i % 2) * 0.18,
+    speed: i < 7 ? 0.012 + (i % 3) * 0.004 : 0.008 + (i % 2) * 0.003,
     phase: i * 1.9,
   }));
+
+  const distantFlock = [
+    { dx: 0, dy: 0 },
+    { dx: -16, dy: -8 },
+    { dx: -30, dy: -15 },
+    { dx: -15, dy: 9 },
+    { dx: -29, dy: 17 },
+  ];
 
   const motes = Array.from({ length: 24 }, () => ({
     x: Math.random(),
@@ -162,6 +170,15 @@ function createWeatherAndParticles() {
       const flap = 0.62 + 0.38 * Math.abs(Math.sin(elapsed * 5.0 + b.phase));
       ctx.globalAlpha = time === 'sunset' ? 0.68 : 0.62;
       drawParticleImage(ctx, 'swallow', bx, by, 24 * b.scale, 15 * b.scale * flap);
+    }
+    // Distant gliding V-flock across the upper open sky for added depth
+    const flockX = mod((0.18 + elapsed * 0.009) * vw, vw + 220) - 110;
+    const flockY = vh * 0.15 + Math.sin(elapsed * 0.55) * 8;
+    ctx.globalAlpha = time === 'sunset' ? 0.42 : 0.36;
+    for (let i = 0; i < distantFlock.length; i++) {
+      const f = distantFlock[i];
+      const flap = 0.55 + 0.45 * Math.abs(Math.sin(elapsed * 4.2 + i * 0.7));
+      drawParticleImage(ctx, 'swallow', flockX + f.dx, flockY + f.dy, 13, 8 * flap);
     }
     ctx.restore();
   }

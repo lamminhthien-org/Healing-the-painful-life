@@ -32,21 +32,27 @@ function drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache }
   const snowy = biome === 'snow';
   const desert = biome === 'desert';
   const vietnam = ['asia', 'halong', 'hoian', 'hanoi', 'sapa'].includes(biome);
-  const vietnamArt = {
+  const biomeArt = {
     halong: 'assets/atmosphere/halong-bay.png',
     hoian: 'assets/atmosphere/hoian-town.png',
     hanoi: 'assets/atmosphere/hanoi-lake.png',
+    meadow: 'assets/atmosphere/meadow-village.png',
+    autumn: 'assets/atmosphere/autumn-village.png',
+    forest: 'assets/atmosphere/woodland-village.png',
+    coast: 'assets/atmosphere/coastal-village.png',
+    snow: 'assets/atmosphere/snow-village.png',
+    desert: 'assets/atmosphere/desert-village.png',
   };
-  const src = vietnamArt[biome] ? vietnamArt[biome] : biome === 'coast' ? 'assets/atmosphere/coastal-village.png' : snowy ? 'assets/atmosphere/snow-village.png' : desert ? 'assets/atmosphere/desert-village.png' : vietnam ? 'assets/atmosphere/vietnam-valley.png' : 'assets/atmosphere/woodland-village.png';
+  const src = biomeArt[biome] || (vietnam ? 'assets/atmosphere/vietnam-valley.png' : 'assets/atmosphere/woodland-village.png');
   const filter = biome === 'autumn'
-    ? (time === 'night' ? 'sepia(0.4) brightness(0.45)' : 'sepia(0.55) saturate(1.2) brightness(0.9)')
+    ? (time === 'night' ? 'brightness(0.45) saturate(0.72)' : time === 'sunset' ? 'sepia(0.18) brightness(0.88) saturate(1.06)' : 'saturate(1.04)')
     : snowy
     ? (time === 'night' ? 'brightness(0.45) saturate(0.7)' : time === 'sunset' ? 'sepia(0.25) brightness(0.85)' : 'brightness(0.98)')
     : (time === 'night' ? 'brightness(0.48) saturate(0.65)' : time === 'sunset' ? 'sepia(0.35) brightness(0.82) saturate(0.8)' : 'saturate(0.82)');
   const image = cache.getTintedStrip(src, filter, 0) || cache.getImage(src);
   if (!image) return;
   const artwork = softenRidgeBottom(image);
-  const painted = Boolean(vietnamArt[biome]);
+  const painted = Boolean(biome === 'halong' || biome === 'hoian' || biome === 'hanoi');
   let height = Math.max(270, Math.min(560, vh * 0.62));
   // Portrait: shrink painted Vietnam art so several landmarks fit in view.
   if (painted && vw < vh) height = Math.max(biome === 'halong' ? 150 : 200, Math.min(height, vw * (biome === 'halong' ? 0.42 : 0.62)));
