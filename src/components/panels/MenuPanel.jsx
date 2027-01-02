@@ -1,15 +1,25 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Wind,
   BookOpen,
   Send,
   SunMedium,
   MessageSquareText,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
   Info,
   Languages,
 } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
+import { forceReloadAndResetCache } from '../../lib/cacheReset.js';
+import {
+  getFullscreenElement,
+  isFullscreenSupported,
+  subscribeFullscreenChange,
+  toggleFullscreen,
+} from '../../lib/fullscreen.js';
 import { PanelShell, useI18n } from './PanelShell.jsx';
 
 export function MenuPanel() {
@@ -19,6 +29,27 @@ export function MenuPanel() {
   const setActivePanel = useGameStore((s) => s.setActivePanel);
   const actions = useGameStore((s) => s.actions);
   const { lang, t } = useI18n();
+  const [isReloading, setIsReloading] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(() => Boolean(getFullscreenElement()));
+  const fullscreenSupported = isFullscreenSupported();
+
+  useEffect(() => {
+    return subscribeFullscreenChange(() => {
+      setIsFullscreen(Boolean(getFullscreenElement()));
+    });
+  }, []);
+
+  const handleToggleFullscreen = async () => {
+    if (!fullscreenSupported) return;
+    const next = await toggleFullscreen();
+    setIsFullscreen(next);
+  };
+
+  const handleForceReload = () => {
+    if (isReloading) return;
+    setIsReloading(true);
+    forceReloadAndResetCache();
+  };
 
   return (
     <PanelShell
@@ -91,6 +122,52 @@ export function MenuPanel() {
           </span>
           <span id="text-boxes-state" className="menu-tile-state">
             {t(textBoxes ? 'textBoxesOn' : 'textBoxesOff')}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-fullscreen"
+          aria-pressed={isFullscreen}
+          disabled={!fullscreenSupported}
+          title={
+            !fullscreenSupported
+              ? t('fullscreenUnsupported')
+              : t(isFullscreen ? 'fullscreenExit' : 'fullscreenEnter')
+          }
+          onClick={handleToggleFullscreen}
+          className={cn(
+            'menu-tile menu-tile--wide disabled:opacity-50 disabled:cursor-not-allowed',
+            isFullscreen && 'is-active'
+          )}
+        >
+          <span className="menu-tile-main inline-flex items-center gap-2">
+            {isFullscreen ? (
+              <Minimize2 className="ui-icon h-[18px] w-[18px]" strokeWidth={1.85} />
+            ) : (
+              <Maximize2 className="ui-icon h-[18px] w-[18px]" strokeWidth={1.85} />
+            )}
+            <span>{t('fullscreen')}</span>
+          </span>
+          <span id="fullscreen-state" className="menu-tile-state">
+            {t(isFullscreen ? 'textBoxesOn' : 'textBoxesOff')}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-force-reload"
+          disabled={isReloading}
+          title={t('forceReloadTitle')}
+          onClick={handleForceReload}
+          className="menu-tile menu-tile--wide disabled:opacity-60"
+        >
+          <span className="menu-tile-main inline-flex items-center gap-2">
+            <RotateCcw
+              className={cn('ui-icon h-[18px] w-[18px]', isReloading && 'animate-spin')}
+              strokeWidth={1.85}
+            />
+            <span>{t(isReloading ? 'forceReloading' : 'forceReload')}</span>
           </span>
         </button>
       </div>

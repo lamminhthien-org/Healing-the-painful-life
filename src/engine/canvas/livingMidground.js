@@ -1,4 +1,5 @@
 import { mod } from './fxAndIcons.js';
+import { withAssetVersion } from '../../lib/cacheReset.js';
 
 // All visual forms come from bundled artwork; this module only animates it.
 const images = {};
@@ -14,7 +15,7 @@ for (const [key, src] of Object.entries({
 })) {
   const image = new Image();
   image.decoding = 'async';
-  image.src = src;
+  image.src = withAssetVersion(src);
   images[key] = image;
 }
 

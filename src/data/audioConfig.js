@@ -1,5 +1,7 @@
 /* ---------- Scene Audio Player Config (Real Free Tracks & SFX) ---------- */
-export const AUDIO_VER = '20270102a';
+import { getBuildId } from '../lib/cacheReset.js';
+
+export const AUDIO_VER = getBuildId();
 export const AUDIO_FADE_MS = 1400;
 export const AUDIO_TRACKS = {
   'meadow-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
@@ -91,7 +93,7 @@ export function saveAudioVolumes(musicVolume, sfxVolume, ambVolume = 0.70) {
   }
 }
 
-export const SFX_VER = '20261231b';
+export const SFX_VER = getBuildId();
 export const TIME_SFX_PROFILE = {
   dawn: { rate: 1.04, ambVol: 0.38, stepVol: 0.30, voiceVol: 0.24, chimeVol: 0.28 },
   sunset: { rate: 0.98, ambVol: 0.44, stepVol: 0.28, voiceVol: 0.22, chimeVol: 0.25 },

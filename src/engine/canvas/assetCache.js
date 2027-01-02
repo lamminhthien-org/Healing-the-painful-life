@@ -1,4 +1,5 @@
 import { mod } from './fxAndIcons.js';
+import { withAssetVersion } from '../../lib/cacheReset.js';
 
 // Detailed locally bundled terrain textures, selected by the existing biome map.
 const TERRAIN_TEXTURES = {
@@ -30,7 +31,7 @@ function createAssetCache(ctx) {
         rec.loaded = true;
         patternCache.delete(src);
       };
-      img.src = src;
+      img.src = withAssetVersion(src);
       imgCache.set(src, rec);
     }
     return rec.loaded && rec.img.naturalWidth > 0 ? rec.img : null;

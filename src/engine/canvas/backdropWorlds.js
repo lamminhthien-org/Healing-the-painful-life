@@ -1,4 +1,5 @@
 import { mod } from './fxAndIcons.js';
+import { withAssetVersion } from '../../lib/cacheReset.js';
 
 // Artwork is loaded once and reused as scrolling, time-tinted offscreen image layers.
 const images = new Map();
@@ -9,7 +10,7 @@ function getImage(name) {
   if (!images.has(name)) {
     const image = new Image();
     image.decoding = 'async';
-    image.src = `assets/backdrops/world-sprites/${name}.png`;
+    image.src = withAssetVersion(`assets/backdrops/world-sprites/${name}.png`);
     images.set(name, image);
   }
   const image = images.get(name);

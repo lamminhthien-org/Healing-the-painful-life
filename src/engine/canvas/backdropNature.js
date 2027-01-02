@@ -1,4 +1,5 @@
 import { mod } from './fxAndIcons.js';
+import { withAssetVersion } from '../../lib/cacheReset.js';
 
 const natureImages = new Map();
 const tintedCache = new Map();
@@ -31,9 +32,9 @@ function getNatureImage(name) {
   if (!natureImages.has(name)) {
     const image = new Image();
     image.decoding = 'async';
-    image.src = name === 'windmill' || name === 'palm'
+    image.src = withAssetVersion(name === 'windmill' || name === 'palm'
       ? `assets/painted-props/${name}.webp`
-      : `assets/backdrops/nature/${name}${name === 'sheep' ? '.svg' : '.png'}`;
+      : `assets/backdrops/nature/${name}${name === 'sheep' ? '.svg' : '.png'}`);
     natureImages.set(name, image);
   }
   const image = natureImages.get(name);
@@ -108,7 +109,7 @@ function getForestImage(name) {
   if (!forestImages.has(name)) {
     const image = new Image();
     image.decoding = 'async';
-    image.src = name === 'pine' ? 'assets/painted-props/pine-vinish.webp' : 'assets/painted-props/oak.webp';
+    image.src = withAssetVersion(name === 'pine' ? 'assets/painted-props/pine-vinish.webp' : 'assets/painted-props/oak.webp');
     forestImages.set(name, image);
   }
   const image = forestImages.get(name);

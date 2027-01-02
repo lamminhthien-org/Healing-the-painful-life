@@ -13,6 +13,8 @@ const signIconNames = {
   coast: 'wind', asia: 'flower-2',
   halong: 'mountain', hoian: 'house', hanoi: 'landmark', sapa: 'mountain',
 };
+import { withAssetVersion } from '../../lib/cacheReset.js';
+
 const iconImages = new Map();
 const tintedIconCache = new Map();
 const ICON_CANVAS_SIZE = 32;
@@ -21,7 +23,7 @@ function iconImage(name) {
   if (!iconImages.has(name)) {
     const image = new Image();
     image.decoding = 'async';
-    image.src = `assets/canvas-icons/${name}.svg`;
+    image.src = withAssetVersion(`assets/canvas-icons/${name}.svg`);
     iconImages.set(name, image);
   }
   const image = iconImages.get(name);

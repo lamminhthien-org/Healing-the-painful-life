@@ -1,11 +1,12 @@
 import { mod } from './fxAndIcons.js';
+import { withAssetVersion } from '../../lib/cacheReset.js';
 
 // Locally bundled 2D artwork for Hội An Ancient Town.
 let hoianLantern;
 function getHoianLantern() {
   if (!hoianLantern) {
     hoianLantern = new Image();
-    hoianLantern.src = 'assets/vietnam/paper-lantern.svg';
+    hoianLantern.src = withAssetVersion('assets/vietnam/paper-lantern.svg');
   }
   return hoianLantern.complete && hoianLantern.naturalWidth ? hoianLantern : null;
 }
@@ -36,7 +37,7 @@ function getHoianSprite(key, src) {
   let img = hoianSpriteCache.get(key);
   if (!img) {
     img = new Image();
-    img.src = src;
+    img.src = withAssetVersion(src);
     hoianSpriteCache.set(key, img);
   }
   return img.complete && img.naturalWidth ? img : null;

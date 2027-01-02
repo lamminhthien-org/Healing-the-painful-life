@@ -2,9 +2,44 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
+const gitSha = process.env.GITHUB_SHA ? `${process.env.GITHUB_SHA.slice(0, 8)}-` : '';
+const buildId = `${gitSha}${Date.now().toString(36)}`;
+
+function releaseCacheBustPlugin(id) {
+  return {
+    name: 'peaceful-walk-release-cache-bust',
+    transformIndexHtml(html) {
+      const metaTags = [
+        `<meta name="app-build-id" content="${id}" />`,
+        '<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />',
+        '<meta http-equiv="Pragma" content="no-cache" />',
+        '<meta http-equiv="Expires" content="0" />',
+      ].join('\n  ');
+      return html.replace('</head>', `  ${metaTags}\n</head>`);
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify(
+          {
+            buildId: id,
+            builtAt: new Date().toISOString(),
+          },
+          null,
+          2
+        ),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
+  define: {
+    __APP_BUILD_ID__: JSON.stringify(buildId),
+  },
+  plugins: [react(), tailwindcss(), releaseCacheBustPlugin(buildId)],
   build: {
     outDir: 'dist',
     assetsDir: 'bundle',

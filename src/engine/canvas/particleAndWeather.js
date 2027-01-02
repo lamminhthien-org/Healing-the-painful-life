@@ -1,4 +1,5 @@
 import { mod } from './fxAndIcons.js';
+import { withAssetVersion } from '../../lib/cacheReset.js';
 
 const particleImages = {};
 for (const [key, src] of Object.entries({
@@ -13,7 +14,7 @@ for (const [key, src] of Object.entries({
 })) {
   const image = new Image();
   image.decoding = 'async';
-  image.src = src;
+  image.src = withAssetVersion(src);
   particleImages[key] = image;
 }
 
