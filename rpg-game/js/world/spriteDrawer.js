@@ -103,35 +103,81 @@ function isAttackAnimActive(rawAnim) {
   return typeof rawAnim === 'number' && rawAnim > 0;
 }
 
-function drawSlashOverlay(ctx, loader, player, reducedMotion) {
+function drawHeldSwordAndSlash(ctx, loader, player, elapsed, reducedMotion) {
   const rawAnim = player.attackAnim;
-  if (!isAttackAnimActive(rawAnim) || player.resting) return;
+  const active = isAttackAnimActive(rawAnim);
+  if (player.resting) return;
 
-  const isObj = rawAnim && typeof rawAnim === 'object';
-  const p = isObj ? clamp((rawAnim.t || 0) / Math.max(0.01, rawAnim.duration || 1), 0, 1) : clamp(rawAnim, 0, 1);
-  const reverse = (((isObj ? rawAnim.combo : player.comboStep) || 0) % 2) === 1;
+  const swordImg = loader ? loader.getImage('assets/rpg/items/sword-spirit.webp') : null;
   const slashImg = loader ? loader.getImage('assets/rpg/fx/fx-slash-arc.webp') : null;
   const lightImg = loader ? loader.getAlphaSprite('assets/effects/light.png') : null;
+  const isObj = rawAnim && typeof rawAnim === 'object';
+  const combo = (isObj ? rawAnim.combo : player.comboStep) || 0;
+  const reverse = (combo % 2) === 1;
+  const isFinisher = combo >= 2;
 
-  if (slashImg && p >= 0.14 && p <= 0.88) {
-    const sp = clamp((p - 0.14) / 0.74, 0, 1);
-    const alpha = Math.sin(sp * Math.PI) * 0.94;
-    const scale = 0.86 + sp * 0.34;
-    const sz = 128 * scale;
+  let swingAngle = -0.35 + Math.sin(elapsed * 2.3) * (reducedMotion ? 0.02 : 0.06);
+  let reachX = 16, reachY = -34, bladeScale = 1.0, bladeGlow = 0.22;
+  let p = 0;
+
+  if (active) {
+    p = isObj ? clamp((rawAnim.t || 0) / Math.max(0.01, rawAnim.duration || 1), 0, 1) : clamp(rawAnim, 0, 1);
+    if (p < 0.22) {
+      // Crisp windup pull-back
+      const w = p / 0.22;
+      swingAngle = reverse ? 1.15 + w * 0.45 : -1.25 - w * 0.55;
+      reachX = 8 - w * 10;
+      reachY = -42 - w * 8;
+      bladeGlow = 0.42 + w * 0.25;
+      bladeScale = 1.06;
+    } else if (p < 0.6) {
+      // Fast forward strike arc
+      const s = (p - 0.22) / 0.38;
+      const ease = 1 - Math.pow(1 - s, 2.8);
+      swingAngle = reverse ? 1.6 - ease * 3.15 : -1.8 + ease * 3.2;
+      reachX = 12 + ease * 24;
+      reachY = -42 + ease * 10;
+      bladeScale = isFinisher ? 1.38 : 1.24;
+      bladeGlow = 0.92;
+    } else {
+      // Smooth follow-through & recovery
+      const r = (p - 0.6) / 0.4;
+      swingAngle = reverse ? -1.55 + r * 1.2 : 1.4 - r * 1.75;
+      reachX = 36 - r * 20;
+      reachY = -32 - r * 2;
+      bladeScale = 1.24 - r * 0.24;
+      bladeGlow = 0.65 * (1 - r) + 0.22;
+    }
+  }
+
+  // Painted watercolor slash arc overlay (rendered during active strike)
+  if (active && slashImg && p >= 0.16 && p <= 0.86) {
+    const sp = clamp((p - 0.16) / 0.7, 0, 1);
+    const alpha = Math.sin(sp * Math.PI) * 0.96;
+    const sz = (isFinisher ? 168 : 142) * (0.82 + sp * 0.38);
     ctx.save();
-    ctx.translate(48 + sp * 16, -52);
+    ctx.translate(40 + sp * 20, -46);
     if (reverse) ctx.scale(1, -1);
-    ctx.rotate(-0.3 + sp * 0.48);
+    ctx.rotate(-0.42 + sp * 0.56);
     ctx.globalAlpha = alpha;
-    ctx.drawImage(slashImg, -sz * 0.35, -sz * 0.5, sz, sz);
+    ctx.drawImage(slashImg, -sz * 0.36, -sz * 0.5, sz, sz);
     ctx.restore();
   }
 
-  if (lightImg && p > 0.2 && p < 0.72) {
+  // Painted watercolor Spirit Sword (sword-spirit.webp points up-right at -45 deg;
+  // rotating by +PI/4 aligns the blade straight along +X from its hilt grip).
+  if (swordImg) {
+    const sw = 62 * bladeScale;
+    const sh = 74 * bladeScale;
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = Math.sin(((p - 0.2) / 0.52) * Math.PI) * (reducedMotion ? 0.3 : 0.62);
-    ctx.drawImage(lightImg, 36, -84, 68, 68);
+    ctx.translate(reachX, reachY);
+    ctx.rotate(swingAngle + Math.PI * 0.25);
+    ctx.drawImage(swordImg, -sw * 0.22, -sh * 0.82, sw, sh);
+    if (lightImg && bladeGlow > 0.1) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = bladeGlow * (active ? 0.62 : 0.28);
+      ctx.drawImage(lightImg, sw * 0.26 - 28, -sh * 0.56 - 28, 56, 56);
+    }
     ctx.restore();
   }
 }
@@ -163,58 +209,57 @@ export function drawPlayerRig(ctx, player, screenX, screenY, opts = {}) {
   }
 
   const isAttacking = isAttackAnimActive(player.attackAnim);
-  const rpgAttackImg = isAttacking ? loadCharSprite(loader, assets.rpgAttack, filter) : null;
-  const rpgRainImg = isRain ? loadCharSprite(loader, assets.rpgRain, filter) : null;
-  const rpgIdleImg = !player.resting ? loadCharSprite(loader, assets.rpgIdle, filter) : null;
+  const rawAnim = player.attackAnim;
+  const isObj = rawAnim && typeof rawAnim === 'object';
+  const atkP = isAttacking
+    ? (isObj ? clamp((rawAnim.t || 0) / Math.max(0.01, rawAnim.duration || 1), 0, 1) : clamp(rawAnim, 0, 1))
+    : 0;
+  const lungeX = isAttacking ? (atkP < 0.22 ? -6 * (atkP / 0.22) : atkP < 0.6 ? 16 * Math.sin(((atkP - 0.22) / 0.38) * Math.PI * 0.5) : 16 * (1 - (atkP - 0.6) / 0.4)) : 0;
+  const atkTilt = isAttacking ? (atkP < 0.22 ? -0.14 * (atkP / 0.22) : atkP < 0.6 ? 0.22 * ((atkP - 0.22) / 0.38) : 0.22 * (1 - (atkP - 0.6) / 0.4)) : 0;
+
+  // Use the cute articulated Peaceful Walk heroine rig (+ yellow raincoat in rain)
+  const bodySrc = isRain && loader?.getImage(assets.bodyRain) ? assets.bodyRain : assets.body;
+  const bodyImg = !player.resting ? loadCharSprite(loader, bodySrc, filter) : null;
+  const legBackImg = !player.resting ? loadCharSprite(loader, assets.legBack, filter) : null;
+  const legFrontImg = !player.resting ? loadCharSprite(loader, assets.legFront, filter) : null;
   const isMoving = Math.abs(player.vx || 0) > 8 || Boolean(player.isMoving);
   const isAirborne = altitude > 6 || Boolean(player.isAirborne);
-  const runToggle = Math.floor((player.stridePhase || 0) * 2) % 2;
-  const rpgRunImg = isMoving && !player.resting ? loadCharSprite(loader, runToggle === 0 ? assets.rpgRun1 : assets.rpgRun2, filter) : null;
-  const rpgJumpImg = isAirborne && !player.resting ? loadCharSprite(loader, assets.rpgJump, filter) : null;
+  const isDashing = (player.dashTimer || 0) > 0;
 
-  if (rpgAttackImg && !player.resting) {
+  if (bodyImg && legBackImg && legFrontImg && !player.resting) {
+    const rigScale = 108 / 320, drawW = 169 * rigScale, drawH = 108;
+    const leftX = -drawW * 0.5, topY = 4 - drawH, hipTopY = topY + 0.8156 * drawH, pivotY = 5.5;
+    const cycle = (player.stridePhase || 0) * Math.PI * 2;
+    const backSwing = isAttacking ? -0.46 : isDashing ? -0.54 : isAirborne ? -0.36 : isMoving ? Math.sin(cycle) * 0.48 : 0;
+    const frontSwing = isAttacking ? 0.5 : isDashing ? 0.48 : isAirborne ? 0.34 : isMoving ? -Math.sin(cycle) * 0.48 : 0;
+    const backLift = isAirborne ? 5 : isMoving ? Math.max(0, Math.cos(cycle)) * 3.5 : 0;
+    const frontLift = isAirborne ? 6 : isMoving ? Math.max(0, -Math.cos(cycle)) * 3.5 : 0;
+    const torsoBob = isAttacking ? 1.5 : isAirborne ? -2.0 : isMoving ? (1 - Math.abs(Math.sin(cycle))) * 2.8 : Math.sin(elapsed * 2.4) * (reducedMotion ? 0.4 : 1.1);
+    const airTilt = isAirborne ? clamp(-(player.vy || 0) * 0.0002, -0.14, 0.14) : 0;
+    const torsoTilt = atkTilt + airTilt + (isDashing ? 0.22 : isMoving ? 0.06 + Math.sin(cycle * 2) * 0.018 : Math.sin(elapsed * 1.7) * (reducedMotion ? 0.005 : 0.014));
     ctx.save();
-    ctx.translate(6, 0);
-    drawContain(ctx, rpgAttackImg, -92, 6, 212, 108);
-    ctx.restore();
-  } else if (rpgJumpImg && !player.resting) {
-    const airTilt = clamp(-(player.vy || 0) * 0.00022, -0.14, 0.14);
-    ctx.save(); ctx.translate(2, -4); ctx.rotate(airTilt);
-    drawContain(ctx, rpgJumpImg, -64, 6, 132, 122);
-    ctx.restore();
-  } else if (rpgRunImg && !player.resting) {
-    const cycle = (player.stridePhase || 0) * Math.PI * 2;
-    const bob = Math.abs(Math.sin(cycle)) * 6.5;
-    const tilt = 0.04 + Math.sin(cycle * 2) * 0.02;
-    const rw = runToggle === 0 ? 156 : 124;
-    const rh = runToggle === 0 ? 110 : 114;
-    ctx.save(); ctx.translate(0, -bob); ctx.rotate(tilt);
-    drawContain(ctx, rpgRunImg, -rw * 0.48, 6, rw, rh);
-    ctx.restore();
-  } else if (rpgRainImg && !player.resting) {
-    const cycle = (player.stridePhase || 0) * Math.PI * 2;
-    const bob = isAirborne ? -3 : isMoving ? Math.abs(Math.sin(cycle)) * 4 : Math.sin(elapsed * 2.2) * (reducedMotion ? 0.5 : 1.2);
-    const tilt = isAirborne ? 0.08 : isMoving ? 0.055 + Math.sin(cycle) * 0.03 : 0;
-    ctx.save(); ctx.translate(0, -bob); ctx.rotate(tilt);
-    drawContain(ctx, rpgRainImg, -48, 6, 96, 114);
-    ctx.restore();
-  } else if (rpgIdleImg) {
-    const cycle = (player.stridePhase || 0) * Math.PI * 2;
-    const bob = isAirborne ? -3 : isMoving ? Math.abs(Math.sin(cycle)) * 4 : Math.sin(elapsed * 2.2) * (reducedMotion ? 0.5 : 1.2);
-    const tilt = isAirborne ? 0.08 : isMoving ? 0.06 + Math.sin(cycle) * 0.03 : Math.sin(elapsed * 1.7) * (reducedMotion ? 0.005 : 0.012);
-    ctx.save(); ctx.translate(0, -bob); ctx.rotate(tilt);
-    drawContain(ctx, rpgIdleImg, -56, 6, 114, 114);
+    ctx.translate(lungeX, 0);
+    const drawLeg = (img, hx, wp, hp, sw, ly) => {
+      ctx.save(); ctx.translate(leftX + hx * drawW, hipTopY + pivotY - ly); ctx.rotate(sw);
+      ctx.drawImage(img, -wp * rigScale * 0.5, -pivotY, wp * rigScale, hp * rigScale); ctx.restore();
+    };
+    drawLeg(legBackImg, 0.4349, 40, 56, backSwing, backLift);
+    drawLeg(legFrontImg, 0.6479, 43, 52, frontSwing, frontLift);
+    ctx.save(); ctx.translate(0, torsoBob - 24); ctx.rotate(torsoTilt); ctx.translate(0, 24);
+    ctx.drawImage(bodyImg, leftX, topY, drawW, drawH); ctx.restore();
+    drawHeldSwordAndSlash(ctx, loader, player, elapsed, reducedMotion);
     ctx.restore();
   } else {
     const src = player.resting
       ? (isRain && loader?.getImage(assets.restRain) ? assets.restRain : assets.rest)
       : (isRain && loader?.getImage(assets.idleRain) ? assets.idleRain : assets.idle);
-    ctx.save(); ctx.scale(1, 1 + Math.sin(elapsed * 2.0) * (reducedMotion ? 0.006 : 0.016));
+    ctx.save();
+    ctx.translate(lungeX, 0);
+    ctx.scale(1, 1 + Math.sin(elapsed * 2.0) * (reducedMotion ? 0.006 : 0.016));
     drawContain(ctx, loadCharSprite(loader, src, filter), -42, 6, 84, player.resting ? 92 : 108);
+    drawHeldSwordAndSlash(ctx, loader, player, elapsed, reducedMotion);
     ctx.restore();
   }
-
-  drawSlashOverlay(ctx, loader, player, reducedMotion);
 
   const hitFlash = Math.max(player.hitFlash || 0, (player.hurtTimer || 0) > 0.14 ? 0.65 : 0);
   if (hitFlash > 0.04) drawGlow(ctx, loader, 'playerHitFlash', 0, -52, 54, 'rgba(255,244,218,0.88)', clamp(hitFlash, 0, 0.72));
