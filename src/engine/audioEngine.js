@@ -332,13 +332,17 @@ export function createAudioEngine({
     return el;
   }
 
-  function handleMusicDeckEnd(deck) {
-    if (deck !== audio.activeDeck || audio.endedHandledDeck === deck) return;
-    audio.endedHandledDeck = deck;
+  function clearEndWatchdog() {
     if (audio.endWatchdog !== null) {
       clearTimeout(audio.endWatchdog);
       audio.endWatchdog = null;
     }
+  }
+
+  function handleMusicDeckEnd(deck) {
+    if (deck !== audio.activeDeck || audio.endedHandledDeck === deck) return;
+    audio.endedHandledDeck = deck;
+    clearEndWatchdog();
     if (isAutoWalk()) {
       onAutoTrackEnded();
     } else {
@@ -347,13 +351,19 @@ export function createAudioEngine({
   }
 
   function scheduleEndWatchdog(deck) {
-    if (audio.endWatchdog !== null) clearTimeout(audio.endWatchdog);
-    audio.endWatchdog = null;
+    clearEndWatchdog();
+    if (deck !== audio.activeDeck || deck.paused || audio.muted) return;
     if (!Number.isFinite(deck.duration) || deck.duration <= 0) return;
     const remainingMs = Math.max(250, (deck.duration - deck.currentTime + 0.5) * 1000);
     audio.endWatchdog = setTimeout(() => {
       audio.endWatchdog = null;
-      if (deck === audio.activeDeck) handleMusicDeckEnd(deck);
+      if (deck !== audio.activeDeck) return;
+      if (deck.ended || (Number.isFinite(deck.duration) && deck.duration > 0 &&
+        deck.currentTime >= deck.duration - 0.5)) {
+        handleMusicDeckEnd(deck);
+      } else if (!deck.paused && !audio.muted) {
+        scheduleEndWatchdog(deck);
+      }
     }, remainingMs);
   }
 
@@ -362,6 +372,7 @@ export function createAudioEngine({
     deck.addEventListener('ended', () => handleMusicDeckEnd(deck));
     deck.addEventListener('loadedmetadata', () => scheduleEndWatchdog(deck));
     deck.addEventListener('durationchange', () => scheduleEndWatchdog(deck));
+    deck.addEventListener('seeked', () => scheduleEndWatchdog(deck));
     deck.addEventListener('timeupdate', () => {
       if (deck !== audio.activeDeck) return;
       if (Number.isFinite(deck.duration) && deck.duration > 0 &&
@@ -378,10 +389,16 @@ export function createAudioEngine({
       }
     });
     deck.addEventListener('play', () => {
-      if (deck === audio.activeDeck) syncMediaSessionPlaybackState();
+      if (deck === audio.activeDeck) {
+        scheduleEndWatchdog(deck);
+        syncMediaSessionPlaybackState();
+      }
     });
     deck.addEventListener('pause', () => {
-      if (deck === audio.activeDeck) syncMediaSessionPlaybackState();
+      if (deck === audio.activeDeck) {
+        clearEndWatchdog();
+        syncMediaSessionPlaybackState();
+      }
     });
   }
 
@@ -541,6 +558,7 @@ export function createAudioEngine({
       return;
     }
 
+    clearEndWatchdog();
     const oldDeck = audio.activeDeck;
     const oldAmb = audio.activeAmbDeck;
     const newDeck = createAudioDeck(track.src, { loop: false });

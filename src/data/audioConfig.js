@@ -1,5 +1,5 @@
 /* ---------- Scene Audio Player Config (Real Free Tracks & SFX) ---------- */
-export const AUDIO_VER = '20270101a';
+export const AUDIO_VER = '20270102a';
 export const AUDIO_FADE_MS = 1400;
 export const AUDIO_TRACKS = {
   'meadow-dawn': { title: 'Morning', artist: 'Kevin MacLeod', src: `assets/audio/meadow-dawn.mp3?v=${AUDIO_VER}` },
