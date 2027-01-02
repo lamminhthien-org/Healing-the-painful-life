@@ -1,4 +1,5 @@
 import { REDUCED_MOTION } from '../data/constants.js';
+import { playSynthChime } from './chimeSynth.js';
 import {
   AUDIO_FADE_MS,
   AUDIO_TRACKS,
@@ -16,8 +17,11 @@ import {
   THORN_FILE,
   VOICE_BY_TIME,
   CHIME_BY_TIME,
+  CHIME_STYLES,
   readSavedAudioVolumes,
   saveAudioVolumes as persistAudioVolumes,
+  readSavedSfxOptions,
+  saveSfxOptions as persistSfxOptions,
 } from '../data/audioConfig.js';
 
 export function createAudioEngine({
@@ -34,6 +38,7 @@ export function createAudioEngine({
   trackMetaEl,
 }) {
   const savedAudioVolumes = readSavedAudioVolumes();
+  const savedSfxOptions = readSavedSfxOptions();
 
   function buildShuffledQueue(avoidFirstKey = null) {
     const arr = [...PLAYLIST_KEYS];
@@ -56,6 +61,7 @@ export function createAudioEngine({
     volume: savedAudioVolumes.music,
     ambVolume: savedAudioVolumes.amb,
     sfxVolume: savedAudioVolumes.sfx,
+    sfxOptions: savedSfxOptions,
     currentKey: initialQueue[0] || PLAYLIST_KEYS[0] || 'meadow-dawn',
     currentAmbKey: null,
     currentWeatherKey: null,
@@ -82,6 +88,22 @@ export function createAudioEngine({
 
   function saveAudioVolumes() {
     persistAudioVolumes(audio.volume, audio.sfxVolume, audio.ambVolume);
+  }
+
+  function saveSfxOptions() {
+    persistSfxOptions(audio.sfxOptions);
+  }
+
+  function setSfxOption(key, value) {
+    if (key === 'chimeStyle') {
+      if (!CHIME_STYLES.includes(value)) return;
+      audio.sfxOptions.chimeStyle = value;
+    } else if (key in audio.sfxOptions) {
+      audio.sfxOptions[key] = Boolean(value);
+    } else {
+      return;
+    }
+    saveSfxOptions();
   }
 
   function getTimeProfile() {
@@ -113,6 +135,7 @@ export function createAudioEngine({
   }
 
   function playStepSfx(isJog = false) {
+    if (!audio.sfxOptions.steps) return;
     const now = performance.now();
     const minGap = isJog ? 190 : 280;
     if (now - audio.lastStepMs < minGap) return;
@@ -126,6 +149,7 @@ export function createAudioEngine({
   }
 
   function playJumpSfx() {
+    if (!audio.sfxOptions.steps) return;
     const now = performance.now();
     if (now - audio.lastJumpMs < 220) return;
     audio.lastJumpMs = now;
@@ -135,6 +159,7 @@ export function createAudioEngine({
   }
 
   function playLandSfx() {
+    if (!audio.sfxOptions.steps) return;
     const prof = getTimeProfile();
     playOneShot(LAND_FILE, 0.22, prof.rate);
     const files = BIOME_STEP_FILES[getBiome()] || BIOME_STEP_FILES.meadow;
@@ -142,6 +167,7 @@ export function createAudioEngine({
   }
 
   function playVoiceSfx() {
+    if (!audio.sfxOptions.voice) return;
     const now = performance.now();
     if (now - audio.lastVoiceMs < 900) return;
     audio.lastVoiceMs = now;
@@ -151,14 +177,26 @@ export function createAudioEngine({
   }
 
   function playThornSfx() {
+    if (!audio.sfxOptions.thorn) return;
     const prof = getTimeProfile();
     playOneShot(THORN_FILE, 0.26, prof.rate);
   }
 
   function playChimeSfx() {
+    if (!audio.sfxOptions.chime || !audio.unlocked || audio.muted || audio.sfxVolume <= 0) return;
     const time = getTime();
     const prof = getTimeProfile();
-    playOneShot(CHIME_BY_TIME[time] || CHIME_BY_TIME.dawn, prof.chimeVol, prof.rate);
+    const style = audio.sfxOptions.chimeStyle || 'auto';
+    if (style === 'windchime' || style === 'harp' || style === 'water') {
+      playSynthChime(style, audio.sfxVolume * prof.chimeVol * 3.1);
+      return;
+    }
+    if (style === 'soft') {
+      playOneShot(REST_CHIME_FILE, prof.chimeVol * 0.65, Math.min(0.95, prof.rate * 0.92));
+      return;
+    }
+    const targetTime = style === 'auto' ? time : style;
+    playOneShot(CHIME_BY_TIME[targetTime] || CHIME_BY_TIME.dawn, prof.chimeVol, prof.rate);
   }
 
   function getSceneTrackKey(biome = getBiome(), time = getTime()) {
@@ -478,10 +516,12 @@ export function createAudioEngine({
   }
 
   function playTransitionBreezeSfx() {
+    if (!audio.sfxOptions.breeze) return;
     playOneShot(TRANSITION_BREEZE_FILE, 0.24, 1.0);
   }
 
   function playRestChimeSfx() {
+    if (!audio.sfxOptions.breeze) return;
     playOneShot(REST_CHIME_FILE, 0.22, getTimeProfile().rate);
   }
 
@@ -520,7 +560,7 @@ export function createAudioEngine({
   }
 
   function maybePlayWildlifeCue(dt) {
-    if (!audio.unlocked || audio.muted || audio.ambVolume <= 0) return;
+    if (!audio.unlocked || audio.muted || audio.ambVolume <= 0 || !audio.sfxOptions.wildlife) return;
     audio.wildlifeTimer -= dt;
     if (audio.wildlifeTimer > 0) return;
     audio.wildlifeTimer = 18 + Math.random() * 14;
@@ -795,6 +835,8 @@ export function createAudioEngine({
     ensureAudio,
     updateAudioMeta,
     saveAudioVolumes,
+    saveSfxOptions,
+    setSfxOption,
     syncMusicLoopMode,
     flushAudioFade,
     recoverBackgroundPlayback,

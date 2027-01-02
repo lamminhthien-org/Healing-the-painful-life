@@ -411,6 +411,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       musicVol: Math.round((audioEngine.audio.volume ?? 0.45) * 100),
       ambVol: Math.round((audioEngine.audio.ambVolume ?? 0.7) * 100),
       sfxVol: Math.round((audioEngine.audio.sfxVolume ?? 0.5) * 100),
+      sfxOptions: { ...audioEngine.audio.sfxOptions },
       moodMode: state.manualMood || 'auto',
       currentEmotion: state.currentEmotion,
       moodReason: state.currentMoodReason,
@@ -556,6 +557,23 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
       audioEngine.saveAudioVolumes();
       useGameStore.getState().setStatePatch({ sfxVol: val });
     },
+    toggleSfxOption: (key) => {
+      audioEngine.ensureAudio();
+      const next = !audioEngine.audio.sfxOptions[key];
+      audioEngine.setSfxOption(key, next);
+      useGameStore.getState().setStatePatch({ sfxOptions: { ...audioEngine.audio.sfxOptions } });
+      if (key === 'chime' && next) {
+        audioEngine.playChimeSfx?.();
+      }
+      resetHudIdle();
+    },
+    setChimeStyle: (style) => {
+      audioEngine.ensureAudio();
+      audioEngine.setSfxOption('chimeStyle', style);
+      useGameStore.getState().setStatePatch({ sfxOptions: { ...audioEngine.audio.sfxOptions } });
+      audioEngine.playChimeSfx?.();
+      resetHudIdle();
+    },
     prevTrack: () => {
       markInteracted();
       audioEngine.prevTrack?.();
@@ -689,6 +707,24 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     resetHudIdle();
   }
 
+  function onPointerDown(e) {
+    resetHudIdle();
+    const activePanel = useGameStore.getState().activePanel;
+    if (!activePanel) return;
+    const target = e.target;
+    if (
+      target instanceof Element &&
+      target.closest('.hud-panel, [aria-controls^="panel-"], .music-bar-step')
+    ) {
+      return;
+    }
+    useGameStore.getState().closePanel();
+  }
+
+  function onTouchStart() {
+    resetHudIdle();
+  }
+
   function onVisibilityChange() {
     const hidden = document.hidden;
     htmlEl.classList.toggle('is-tab-hidden', hidden);
@@ -715,6 +751,8 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerdown', onPointerDown, { passive: true });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
   document.addEventListener('visibilitychange', onVisibilityChange);
 
   function tick(now) {
@@ -881,6 +919,8 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     window.removeEventListener('keyup', onKeyUp);
     window.removeEventListener('blur', onBlur);
     window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('touchstart', onTouchStart);
     document.removeEventListener('visibilitychange', onVisibilityChange);
   };
 }

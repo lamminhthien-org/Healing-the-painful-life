@@ -93,6 +93,54 @@ export function saveAudioVolumes(musicVolume, sfxVolume, ambVolume = 0.70) {
   }
 }
 
+export const SFX_OPTIONS_STORAGE_KEY = 'peacefulWalkSfxOptions';
+export const CHIME_STYLES = ['auto', 'soft', 'windchime', 'harp', 'water', 'dawn', 'sunset', 'night'];
+export const DEFAULT_SFX_OPTIONS = {
+  chime: true,
+  steps: true,
+  voice: true,
+  thorn: true,
+  breeze: true,
+  wildlife: true,
+  chimeStyle: 'auto',
+};
+
+export function readSavedSfxOptions() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(SFX_OPTIONS_STORAGE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') return { ...DEFAULT_SFX_OPTIONS };
+    const chimeStyle = CHIME_STYLES.includes(saved.chimeStyle) ? saved.chimeStyle : DEFAULT_SFX_OPTIONS.chimeStyle;
+    return {
+      chime: typeof saved.chime === 'boolean' ? saved.chime : DEFAULT_SFX_OPTIONS.chime,
+      steps: typeof saved.steps === 'boolean' ? saved.steps : DEFAULT_SFX_OPTIONS.steps,
+      voice: typeof saved.voice === 'boolean' ? saved.voice : DEFAULT_SFX_OPTIONS.voice,
+      thorn: typeof saved.thorn === 'boolean' ? saved.thorn : DEFAULT_SFX_OPTIONS.thorn,
+      breeze: typeof saved.breeze === 'boolean' ? saved.breeze : DEFAULT_SFX_OPTIONS.breeze,
+      wildlife: typeof saved.wildlife === 'boolean' ? saved.wildlife : DEFAULT_SFX_OPTIONS.wildlife,
+      chimeStyle,
+    };
+  } catch (_) {
+    return { ...DEFAULT_SFX_OPTIONS };
+  }
+}
+
+export function saveSfxOptions(options) {
+  try {
+    const normalized = {
+      chime: Boolean(options?.chime),
+      steps: Boolean(options?.steps),
+      voice: Boolean(options?.voice),
+      thorn: Boolean(options?.thorn),
+      breeze: Boolean(options?.breeze),
+      wildlife: Boolean(options?.wildlife),
+      chimeStyle: CHIME_STYLES.includes(options?.chimeStyle) ? options.chimeStyle : DEFAULT_SFX_OPTIONS.chimeStyle,
+    };
+    window.localStorage.setItem(SFX_OPTIONS_STORAGE_KEY, JSON.stringify(normalized));
+  } catch (_) {
+    // Audio options remain usable when storage is unavailable.
+  }
+}
+
 export const SFX_VER = getBuildId();
 export const TIME_SFX_PROFILE = {
   dawn: { rate: 1.04, ambVol: 0.38, stepVol: 0.30, voiceVol: 0.24, chimeVol: 0.28 },

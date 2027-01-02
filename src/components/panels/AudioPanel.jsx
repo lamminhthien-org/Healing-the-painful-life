@@ -1,6 +1,19 @@
 import React, { useEffect, useRef } from 'react';
-import { Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
-import { AUDIO_TRACKS, PLAYLIST_KEYS } from '../../data/audioConfig.js';
+import {
+  Bell,
+  Bird,
+  Footprints,
+  MessageCircle,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  Wind,
+  AlertCircle,
+} from 'lucide-react';
+import { AUDIO_TRACKS, DEFAULT_SFX_OPTIONS, PLAYLIST_KEYS } from '../../data/audioConfig.js';
 import { useGameStore } from '../../store/useGameStore.js';
 import { cn } from '../../lib/utils.js';
 import { PanelShell, useI18n } from './PanelShell.jsx';
@@ -10,12 +23,33 @@ const PLAYLIST_ITEMS = PLAYLIST_KEYS
   .map((key) => ({ key, ...(AUDIO_TRACKS[key] || {}) }))
   .filter((item) => item.title && item.src);
 
+const SFX_TOGGLE_ITEMS = [
+  { key: 'chime', labelKey: 'sfxChime', Icon: Sparkles },
+  { key: 'steps', labelKey: 'sfxSteps', Icon: Footprints },
+  { key: 'voice', labelKey: 'sfxVoice', Icon: MessageCircle },
+  { key: 'thorn', labelKey: 'sfxThorn', Icon: AlertCircle },
+  { key: 'breeze', labelKey: 'sfxBreeze', Icon: Wind },
+  { key: 'wildlife', labelKey: 'sfxWildlife', Icon: Bird },
+];
+
+const CHIME_STYLE_ITEMS = [
+  { id: 'auto', labelKey: 'chimeStyleAuto' },
+  { id: 'soft', labelKey: 'chimeStyleSoft' },
+  { id: 'windchime', labelKey: 'chimeStyleWindchime' },
+  { id: 'harp', labelKey: 'chimeStyleHarp' },
+  { id: 'water', labelKey: 'chimeStyleWater' },
+  { id: 'dawn', labelKey: 'chimeStyleDawn' },
+  { id: 'sunset', labelKey: 'chimeStyleSunset' },
+  { id: 'night', labelKey: 'chimeStyleNight' },
+];
+
 export function AudioPanel() {
   const weather = useGameStore((s) => s.weather);
   const muted = useGameStore((s) => s.muted);
   const musicVol = useGameStore((s) => s.musicVol);
   const ambVol = useGameStore((s) => s.ambVol);
   const sfxVol = useGameStore((s) => s.sfxVol);
+  const sfxOptions = useGameStore((s) => s.sfxOptions) || DEFAULT_SFX_OPTIONS;
   const trackKey = useGameStore((s) => s.trackKey);
   const trackTitle = useGameStore((s) => s.trackTitle);
   const trackMeta = useGameStore((s) => s.trackMeta);
@@ -158,6 +192,54 @@ export function AudioPanel() {
           })}
         </div>
       </div>
+
+      <div className="audio-soundscape">
+        <span className="audio-section-label">{t('audioSfxOptionsLabel')}</span>
+        <div className="audio-chips" role="group" aria-label={t('audioSfxOptionsLabel')}>
+          {SFX_TOGGLE_ITEMS.map(({ key, labelKey, Icon }) => {
+            const active = Boolean(sfxOptions[key]);
+            return (
+              <button
+                key={key}
+                type="button"
+                id={`btn-sfx-${key}`}
+                aria-pressed={active}
+                onClick={() => actions.toggleSfxOption?.(key)}
+                className={cn('audio-chip inline-flex items-center gap-1', active && 'is-active')}
+              >
+                <Icon className="h-3 w-3" strokeWidth={2} />
+                <span>{t(labelKey)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {sfxOptions.chime && (
+        <div className="audio-soundscape">
+          <span className="audio-section-label inline-flex items-center gap-1">
+            <Bell className="h-3 w-3" strokeWidth={2} />
+            <span>{t('audioChimeStyleLabel')}</span>
+          </span>
+          <div className="audio-chips" role="group" aria-label={t('audioChimeStyleLabel')}>
+            {CHIME_STYLE_ITEMS.map(({ id, labelKey }) => {
+              const active = (sfxOptions.chimeStyle || 'auto') === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  id={`btn-chime-style-${id}`}
+                  aria-pressed={active}
+                  onClick={() => actions.setChimeStyle?.(id)}
+                  className={cn('audio-chip inline-flex items-center gap-1', active && 'is-active')}
+                >
+                  <span>{t(labelKey)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="slider-list">
         <label className="slider-row" htmlFor="vol-music">

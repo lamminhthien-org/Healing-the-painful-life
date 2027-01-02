@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { DEFAULT_SFX_OPTIONS } from '../data/audioConfig.js';
 
 const STORAGE_LANG_KEY = 'calm_world_lang';
 const STORAGE_TEXT_BOXES_KEY = 'calm_world_text_boxes';
@@ -48,6 +49,7 @@ export const useGameStore = create((set) => ({
   musicVol: 45,
   ambVol: 70,
   sfxVol: 50,
+  sfxOptions: { ...DEFAULT_SFX_OPTIONS },
   trackKey: '',
   trackTitle: 'Morning',
   trackMeta: 'Kevin MacLeod · CC BY 4.0',
