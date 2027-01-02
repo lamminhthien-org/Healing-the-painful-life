@@ -33,17 +33,17 @@ function drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache }
   const desert = biome === 'desert';
   const vietnam = ['asia', 'halong', 'hoian', 'hanoi', 'sapa'].includes(biome);
   const biomeArt = {
-    halong: 'assets/atmosphere/halong-bay.png',
-    hoian: 'assets/atmosphere/hoian-town.png',
-    hanoi: 'assets/atmosphere/hanoi-lake.png',
-    meadow: 'assets/atmosphere/meadow-village.png',
-    autumn: 'assets/atmosphere/autumn-village.png',
-    forest: 'assets/atmosphere/woodland-village.png',
-    coast: 'assets/atmosphere/coastal-village.png',
-    snow: 'assets/atmosphere/snow-village.png',
-    desert: 'assets/atmosphere/desert-village.png',
+    halong: 'assets/atmosphere/halong-bay.webp',
+    hoian: 'assets/atmosphere/hoian-town.webp',
+    hanoi: 'assets/atmosphere/hanoi-lake.webp',
+    meadow: 'assets/atmosphere/meadow-village.webp',
+    autumn: 'assets/atmosphere/autumn-village.webp',
+    forest: 'assets/atmosphere/woodland-village.webp',
+    coast: 'assets/atmosphere/coastal-village.webp',
+    snow: 'assets/atmosphere/snow-village.webp',
+    desert: 'assets/atmosphere/desert-village.webp',
   };
-  const src = biomeArt[biome] || (vietnam ? 'assets/atmosphere/vietnam-valley.png' : 'assets/atmosphere/woodland-village.png');
+  const src = biomeArt[biome] || (vietnam ? 'assets/atmosphere/vietnam-valley.webp' : 'assets/atmosphere/woodland-village.webp');
   const filter = biome === 'autumn'
     ? (time === 'night' ? 'brightness(0.45) saturate(0.72)' : time === 'sunset' ? 'sepia(0.18) brightness(0.88) saturate(1.06)' : 'saturate(1.04)')
     : snowy

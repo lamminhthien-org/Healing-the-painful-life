@@ -17,15 +17,118 @@ for (const [key, src] of Object.entries({
   particleImages[key] = image;
 }
 
-function drawParticleImage(ctx, key, x, y, width, height, angle = 0) {
-  const image = particleImages[key];
-  if (!image.complete || !image.naturalWidth) return;
-  ctx.save();
-  // The particle pack uses dark RGB around its glow; screen blending prevents
-  // those pixels from darkening the scenery while retaining the bright core.
-  if (key === 'light' || key === 'star' || key === 'trace' || key === 'ring') {
-    ctx.globalCompositeOperation = 'screen';
+const SCREEN_SPRITE_KEYS = new Set(['light', 'star', 'trace', 'ring']);
+const alphaSpriteCache = new Map();
+
+function createFallbackGlowSprite(key) {
+  const off = document.createElement('canvas');
+  off.width = key === 'trace' ? 32 : 64;
+  off.height = key === 'trace' ? 128 : 64;
+  const octx = off.getContext('2d');
+  if (!octx) return null;
+  if (key === 'trace') {
+    const grad = octx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.ellipse(16, 64, 6, 60, 0, 0, Math.PI * 2);
+    octx.fill();
+  } else {
+    const grad = octx.createRadialGradient(32, 32, 1, 32, 32, 30);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.45, 'rgba(255,250,235,0.45)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, 64, 64);
   }
+  return off;
+}
+
+function getAlphaSprite(key) {
+  const image = particleImages[key];
+  if (!image || !image.complete || !image.naturalWidth) return null;
+  if (alphaSpriteCache.has(key)) return alphaSpriteCache.get(key);
+
+  const scale = Math.min(1, 128 / Math.max(image.naturalWidth, image.naturalHeight));
+  const w = Math.max(1, Math.round(image.naturalWidth * scale));
+  const h = Math.max(1, Math.round(image.naturalHeight * scale));
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d');
+  if (!octx) {
+    alphaSpriteCache.set(key, image);
+    return image;
+  }
+
+  octx.drawImage(image, 0, 0, w, h);
+  try {
+    const imgData = octx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const lum = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      if (lum === 0) {
+        data[i + 3] = 0;
+      } else {
+        const boost = 255 / lum;
+        data[i] = Math.min(255, Math.round(r * boost));
+        data[i + 1] = Math.min(255, Math.round(g * boost));
+        data[i + 2] = Math.min(255, Math.round(b * boost));
+        data[i + 3] = Math.round((lum * data[i + 3]) / 255);
+      }
+    }
+    octx.putImageData(imgData, 0, 0);
+    alphaSpriteCache.set(key, off);
+    return off;
+  } catch {
+    const fallback = createFallbackGlowSprite(key) || image;
+    alphaSpriteCache.set(key, fallback);
+    return fallback;
+  }
+}
+
+let mistPuffCanvas = null;
+function getMistPuffCanvas() {
+  if (mistPuffCanvas) return mistPuffCanvas;
+  const off = document.createElement('canvas');
+  off.width = 128;
+  off.height = 64;
+  const octx = off.getContext('2d');
+  if (octx) {
+    octx.save();
+    octx.scale(1, 0.5);
+    const grad = octx.createRadialGradient(64, 64, 2, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+    grad.addColorStop(0.5, 'rgba(244, 250, 255, 0.42)');
+    grad.addColorStop(1, 'rgba(244, 250, 255, 0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, 128, 128);
+    octx.restore();
+  }
+  mistPuffCanvas = off;
+  return off;
+}
+
+function drawParticleImage(ctx, key, x, y, width, height, angle = 0) {
+  let image;
+  if (SCREEN_SPRITE_KEYS.has(key)) {
+    image = getAlphaSprite(key);
+  } else {
+    const raw = particleImages[key];
+    image = raw && raw.complete && raw.naturalWidth ? raw : null;
+  }
+  if (!image) return;
+
+  if (angle === 0) {
+    ctx.drawImage(image, x - width / 2, y - height / 2, width, height);
+    return;
+  }
+  ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.drawImage(image, -width / 2, -height / 2, width, height);
@@ -235,7 +338,6 @@ function createWeatherAndParticles() {
   function drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight) {
     if (weather === 'rain') {
       ctx.save();
-      ctx.strokeStyle = isNight ? 'rgba(186,214,255,0.48)' : 'rgba(220,240,255,0.58)';
       ctx.lineWidth = 1.3;
       ctx.lineCap = 'round';
       for (let i = 0; i < rainDrops.length; i++) {
@@ -247,24 +349,48 @@ function createWeatherAndParticles() {
           r.x = Math.random();
         }
         if (r.x < -0.04) r.x = 1.04;
+      }
+      // Batched raindrops: 2 alpha buckets (light & medium) = 2 stroke calls total
+      const lightStroke = isNight ? 'rgba(186,214,255,0.32)' : 'rgba(220,240,255,0.40)';
+      const medStroke = isNight ? 'rgba(186,214,255,0.56)' : 'rgba(220,240,255,0.64)';
+      ctx.strokeStyle = lightStroke;
+      ctx.beginPath();
+      for (let i = 0; i < rainDrops.length; i++) {
+        const r = rainDrops[i];
+        if (r.alpha >= 0.45) continue;
         const rx = r.x * vw;
         const ry = r.y * vh;
-        ctx.globalAlpha = r.alpha;
-        drawParticleImage(ctx, 'trace', rx, ry + r.len / 2, 12, r.len * 1.7, 0.16);
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - r.len * 0.16, ry + r.len);
       }
-      // Ground rain ripples
+      ctx.stroke();
+
+      ctx.strokeStyle = medStroke;
+      ctx.beginPath();
+      for (let i = 0; i < rainDrops.length; i++) {
+        const r = rainDrops[i];
+        if (r.alpha < 0.45) continue;
+        const rx = r.x * vw;
+        const ry = r.y * vh;
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - r.len * 0.16, ry + r.len);
+      }
+      ctx.stroke();
+
+      // Ground rain ripples (clean stroked ellipses, no screen blend or drawImage)
       ctx.strokeStyle = isNight ? 'rgba(186,218,255,0.42)' : 'rgba(255,255,255,0.54)';
       ctx.lineWidth = 1.2;
       for (let i = 0; i < rainRipples.length; i++) {
         const rp = rainRipples[i];
         const p = (elapsed * rp.speed + rp.phase) % 1;
         ctx.globalAlpha = (1 - p) * 0.55;
-        drawParticleImage(ctx, 'ring', rp.x * vw, baseGroundY + rp.yOff, 10 + p * 35, 4 + p * 9);
+        ctx.beginPath();
+        ctx.ellipse(rp.x * vw, baseGroundY + rp.yOff, 5 + p * 17.5, 2 + p * 4.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
       }
       ctx.restore();
     } else if (weather === 'windy') {
       ctx.save();
-      ctx.lineCap = 'round';
       for (let i = 0; i < windRibbons.length; i++) {
         const w = windRibbons[i];
         const p = (elapsed * w.speed + w.phase) % 1;
@@ -276,14 +402,16 @@ function createWeatherAndParticles() {
       }
       ctx.restore();
     } else if (weather === 'mist') {
+      const mistPuff = getMistPuffCanvas();
       ctx.save();
+      ctx.globalAlpha = isNight ? 0.18 : 0.25;
       for (let i = 0; i < mistWisps.length; i++) {
         const mw = mistWisps[i];
         const cx = ((mw.x + Math.sin(elapsed * mw.speed * 10 + mw.phase) * 0.14) % 1.2) * vw;
         const cy = mw.y * vh;
         const rad = mw.rx * vw;
-        ctx.globalAlpha = isNight ? 0.18 : 0.25;
-        drawParticleImage(ctx, 'light', cx, cy, rad * 2, mw.ry * vh * 2);
+        const ry = mw.ry * vh;
+        ctx.drawImage(mistPuff, cx - rad, cy - ry, rad * 2, ry * 2);
       }
       ctx.restore();
     }

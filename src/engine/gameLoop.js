@@ -248,6 +248,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   try {
     canvasRenderer = createCanvasRenderer(canvas, {
       worldWidth: WORLD_WIDTH,
+      initialBiome,
       groundOffsetFn: getGroundOffsetPx,
       getBlockHeightAt,
       getSlopeAngleDeg,

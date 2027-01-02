@@ -37,6 +37,7 @@ function createCanvasRenderer(canvas, config) {
 
   const {
     worldWidth,
+    initialBiome,
     groundOffsetFn,
     getBlockHeightAt,
     getSlopeAngleDeg,
@@ -50,6 +51,7 @@ function createCanvasRenderer(canvas, config) {
 
   const cache = createAssetCache(ctx);
   cache.warmupAssets({
+    initialBiome,
     parallaxAssets: PARALLAX_ASSETS,
     biomeGroundAssets,
     biomePropAssets,
@@ -59,22 +61,116 @@ function createCanvasRenderer(canvas, config) {
     signAsset,
   });
 
-  // Crisp DPR-aware canvas resize
+  // Adaptive DPR-aware canvas resize for weak Android / mobile devices
   let vw = 0;
   let vh = 0;
   let dpr = 1;
-  function resize(width, height) {
-    vw = Math.max(1, width);
-    vh = Math.max(1, height);
-    // Cap DPR at 2 for razor-sharp Retina edges without oversizing 3x mobile buffers
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const targetW = Math.round(vw * dpr);
-    const targetH = Math.round(vh * dpr);
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  const isMobileLike =
+    typeof window !== 'undefined' &&
+    (/Android|iPhone|iPad|Mobile/i.test(nav.userAgent || '') ||
+      Boolean(window.matchMedia?.('(pointer: coarse)')?.matches));
+  const isLowEndDevice =
+    (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4) ||
+    (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4);
+  const queryDpr =
+    typeof window !== 'undefined'
+      ? Number(new URLSearchParams(window.location.search).get('dpr'))
+      : NaN;
+  const hasExplicitDpr = Number.isFinite(queryDpr) && queryDpr >= 0.5 && queryDpr <= 3;
+
+  // Start conservatively on low-end/mobile devices and adapt down if frame times stay high
+  let maxDpr = hasExplicitDpr
+    ? queryDpr
+    : isMobileLike
+      ? isLowEndDevice
+        ? 1.0
+        : 1.5
+      : 2.0;
+  let lastRenderWallMs = 0;
+  let frameTimeEma = 16.7;
+  let slowFrameStreak = 0;
+
+  function applyCanvasSize() {
+    if (vw === 0 || vh === 0) return;
+    const rawDpr = window.devicePixelRatio || 1;
+    dpr = hasExplicitDpr ? Math.min(rawDpr, maxDpr) : Math.min(rawDpr, maxDpr);
+    const targetW = Math.max(1, Math.round(vw * dpr));
+    const targetH = Math.max(1, Math.round(vh * dpr));
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function resize(width, height) {
+    vw = Math.max(1, width);
+    vh = Math.max(1, height);
+    applyCanvasSize();
+  }
+
+  // Cache static gradients per (vw, vh, biome, time, baseGroundY) to avoid per-frame allocations
+  let gradCacheKey = '';
+  let gradCache = null;
+
+  function getStaticGradients(biome, time, theme, baseGroundY, sunX, sunY, sunR) {
+    const key = `${vw}|${vh}|${biome}|${time}|${baseGroundY}`;
+    if (gradCache && gradCacheKey === key) return gradCache;
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, vh);
+    skyGrad.addColorStop(0, theme.stops[0]);
+    skyGrad.addColorStop(0.46, theme.stops[1]);
+    skyGrad.addColorStop(0.78, theme.stops[2]);
+    skyGrad.addColorStop(1, theme.stops[3]);
+
+    const isNight = time === 'night';
+    const halo = ctx.createRadialGradient(sunX, sunY, sunR * 0.5, sunX, sunY, sunR * 3.8);
+    if (isNight) {
+      halo.addColorStop(0, 'rgba(218,236,255,0.42)');
+      halo.addColorStop(0.45, 'rgba(164,198,255,0.14)');
+      halo.addColorStop(1, 'rgba(164,198,255,0)');
+    } else if (time === 'sunset') {
+      halo.addColorStop(0, 'rgba(255,212,148,0.52)');
+      halo.addColorStop(0.45, 'rgba(255,156,96,0.18)');
+      halo.addColorStop(1, 'rgba(255,156,96,0)');
+    } else {
+      halo.addColorStop(0, 'rgba(255,244,186,0.52)');
+      halo.addColorStop(0.45, 'rgba(255,232,162,0.18)');
+      halo.addColorStop(1, 'rgba(255,232,162,0)');
+    }
+
+    const rayGrads = [96, 154].map((rw) => {
+      const rg = ctx.createLinearGradient(-rw * 0.5, 0, rw * 0.5, 0);
+      rg.addColorStop(0, 'rgba(255,255,255,0)');
+      rg.addColorStop(0.5, theme.ray);
+      rg.addColorStop(1, 'rgba(255,255,255,0)');
+      return rg;
+    });
+
+    const horGlow = ctx.createLinearGradient(0, baseGroundY - 140, 0, baseGroundY + 20);
+    horGlow.addColorStop(0, 'rgba(255,255,255,0)');
+    horGlow.addColorStop(0.7, theme.mistFar);
+    horGlow.addColorStop(1, 'rgba(255,255,255,0)');
+
+    const vig = ctx.createRadialGradient(
+      vw * 0.5,
+      vh * 0.46,
+      Math.min(vw, vh) * 0.34,
+      vw * 0.5,
+      vh * 0.5,
+      Math.max(vw, vh) * 0.78
+    );
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, theme.vignette);
+
+    const topAo = ctx.createLinearGradient(0, 0, 0, 88);
+    topAo.addColorStop(0, 'rgba(14,24,36,0.16)');
+    topAo.addColorStop(1, 'rgba(14,24,36,0)');
+
+    gradCacheKey = key;
+    gradCache = { skyGrad, halo, rayGrads, horGlow, vig, topAo };
+    return gradCache;
   }
 
   const fxPool = createWeatherAndParticles();
@@ -121,17 +217,42 @@ function createCanvasRenderer(canvas, config) {
 
     if (lastBiomeSeen && lastBiomeSeen !== biome) {
       veilAlpha = Math.max(veilAlpha, 0.58);
+      cache.warmupBiome?.(biome);
     }
     lastBiomeSeen = biome;
     if (veilAlpha > 0) veilAlpha = Math.max(0, veilAlpha - dt * 1.1);
 
+    // Runtime adaptive DPR down-scaling when sustained frame times exceed ~30ms
+    if (!hasExplicitDpr && dpr > 1.0) {
+      const nowMs = performance.now();
+      if (lastRenderWallMs > 0) {
+        const wallDt = nowMs - lastRenderWallMs;
+        if (wallDt > 0 && wallDt < 250) {
+          frameTimeEma = frameTimeEma * 0.9 + wallDt * 0.1;
+          if (frameTimeEma > 28) {
+            slowFrameStreak++;
+            if (slowFrameStreak >= 24) {
+              maxDpr = maxDpr > 1.5 ? 1.5 : maxDpr > 1.25 ? 1.25 : 1.0;
+              slowFrameStreak = 0;
+              frameTimeEma = 16.7;
+              applyCanvasSize();
+            }
+          } else {
+            slowFrameStreak = Math.max(0, slowFrameStreak - 1);
+          }
+        }
+      }
+      lastRenderWallMs = nowMs;
+    }
+
+    const isNight = time === 'night';
+    const sunX = vw * (isNight ? 0.82 : time === 'sunset' ? 0.78 : 0.84);
+    const sunY = vh * (isNight ? 0.19 : time === 'sunset' ? 0.34 : 0.18);
+    const sunR = Math.min(vw, vh) * 0.056;
+    const grads = getStaticGradients(biome, time, theme, baseGroundY, sunX, sunY, sunR);
+
     // 1. Sky Gradient
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, vh);
-    skyGrad.addColorStop(0, theme.stops[0]);
-    skyGrad.addColorStop(0.46, theme.stops[1]);
-    skyGrad.addColorStop(0.78, theme.stops[2]);
-    skyGrad.addColorStop(1, theme.stops[3]);
-    ctx.fillStyle = skyGrad;
+    ctx.fillStyle = grads.skyGrad;
     ctx.fillRect(0, 0, vw, vh);
 
     // 2. Twinkling Night Stars & Soft Aurora Glow
@@ -139,36 +260,16 @@ function createCanvasRenderer(canvas, config) {
     fxPool.drawNightStars(ctx, vw, vh, elapsed, theme);
 
     // 3. Celestial Body (Sun / Moon + soft atmospheric halo)
-    const isNight = time === 'night';
-    const sunX = vw * (isNight ? 0.82 : time === 'sunset' ? 0.78 : 0.84);
-    const sunY = vh * (isNight ? 0.19 : time === 'sunset' ? 0.34 : 0.18);
-    const sunR = Math.min(vw, vh) * 0.056;
-
-    const halo = ctx.createRadialGradient(sunX, sunY, sunR * 0.5, sunX, sunY, sunR * 3.8);
-    if (isNight) {
-      halo.addColorStop(0, 'rgba(218,236,255,0.42)');
-      halo.addColorStop(0.45, 'rgba(164,198,255,0.14)');
-      halo.addColorStop(1, 'rgba(164,198,255,0)');
-    } else if (time === 'sunset') {
-      halo.addColorStop(0, 'rgba(255,212,148,0.52)');
-      halo.addColorStop(0.45, 'rgba(255,156,96,0.18)');
-      halo.addColorStop(1, 'rgba(255,156,96,0)');
-    } else {
-      halo.addColorStop(0, 'rgba(255,244,186,0.52)');
-      halo.addColorStop(0.45, 'rgba(255,232,162,0.18)');
-      halo.addColorStop(1, 'rgba(255,232,162,0)');
-    }
-    ctx.fillStyle = halo;
+    ctx.fillStyle = grads.halo;
     ctx.beginPath();
     ctx.arc(sunX, sunY, sunR * 3.8, 0, Math.PI * 2);
     ctx.fill();
 
-    const celestial = cache.getImage(isNight ? 'assets/celestial/moon.png' : 'assets/celestial/sun.png');
+    const celestialSrc = isNight ? 'assets/celestial/moon.png' : 'assets/celestial/sun.png';
+    const sunFilter = isNight ? '' : time === 'sunset' ? 'sepia(0.55) saturate(1.2)' : 'sepia(0.25)';
+    const celestial = (sunFilter ? cache.getTintedStrip(celestialSrc, sunFilter, 0) : null) || cache.getImage(celestialSrc);
     if (celestial) {
-      ctx.save();
-      if (!isNight) ctx.filter = time === 'sunset' ? 'sepia(0.55) saturate(1.2)' : 'sepia(0.25)';
       ctx.drawImage(celestial, sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
-      ctx.restore();
     }
 
     // 4. Volumetric God-Rays (smooth feathered gradients, zero blur filter)
@@ -181,11 +282,7 @@ function createCanvasRenderer(canvas, config) {
       ctx.rotate(((24 + i * 6) * Math.PI) / 180);
       const rw = 96 + (i % 2) * 58;
       const rh = vh * 1.35;
-      const rg = ctx.createLinearGradient(-rw * 0.5, 0, rw * 0.5, 0);
-      rg.addColorStop(0, 'rgba(255,255,255,0)');
-      rg.addColorStop(0.5, theme.ray);
-      rg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = rg;
+      ctx.fillStyle = grads.rayGrads[i % 2];
       ctx.fillRect(-rw * 0.5, 0, rw, rh);
       ctx.restore();
     }
@@ -218,11 +315,7 @@ function createCanvasRenderer(canvas, config) {
     drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache });
 
     // Soft horizon atmospheric bounce glow behind distant landmarks
-    const horGlow = ctx.createLinearGradient(0, baseGroundY - 140, 0, baseGroundY + 20);
-    horGlow.addColorStop(0, 'rgba(255,255,255,0)');
-    horGlow.addColorStop(0.7, theme.mistFar);
-    horGlow.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = horGlow;
+    ctx.fillStyle = grads.horGlow;
     ctx.fillRect(0, baseGroundY - 140, vw, 160);
 
     // 7b. Living Background Objects & Procedural Biome Scenery (All 10 Biomes)
@@ -436,23 +529,10 @@ function createCanvasRenderer(canvas, config) {
     fxPool.updateAndDrawParticles(ctx, dt);
 
     // 21. Subtle Cinema Vignette & Top HUD AO
-    const vig = ctx.createRadialGradient(
-      vw * 0.5,
-      vh * 0.46,
-      Math.min(vw, vh) * 0.34,
-      vw * 0.5,
-      vh * 0.5,
-      Math.max(vw, vh) * 0.78
-    );
-    vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, theme.vignette);
-    ctx.fillStyle = vig;
+    ctx.fillStyle = grads.vig;
     ctx.fillRect(0, 0, vw, vh);
 
-    const topAo = ctx.createLinearGradient(0, 0, 0, 88);
-    topAo.addColorStop(0, 'rgba(14,24,36,0.16)');
-    topAo.addColorStop(1, 'rgba(14,24,36,0)');
-    ctx.fillStyle = topAo;
+    ctx.fillStyle = grads.topAo;
     ctx.fillRect(0, 0, vw, 88);
 
     // Warm Eye-Comfort Overlay

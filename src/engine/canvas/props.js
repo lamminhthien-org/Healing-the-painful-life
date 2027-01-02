@@ -9,10 +9,9 @@ function getPropTimeFilter(time) {
 // Place small, existing biome sprites along the sampled collision surface.
 function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult, cache, biomePropAssets) {
   const src = biomePropAssets.flower[biome] || biomePropAssets.flower.meadow;
-  const img = cache.getImage(src);
+  const filter = getPropTimeFilter(time);
+  const img = (filter && cache.getTintedStrip(src, filter, 0)) || cache.getImage(src);
   if (!img) return;
-  ctx.save();
-  ctx.filter = getPropTimeFilter(time) || 'none';
   for (let i = 1; i < pts.length - 1; i++) {
     const p = pts[i];
     const wx = Math.round((camX + p.x - anchorX) / 28);
@@ -25,23 +24,21 @@ function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, win
     drawSpriteContain(ctx, img, -size / 2, 0, size, size);
     ctx.restore();
   }
-  ctx.restore();
 }
 
 // The image is stretched to the platform collision width and remains grounded at sy.
 function drawBiomeLedge(ctx, sx, sy, w, biome, theme, isNight, cache, groundAssets) {
-  const img = cache.getImage(groundAssets[biome] || groundAssets.meadow);
+  const baseSrc = groundAssets[biome] || groundAssets.meadow;
+  const filter = isNight ? 'brightness(0.55)' : '';
+  const img = (filter && cache.getTintedStrip(baseSrc, filter, 0)) || cache.getImage(baseSrc);
   if (!img) return;
   const topSrc = biome === 'snow' ? 'assets/biomes/snow/tile-top.png'
     : biome === 'desert' || biome === 'coast' || biome === 'halong' ? 'assets/biomes/desert/tile-top.png'
     : biome === 'autumn' || biome === 'hoian' ? 'assets/biomes/autumn/tile-top.png'
     : 'assets/world/tile-grass-top.png';
-  const top = cache.getImage(topSrc);
-  ctx.save();
-  if (isNight) ctx.filter = 'brightness(0.55)';
+  const top = (filter && cache.getTintedStrip(topSrc, filter, 0)) || cache.getImage(topSrc);
   ctx.drawImage(img, sx, sy, w, 24);
   if (top) ctx.drawImage(top, sx, sy, w, 9);
-  ctx.restore();
 }
 
 function drawBiomeThorn(ctx, sx, sy, w, angle, biome, isNight, cache) {
@@ -49,7 +46,7 @@ function drawBiomeThorn(ctx, sx, sy, w, angle, biome, isNight, cache) {
   ctx.translate(sx, sy);
   ctx.rotate(angle);
   if (biome === 'desert' || biome === 'coast') {
-    const src = 'assets/painted-props/cactus.png';
+    const src = 'assets/painted-props/cactus.webp';
     const cactus = (isNight && cache.getTintedStrip(src, 'brightness(0.46) saturate(0.74)', 0)) || cache.getImage(src);
     if (cactus) drawSpriteContain(ctx, cactus, -w * 0.55, 0, w * 1.1, w * 0.95);
   } else if (biome === 'snow') {

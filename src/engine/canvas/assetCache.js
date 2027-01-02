@@ -2,10 +2,10 @@ import { mod } from './fxAndIcons.js';
 
 // Detailed locally bundled terrain textures, selected by the existing biome map.
 const TERRAIN_TEXTURES = {
-  'assets/world/tile-dirt.png': 'assets/terrain/soil.png',
-  'assets/biomes/desert/tile-fill.png': 'assets/terrain/sand.png',
-  'assets/biomes/snow/tile-fill.png': 'assets/terrain/snow.png',
-  'assets/biomes/autumn/tile-fill.png': 'assets/terrain/autumn.png',
+  'assets/world/tile-dirt.png': 'assets/terrain/soil.webp',
+  'assets/biomes/desert/tile-fill.png': 'assets/terrain/sand.webp',
+  'assets/biomes/snow/tile-fill.png': 'assets/terrain/snow.webp',
+  'assets/biomes/autumn/tile-fill.png': 'assets/terrain/autumn.webp',
 };
 
 
@@ -14,6 +14,9 @@ function createAssetCache(ctx) {
   const imgCache = new Map();
   const patternCache = new Map();
   const tintedCache = new Map();
+  const MAX_TINTED_ENTRIES = 72;
+  const warmedBiomes = new Set();
+  let storedAssets = null;
 
   function getImage(src) {
     if (!src) return null;
@@ -57,6 +60,10 @@ function createAssetCache(ctx) {
       octx.fillRect(0, 0, w, h);
       octx.globalCompositeOperation = 'source-over';
     }
+    if (tintedCache.size >= MAX_TINTED_ENTRIES) {
+      const oldestKey = tintedCache.keys().next().value;
+      if (oldestKey !== undefined) tintedCache.delete(oldestKey);
+    }
     tintedCache.set(key, off);
     return off;
   }
@@ -76,29 +83,45 @@ function createAssetCache(ctx) {
     return pat;
   }
 
+  function warmupBiome(biome) {
+    if (!biome || !storedAssets || warmedBiomes.has(biome)) return;
+    warmedBiomes.add(biome);
+    const { biomeGroundAssets, biomePropAssets, critterAssets } = storedAssets;
+    const groundSrc = biomeGroundAssets && biomeGroundAssets[biome];
+    if (groundSrc) {
+      getImage(groundSrc);
+      if (TERRAIN_TEXTURES[groundSrc]) getImage(TERRAIN_TEXTURES[groundSrc]);
+    }
+    if (biomePropAssets) {
+      Object.values(biomePropAssets).forEach((map) => {
+        if (map && map[biome]) getImage(map[biome]);
+      });
+    }
+    if ((biome === 'meadow' || biome === 'autumn') && critterAssets) {
+      Object.values(critterAssets).forEach((arr) => {
+        if (Array.isArray(arr)) arr.forEach(getImage);
+      });
+    }
+  }
+
   function warmupAssets(assets) {
+    if (!assets) return;
+    storedAssets = assets;
     const {
-      parallaxAssets,
-      biomeGroundAssets,
-      biomePropAssets,
-      critterAssets,
       playerAssets,
       starAsset,
       signAsset,
+      initialBiome,
     } = assets;
-    Object.values(parallaxAssets).forEach(getImage);
-    Object.values(biomeGroundAssets).forEach(getImage);
-    Object.values(TERRAIN_TEXTURES).forEach(getImage);
-    Object.values(biomePropAssets).forEach((map) => Object.values(map).forEach(getImage));
-    Object.values(critterAssets).forEach((arr) => arr.forEach(getImage));
-    Object.values(playerAssets).forEach(getImage);
+    if (playerAssets) Object.values(playerAssets).forEach(getImage);
     getImage(starAsset);
     getImage(signAsset);
     getImage('assets/world/prop-cloud-1.png');
     getImage('assets/world/prop-cloud-2.png');
-    getImage('assets/atmosphere/cloud-bank.png');
-    getImage('assets/atmosphere/sky-cirrus.png');
-    getImage('assets/atmosphere/sky-cumulus.png');
+    getImage('assets/atmosphere/cloud-bank.webp');
+    getImage('assets/atmosphere/sky-cirrus.webp');
+    getImage('assets/atmosphere/sky-cumulus.webp');
+    if (initialBiome) warmupBiome(initialBiome);
   }
 
   return {
@@ -106,6 +129,7 @@ function createAssetCache(ctx) {
     getTintedStrip,
     getPattern,
     warmupAssets,
+    warmupBiome,
   };
 }
 

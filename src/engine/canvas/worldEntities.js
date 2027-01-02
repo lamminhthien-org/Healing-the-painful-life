@@ -116,7 +116,7 @@ const TERRAIN_RIM_BOUNDS = {
 // Place small repeating artwork along the actual terrain curve; collision stays unchanged.
 function drawTerrainRim(ctx, { vw, camX, anchorX, biome, baseGroundY, getBlockHeightAt, isNight, cache }) {
   const kind = TERRAIN_RIMS[biome] || 'grass';
-  const src = `assets/terrain/rim-${kind}.png`;
+  const src = `assets/terrain/rim-${kind}.webp`;
   const raw = cache.getImage(src);
   if (!raw) return;
   const image = (isNight && cache.getTintedStrip(src, 'brightness(0.48) saturate(0.7)', 0)) || raw;

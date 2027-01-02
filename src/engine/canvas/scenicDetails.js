@@ -4,7 +4,7 @@ import { drawSpriteContain } from './assetCache.js';
 // Boats sit on the water plane and move gently independently of the camera.
 function drawDistantBoats(ctx, { biome, time, vw, baseGroundY, camX, elapsed, cache }) {
   if (!['coast', 'halong', 'hoian'].includes(biome)) return;
-  const src = 'assets/atmosphere/sailboat.png';
+  const src = 'assets/atmosphere/sailboat.webp';
   const filter = time === 'night' ? 'brightness(0.55)' : time === 'sunset' ? 'sepia(0.3) brightness(0.85)' : '';
   const image = (filter && cache.getTintedStrip(src, filter, 0)) || cache.getImage(src);
   if (!image) return;

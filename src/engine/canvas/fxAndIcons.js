@@ -14,6 +14,9 @@ const signIconNames = {
   halong: 'mountain', hoian: 'house', hanoi: 'landmark', sapa: 'mountain',
 };
 const iconImages = new Map();
+const tintedIconCache = new Map();
+const ICON_CANVAS_SIZE = 32;
+
 function iconImage(name) {
   if (!iconImages.has(name)) {
     const image = new Image();
@@ -25,27 +28,42 @@ function iconImage(name) {
   return image.complete && image.naturalWidth ? image : null;
 }
 
+function getTintedIcon(name, filter) {
+  const key = `${name}|${filter}`;
+  if (tintedIconCache.has(key)) return tintedIconCache.get(key);
+  const image = iconImage(name);
+  if (!image) return null;
+  const off = document.createElement('canvas');
+  off.width = ICON_CANVAS_SIZE;
+  off.height = ICON_CANVAS_SIZE;
+  const octx = off.getContext('2d');
+  if (filter) octx.filter = filter;
+  octx.drawImage(image, 0, 0, ICON_CANVAS_SIZE, ICON_CANVAS_SIZE);
+  octx.filter = 'none';
+  tintedIconCache.set(key, off);
+  return off;
+}
+
 function drawEmotionFx(ctx, emotion, elapsed, isNight) {
   const names = { happy: 'sparkles', sad: 'droplets', crying: 'droplets', angry: 'cloud-lightning' };
   const name = names[emotion];
   if (!name) return;
-  const image = iconImage(name);
-  if (!image) return;
+  const filter = isNight ? 'invert(0.86)' : 'invert(0.35) sepia(0.5)';
+  const icon = getTintedIcon(name, filter);
+  if (!icon) return;
   const size = emotion === 'happy' ? 19 : 17;
   ctx.save();
   ctx.globalAlpha = 0.7 + 0.2 * Math.sin(elapsed * 2);
-  ctx.filter = isNight ? 'invert(0.86)' : 'invert(0.35) sepia(0.5)';
-  ctx.drawImage(image, 22, -126 + Math.sin(elapsed * 1.5) * 3, size, size);
+  ctx.drawImage(icon, 22, -126 + Math.sin(elapsed * 1.5) * 3, size, size);
   ctx.restore();
 }
 
 function drawSignIcon(ctx, biome, cx, cy, isNight) {
-  const image = iconImage(signIconNames[biome] || 'leaf');
-  if (!image) return;
+  const icon = getTintedIcon(signIconNames[biome] || 'leaf', 'invert(0.28) sepia(0.7) saturate(0.7)');
+  if (!icon) return;
   ctx.save();
   ctx.globalAlpha = isNight ? 0.65 : 0.75;
-  ctx.filter = 'invert(0.28) sepia(0.7) saturate(0.7)';
-  ctx.drawImage(image, cx - 7, cy - 7, 14, 14);
+  ctx.drawImage(icon, cx - 7, cy - 7, 14, 14);
   ctx.restore();
 }
 

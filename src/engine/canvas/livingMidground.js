@@ -18,12 +18,128 @@ for (const [key, src] of Object.entries({
   images[key] = image;
 }
 
-function sprite(ctx, key, x, y, width, height, angle = 0, alpha = 1) {
+const SCREEN_SPRITE_KEYS = new Set(['trace', 'light']);
+const alphaSpriteCache = new Map();
+
+function createFallbackGlowSprite(key) {
+  const off = document.createElement('canvas');
+  off.width = key === 'trace' ? 32 : 64;
+  off.height = key === 'trace' ? 128 : 64;
+  const octx = off.getContext('2d');
+  if (!octx) return null;
+  if (key === 'trace') {
+    const grad = octx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    octx.fillStyle = grad;
+    octx.beginPath();
+    octx.ellipse(16, 64, 6, 60, 0, 0, Math.PI * 2);
+    octx.fill();
+  } else {
+    const grad = octx.createRadialGradient(32, 32, 1, 32, 32, 30);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.45, 'rgba(255,250,235,0.45)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    octx.fillStyle = grad;
+    octx.fillRect(0, 0, 64, 64);
+  }
+  return off;
+}
+
+function getAlphaSprite(key) {
   const image = images[key];
-  if (!image.complete || !image.naturalWidth) return;
+  if (!image || !image.complete || !image.naturalWidth) return null;
+  if (alphaSpriteCache.has(key)) return alphaSpriteCache.get(key);
+
+  const scale = Math.min(1, 128 / Math.max(image.naturalWidth, image.naturalHeight));
+  const w = Math.max(1, Math.round(image.naturalWidth * scale));
+  const h = Math.max(1, Math.round(image.naturalHeight * scale));
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d');
+  if (!octx) {
+    alphaSpriteCache.set(key, image);
+    return image;
+  }
+
+  octx.drawImage(image, 0, 0, w, h);
+  try {
+    const imgData = octx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const lum = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      if (lum === 0) {
+        data[i + 3] = 0;
+      } else {
+        const boost = 255 / lum;
+        data[i] = Math.min(255, Math.round(r * boost));
+        data[i + 1] = Math.min(255, Math.round(g * boost));
+        data[i + 2] = Math.min(255, Math.round(b * boost));
+        data[i + 3] = Math.round((lum * data[i + 3]) / 255);
+      }
+    }
+    octx.putImageData(imgData, 0, 0);
+    alphaSpriteCache.set(key, off);
+    return off;
+  } catch {
+    const fallback = createFallbackGlowSprite(key) || image;
+    alphaSpriteCache.set(key, fallback);
+    return fallback;
+  }
+}
+
+let forestShaftCanvas = null;
+function getForestShaftCanvas() {
+  if (forestShaftCanvas) return forestShaftCanvas;
+  const off = document.createElement('canvas');
+  off.width = 64;
+  off.height = 256;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const hGrad = octx.createLinearGradient(0, 0, 64, 0);
+    hGrad.addColorStop(0, 'rgba(255, 250, 224, 0)');
+    hGrad.addColorStop(0.5, 'rgba(255, 250, 224, 0.95)');
+    hGrad.addColorStop(1, 'rgba(255, 250, 224, 0)');
+    octx.fillStyle = hGrad;
+    octx.fillRect(0, 0, 64, 256);
+
+    octx.globalCompositeOperation = 'destination-in';
+    const vGrad = octx.createLinearGradient(0, 0, 0, 256);
+    vGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    vGrad.addColorStop(0.25, 'rgba(255, 255, 255, 0.9)');
+    vGrad.addColorStop(0.7, 'rgba(255, 255, 255, 0.5)');
+    vGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    octx.fillStyle = vGrad;
+    octx.fillRect(0, 0, 64, 256);
+  }
+  forestShaftCanvas = off;
+  return off;
+}
+
+function sprite(ctx, key, x, y, width, height, angle = 0, alpha = 1) {
+  let image;
+  if (SCREEN_SPRITE_KEYS.has(key)) {
+    image = getAlphaSprite(key);
+  } else {
+    const raw = images[key];
+    image = raw && raw.complete && raw.naturalWidth ? raw : null;
+  }
+  if (!image) return;
+
+  if (angle === 0) {
+    const prevAlpha = ctx.globalAlpha;
+    if (alpha !== 1) ctx.globalAlpha = prevAlpha * alpha;
+    ctx.drawImage(image, x - width / 2, y - height / 2, width, height);
+    if (alpha !== 1) ctx.globalAlpha = prevAlpha;
+    return;
+  }
   ctx.save();
-  ctx.globalAlpha *= alpha;
-  if (key === 'trace' || key === 'light') ctx.globalCompositeOperation = 'screen';
+  if (alpha !== 1) ctx.globalAlpha *= alpha;
   ctx.translate(x, y);
   ctx.rotate(angle);
   ctx.drawImage(image, -width / 2, -height / 2, width, height);
@@ -65,9 +181,16 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, ca
       sprite(ctx, 'leaf', center + Math.cos(angle) * radius, groundY - 28 + Math.sin(angle) * radius * 0.32 - Math.abs(Math.sin(elapsed * 1.5 + i)) * 18, 11, 11, angle + elapsed, isNight ? 0.56 : 0.86);
     }
   } else if (biome === 'forest') {
+    const shaft = getForestShaftCanvas();
+    const shaftAlpha = isNight ? 0.12 : 0.2;
     for (let i = 0; i < 3; i++) {
       const x = mod(190 + i * 310 - camX * 0.35 + Math.sin(elapsed * 0.4 + i) * 26, vw + 260) - 130;
-      sprite(ctx, 'trace', x, groundY * 0.45, 90, groundY, 0.28 + i * 0.04, isNight ? 0.12 : 0.2);
+      ctx.save();
+      ctx.globalAlpha *= shaftAlpha;
+      ctx.translate(x, groundY * 0.45);
+      ctx.rotate(0.28 + i * 0.04);
+      ctx.drawImage(shaft, -45, -groundY / 2, 90, groundY);
+      ctx.restore();
     }
   } else if (biome === 'asia') {
     for (let i = 0; i < 8; i++) {

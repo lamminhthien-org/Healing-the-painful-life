@@ -12,6 +12,25 @@ function getHoianLantern() {
 
 const hoianSpriteCache = new Map();
 const hoianTintCache = new Map();
+const softGlowCache = new Map();
+
+function getSoftGlowCanvas(key, innerRgba, outerRgba) {
+  let off = softGlowCache.get(key);
+  if (off) return off;
+  off = document.createElement('canvas');
+  off.width = 64;
+  off.height = 64;
+  const octx = off.getContext('2d');
+  if (octx) {
+    const rg = octx.createRadialGradient(32, 32, 1, 32, 32, 32);
+    rg.addColorStop(0, innerRgba);
+    rg.addColorStop(1, outerRgba);
+    octx.fillStyle = rg;
+    octx.fillRect(0, 0, 64, 64);
+  }
+  softGlowCache.set(key, off);
+  return off;
+}
 
 function getHoianSprite(key, src) {
   let img = hoianSpriteCache.get(key);
@@ -270,18 +289,15 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
       ctx.drawImage(sprite, hx, hy, def.w, def.h);
       if (isNight || isSunset) {
         const strength = isNight ? 0.42 : 0.24;
+        const glow = getSoftGlowCanvas('hoian-warm', 'rgba(255, 206, 122, 1)', 'rgba(255, 192, 96, 0)');
+        ctx.globalAlpha = strength;
         for (let gIdx = 0; gIdx < def.glows.length; gIdx++) {
           const gl = def.glows[gIdx];
           const gx = hx + def.w * gl.rx;
           const gy = hy + def.h * gl.ry;
-          const rg = ctx.createRadialGradient(gx, gy, 1, gx, gy, gl.r);
-          rg.addColorStop(0, `rgba(255, 206, 122, ${strength})`);
-          rg.addColorStop(1, 'rgba(255, 192, 96, 0)');
-          ctx.fillStyle = rg;
-          ctx.beginPath();
-          ctx.arc(gx, gy, gl.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.drawImage(glow, gx - gl.r, gy - gl.r, gl.r * 2, gl.r * 2);
         }
+        ctx.globalAlpha = 1;
       }
     } else {
       // Minimal placeholder while image decodes
@@ -296,19 +312,15 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 
   // Soft reflected shimmer of the old town lights on Thu Bồn River
   if (isNight || isSunset) {
-    ctx.save();
+    const shimmerGlow = getSoftGlowCanvas('hoian-warm', 'rgba(255, 206, 122, 1)', 'rgba(255, 192, 96, 0)');
+    const prevAlpha = ctx.globalAlpha;
+    ctx.globalAlpha = prevAlpha * (isNight ? 0.18 : 0.24);
     for (let i = 0; i < 10; i++) {
       const rx = mod(i * 134 - camX * 0.14 + Math.sin(elapsed * 0.9 + i) * 6, HOIAN_SPAN) - 120;
       if (rx < -60 || rx > vw + 60) continue;
-      const rg = ctx.createRadialGradient(rx, riverY + 12, 2, rx, riverY + 12, 26);
-      rg.addColorStop(0, isNight ? 'rgba(255, 196, 108, 0.18)' : 'rgba(255, 206, 130, 0.24)');
-      rg.addColorStop(1, 'rgba(255, 192, 96, 0)');
-      ctx.fillStyle = rg;
-      ctx.beginPath();
-      ctx.ellipse(rx, riverY + 14, 28, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(shimmerGlow, rx - 28, riverY + 4, 56, 20);
     }
-    ctx.restore();
+    ctx.globalAlpha = prevAlpha;
   }
 
   // Iconic Chùa Cầu (Japanese Covered Bridge) arching over the river
@@ -324,17 +336,14 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
       ctx.drawImage(bridgeSprite, bx, by, bw, bh);
       if (isNight || isSunset) {
         const s = isNight ? 0.36 : 0.22;
+        const glow = getSoftGlowCanvas('hoian-warm', 'rgba(255, 206, 122, 1)', 'rgba(255, 192, 96, 0)');
+        ctx.globalAlpha = s;
         for (const rx of [0.22, 0.32, 0.42, 0.58, 0.68, 0.78]) {
           const gx = bx + bw * rx;
           const gy = by + bh * 0.54;
-          const rg = ctx.createRadialGradient(gx, gy, 1, gx, gy, 14);
-          rg.addColorStop(0, `rgba(255, 212, 128, ${s})`);
-          rg.addColorStop(1, 'rgba(255, 196, 104, 0)');
-          ctx.fillStyle = rg;
-          ctx.beginPath();
-          ctx.arc(gx, gy, 14, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.drawImage(glow, gx - 14, gy - 14, 28, 28);
         }
+        ctx.globalAlpha = 1;
       }
     } else {
       ctx.translate(bcX, riverY + 6);
@@ -346,18 +355,17 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
 
   // Drifting Hoa Đăng (glowing paper river lanterns) on Thu Bồn River
   const lanternCols = ['#ff9f5a', '#ffd166', '#ff7b9c', '#ffbc6b'];
+  const lanternGlow = (isNight || isSunset)
+    ? getSoftGlowCanvas('hoian-lantern', 'rgba(255, 198, 102, 1)', 'rgba(255, 198, 102, 0)')
+    : null;
+  const prevAlpha = ctx.globalAlpha;
   for (let i = 0; i < 8; i++) {
     const fx = mod(i * 190 + elapsed * (10 + (i % 3) * 2) - camX * 0.24, vw + 160) - 80;
     const fy = riverY + 22 + (i % 3) * 14 + Math.sin(elapsed * 1.4 + i) * 2;
-    ctx.save();
-    if (isNight || isSunset) {
-      const glow = ctx.createRadialGradient(fx, fy, 1, fx, fy, 18);
-      glow.addColorStop(0, 'rgba(255,198,102,0.58)');
-      glow.addColorStop(1, 'rgba(255,198,102,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(fx, fy, 18, 0, Math.PI * 2);
-      ctx.fill();
+    if (lanternGlow) {
+      ctx.globalAlpha = prevAlpha * 0.58;
+      ctx.drawImage(lanternGlow, fx - 18, fy - 18, 36, 36);
+      ctx.globalAlpha = prevAlpha;
     }
     ctx.fillStyle = lanternCols[i % lanternCols.length];
     ctx.beginPath();
@@ -367,7 +375,6 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
     ctx.beginPath();
     ctx.arc(fx, fy - 1.5, 2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
 }
 

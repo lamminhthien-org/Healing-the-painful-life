@@ -1,13 +1,38 @@
 import { mod } from './fxAndIcons.js';
 
 const natureImages = new Map();
+const tintedCache = new Map();
+const MAX_TINTED_ENTRIES = 36;
+
+function getTintedCanvas(name, image, filter) {
+  if (!image) return null;
+  if (!filter) return image;
+  const key = `${name}|${filter}`;
+  if (tintedCache.has(key)) return tintedCache.get(key);
+  const w = image.naturalWidth;
+  const h = image.naturalHeight;
+  const off = document.createElement('canvas');
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext('2d');
+  octx.filter = filter;
+  octx.drawImage(image, 0, 0, w, h);
+  octx.filter = 'none';
+  if (tintedCache.size >= MAX_TINTED_ENTRIES) {
+    const oldestKey = tintedCache.keys().next().value;
+    if (oldestKey !== undefined) tintedCache.delete(oldestKey);
+  }
+  tintedCache.set(key, off);
+  return off;
+}
+
 function getNatureImage(name) {
   if (typeof Image === 'undefined') return null;
   if (!natureImages.has(name)) {
     const image = new Image();
     image.decoding = 'async';
     image.src = name === 'windmill' || name === 'palm'
-      ? `assets/painted-props/${name}.png`
+      ? `assets/painted-props/${name}.webp`
       : `assets/backdrops/nature/${name}${name === 'sheep' ? '.svg' : '.png'}`;
     natureImages.set(name, image);
   }
@@ -16,15 +41,19 @@ function getNatureImage(name) {
 }
 
 function drawNatureSprite(ctx, name, x, bottom, width, height, time, alpha = 1) {
-  const image = getNatureImage(name);
+  const raw = getNatureImage(name);
+  if (!raw) return;
+  const filter = time === 'night' ? 'brightness(0.45) saturate(0.7)' : time === 'sunset' ? 'sepia(0.35) brightness(0.8)' : '';
+  const image = getTintedCanvas(name, raw, filter);
   if (!image) return;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.filter = time === 'night' ? 'brightness(0.45) saturate(0.7)' : time === 'sunset' ? 'sepia(0.35) brightness(0.8)' : 'none';
   // Fit artwork into its visual footprint without stretching the original art.
-  const scale = Math.min(width / image.naturalWidth, height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
+  const imgW = image.naturalWidth || image.width;
+  const imgH = image.naturalHeight || image.height;
+  const scale = Math.min(width / imgW, height / imgH);
+  const drawWidth = imgW * scale;
+  const drawHeight = imgH * scale;
   ctx.drawImage(image, x - drawWidth / 2, bottom - drawHeight, drawWidth, drawHeight);
   ctx.restore();
 }
@@ -82,7 +111,7 @@ function getForestImage(name) {
   if (!forestImages.has(name)) {
     const image = new Image();
     image.decoding = 'async';
-    image.src = name === 'pine' ? 'assets/painted-props/pine-vinish.png' : 'assets/painted-props/oak.png';
+    image.src = name === 'pine' ? 'assets/painted-props/pine-vinish.webp' : 'assets/painted-props/oak.webp';
     forestImages.set(name, image);
   }
   const image = forestImages.get(name);
@@ -90,21 +119,24 @@ function getForestImage(name) {
 }
 
 function drawForestBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
-  const pine = getForestImage('pine');
-  const tree = getForestImage('tree');
-  if (!pine || !tree) return;
+  const rawPine = getForestImage('pine');
+  const rawTree = getForestImage('tree');
+  if (!rawPine || !rawTree) return;
 
   const filter = time === 'night'
     ? 'brightness(0.32) saturate(0.55)'
     : time === 'sunset'
       ? 'brightness(0.55) sepia(0.35) saturate(0.7)'
       : 'brightness(0.7) saturate(0.65)';
+  const pine = getTintedCanvas('forest-pine', rawPine, filter);
+  const tree = getTintedCanvas('forest-tree', rawTree, filter);
+  if (!pine || !tree) return;
+
   const layers = [
     { spacing: 106, speed: 0.12, height: 130, bottom: baseGroundY - 55, alpha: 0.62 },
     { spacing: 128, speed: 0.24, height: 168, bottom: baseGroundY + 12, alpha: 0.9 },
   ];
   ctx.save();
-  ctx.filter = filter;
   for (const layer of layers) {
     ctx.globalAlpha = layer.alpha;
     const scroll = camX * layer.speed;
@@ -113,8 +145,10 @@ function drawForestBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
     for (let i = first; i <= last; i++) {
       const x = i * layer.spacing - scroll;
       const image = mod(i, 4) === 2 ? tree : pine;
+      const imgW = image.naturalWidth || image.width;
+      const imgH = image.naturalHeight || image.height;
       const height = layer.height * [0.82, 1, 0.92, 1.08, 0.87][mod(i, 5)];
-      const width = height * image.naturalWidth / image.naturalHeight;
+      const width = height * imgW / imgH;
       ctx.drawImage(image, x - width * 0.5, layer.bottom - height, width, height);
     }
   }

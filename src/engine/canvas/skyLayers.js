@@ -5,25 +5,25 @@ import { drawSpriteContain } from './assetCache.js';
 // using locally bundled assets only.
 
 const HIGH_CIRRUS_CLOUDS = [
-  { src: 'assets/atmosphere/sky-cirrus.png', x: 40, y: 0.04, w: 340, drift: 3.2, alpha: 0.54 },
-  { src: 'assets/atmosphere/sky-cirrus.png', x: 520, y: 0.11, w: 390, drift: 3.8, alpha: 0.46 },
-  { src: 'assets/atmosphere/sky-cirrus.png', x: 1020, y: 0.05, w: 320, drift: 3.0, alpha: 0.5 },
-  { src: 'assets/atmosphere/sky-cirrus.png', x: 1490, y: 0.14, w: 370, drift: 3.6, alpha: 0.44 },
+  { src: 'assets/atmosphere/sky-cirrus.webp', x: 40, y: 0.04, w: 340, drift: 3.2, alpha: 0.54 },
+  { src: 'assets/atmosphere/sky-cirrus.webp', x: 520, y: 0.11, w: 390, drift: 3.8, alpha: 0.46 },
+  { src: 'assets/atmosphere/sky-cirrus.webp', x: 1020, y: 0.05, w: 320, drift: 3.0, alpha: 0.5 },
+  { src: 'assets/atmosphere/sky-cirrus.webp', x: 1490, y: 0.14, w: 370, drift: 3.6, alpha: 0.44 },
 ];
 
 const HIGH_CLOUDS = [
-  { src: 'assets/atmosphere/sky-cumulus.png', x: 80, y: 18, w: 220, drift: 4.6, alpha: 0.58 },
+  { src: 'assets/atmosphere/sky-cumulus.webp', x: 80, y: 18, w: 220, drift: 4.6, alpha: 0.58 },
   { src: 'assets/world/prop-cloud-1.png', x: 420, y: 42, w: 168, drift: 5.2, alpha: 0.5 },
-  { src: 'assets/atmosphere/sky-cirrus.png', x: 760, y: 16, w: 260, drift: 4.0, alpha: 0.48 },
-  { src: 'assets/atmosphere/sky-cumulus.png', x: 1120, y: 48, w: 240, drift: 5.6, alpha: 0.52 },
+  { src: 'assets/atmosphere/sky-cirrus.webp', x: 760, y: 16, w: 260, drift: 4.0, alpha: 0.48 },
+  { src: 'assets/atmosphere/sky-cumulus.webp', x: 1120, y: 48, w: 240, drift: 5.6, alpha: 0.52 },
   { src: 'assets/world/prop-cloud-2.png', x: 1500, y: 24, w: 210, drift: 4.8, alpha: 0.48 },
 ];
 
 const LOW_HORIZON_CLOUDS = [
-  { src: 'assets/atmosphere/cloud-bank.png', x: 140, y: 0.44, w: 340, drift: 2.6, alpha: 0.48 },
-  { src: 'assets/atmosphere/sky-cumulus.png', x: 640, y: 0.39, w: 310, drift: 3.1, alpha: 0.42 },
-  { src: 'assets/atmosphere/cloud-bank.png', x: 1180, y: 0.45, w: 360, drift: 2.4, alpha: 0.46 },
-  { src: 'assets/atmosphere/sky-cumulus.png', x: 1660, y: 0.41, w: 290, drift: 2.9, alpha: 0.4 },
+  { src: 'assets/atmosphere/cloud-bank.webp', x: 140, y: 0.44, w: 340, drift: 2.6, alpha: 0.48 },
+  { src: 'assets/atmosphere/sky-cumulus.webp', x: 640, y: 0.39, w: 310, drift: 3.1, alpha: 0.42 },
+  { src: 'assets/atmosphere/cloud-bank.webp', x: 1180, y: 0.45, w: 360, drift: 2.4, alpha: 0.46 },
+  { src: 'assets/atmosphere/sky-cumulus.webp', x: 1660, y: 0.41, w: 290, drift: 2.9, alpha: 0.4 },
 ];
 
 const FOREGROUND_FLORA = [
@@ -39,10 +39,10 @@ const FOREGROUND_FLORA = [
 
 function cloudSource(src, index = 0) {
   if (src === 'assets/world/prop-cloud-1.png') {
-    return index % 2 === 0 ? 'assets/atmosphere/sky-cumulus.png' : 'assets/painted-props/cloud.png';
+    return index % 2 === 0 ? 'assets/atmosphere/sky-cumulus.webp' : 'assets/painted-props/cloud.webp';
   }
   if (src === 'assets/world/prop-cloud-2.png') {
-    return index % 2 === 0 ? 'assets/atmosphere/cloud-bank.png' : 'assets/atmosphere/sky-cirrus.png';
+    return index % 2 === 0 ? 'assets/atmosphere/cloud-bank.webp' : 'assets/atmosphere/sky-cirrus.webp';
   }
   return src;
 }
@@ -68,7 +68,7 @@ function drawLayeredClouds(ctx, params) {
   const cloudFilter = getCloudFilter(time);
 
   // A softly painted cloud bank bridges the open sky and distant horizon.
-  const bankSrc = 'assets/atmosphere/cloud-bank.png';
+  const bankSrc = 'assets/atmosphere/cloud-bank.webp';
   const bank = (cloudFilter ? cache.getTintedStrip(bankSrc, cloudFilter, 0) : null) || cache.getImage(bankSrc);
   if (bank) {
     const width = Math.max(520, Math.min(920, vw * 0.78));
