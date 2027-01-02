@@ -4,12 +4,17 @@ export const PLAYER_ASSETS = {
   'walk-2': 'assets/characters/player-idle.webp',
   jump: 'assets/characters/player-idle.webp',
   rest: 'assets/characters/player-rest.webp',
+  restRain: 'assets/characters/player-rest-rain.webp',
   body: 'assets/characters/player-body.webp',
+  bodyRain: 'assets/characters/player-body-rain.webp',
   legBack: 'assets/characters/player-leg-back.webp',
   legFront: 'assets/characters/player-leg-front.webp',
   npcRest: 'assets/characters/npc-rest.webp',
+  npcRestRain: 'assets/characters/npc-rest-rain.webp',
   npcGuide: 'assets/characters/npc-guide.webp',
+  npcGuideRain: 'assets/characters/npc-guide-rain.webp',
   npcOutlook: 'assets/characters/npc-outlook.webp',
+  npcOutlookRain: 'assets/characters/npc-outlook-rain.webp',
 };
 
 export function pickRandomItem(items) {

@@ -10,6 +10,12 @@ import { drawBiomeLivingMidground } from './livingMidground.js';
 import { createAssetCache, drawSoftMistBand } from './assetCache.js';
 import { createWeatherAndParticles } from './particleAndWeather.js';
 import {
+  getWeatherProfile,
+  drawDistantWeatherPass,
+  drawMidWeatherPass,
+  drawWetGroundOverlay,
+} from './weatherEffects.js';
+import {
   getCloudFilter,
   drawLayeredClouds,
   drawNightAurora,
@@ -309,10 +315,12 @@ function createCanvasRenderer(canvas, config) {
       ctx.drawImage(celestial, sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
     }
 
-    // 4. Volumetric God-Rays (smooth feathered gradients, zero blur filter)
+    const weatherProfile = getWeatherProfile(weather, time, elapsed, reducedMotion);
+
+    // 4. Volumetric God-Rays (smooth feathered gradients, muted in rain & mist)
     const rayPulse = 0.56 + 0.32 * Math.sin(elapsed * 0.7);
     ctx.save();
-    ctx.globalAlpha = rayPulse * (weather === 'rain' ? 0.35 : 1);
+    ctx.globalAlpha = rayPulse * (weatherProfile.isRain ? 0.16 : weatherProfile.isMist ? 0.42 : 1);
     for (let i = 0; i < 4; i++) {
       ctx.save();
       ctx.translate(vw * (0.92 - i * 0.11), -20);
@@ -347,33 +355,35 @@ function createCanvasRenderer(canvas, config) {
       drawSoftMistBand(ctx, vw, baseGroundY - 58, 120, theme.mistFar);
     }
 
-    drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache });
+    drawScenicRidges(ctx, { biome, time, weather, vw, vh, baseGroundY, camX, cache });
 
     // Soft horizon atmospheric bounce glow behind distant landmarks
     ctx.fillStyle = grads.horGlow;
     ctx.fillRect(0, baseGroundY - 140, vw, 160);
 
-    // 7b. Living Background Objects & Procedural Biome Scenery (All 10 Biomes)
-    drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme);
+    // 7b. Living Background Objects & Procedural Biome Scenery (All 11 Biomes)
+    drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme, weather, reducedMotion);
 
-    drawDistantBoats(ctx, { biome, time, vw, baseGroundY, camX, elapsed, cache });
-    drawDistantTreeLine(ctx, { biome, time, vw, baseGroundY, camX, biomePropAssets, cache });
+    drawDistantBoats(ctx, { biome, time, weather, vw, baseGroundY, camX, elapsed, reducedMotion, cache });
+
+    // 7b-w. Distant multi-depth weather curtain (rain pouring across ridges/bay/villages, valley mist, wind gusts)
+    drawDistantWeatherPass(ctx, { vw, vh, baseGroundY, elapsed, weather, time, isNight, camX, reducedMotion });
+
+    drawDistantTreeLine(ctx, { biome, time, weather, vw, baseGroundY, camX, biomePropAssets, cache });
     drawSoftMistBand(ctx, vw, baseGroundY - 12, 110, theme.mistMid);
 
-    // Wind sway multiplier so trees, bushes & flowers breathe gently in every weather
-    const motionMult = reducedMotion ? 0.38 : 1;
-    const windSwayMult =
-      (weather === 'windy' ? 2.6 : weather === 'rain' ? 1.65 : weather === 'mist' ? 0.85 : 1.0) *
-      motionMult;
-    const windFreq =
-      (weather === 'windy' ? 2.4 : weather === 'rain' ? 1.8 : 1.25) *
-      (reducedMotion ? 0.55 : 1);
+    // Weather-driven wind sway, gust frequency & steady directional lean
+    const windSwayMult = weatherProfile.windSwayMult;
+    const windFreq = weatherProfile.windFreq;
+    const windLean = weatherProfile.windLean;
     const propTimeFilter = getPropTimeFilter(time);
 
     // 7c. Intertwined Forest Groves (dense natural clusters with scenic vista clearings)
     drawForestGroves(ctx, {
       biome,
       time,
+      weather,
+      weatherProfile,
       elapsed,
       vw,
       baseGroundY,
@@ -382,12 +392,13 @@ function createCanvasRenderer(canvas, config) {
       anchorX,
       windFreq,
       windSwayMult,
+      windLean,
       biomePropAssets,
       getBlockHeightAt,
       cache,
     });
 
-    // 8. Far Trees (0.64x depth parallax) with gentle canopy sway & time-of-day harmony
+    // 8. Far Trees (0.64x depth parallax) with wet/mist tint, directional wind lean & canopy sway
     drawFarTrees(ctx, {
       farTrees,
       camX,
@@ -397,10 +408,12 @@ function createCanvasRenderer(canvas, config) {
       baseGroundY,
       biome,
       time,
+      weather,
       elapsed,
       isNight,
       windFreq,
       windSwayMult,
+      windLean,
       propTimeFilter,
       biomePropAssets,
       cache,
@@ -410,6 +423,8 @@ function createCanvasRenderer(canvas, config) {
     drawTownStreet(ctx, {
       biome,
       time,
+      weather,
+      weatherProfile,
       elapsed,
       vw,
       baseGroundY,
@@ -421,8 +436,8 @@ function createCanvasRenderer(canvas, config) {
       cache,
     });
 
-    // 8b. Living Mid-Ground Accents (butterflies, sand wisps, leaf eddy, canopy shafts, bamboo, bay mist)
-    drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, theme, reducedMotion);
+    // 8b. Living Mid-Ground Accents (butterflies, sand wisps, leaf eddy, canopy shafts, bamboo, bay mist, windy leaves)
+    drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, theme, reducedMotion, weather);
 
     drawSoftMistBand(ctx, vw, baseGroundY + 18, 90, theme.mistNear);
 
@@ -435,7 +450,7 @@ function createCanvasRenderer(canvas, config) {
       ctx.restore();
     }
 
-    // 9. Mid-Ground Props (trees, bushes, flowers, lanterns) with soft ground AO, glow & wind sway
+    // 9. Mid-Ground Props (trees, bushes, flowers) with wet tint, canopy drips & wind sway
     drawMidProps(ctx, {
       midProps,
       camX,
@@ -445,17 +460,23 @@ function createCanvasRenderer(canvas, config) {
       baseGroundY,
       biome,
       time,
+      weather,
+      weatherProfile,
       elapsed,
       theme,
       windFreq,
       windSwayMult,
+      windLean,
       propTimeFilter,
       biomePropAssets,
       getBlockHeightAt,
       cache,
     });
 
-    // 10. Curved Rolling Mountain / Hill Ground (CanvasPattern + Calm Depth Fade + Cap + Living Rim Flora)
+    // 9b. Mid-depth weather pass (rain sheets & fog weaving between houses/trees and player)
+    drawMidWeatherPass(ctx, { vw, vh, baseGroundY, elapsed, weather, time, isNight, camX, reducedMotion });
+
+    // 10. Curved Rolling Mountain / Hill Ground (CanvasPattern + Calm Depth Fade + Cap + Wet Puddles/Mist/Dust)
     const pts = drawRollingGround(ctx, {
       vw,
       vh,
@@ -471,8 +492,25 @@ function createCanvasRenderer(canvas, config) {
       cache,
     });
 
+    drawWetGroundOverlay(ctx, {
+      pts,
+      vw,
+      vh,
+      camX,
+      worldWidth,
+      anchorX,
+      baseGroundY,
+      biome,
+      time,
+      elapsed,
+      weather,
+      isNight,
+      getBlockHeightAt,
+      reducedMotion,
+    });
+
     // 10b. Living Swaying Rim Flora, Wildflowers, Petals, Shells & Snowdrifts
-    drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult, cache, biomePropAssets);
+    drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult, cache, biomePropAssets, weather, windLean);
 
     // 11. Floating ledges intentionally removed for a clean, calm horizon.
 
@@ -506,7 +544,7 @@ function createCanvasRenderer(canvas, config) {
       cache,
     });
 
-    // 14. Companion NPCs
+    // 14. Companion NPCs (wearing cozy raincoats in rain, gentle lean in wind)
     drawNpcs(ctx, {
       npcs,
       camX,
@@ -517,6 +555,8 @@ function createCanvasRenderer(canvas, config) {
       biome,
       theme,
       time,
+      weather,
+      weatherProfile,
       elapsed,
       isNight,
       playerAssets,
@@ -525,9 +565,10 @@ function createCanvasRenderer(canvas, config) {
       cache,
     });
 
-    // 15. Peaceful Moving Critters (meadow & autumn)
+    // 15. Peaceful Moving Critters (meadow & autumn; bees shelter during rain)
     drawCritters(ctx, {
       biome,
+      weather,
       snails,
       bees,
       frogs,
@@ -559,13 +600,15 @@ function createCanvasRenderer(canvas, config) {
       cache,
     });
 
-    // 17. Playable Character + Dynamic Contact Shadow + Warm Rim Halo
+    // 17. Playable Character + Dynamic Contact Shadow + Warm Rim Halo (raincoat in rain)
     drawPlayer(ctx, {
       player,
       anchorX,
       baseGroundY,
       theme,
       time,
+      weather,
+      weatherProfile,
       elapsed,
       isNight,
       breathAura,
@@ -586,8 +629,10 @@ function createCanvasRenderer(canvas, config) {
       elapsed,
       biome,
       time,
+      weather,
       isNight,
       windSwayMult,
+      windLean,
       biomePropAssets,
       cache,
     });

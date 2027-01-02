@@ -15,7 +15,7 @@ function createAssetCache(ctx) {
   const imgCache = new Map();
   const patternCache = new Map();
   const tintedCache = new Map();
-  const MAX_TINTED_ENTRIES = 72;
+  const MAX_TINTED_ENTRIES = 128;
   const warmedBiomes = new Set();
   let storedAssets = null;
 

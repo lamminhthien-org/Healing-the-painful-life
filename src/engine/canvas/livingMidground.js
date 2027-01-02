@@ -147,10 +147,23 @@ function sprite(ctx, key, x, y, width, height, angle = 0, alpha = 1) {
   ctx.restore();
 }
 
-function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, camX, theme, reducedMotion = false) {
+function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, camX, theme, reducedMotion = false, weather = 'clear') {
   const isNight = time === 'night';
+  const isRain = weather === 'rain';
+  const isWindy = weather === 'windy';
   const motionMult = reducedMotion ? 0.42 : 1;
-  if (biome === 'meadow') {
+  // Wind-swept detached leaves/petals blowing off trees across EVERY biome during windy weather
+  if (isWindy) {
+    const key = biome === 'asia' || biome === 'sapa' ? 'blossom' : 'leaf';
+    const count = 9;
+    for (let i = 0; i < count; i++) {
+      const p = (elapsed * (0.16 + (i % 4) * 0.035) * motionMult + i * 0.13) % 1;
+      const x = vw + 80 - p * (vw + 160);
+      const y = groundY - 220 + (i % 5) * 46 + Math.sin(elapsed * 2.8 * motionMult + i * 1.7) * 24;
+      sprite(ctx, key, x, y, 11 + (i % 3) * 2, 11 + (i % 3) * 2, elapsed * 3.2 + i, isNight ? 0.48 : 0.78);
+    }
+  }
+  if (biome === 'meadow' && !isRain) {
     const flapSpeed = reducedMotion ? 2.2 : 5.0;
     for (let i = 0; i < 4; i++) {
       const x = mod(i * 290 + 120 - camX * 0.72 + Math.sin(elapsed * 0.9 * motionMult + i * 1.7) * 38, vw + 160) - 80;
@@ -201,7 +214,12 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, ca
       const x = mod(i * 150 + 40 - camX * 0.38, 1200) - 120;
       if (x < -80 || x > vw + 80) continue;
       const height = 115 + (i % 3) * 32;
-      sprite(ctx, 'bamboo', x, groundY - height / 2 + 6, height * 0.55, height, Math.sin(elapsed * 1.15 + i * 0.9) * 0.035, isNight ? 0.55 : 0.7);
+      const bambooSway = isWindy
+        ? -0.09 + Math.sin(elapsed * 2.5 * motionMult + i * 0.9) * 0.09
+        : isRain
+          ? -0.04 + Math.sin(elapsed * 1.8 * motionMult + i * 0.9) * 0.06
+          : Math.sin(elapsed * 1.15 * motionMult + i * 0.9) * 0.035;
+      sprite(ctx, 'bamboo', x, groundY - height / 2 + 6, height * 0.55, height, bambooSway, isNight ? 0.55 : 0.7);
     }
   } else if (biome === 'hoian') {
     for (let s = 0; s < 3; s++) {
@@ -211,8 +229,9 @@ function drawBiomeLivingMidground(ctx, biome, time, elapsed, vw, vh, groundY, ca
         const t = k / 6;
         const x = x1 + 320 * t;
         const y = yTop + 4 * t * (1 - t) * 44 + 8 + Math.sin(elapsed * 2.1 + k + s) * 2;
-        if (isNight || time === 'sunset') sprite(ctx, 'light', x, y, 36, 36, 0, 0.55);
-        sprite(ctx, 'lantern', x, y, 14, 20, Math.sin(elapsed * 2.1 + k + s) * 0.05);
+        if (isNight || time === 'sunset' || isRain || weather === 'mist') sprite(ctx, 'light', x, y, 40, 40, 0, isNight ? 0.65 : 0.48);
+        const lanternSwing = Math.sin(elapsed * (isWindy ? 4.0 : isRain ? 2.8 : 2.1) + k + s) * (isWindy ? 0.22 : isRain ? 0.11 : 0.05);
+        sprite(ctx, 'lantern', x, y, 14, 20, lanternSwing);
       }
     }
   } else if (biome === 'sapa' || biome === 'hanoi') {

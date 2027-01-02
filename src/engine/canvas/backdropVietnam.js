@@ -1,5 +1,6 @@
 import { mod } from './fxAndIcons.js';
 import { withAssetVersion } from '../../lib/cacheReset.js';
+import { getWeatherProfile, drawWaterWeatherFX } from './weatherEffects.js';
 
 // Locally bundled 2D artwork for Hội An Ancient Town.
 let hoianLantern;
@@ -121,10 +122,11 @@ const HOIAN_STREET_PATTERN = [
 ];
 const HOIAN_SPAN = 1272;
 
-function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
+function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, _worldWidth, _sunX, _sunY, _theme, weather = 'clear', reducedMotion = false) {
   const isNight = time === 'night';
   const isSunset = time === 'sunset';
   const horizonY = baseGroundY - 94;
+  const wp = getWeatherProfile(weather, time, elapsed, reducedMotion);
 
   // Emerald sea expanse
   const seaGrad = ctx.createLinearGradient(0, horizonY, 0, baseGroundY + 26);
@@ -168,10 +170,12 @@ function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
     { x: 320, y: horizonY + 46, scale: 1.0, speed: 9 },
   ];
   boats.forEach((b, idx) => {
-    const bx = mod(b.x + elapsed * b.speed - camX * 0.18, vw + 260) - 130;
-    const by = b.y + Math.sin(elapsed * 1.6 + idx * 2.1) * 2.4;
+    const bx = mod(b.x + elapsed * b.speed * (wp.isWindy ? 1.55 : wp.isMist ? 0.7 : 1) - camX * 0.18, vw + 260) - 130;
+    const by = b.y + Math.sin(elapsed * (1.6 * wp.boatRock) + idx * 2.1) * (2.4 * wp.boatRock * wp.motionMult);
+    const tilt = Math.sin(elapsed * (1.4 * wp.boatRock) + idx * 1.3) * 0.045 * wp.boatRock * wp.motionMult;
     ctx.save();
     ctx.translate(bx, by);
+    ctx.rotate(tilt);
     ctx.scale(b.speed < 0 ? -b.scale : b.scale, b.scale);
     // Hull
     ctx.fillStyle = isNight ? '#2a2222' : '#5e3c2c';
@@ -217,14 +221,28 @@ function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
     ctx.restore();
   });
 
-  // Gentle layered wave crests near shore
+  // Weather-reactive emerald bay waves, raindrop ripples & sea mist
+  drawWaterWeatherFX(ctx, {
+    vw,
+    topY: horizonY + 4,
+    bottomY: baseGroundY + 2,
+    elapsed,
+    weather,
+    time,
+    isNight,
+    waterKind: 'bay',
+    reducedMotion,
+  });
+
+  // Gentle layered wave crests near shore (amplified in rain & wind)
   ctx.save();
   ctx.fillStyle = isNight ? 'rgba(24,62,80,0.46)' : isSunset ? 'rgba(138,108,118,0.34)' : 'rgba(138,218,210,0.38)';
   ctx.beginPath();
   ctx.moveTo(0, baseGroundY + 26);
+  const waveAmp = 4 * (wp.isWindy ? 1.85 : wp.isRain ? 1.45 : wp.isMist ? 0.6 : 1) * wp.motionMult;
   for (let x = 0; x <= vw + 28; x += 28) {
     const wx = x + camX * 0.24;
-    const wy = baseGroundY - 14 + Math.sin(wx * 0.018 + elapsed * 1.3) * 4;
+    const wy = baseGroundY - 14 + Math.sin(wx * 0.018 + elapsed * (1.3 * wp.waterChop)) * waveAmp;
     ctx.lineTo(x, wy);
   }
   ctx.lineTo(vw, baseGroundY + 26);
@@ -232,28 +250,31 @@ function drawHalongBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   ctx.fill();
   ctx.restore();
 
-  // Seabirds gliding near karsts
-  ctx.save();
-  ctx.strokeStyle = isNight ? 'rgba(202,226,242,0.48)' : 'rgba(255,252,246,0.82)';
-  ctx.lineWidth = 1.5;
-  ctx.lineCap = 'round';
-  for (let i = 0; i < 4; i++) {
-    const gx = mod(160 + i * 240 + elapsed * (16 + i * 3), vw + 160) - 80;
-    const gy = horizonY - 46 - (i % 3) * 18 + Math.sin(elapsed * 1.8 + i * 1.5) * 6;
-    const wing = Math.sin(elapsed * 4.2 + i) * 3.8;
-    ctx.beginPath();
-    ctx.moveTo(gx - 7, gy - wing);
-    ctx.quadraticCurveTo(gx - 3, gy - 2.5, gx, gy);
-    ctx.quadraticCurveTo(gx + 3, gy - 2.5, gx + 7, gy - wing);
-    ctx.stroke();
+  // Seabirds gliding near karsts (sheltered during rain)
+  if (!wp.isRain) {
+    ctx.save();
+    ctx.strokeStyle = isNight ? 'rgba(202,226,242,0.48)' : 'rgba(255,252,246,0.82)';
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 4; i++) {
+      const gx = mod(160 + i * 240 + elapsed * (16 + i * 3), vw + 160) - 80;
+      const gy = horizonY - 46 - (i % 3) * 18 + Math.sin(elapsed * 1.8 + i * 1.5) * 6;
+      const wing = Math.sin(elapsed * 4.2 + i) * 3.8;
+      ctx.beginPath();
+      ctx.moveTo(gx - 7, gy - wing);
+      ctx.quadraticCurveTo(gx - 3, gy - 2.5, gx, gy);
+      ctx.quadraticCurveTo(gx + 3, gy - 2.5, gx + 7, gy - wing);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
-  ctx.restore();
 }
 
-function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
+function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, _worldWidth, _sunX, _sunY, _theme, weather = 'clear', reducedMotion = false) {
   const isNight = time === 'night';
   const isSunset = time === 'sunset';
   const riverY = baseGroundY - 66;
+  const wp = getWeatherProfile(weather, time, elapsed, reducedMotion);
 
   // Thu Bồn River reflecting heritage town lights
   const riverGrad = ctx.createLinearGradient(0, riverY, 0, baseGroundY + 26);
@@ -354,15 +375,30 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
     ctx.restore();
   }
 
+  // Weather-reactive river ripples, raindrop splash rings & drifting mist on Thu Bồn River
+  drawWaterWeatherFX(ctx, {
+    vw,
+    topY: riverY + 2,
+    bottomY: baseGroundY + 2,
+    elapsed,
+    weather,
+    time,
+    isNight,
+    waterKind: 'river',
+    reducedMotion,
+  });
+
   // Drifting Hoa Đăng (glowing paper river lanterns) on Thu Bồn River
   const lanternCols = ['#ff9f5a', '#ffd166', '#ff7b9c', '#ffbc6b'];
-  const lanternGlow = (isNight || isSunset)
+  const lanternGlow = (isNight || isSunset || wp.isRain || wp.isMist)
     ? getSoftGlowCanvas('hoian-lantern', 'rgba(255, 198, 102, 1)', 'rgba(255, 198, 102, 0)')
     : null;
   const prevAlpha = ctx.globalAlpha;
   for (let i = 0; i < 8; i++) {
-    const fx = mod(i * 190 + elapsed * (10 + (i % 3) * 2) - camX * 0.24, vw + 160) - 80;
-    const fy = riverY + 22 + (i % 3) * 14 + Math.sin(elapsed * 1.4 + i) * 2;
+    const speedMult = wp.isWindy ? 1.7 : wp.isRain ? 1.3 : 1;
+    const fx = mod(i * 190 + elapsed * (10 + (i % 3) * 2) * speedMult - camX * 0.24, vw + 160) - 80;
+    const bobAmp = 2 * wp.boatRock * wp.motionMult;
+    const fy = riverY + 22 + (i % 3) * 14 + Math.sin(elapsed * (1.4 * wp.waterChop) + i) * bobAmp;
     if (lanternGlow) {
       ctx.globalAlpha = prevAlpha * 0.58;
       ctx.drawImage(lanternGlow, fx - 18, fy - 18, 36, 36);
@@ -379,7 +415,7 @@ function drawHoianBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   }
 }
 
-function drawHanoiBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
+function drawHanoiBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX, _worldWidth, _sunX, _sunY, _theme, weather = 'clear', reducedMotion = false) {
   const isNight = time === 'night';
   const isSunset = time === 'sunset';
   const lakeY = baseGroundY - 68;
@@ -400,7 +436,7 @@ function drawHanoiBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
   ctx.fillStyle = lakeGrad;
   ctx.fillRect(0, lakeY - 40, vw, baseGroundY - lakeY + 74);
 
-  // Subtle horizontal lake ripples
+  // Subtle horizontal lake ripples + weather-reactive waves, rain rings & mist
   ctx.save();
   ctx.strokeStyle = isNight ? 'rgba(182,216,226,0.16)' : 'rgba(255,255,248,0.28)';
   ctx.lineWidth = 1.2;
@@ -413,6 +449,18 @@ function drawHanoiBackdrop(ctx, time, elapsed, vw, vh, baseGroundY, camX) {
     ctx.stroke();
   }
   ctx.restore();
+
+  drawWaterWeatherFX(ctx, {
+    vw,
+    topY: lakeY + 2,
+    bottomY: baseGroundY + 2,
+    elapsed,
+    weather,
+    time,
+    isNight,
+    waterKind: 'lake',
+    reducedMotion,
+  });
 
   // Landmarks (Tháp Rùa, Cầu Thê Húc, Chùa Một Cột) come from the painted art.
 }

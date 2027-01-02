@@ -12,8 +12,13 @@ Use this skill whenever adding features, polishing visuals or audio, adjusting H
 - **No harsh flashes or pops**: Crossfade biome and time-of-day switches with a soft veil tinted from `theme.veil` (muted indigo at night, warm dusk at sunset) — never icy-white flashes.
 - **Smooth state blending**: Lerp `softComfort` warmth, breath halo intensity, and vignette softening over `dt` instead of snapping in a single frame.
 - **Unhurried motion**: Keep looping motion slow and soothing (e.g., butterfly flaps around `~5 rad/s`, spaced/soft shooting stars, smooth ping-pong easing instead of `%` teleports, `mod()` for negative wrap coordinates).
-- **Canvas performance**: Cache reusable soft radial glow canvases instead of allocating `createRadialGradient` inside per-frame entity loops.
+- **Canvas performance**: Cache reusable soft radial glow canvases and puddle lobe canvases instead of allocating `createRadialGradient` inside per-frame entity/puddle loops. Batch rain streaks into minimal `stroke()` calls.
 - **Honor `reducedMotion`**: Pass live `reducedMotion` from `useGameStore` into `renderer.render(...)`; damp sway/rain/wind speeds, hide shooting stars, and avoid sudden zooms.
+- **Weather reactivity consistency**: Route weather behavior through `src/engine/canvas/weatherEffects.js` (`getWeatherProfile`, `composeWeatherFilter`, `drawDistantWeatherPass`, `drawMidWeatherPass`, `drawWetGroundOverlay`, `drawTreeRainDrips`, `drawEaveRainDrips`, `drawWaterWeatherFX`):
+  - **All** characters (player + every NPC type) must wear matching `*-rain.webp` raincoats in `rain` weather.
+  - Water FX (`coast`, `halong`, `hoian`, `hanoi`) must use organic segmented tapered wave arcs (never rigid unbroken edge-to-edge lines), perspective-scaled raindrop ripples, wind whitecaps, and mist drift.
+  - Puddles must use soft irregular cached radial lobes (never crisp flat geometric ovals) anchored to world coordinates along the rolling ground.
+  - Keep rain comforting with warm cozy building window glows and lantern halos during `rain` and `mist`, and shelter fair-weather critters (bees, butterflies, seabirds) during `rain`.
 
 ## 2. Audio & Sound Therapy Guardrails
 
@@ -38,6 +43,7 @@ Use this skill whenever adding features, polishing visuals or audio, adjusting H
 2. Run `npm run build` and confirm zero build errors.
 3. Run a quick headless browser check against `vite preview` covering:
    - **Desktop (`1280×720`)**: changed biome/time/panel state, `#btn-calm-now` flow, and zero console errors / `404`s.
+   - **Weather states** (when touching world rendering or characters): verify `clear` vs `rain` vs `windy` vs `mist` in at least one land biome (`meadow`) and one water biome (`coast`, `halong`, `hoian`, or `hanoi`), confirming all visible characters wear raincoats in `rain`, ground is wet with soft puddles, background rain/mist passes behind groves/town, and water surfaces ripple naturally.
    - **Mobile (`390×844`)**: `document.documentElement.scrollWidth <= window.innerWidth` and clean single-row top HUD with no overlap.
 4. Visually inspect captured screenshots before reporting completion.
 5. Check line counts (`wc -l`) on touched files against the **850-line soft ceiling** and log results in `context/`.

@@ -32,6 +32,16 @@ Commands:
 - `npm run build` — production build (`dist/`)
 - `npm run preview` — serve built `dist/` locally for QA
 
+## Weather-reactive world (all 4 states)
+
+Every scene element in **Peaceful Walk** must visibly respond to the active weather (`clear`, `rain`, `windy`, `mist`) using the shared engine in `src/engine/canvas/weatherEffects.js` — never render only a flat foreground overlay over unchanged dry objects:
+
+- **Characters & companions**: Every playable character and roadside NPC must have a matching hand-painted watercolor raincoat variant (`*-rain.webp`) in `public/assets/characters/` swapped in automatically during `rain` (with graceful dry-sprite fallback while decoding), plus gentle wind lean in `windy` and warmer lantern halo glow in `rain`/`mist`.
+- **Foliage, props & buildings**: Apply cached weather tints (`composeWeatherFilter`), directional `windLean` + gust sway on trees/groves/bushes/flowers/bamboo, canopy & eave rain drips in `rain`, detached blowing leaves/petals in `windy`, and cozy warm window glow on buildings even during daytime `rain`/`mist`.
+- **Ground & terrain**: Use `drawWetGroundOverlay` for darkened wet surfaces, specular rim sheen, cached soft irregular puddles with raindrop ripples/splashes in `rain`, dewy ground fog in `mist`, and skimming ground dust/snow wisps in `windy`.
+- **Multi-depth atmosphere & water**: Render distant rain curtains/fog/wind gusts behind groves and town (`drawDistantWeatherPass`) and midground layers (`drawMidWeatherPass`) between houses and the hero. All water bodies (`coast`, `halong`, `hoian`, `hanoi`) must call `drawWaterWeatherFX` with organic segmented wave arcs, raindrop ripples, wind whitecaps, and boat rocking/tilt.
+- **Wildlife realism**: Shelter fair-weather critters (bees, butterflies, seabirds) during `rain` while keeping rain-friendly life (snails, frogs).
+
 ## Graphical assets
 
 - Use sourced or cohesive hand-painted 2D visual assets in `public/assets/` for backdrops, scenery, flora, props, and characters instead of drawing scenery procedurally with JavaScript or CSS. Code may position, animate, and composite assets.

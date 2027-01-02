@@ -1,6 +1,7 @@
 import { mod, wrappedDelta, drawSignIcon, drawEmotionFx } from './fxAndIcons.js';
 import { drawSpriteContain, drawShadowEllipse } from './assetCache.js';
 import { getBiomeNpcVariant } from '../../data/biomeNpcs.js';
+import { composeWeatherFilter, drawTreeRainDrips } from './weatherEffects.js';
 
 function drawFarTrees(ctx, params) {
   const {
@@ -12,16 +13,19 @@ function drawFarTrees(ctx, params) {
     baseGroundY,
     biome,
     time,
+    weather = 'clear',
     elapsed,
     isNight,
     windFreq,
     windSwayMult,
+    windLean = 0,
     propTimeFilter,
     biomePropAssets,
     cache,
   } = params;
 
   const farCam = mod(camX * 0.64, worldWidth);
+  const farTreeFilter = composeWeatherFilter(propTimeFilter, weather, 'tree');
   ctx.save();
   ctx.globalAlpha = isNight ? 0.62 : 0.82;
   for (let i = 0; i < farTrees.length; i++) {
@@ -30,11 +34,11 @@ function drawFarTrees(ctx, params) {
     const sx = anchorX + dx - t.w * 0.5;
     if (sx + t.w < -40 || sx > vw + 40) continue;
     const phase = t.x * 0.017 + i * 0.9;
-    const skew = Math.sin(elapsed * (windFreq * 0.82) + phase) * 0.022 * windSwayMult;
+    const skew = Math.sin(elapsed * (windFreq * 0.82) + phase) * 0.024 * windSwayMult + windLean * 0.72;
     const bottomY = baseGroundY + 4;
     const propMap = biomePropAssets[t.kind];
     const src = propMap && (propMap[biome] || propMap.meadow);
-    const img = (propTimeFilter ? cache.getTintedStrip(src, propTimeFilter, 0) : null) || cache.getImage(src);
+    const img = (farTreeFilter ? cache.getTintedStrip(src, farTreeFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     ctx.save();
     ctx.translate(sx + t.w * 0.5, bottomY);
@@ -55,15 +59,22 @@ function drawMidProps(ctx, params) {
     baseGroundY,
     biome,
     time,
+    weather = 'clear',
+    weatherProfile,
     elapsed,
     theme,
     windFreq,
     windSwayMult,
+    windLean = 0,
     propTimeFilter,
     biomePropAssets,
     getBlockHeightAt,
     cache,
   } = params;
+
+  const isNight = time === 'night';
+  const treeFilter = composeWeatherFilter(propTimeFilter, weather, 'tree');
+  const propFilter = composeWeatherFilter(propTimeFilter, weather, 'prop');
 
   for (let i = 0; i < midProps.length; i++) {
     const p = midProps[i];
@@ -76,21 +87,26 @@ function drawMidProps(ctx, params) {
 
     const propMap = biomePropAssets[p.kind];
     const src = propMap && (propMap[biome] || propMap.meadow);
-    const img = (propTimeFilter ? cache.getTintedStrip(src, propTimeFilter, 0) : null) || cache.getImage(src);
+    const activeFilter = p.kind === 'tree' ? treeFilter : propFilter;
+    const img = (activeFilter ? cache.getTintedStrip(src, activeFilter, 0) : null) || cache.getImage(src);
     if (!img) continue;
     const phase = p.x * 0.021 + i * 1.1;
     const isSoft = p.kind === 'flower' || p.kind === 'bush';
-    const amp = isSoft ? 0.055 : 0.032;
+    const amp = isSoft ? 0.055 : 0.036;
     const freq = isSoft ? windFreq * 1.35 : windFreq;
-    const sway = (Math.sin(elapsed * freq + phase) + 0.35 * Math.sin(elapsed * freq * 1.9 + phase * 0.7)) * amp * windSwayMult;
+    const sway = (Math.sin(elapsed * freq + phase) + 0.35 * Math.sin(elapsed * freq * 1.9 + phase * 0.7)) * amp * windSwayMult + windLean * (isSoft ? 1.0 : 0.85);
+    // Broad canopies need a wider box than the old narrow vector trees.
+    const artWidth = p.kind === 'tree' ? p.w * 1.65 : p.w;
 
     ctx.save();
     ctx.translate(sx + p.w * 0.5, bottomY);
     ctx.transform(1, 0, sway, 1, 0, 0);
-    // Broad canopies need a wider box than the old narrow vector trees.
-    const artWidth = p.kind === 'tree' ? p.w * 1.65 : p.w;
     drawSpriteContain(ctx, img, -artWidth * 0.5, 0, artWidth, p.h);
     ctx.restore();
+
+    if (p.kind === 'tree' && weatherProfile && weatherProfile.isRain) {
+      drawTreeRainDrips(ctx, sx + p.w * 0.5, bottomY, artWidth * 0.72, p.h, i + 1, elapsed, weatherProfile, isNight);
+    }
   }
 }
 
@@ -315,6 +331,8 @@ function drawNpcs(ctx, params) {
     biome,
     theme,
     time,
+    weather = 'clear',
+    weatherProfile,
     elapsed = 0,
     isNight,
     playerAssets,
@@ -323,10 +341,12 @@ function drawNpcs(ctx, params) {
     cache,
   } = params;
 
+  const isRain = weather === 'rain';
+  const isWindy = weather === 'windy';
   const npcSrcByType = {
-    rest: playerAssets.npcRest || playerAssets.rest,
-    guide: playerAssets.npcGuide || playerAssets.idle,
-    outlook: playerAssets.npcOutlook || playerAssets.idle,
+    rest: (isRain && playerAssets.npcRestRain) || playerAssets.npcRest || playerAssets.rest,
+    guide: (isRain && playerAssets.npcGuideRain) || playerAssets.npcGuide || playerAssets.idle,
+    outlook: (isRain && playerAssets.npcOutlookRain) || playerAssets.npcOutlook || playerAssets.idle,
   };
   // Per-NPC box size, bottom sink (to seat 3/4-view paws firmly inside shadow), and foot center X offset
   const npcMetaByType = {
@@ -334,12 +354,13 @@ function drawNpcs(ctx, params) {
     guide: { w: 92, h: 96, sinkY: 7, footOffsetX: -0.08, shadowRx: 22 },
     outlook: { w: 84, h: 90, sinkY: 7, footOffsetX: -0.09, shadowRx: 24 },
   };
-  const todNpcFilter =
+  const baseTodNpcFilter =
     isNight
       ? 'brightness(0.74) saturate(0.84)'
       : time === 'sunset'
         ? 'sepia(0.2) brightness(0.92) saturate(1.02)'
         : '';
+  const todNpcFilter = composeWeatherFilter(baseTodNpcFilter, weather, 'character');
 
   for (let i = 0; i < npcs.length; i++) {
     const npc = npcs[i];
@@ -365,13 +386,26 @@ function drawNpcs(ctx, params) {
 
     drawGlowHalo(ctx, sx, bottomY - drawH * 0.45, 52 * vScale, variant.glow);
 
-    const npcSrc = variant.sprite || npcSrcByType[npc.type] || playerAssets.idle;
+    // Fallback gracefully to dry sprite if rain cutout is still decoding
+    const rawRainSrc = npcSrcByType[npc.type];
+    const drySrc = npc.type === 'rest'
+      ? (playerAssets.npcRest || playerAssets.rest)
+      : npc.type === 'guide'
+        ? (playerAssets.npcGuide || playerAssets.idle)
+        : (playerAssets.npcOutlook || playerAssets.idle);
+    const preferredSrc = variant.sprite || rawRainSrc || drySrc;
+    const resolvedSrc = cache.getImage(preferredSrc) ? preferredSrc : drySrc;
     const combinedFilter = [variant.tint, todNpcFilter].filter(Boolean).join(' ');
-    const npcImg = (combinedFilter ? cache.getTintedStrip(npcSrc, combinedFilter, 0) : null) || cache.getImage(npcSrc);
-    const breathe = 1 + Math.sin(elapsed * 2.1 + i * 1.7) * 0.015;
+    const npcImg = (combinedFilter ? cache.getTintedStrip(resolvedSrc, combinedFilter, 0) : null) || cache.getImage(resolvedSrc);
+    const breathe = 1 + Math.sin(elapsed * (isWindy ? 3.2 : 2.1) + i * 1.7) * (isWindy ? 0.022 : 0.015);
+    const windTilt = weatherProfile && isWindy
+      ? (weatherProfile.windLean * 0.35 * facing)
+      : weatherProfile && isRain
+        ? (weatherProfile.windLean * 0.2 * facing)
+        : 0;
     ctx.save();
     ctx.translate(sx, bottomY);
-    ctx.rotate(slopeRad * 0.3);
+    ctx.rotate(slopeRad * 0.3 + windTilt);
     ctx.scale(facing, breathe);
     if (npcImg) {
       ctx.globalAlpha = isNight ? 0.88 : 0.98;
@@ -382,8 +416,9 @@ function drawNpcs(ctx, params) {
       const pulse = 0.24 + 0.1 * Math.sin(elapsed * 3.1 + i);
       const lx = drawW * 0.34;
       const ly = -drawH * 0.34;
-      const lanternR = (isNight ? 44 : 26) * vScale;
-      const lanternAlpha = isNight ? pulse + 0.24 : pulse;
+      const weatherBoost = weatherProfile ? weatherProfile.lanternWarmBoost : 0;
+      const lanternR = (isNight || isRain ? 46 : 28) * vScale;
+      const lanternAlpha = Math.min(0.85, (isNight ? pulse + 0.24 : pulse) + weatherBoost);
       drawGlowHalo(ctx, lx, ly, lanternR, 'rgba(255,222,140,1)', lanternAlpha);
     }
     ctx.restore();
@@ -393,6 +428,7 @@ function drawNpcs(ctx, params) {
 function drawCritters(ctx, params) {
   const {
     biome,
+    weather = 'clear',
     snails,
     bees,
     frogs,
@@ -410,6 +446,7 @@ function drawCritters(ctx, params) {
   } = params;
 
   if (biome !== 'meadow' && biome !== 'autumn') return;
+  const isRain = weather === 'rain';
 
   for (let i = 0; i < snails.length; i++) {
     const s = snails[i];
@@ -425,7 +462,7 @@ function drawCritters(ctx, params) {
     drawSpriteContain(ctx, cache.getImage(critterAssets.snail[s.frameIdx || 0]), -s.size * 0.5, 0, s.size, s.size);
     ctx.restore();
   }
-  for (let i = 0; i < bees.length; i++) {
+  if (!isRain) for (let i = 0; i < bees.length; i++) {
     const b = bees[i];
     const dx = wrappedDelta(b.x, camX, worldWidth);
     const sx = anchorX + dx;
@@ -488,6 +525,8 @@ function drawPlayer(ctx, params) {
     baseGroundY,
     theme,
     time,
+    weather = 'clear',
+    weatherProfile,
     elapsed,
     isNight,
     breathAura = 0,
@@ -496,6 +535,8 @@ function drawPlayer(ctx, params) {
     cache,
   } = params;
 
+  const isRain = weather === 'rain';
+  const isWindy = weather === 'windy';
   const shadowBaseY = baseGroundY - player.shadowBaseY;
   const heightAbove = Math.max(0, player.y - player.shadowBaseY);
   const shadowScale = Math.max(0.38, 1 - heightAbove / 180);
@@ -509,19 +550,21 @@ function drawPlayer(ctx, params) {
   const py = baseGroundY - player.y;
   const isWalking = player.sprite === 'walk-1' || player.sprite === 'walk-2';
   const isJumping = player.sprite === 'jump';
-  const pFilter =
+  const basePFilter =
     isNight
       ? 'brightness(0.76) saturate(0.86)'
       : time === 'sunset'
         ? 'sepia(0.18) brightness(0.92) saturate(1.04)'
         : '';
+  const pFilter = composeWeatherFilter(basePFilter, weather, 'character');
 
   const getCharImg = (src) =>
     src ? (pFilter ? cache.getTintedStrip(src, pFilter, 0) : null) || cache.getImage(src) : null;
 
+  const windLean = weatherProfile && isWindy ? weatherProfile.windLean * 0.35 * player.facing : 0;
   ctx.save();
   ctx.translate(anchorX, py);
-  ctx.rotate((player.slopeDeg * Math.PI) / 180);
+  ctx.rotate((player.slopeDeg * Math.PI) / 180 + windLean);
   ctx.scale(player.scaleX * player.facing, player.scaleY);
 
   // Soft warm/moonlight rim halo behind hero (cached radial glow, gently synced with guided breathing)
@@ -533,7 +576,10 @@ function drawPlayer(ctx, params) {
     drawGlowHalo(ctx, 0, -52, haloR * 1.28, theme.heroGlow, auraBoost * 0.36);
   }
 
-  const bodyImg = !player.resting ? getCharImg(playerAssets.body) : null;
+  const preferredBodySrc = isRain && playerAssets.bodyRain && cache.getImage(playerAssets.bodyRain)
+    ? playerAssets.bodyRain
+    : playerAssets.body;
+  const bodyImg = !player.resting ? getCharImg(preferredBodySrc) : null;
   const legBackImg = !player.resting ? getCharImg(playerAssets.legBack) : null;
   const legFrontImg = !player.resting ? getCharImg(playerAssets.legFront) : null;
 
@@ -562,7 +608,7 @@ function drawPlayer(ctx, params) {
       ? 0.045 + Math.sin(cycle * 2) * 0.015
       : isJumping
         ? 0.07
-        : Math.sin(elapsed * 1.7) * 0.012;
+        : Math.sin(elapsed * (isWindy ? 2.9 : 1.7)) * (isWindy ? 0.028 : 0.012);
 
     const hipTopY = topY + 0.8156 * drawH;
     const pivotOffsetY = 5.5;
@@ -591,8 +637,11 @@ function drawPlayer(ctx, params) {
     ctx.drawImage(bodyImg, leftX, topY, drawW, drawH);
     ctx.restore();
   } else {
-    // Dedicated seated rest pose or fallback
-    const pSrc = playerAssets[player.sprite] || playerAssets.idle;
+    // Dedicated seated rest pose (raincoat variant in rain) or fallback
+    const rawRest = isRain && playerAssets.restRain && cache.getImage(playerAssets.restRain)
+      ? playerAssets.restRain
+      : playerAssets.rest;
+    const pSrc = player.resting ? rawRest : (playerAssets[player.sprite] || playerAssets.idle);
     const pImg = getCharImg(pSrc);
     const spriteH = player.resting ? 92 : 108;
     const spriteW = 84;

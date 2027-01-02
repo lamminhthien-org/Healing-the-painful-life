@@ -1,5 +1,6 @@
 import { mod } from './fxAndIcons.js';
 import { drawSpriteContain } from './assetCache.js';
+import { composeWeatherFilter } from './weatherEffects.js';
 
 // High wispy distant clouds, low horizon puffs, and foreground ground framing
 // using locally bundled assets only.
@@ -58,10 +59,13 @@ function cloudSource(src, index = 0) {
   return src;
 }
 
-function getCloudFilter(time) {
-  if (time === 'night') return 'brightness(0.44) saturate(0.55) hue-rotate(14deg)';
-  if (time === 'sunset') return 'sepia(0.38) brightness(0.84) saturate(1.08) hue-rotate(-14deg)';
-  return '';
+function getCloudFilter(time, weather = 'clear') {
+  let base = '';
+  if (time === 'night') base = 'brightness(0.44) saturate(0.55) hue-rotate(14deg)';
+  else if (time === 'sunset') base = 'sepia(0.38) brightness(0.84) saturate(1.08) hue-rotate(-14deg)';
+  if (weather === 'rain') return composeWeatherFilter(base, 'rain', 'ridge');
+  if (weather === 'mist') return composeWeatherFilter(base, 'mist', 'ridge');
+  return base;
 }
 
 function getImgSize(img) {
@@ -74,9 +78,9 @@ function getImgSize(img) {
 function drawLayeredClouds(ctx, params) {
   const { vw, vh, camX, elapsed, time, weather, theme, clouds, cache } = params;
   const speedMult =
-    weather === 'windy' ? 1.95 : weather === 'rain' ? 1.25 : weather === 'mist' ? 0.55 : 1.0;
-  const baseAlpha = theme.cloudAlpha * (weather === 'rain' ? 0.8 : 1);
-  const cloudFilter = getCloudFilter(time);
+    weather === 'windy' ? 2.35 : weather === 'rain' ? 1.45 : weather === 'mist' ? 0.55 : 1.0;
+  const baseAlpha = theme.cloudAlpha * (weather === 'rain' ? 0.92 : weather === 'mist' ? 0.72 : 1);
+  const cloudFilter = getCloudFilter(time, weather);
 
   // A softly painted cloud bank bridges the open sky and distant horizon.
   const bankSrc = 'assets/atmosphere/cloud-bank.webp';
@@ -215,13 +219,14 @@ function drawForegroundSoilStrata(ctx, pts, vh, biome, time, isNight) {
 }
 
 function drawForegroundFlora(ctx, params) {
-  const { vw, vh, camX, elapsed, biome, time, isNight, windSwayMult, biomePropAssets, cache } = params;
+  const { vw, vh, camX, elapsed, biome, time, weather = 'clear', isNight, windSwayMult, windLean = 0, biomePropAssets, cache } = params;
   const span = 1920;
-  const fgFilter = isNight
+  const baseFgFilter = isNight
     ? 'brightness(0.28) saturate(0.62)'
     : time === 'sunset'
       ? 'brightness(0.46) sepia(0.32) saturate(0.84)'
       : 'brightness(0.56) saturate(0.82)';
+  const fgFilter = composeWeatherFilter(baseFgFilter, weather, 'prop');
 
   const isCoast = biome === 'coast';
   const floraList = isCoast ? FOREGROUND_FLORA.concat(COAST_EXTRA_FLORA) : FOREGROUND_FLORA;
@@ -245,7 +250,7 @@ function drawForegroundFlora(ctx, params) {
       const img = cache.getTintedStrip(src, fgFilter, 0) || cache.getImage(src);
       if (!img) continue;
 
-      const sway = Math.sin(elapsed * 1.3 + i * 1.7) * 0.03 * windSwayMult;
+      const sway = Math.sin(elapsed * 1.3 + i * 1.7) * 0.03 * windSwayMult + windLean * 0.9;
       const bottomY = vh + (f.kind === 'bush' ? 16 : 6);
       ctx.save();
       ctx.globalAlpha = alpha;

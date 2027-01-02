@@ -173,19 +173,19 @@ function createWeatherAndParticles() {
     alpha: 0.42 + Math.random() * 0.48,
   }));
 
-  const rainDrops = Array.from({ length: 52 }, () => ({
+  const rainDrops = Array.from({ length: 76 }, () => ({
     x: Math.random(),
     y: Math.random(),
-    len: 14 + Math.random() * 14,
-    speed: 1.15 + Math.random() * 0.45,
-    alpha: 0.28 + Math.random() * 0.34,
+    len: 16 + Math.random() * 18,
+    speed: 1.25 + Math.random() * 0.52,
+    alpha: 0.28 + Math.random() * 0.36,
   }));
 
-  const rainRipples = Array.from({ length: 10 }, (_, i) => ({
-    x: 0.06 + i * 0.095 + (Math.random() - 0.5) * 0.04,
-    yOff: 8 + Math.random() * 28,
+  const rainRipples = Array.from({ length: 16 }, (_, i) => ({
+    x: 0.04 + i * 0.06 + (Math.random() - 0.5) * 0.03,
+    yOff: 6 + Math.random() * 34,
     phase: Math.random() * Math.PI * 2,
-    speed: 0.9 + Math.random() * 0.5,
+    speed: 0.95 + Math.random() * 0.55,
   }));
 
   const windRibbons = Array.from({ length: 9 }, (_, i) => ({
@@ -341,13 +341,14 @@ function createWeatherAndParticles() {
   function drawWeatherLayer(ctx, vw, vh, baseGroundY, dt, elapsed, weather, isNight, reducedMotion = false) {
     if (weather === 'rain') {
       const rainSpeedMult = reducedMotion ? 0.48 : 1;
+      const gustSlant = 0.24 + 0.08 * Math.sin(elapsed * 0.55 * rainSpeedMult);
       ctx.save();
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 1.45;
       ctx.lineCap = 'round';
       for (let i = 0; i < rainDrops.length; i++) {
         const r = rainDrops[i];
         r.y += r.speed * rainSpeedMult * dt;
-        r.x -= r.speed * 0.14 * rainSpeedMult * dt;
+        r.x -= r.speed * gustSlant * rainSpeedMult * dt;
         if (r.y > 1.04) {
           r.y = -0.06;
           r.x = Math.random();
@@ -355,8 +356,8 @@ function createWeatherAndParticles() {
         if (r.x < -0.04) r.x = 1.04;
       }
       // Batched raindrops: 2 alpha buckets (light & medium) = 2 stroke calls total
-      const lightStroke = isNight ? 'rgba(186,214,255,0.32)' : 'rgba(220,240,255,0.40)';
-      const medStroke = isNight ? 'rgba(186,214,255,0.56)' : 'rgba(220,240,255,0.64)';
+      const lightStroke = isNight ? 'rgba(186,214,255,0.34)' : 'rgba(220,240,255,0.44)';
+      const medStroke = isNight ? 'rgba(196,222,255,0.58)' : 'rgba(232,246,255,0.68)';
       ctx.strokeStyle = lightStroke;
       ctx.beginPath();
       for (let i = 0; i < rainDrops.length; i++) {
@@ -365,7 +366,7 @@ function createWeatherAndParticles() {
         const rx = r.x * vw;
         const ry = r.y * vh;
         ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - r.len * 0.16, ry + r.len);
+        ctx.lineTo(rx - r.len * gustSlant, ry + r.len);
       }
       ctx.stroke();
 
@@ -377,7 +378,7 @@ function createWeatherAndParticles() {
         const rx = r.x * vw;
         const ry = r.y * vh;
         ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - r.len * 0.16, ry + r.len);
+        ctx.lineTo(rx - r.len * gustSlant, ry + r.len);
       }
       ctx.stroke();
 

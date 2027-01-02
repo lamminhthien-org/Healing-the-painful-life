@@ -1,5 +1,6 @@
 import { mod } from './fxAndIcons.js';
 import { drawSpriteContain } from './assetCache.js';
+import { composeWeatherFilter } from './weatherEffects.js';
 
 // Fade the lower edge into the existing scenery instead of exposing a hard seam.
 const softenedRidges = new WeakMap();
@@ -29,7 +30,7 @@ function softenRidgeBottom(image, fadeStart = 0.72) {
 }
 
 // Layer existing and generated artwork above the horizon, behind landmarks.
-function drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache }) {
+function drawScenicRidges(ctx, { biome, time, weather = 'clear', vw, vh, baseGroundY, camX, cache }) {
   const snowy = biome === 'snow';
   const desert = biome === 'desert';
   const vietnam = ['asia', 'halong', 'hoian', 'hanoi', 'sapa'].includes(biome);
@@ -45,11 +46,12 @@ function drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache }
     desert: 'assets/atmosphere/desert-village.webp',
   };
   const src = biomeArt[biome] || (vietnam ? 'assets/atmosphere/vietnam-valley.webp' : 'assets/atmosphere/woodland-village.webp');
-  const filter = biome === 'autumn'
+  const baseFilter = biome === 'autumn'
     ? (time === 'night' ? 'brightness(0.45) saturate(0.72)' : time === 'sunset' ? 'sepia(0.18) brightness(0.88) saturate(1.06)' : 'saturate(1.04)')
     : snowy
     ? (time === 'night' ? 'brightness(0.45) saturate(0.7)' : time === 'sunset' ? 'sepia(0.25) brightness(0.85)' : 'brightness(0.98)')
     : (time === 'night' ? 'brightness(0.48) saturate(0.65)' : time === 'sunset' ? 'sepia(0.35) brightness(0.82) saturate(0.8)' : 'saturate(0.82)');
+  const filter = composeWeatherFilter(baseFilter, weather, 'ridge');
   const image = cache.getTintedStrip(src, filter, 0) || cache.getImage(src);
   if (!image) return;
   const isCoast = biome === 'coast';
@@ -80,10 +82,11 @@ function drawScenicRidges(ctx, { biome, time, vw, vh, baseGroundY, camX, cache }
 }
 
 // A sparse, soft tree line gives land scenes a second, slower parallax plane.
-function drawDistantTreeLine(ctx, { biome, time, vw, baseGroundY, camX, biomePropAssets, cache }) {
+function drawDistantTreeLine(ctx, { biome, time, weather = 'clear', vw, baseGroundY, camX, biomePropAssets, cache }) {
   if (!['meadow', 'snow', 'autumn', 'forest', 'asia', 'sapa'].includes(biome)) return;
   const src = biomePropAssets.farTree[biome];
-  const filter = time === 'night' ? 'brightness(0.52) saturate(0.6)' : time === 'sunset' ? 'sepia(0.28) brightness(0.82)' : 'saturate(0.7) brightness(1.08)';
+  const baseFilter = time === 'night' ? 'brightness(0.52) saturate(0.6)' : time === 'sunset' ? 'sepia(0.28) brightness(0.82)' : 'saturate(0.7) brightness(1.08)';
+  const filter = composeWeatherFilter(baseFilter, weather, 'tree');
   const image = cache.getTintedStrip(src, filter, 0) || cache.getImage(src);
   if (!image) return;
   const spacing = 155;

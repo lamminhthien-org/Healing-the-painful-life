@@ -1,5 +1,6 @@
 import { wrappedDelta } from './fxAndIcons.js';
 import { drawShadowEllipse } from './assetCache.js';
+import { composeWeatherFilter, drawEaveRainDrips } from './weatherEffects.js';
 
 // Nearby small-town houses, shops, cafes & heritage landmarks seated along the
 // ground plane (1.0x parallax) behind characters, signposts, and ledges.
@@ -207,6 +208,8 @@ function drawTownStreet(ctx, params) {
   const {
     biome,
     time,
+    weather = 'clear',
+    weatherProfile,
     elapsed,
     vw,
     baseGroundY,
@@ -223,8 +226,9 @@ function drawTownStreet(ctx, params) {
 
   const isNight = time === 'night';
   const isSunset = time === 'sunset';
+  const warmWindowBoost = weatherProfile ? weatherProfile.windowWarmBoost : 0;
   const biomeTint = BIOME_TOWN_TINTS[biome] || '';
-  const glowSprite = isNight || isSunset ? getWarmGlowCanvas() : null;
+  const glowSprite = isNight || isSunset || warmWindowBoost > 0.05 ? getWarmGlowCanvas() : null;
 
   ctx.save();
   for (let i = 0; i < layout.length; i++) {
@@ -239,7 +243,7 @@ function drawTownStreet(ctx, params) {
     const sx = anchorX + dx;
     if (sx + drawW * 0.5 < -80 || sx - drawW * 0.5 > vw + 80) continue;
 
-    const filter = getTimeFilter(time, item.tint || biomeTint);
+    const filter = composeWeatherFilter(getTimeFilter(time, item.tint || biomeTint), weather, 'building');
     const img = (filter ? cache.getTintedStrip(def.src, filter, 0) : null) || cache.getImage(def.src);
     if (!img) continue;
 
@@ -256,20 +260,24 @@ function drawTownStreet(ctx, params) {
     ctx.globalAlpha = isNight ? 0.94 : 0.98;
     ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
 
-    // Gentle warm glowing windows & lanterns during dusk and night
+    // Gentle warm glowing windows & lanterns during dusk, night, rain & mist
     if (glowSprite && def.glows && def.glows.length > 0) {
       const shimmer = 0.9 + 0.1 * Math.sin(elapsed * 2.2 + i * 1.7);
-      const baseGlowAlpha = (isNight ? 0.56 : 0.30) * shimmer;
-      ctx.globalAlpha = baseGlowAlpha;
+      const baseGlowAlpha = ((isNight ? 0.56 : isSunset ? 0.30 : 0.08) + warmWindowBoost) * shimmer;
+      ctx.globalAlpha = Math.min(0.76, baseGlowAlpha);
       for (let gIdx = 0; gIdx < def.glows.length; gIdx++) {
         const gl = def.glows[gIdx];
         const gx = -drawW * 0.5 + drawW * gl.rx;
         const gy = -drawH + drawH * gl.ry;
-        const gr = gl.r * scale * (isNight ? 1.18 : 0.95);
+        const gr = gl.r * scale * (isNight ? 1.18 : 1.0);
         ctx.drawImage(glowSprite, gx - gr, gy - gr, gr * 2, gr * 2);
       }
     }
     ctx.restore();
+
+    if (weatherProfile && weatherProfile.isRain) {
+      drawEaveRainDrips(ctx, sx, bottomY, drawW, drawH, i + 1, elapsed, weatherProfile, isNight);
+    }
   }
   ctx.restore();
 }

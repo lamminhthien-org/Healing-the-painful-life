@@ -1,5 +1,6 @@
 import { mod, wrappedDelta } from './fxAndIcons.js';
 import { drawSpriteContain } from './assetCache.js';
+import { composeWeatherFilter, drawTreeRainDrips } from './weatherEffects.js';
 
 // Dense, intertwined natural forest groves & companion tree rows for uninhabited
 // or wooded areas. Trees are grouped into organic overlapping clusters separated
@@ -117,12 +118,12 @@ function resolveTreeSrc(kind, biome, biomePropAssets) {
     || 'assets/painted-props/oak.webp';
 }
 
-function drawBackGroveRow(ctx, { biome, time, elapsed, vw, baseGroundY, camX, cfg, windFreq, windSwayMult, biomePropAssets, cache }) {
+function drawBackGroveRow(ctx, { biome, time, weather = 'clear', elapsed, vw, baseGroundY, camX, cfg, windFreq, windSwayMult, windLean = 0, biomePropAssets, cache }) {
   const scroll = camX * cfg.backParallax;
   const spacing = cfg.backSpacing;
   const first = Math.floor(scroll / spacing) - 1;
   const last = Math.ceil((scroll + vw) / spacing) + 1;
-  const filter = getGroveFilter(time, true);
+  const filter = composeWeatherFilter(getGroveFilter(time, true), weather, 'tree');
 
   ctx.save();
   ctx.globalAlpha = time === 'night' ? cfg.backAlpha * 0.78 : cfg.backAlpha;
@@ -143,7 +144,7 @@ function drawBackGroveRow(ctx, { biome, time, elapsed, vw, baseGroundY, camX, cf
       const img = (filter ? cache.getTintedStrip(src, filter, 0) : null) || cache.getImage(src);
       if (!img) continue;
       const boxW = mem.kind === 'pine' ? mem.h * 0.56 : mem.h * 0.92;
-      const sway = Math.sin(elapsed * (windFreq * 0.65) + i * 1.3 + m) * 0.016 * windSwayMult;
+      const sway = Math.sin(elapsed * (windFreq * 0.65) + i * 1.3 + m) * 0.016 * windSwayMult + windLean * 0.65;
       ctx.save();
       ctx.translate(cx + mem.ox, baseGroundY - 12);
       ctx.transform(1, 0, sway, 1, 0, 0);
@@ -155,11 +156,12 @@ function drawBackGroveRow(ctx, { biome, time, elapsed, vw, baseGroundY, camX, cf
   ctx.restore();
 }
 
-function drawMidGroveClusters(ctx, { biome, time, elapsed, vw, baseGroundY, camX, worldWidth, anchorX, cfg, windFreq, windSwayMult, biomePropAssets, getBlockHeightAt, cache }) {
-  const filter = getGroveFilter(time, false);
+function drawMidGroveClusters(ctx, { biome, time, weather = 'clear', weatherProfile, elapsed, vw, baseGroundY, camX, worldWidth, anchorX, cfg, windFreq, windSwayMult, windLean = 0, biomePropAssets, getBlockHeightAt, cache }) {
+  const filter = composeWeatherFilter(getGroveFilter(time, false), weather, 'tree');
   const shrubSrc = (biomePropAssets.bush && biomePropAssets.bush[biome]) || 'assets/painted-props/shrub.webp';
   const shrubImg = (filter ? cache.getTintedStrip(shrubSrc, filter, 0) : null) || cache.getImage(shrubSrc);
   const groveCam = mod(camX * 0.88, worldWidth);
+  const isNight = time === 'night';
 
   ctx.save();
   for (let c = 0; c < cfg.midClusters.length; c++) {
@@ -178,7 +180,7 @@ function drawMidGroveClusters(ctx, { biome, time, elapsed, vw, baseGroundY, camX
       if (!img) continue;
 
       const boxW = tree.kind === 'pine' ? tree.h * 0.56 : tree.h * 0.96;
-      const sway = Math.sin(elapsed * (windFreq * 0.9) + c * 1.7 + t * 0.9) * 0.024 * windSwayMult;
+      const sway = Math.sin(elapsed * (windFreq * 0.9) + c * 1.7 + t * 0.9) * 0.024 * windSwayMult + windLean * 0.9;
       const lean = ((t % 2 === 0 ? -1 : 1) * 0.018);
       ctx.save();
       ctx.globalAlpha = t === 0 ? 0.78 : t === 1 ? 0.92 : 0.84;
@@ -187,6 +189,9 @@ function drawMidGroveClusters(ctx, { biome, time, elapsed, vw, baseGroundY, camX
       if (tree.flip) ctx.scale(-1, 1);
       drawSpriteContain(ctx, img, -boxW * 0.5, 0, boxW, tree.h);
       ctx.restore();
+      if (weatherProfile && weatherProfile.isRain && t % 2 === 1) {
+        drawTreeRainDrips(ctx, sx + tree.ox, bottomY, boxW * 0.78, tree.h, c + t, elapsed, weatherProfile, isNight);
+      }
     }
 
     if (cluster.shrub && shrubImg) {

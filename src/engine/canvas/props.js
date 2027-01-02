@@ -1,4 +1,5 @@
 import { drawSpriteContain } from './assetCache.js';
+import { composeWeatherFilter } from './weatherEffects.js';
 
 function getPropTimeFilter(time) {
   if (time === 'night') return 'brightness(0.46) saturate(0.74) hue-rotate(8deg)';
@@ -7,9 +8,9 @@ function getPropTimeFilter(time) {
 }
 
 // Place small, existing biome sprites along the sampled collision surface.
-function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult, cache, biomePropAssets) {
+function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, windSwayMult, cache, biomePropAssets, weather = 'clear', windLean = 0) {
   const src = biomePropAssets.flower[biome] || biomePropAssets.flower.meadow;
-  const filter = getPropTimeFilter(time);
+  const filter = composeWeatherFilter(getPropTimeFilter(time), weather, 'rim');
   const img = (filter && cache.getTintedStrip(src, filter, 0)) || cache.getImage(src);
   if (!img) return;
   const isCoast = biome === 'coast';
@@ -22,7 +23,7 @@ function drawGroundRimDetails(ctx, pts, camX, anchorX, biome, time, elapsed, win
     const size = isCoast ? 14 + (hash - threshold) * 32 : 10 + hash * 6;
     ctx.save();
     ctx.translate(p.x, p.y + (isCoast ? 3 : 1));
-    ctx.transform(1, 0, Math.sin(elapsed * 1.9 + wx * 0.7) * 0.04 * windSwayMult, 1, 0, 0);
+    ctx.transform(1, 0, Math.sin(elapsed * 1.9 + wx * 0.7) * 0.04 * windSwayMult + windLean * 0.85, 1, 0, 0);
     drawSpriteContain(ctx, img, -size / 2, 0, size, size * (isCoast ? 0.72 : 1));
     ctx.restore();
   }

@@ -12,7 +12,7 @@ const BACKDROP_DRAWERS = {
  * Dispatch per-biome living backdrop rendering to registered biome drawers
  * (`backdrop-nature.js` and `backdrop-worlds.js`).
  */
-function drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme) {
+function drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY, camX, worldWidth, sunX, sunY, theme, weather = 'clear', reducedMotion = false) {
   BACKDROP_DRAWERS[biome]?.(
     ctx,
     time,
@@ -24,7 +24,9 @@ function drawBiomeLivingBackdrop(ctx, biome, time, elapsed, vw, vh, baseGroundY,
     worldWidth,
     sunX,
     sunY,
-    theme
+    theme,
+    weather,
+    reducedMotion
   );
 }
 

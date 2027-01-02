@@ -361,8 +361,8 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
     syncAmbience: () => audioEngine.syncAmbience(),
     syncWeatherAudio: () => audioEngine.syncWeatherAudio(),
     playTransitionBreezeSfx: () => audioEngine.playTransitionBreezeSfx(),
-    rebuildLevel: () => {
-      worldEntities.rebuildLevel();
+    rebuildLevel: (biome) => {
+      worldEntities.rebuildLevel(biome || state.activeBiome);
       updateStoryInStore(state.storyIdx);
     },
     clearAllBubbles: () => bubbles.clearAllBubbles(),
@@ -669,7 +669,7 @@ export function startGameLoop({ canvas, bubblesLayer, effectsLayer }) {
   document.title = t('pageTitle');
 
   scene.applyTime(initialTime, false);
-  worldEntities.rebuildLevel();
+  worldEntities.rebuildLevel(state.activeBiome);
   updateStoryInStore(0);
   audioEngine.updateAudioMeta?.();
   syncEmotionToStore(true);
