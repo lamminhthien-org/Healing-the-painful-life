@@ -205,7 +205,7 @@ export const ENEMY_TYPES = {
     name: { vi: 'U Linh Lá Phong', en: 'Autumn Lantern Shade' },
     sprite: 'assets/rpg/enemies/thorn-imp.webp',
     spriteAlt: null,
-    filter: 'hue-rotate(-36deg) saturate(1.42) brightness(0.9)',
+    filter: 'hue-rotate(195deg) saturate(0.86) brightness(0.82)',
     auraColor: 'rgba(232, 106, 62, 0.36)',
     eyeColor: '#ffb566',
     w: 84,

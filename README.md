@@ -42,6 +42,24 @@ A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space 
   <sub><em>Mobile view (390×844) with touch controls and compact biome + 4-weather dock</em></sub>
 </p>
 
+### Hidden Action RPG — Hồi Âm Con Đường (Echoes of the Path)
+
+Accessible discreetly via the three-dot menu inside Peaceful Walk (`game.html`), featuring crisp dark-ink + crimson enemy outlines, hostile ground markers, and always-visible overhead HP bars for clear figure-ground readability:
+
+| Meadow · Enemy Telegraph & HP Bar | Meadow · Slash Combat VFX |
+| :---: | :---: |
+| ![RPG Meadow showing moss slime with crimson-ink outline, ground ring, telegraph glow, and overhead HP bar](docs/screenshots/rpg-meadow.png) | ![RPG Meadow mid-combat showing sword slash arc VFX, damage number, and highlighted slime](docs/screenshots/rpg-meadow-combat.png) |
+
+| Autumn Valley · High-Contrast Enemies | Desert Dunes · Telegraph & Ground Ring |
+| :---: | :---: |
+| ![RPG Autumn Valley showing indigo-tinted shade enemies with crisp crimson-ink outlines and overhead HP bars](docs/screenshots/rpg-autumn.png) | ![RPG Desert Dunes showing dune enemies with glowing windup outlines and overhead HP bars](docs/screenshots/rpg-desert.png) |
+
+<p align="center">
+  <img src="docs/screenshots/rpg-autumn-mobile.png" alt="RPG mobile view (390x844) in Autumn Valley with touch controls, outlined enemy, and overhead HP bar" width="280" />
+  <br />
+  <sub><em>RPG mobile view (390×844) with touch controls, crimson-ink enemy outline, and always-visible HP bar</em></sub>
+</p>
+
 ---
 
 ## Features
