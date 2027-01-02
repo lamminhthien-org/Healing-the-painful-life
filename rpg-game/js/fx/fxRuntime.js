@@ -287,6 +287,9 @@ export function createFxManager(loader) {
     const lightImg = loader ? loader.getAlphaSprite('assets/effects/light.png') : null;
     const traceImg = loader ? loader.getAlphaSprite('assets/effects/trace_01.png') : null;
     const circleImg = loader ? loader.getAlphaSprite('assets/effects/circle_02.png') : null;
+    const rpgSlashImg = loader ? loader.getImage('assets/rpg/fx/fx-slash-arc.webp') : null;
+    const rpgTempestImg = loader ? loader.getImage('assets/rpg/fx/fx-tempest-vortex.webp') : null;
+    const rpgSealImg = loader ? loader.getImage('assets/rpg/fx/fx-sanctuary-seal.webp') : null;
 
     // 1. Telegraphs
     for (let i = 0; i < telegraphs.length; i++) {
@@ -339,6 +342,24 @@ export function createFxManager(loader) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = (1 - t / 0.72) * 0.36;
         ctx.drawImage(circleImg, sx - rad, sy - rad * r.squash, rad * 2, rad * 2 * r.squash);
+      }
+      // Composite dedicated painted watercolor FX rings (tempest cyclone / sanctuary golden mandala)
+      const isGoldSeal = r.ramp && r.ramp[1] && (r.ramp[1].toLowerCase().includes('fff3') || r.ramp[1].toLowerCase().includes('ffe9') || r.ramp[1].toLowerCase().includes('f7c9'));
+      const isJadeCyclone = r.ramp && r.ramp[1] && (r.ramp[1].toLowerCase().includes('69d4') || r.ramp[1].toLowerCase().includes('d8ff') || r.ramp[1].toLowerCase().includes('9df2'));
+      if (isGoldSeal && rpgSealImg && r.radiusTo >= 140) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(t * 0.9);
+        ctx.globalAlpha = (1 - t) * 0.88;
+        ctx.drawImage(rpgSealImg, -rad * 0.95, -rad * r.squash * 0.95, rad * 1.9, rad * r.squash * 1.9);
+        ctx.restore();
+      } else if (isJadeCyclone && rpgTempestImg && r.radiusTo >= 120) {
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(t * 3.8);
+        ctx.globalAlpha = (1 - t) * 0.86;
+        ctx.drawImage(rpgTempestImg, -rad * 1.05, -rad * r.squash * 1.15, rad * 2.1, rad * r.squash * 2.3);
+        ctx.restore();
       }
       ctx.restore();
     }
@@ -436,6 +457,14 @@ export function createFxManager(loader) {
       if (sl.ramp.length >= 3) drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 1.18, sl.squash, sl.ramp[2], alpha * 0.56);
       if (sl.ramp.length >= 2) drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 0.78, sl.squash, sl.ramp[1], alpha * 0.85);
       drawCrescentArc(ctx, sl.radius, aStart, aEnd, w * 0.38, sl.squash, sl.ramp[0], alpha);
+      if (rpgSlashImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha * 0.94);
+        ctx.rotate((headDeg * Math.PI) / 180 * 0.25);
+        const sSz = sl.radius * 2.25;
+        ctx.drawImage(rpgSlashImg, -sSz * 0.42, -sSz * 0.54, sSz, sSz);
+        ctx.restore();
+      }
       if (traceImg && sweepP > 0.35 && fadeP < 0.75) {
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = alpha * 0.42;

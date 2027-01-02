@@ -12,6 +12,9 @@
 import { clamp } from './terrainMath.js';
 
 const DEFAULT_PLAYER_ASSETS = {
+  rpgIdle: 'assets/rpg/characters/hero-idle.webp',
+  rpgAttack: 'assets/rpg/characters/hero-attack.webp',
+  rpgRain: 'assets/rpg/characters/hero-rain.webp',
   body: 'assets/characters/player-body.webp',
   bodyRain: 'assets/characters/player-body-rain.webp',
   idle: 'assets/characters/player-idle.webp',
@@ -20,6 +23,14 @@ const DEFAULT_PLAYER_ASSETS = {
   restRain: 'assets/characters/player-rest-rain.webp',
   legBack: 'assets/characters/player-leg-back.webp',
   legFront: 'assets/characters/player-leg-front.webp',
+};
+
+const RPG_LOOT_SPRITES = {
+  hp: 'assets/rpg/items/potion-hp.webp',
+  mp: 'assets/rpg/items/potion-mp.webp',
+  gold: 'assets/rpg/items/gold-coin.webp',
+  xp: 'assets/rpg/equipment/relic-spirit.webp',
+  relic: 'assets/rpg/items/sword-spirit.webp',
 };
 
 const DEFAULT_NPC_ASSETS = {
@@ -160,41 +171,63 @@ export function drawPlayerRig(ctx, player, screenX, screenY, opts = {}) {
     ctx.globalAlpha = 0.72 + Math.sin(elapsed * 22) * 0.18;
   }
 
-  const bodySrc = isRain && loader?.getImage(assets.bodyRain) ? assets.bodyRain : assets.body;
-  const bodyImg = !player.resting ? loadCharSprite(loader, bodySrc, filter) : null;
-  const legBackImg = !player.resting ? loadCharSprite(loader, assets.legBack, filter) : null;
-  const legFrontImg = !player.resting ? loadCharSprite(loader, assets.legFront, filter) : null;
+  const isAttacking = Boolean(
+    player.attackAnim && (typeof player.attackAnim === 'number' ? player.attackAnim > 0.12 : player.attackAnim.active)
+  ) || (player.attackTimer || 0) > 0.04;
+  const rpgHeroSrc = isAttacking && loader?.getImage(assets.rpgAttack)
+    ? assets.rpgAttack
+    : (isRain && loader?.getImage(assets.rpgRain) ? assets.rpgRain : assets.rpgIdle);
+  const rpgHeroImg = !player.resting ? loadCharSprite(loader, rpgHeroSrc, filter) : null;
+
   const isMoving = Math.abs(player.vx || 0) > 8 || Boolean(player.isMoving);
   const isAirborne = altitude > 4 || Boolean(player.isAirborne);
 
-  if (bodyImg && legBackImg && legFrontImg && !player.resting) {
-    const rigScale = 108 / 320, drawW = 169 * rigScale, drawH = 108;
-    const leftX = -drawW * 0.5, topY = 4 - drawH, hipTopY = topY + 0.8156 * drawH, pivotY = 5.5;
+  if (rpgHeroImg) {
     const cycle = (player.stridePhase || 0) * Math.PI * 2;
-    const backSwing = isAirborne ? -0.36 : isMoving ? Math.sin(cycle) * 0.44 : 0;
-    const frontSwing = isAirborne ? 0.34 : isMoving ? -Math.sin(cycle) * 0.44 : 0;
-    const backLift = isAirborne ? 4.5 : isMoving ? Math.max(0, Math.cos(cycle)) * 3.0 : 0;
-    const frontLift = isAirborne ? 5.5 : isMoving ? Math.max(0, -Math.cos(cycle)) * 3.0 : 0;
-    const torsoBob = isAirborne ? -2.0 : isMoving ? (1 - Math.abs(Math.sin(cycle))) * 2.4 : Math.sin(elapsed * 2.4) * (reducedMotion ? 0.4 : 1.1);
-    const torsoTilt = isAirborne ? 0.08 : isMoving ? 0.045 + Math.sin(cycle * 2) * 0.015 : Math.sin(elapsed * 1.7) * (reducedMotion ? 0.005 : 0.014);
-    const drawLeg = (img, hx, wp, hp, sw, ly) => {
-      ctx.save(); ctx.translate(leftX + hx * drawW, hipTopY + pivotY - ly); ctx.rotate(sw);
-      ctx.drawImage(img, -wp * rigScale * 0.5, -pivotY, wp * rigScale, hp * rigScale); ctx.restore();
-    };
-    drawLeg(legBackImg, 0.4349, 40, 56, backSwing, backLift);
-    drawLeg(legFrontImg, 0.6479, 43, 52, frontSwing, frontLift);
-    ctx.save(); ctx.translate(0, torsoBob - 24); ctx.rotate(torsoTilt); ctx.translate(0, 24);
-    ctx.drawImage(bodyImg, leftX, topY, drawW, drawH); ctx.restore();
-  } else {
-    const src = player.resting
-      ? (isRain && loader?.getImage(assets.restRain) ? assets.restRain : assets.rest)
-      : (isRain && loader?.getImage(assets.idleRain) ? assets.idleRain : assets.idle);
-    ctx.save(); ctx.scale(1, 1 + Math.sin(elapsed * 2.0) * (reducedMotion ? 0.006 : 0.016));
-    drawContain(ctx, loadCharSprite(loader, src, filter), -42, 6, 84, player.resting ? 92 : 108);
+    const strideBob = isMoving && !isAirborne ? Math.abs(Math.sin(cycle)) * 6.5 : 0;
+    const strideTilt = isMoving && !isAirborne ? 0.065 + Math.sin(cycle * 2) * 0.025 : (isAirborne ? 0.08 : 0);
+    const drawH = isAttacking ? 116 : 114;
+    const drawW = isAttacking ? 196 : 122;
+    const breathScaleY = isAttacking ? 1 : 1 + Math.sin(elapsed * 2.5) * (reducedMotion ? 0.006 : 0.016);
+    ctx.save();
+    ctx.translate(isAttacking ? 18 : 0, -strideBob);
+    ctx.rotate(isAttacking ? 0.03 : strideTilt);
+    ctx.scale(1, breathScaleY);
+    drawContain(ctx, rpgHeroImg, -drawW * 0.45, 6, drawW, drawH);
     ctx.restore();
+  } else {
+    const bodySrc = isRain && loader?.getImage(assets.bodyRain) ? assets.bodyRain : assets.body;
+    const bodyImg = !player.resting ? loadCharSprite(loader, bodySrc, filter) : null;
+    const legBackImg = !player.resting ? loadCharSprite(loader, assets.legBack, filter) : null;
+    const legFrontImg = !player.resting ? loadCharSprite(loader, assets.legFront, filter) : null;
+    if (bodyImg && legBackImg && legFrontImg && !player.resting) {
+      const rigScale = 108 / 320, drawW = 169 * rigScale, drawH = 108;
+      const leftX = -drawW * 0.5, topY = 4 - drawH, hipTopY = topY + 0.8156 * drawH, pivotY = 5.5;
+      const cycle = (player.stridePhase || 0) * Math.PI * 2;
+      const backSwing = isAirborne ? -0.36 : isMoving ? Math.sin(cycle) * 0.44 : 0;
+      const frontSwing = isAirborne ? 0.34 : isMoving ? -Math.sin(cycle) * 0.44 : 0;
+      const backLift = isAirborne ? 4.5 : isMoving ? Math.max(0, Math.cos(cycle)) * 3.0 : 0;
+      const frontLift = isAirborne ? 5.5 : isMoving ? Math.max(0, -Math.cos(cycle)) * 3.0 : 0;
+      const torsoBob = isAirborne ? -2.0 : isMoving ? (1 - Math.abs(Math.sin(cycle))) * 2.4 : Math.sin(elapsed * 2.4) * (reducedMotion ? 0.4 : 1.1);
+      const torsoTilt = isAirborne ? 0.08 : isMoving ? 0.045 + Math.sin(cycle * 2) * 0.015 : Math.sin(elapsed * 1.7) * (reducedMotion ? 0.005 : 0.014);
+      const drawLeg = (img, hx, wp, hp, sw, ly) => {
+        ctx.save(); ctx.translate(leftX + hx * drawW, hipTopY + pivotY - ly); ctx.rotate(sw);
+        ctx.drawImage(img, -wp * rigScale * 0.5, -pivotY, wp * rigScale, hp * rigScale); ctx.restore();
+      };
+      drawLeg(legBackImg, 0.4349, 40, 56, backSwing, backLift);
+      drawLeg(legFrontImg, 0.6479, 43, 52, frontSwing, frontLift);
+      ctx.save(); ctx.translate(0, torsoBob - 24); ctx.rotate(torsoTilt); ctx.translate(0, 24);
+      ctx.drawImage(bodyImg, leftX, topY, drawW, drawH); ctx.restore();
+    } else {
+      const src = player.resting
+        ? (isRain && loader?.getImage(assets.restRain) ? assets.restRain : assets.rest)
+        : (isRain && loader?.getImage(assets.idleRain) ? assets.idleRain : assets.idle);
+      ctx.save(); ctx.scale(1, 1 + Math.sin(elapsed * 2.0) * (reducedMotion ? 0.006 : 0.016));
+      drawContain(ctx, loadCharSprite(loader, src, filter), -42, 6, 84, player.resting ? 92 : 108);
+      ctx.restore();
+    }
+    drawSpiritBlade(ctx, loader, player, elapsed, reducedMotion);
   }
-
-  drawSpiritBlade(ctx, loader, player, elapsed, reducedMotion);
 
   const hitFlash = Math.max(player.hitFlash || 0, (player.hurtTimer || 0) > 0.14 ? 0.65 : 0);
   if (hitFlash > 0.04) drawGlow(ctx, loader, 'playerHitFlash', 0, -52, 54, 'rgba(255,244,218,0.88)', clamp(hitFlash, 0, 0.72));
@@ -267,9 +300,12 @@ export function drawEnemySprite(ctx, enemy, screenX, screenY, opts = {}) {
   if (isWindup) drawGlow(ctx, loader, 'enemyTelegraph', rx, drawY - h * 0.5, Math.max(w, h) * 0.85, 'rgba(238,108,86,0.72)', reducedMotion ? 0.75 : 0.65 + Math.sin(elapsed * 16) * 0.25);
   else if (enemy.glow) drawGlow(ctx, loader, `enemyGlow_${enemy.kind || 'e'}`, rx, drawY - h * 0.5, Math.max(w, h) * 0.7, enemy.glow, 0.38);
 
+  const enemyFlipX = (spriteSrc || '').includes('assets/rpg/')
+    ? (enemy.facing === 1 ? -1 : 1)
+    : (enemy.facing === -1 ? -1 : 1);
   ctx.save();
   ctx.translate(rx, drawY);
-  ctx.scale((enemy.facing === -1 ? -1 : 1) * (enemy.scaleX ?? 1), (enemy.scaleY ?? 1) * (1 + Math.sin(elapsed * 3.4 + (enemy.phase || 0)) * (reducedMotion ? 0.008 : 0.03)));
+  ctx.scale(enemyFlipX * (enemy.scaleX ?? 1), (enemy.scaleY ?? 1) * (1 + Math.sin(elapsed * 3.4 + (enemy.phase || 0)) * (reducedMotion ? 0.008 : 0.03)));
   if (img) drawContain(ctx, img, -w * 0.5, 4, w, h);
   else { ctx.fillStyle = enemy.color || '#7c5d8a'; ctx.beginPath(); ctx.ellipse(0, -h * 0.45, w * 0.36, h * 0.38, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
@@ -325,9 +361,12 @@ export function drawBossSprite(ctx, boss, screenX, screenY, opts = {}) {
   const filter = [boss.tint || (isPhase2 ? 'saturate(1.25) contrast(1.08)' : ''), getCharFilter(time, weather), (boss.hitFlash || 0) > 0 ? 'brightness(2.4) saturate(0.2)' : ''].filter(Boolean).join(' ');
   const img = loadCharSprite(loader, spriteSrc, filter);
 
+  const bossFlipX = (spriteSrc || '').includes('assets/rpg/')
+    ? (boss.facing === 1 ? -1 : 1)
+    : (boss.facing === -1 ? -1 : 1);
   ctx.save();
   ctx.translate(rx, drawY);
-  ctx.scale((boss.facing === -1 ? -1 : 1) * (boss.scaleX ?? 1), (boss.scaleY ?? 1) * (1 + Math.sin(elapsed * 2.1) * (reducedMotion ? 0.008 : 0.025)));
+  ctx.scale(bossFlipX * (boss.scaleX ?? 1), (boss.scaleY ?? 1) * (1 + Math.sin(elapsed * 2.1) * (reducedMotion ? 0.008 : 0.025)));
   if (img) drawContain(ctx, img, -w * 0.5, 8, w, h);
   else { ctx.fillStyle = isPhase2 ? '#7b2c42' : '#43355c'; ctx.beginPath(); ctx.ellipse(0, -h * 0.48, w * 0.4, h * 0.44, 0, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
@@ -353,6 +392,26 @@ export function drawProjectile(ctx, proj, screenX, screenY, opts = {}) {
   const r = proj.radius || 16;
   const ang = Math.atan2(-(proj.vy ?? 0), proj.vx ?? 1);
   const color = proj.color || (proj.fromPlayer ? '#9df2d6' : '#ff9975');
+  const rpgBoltImg = proj.fromPlayer && loader ? loader.getAlphaSprite('assets/rpg/fx/fx-star-bolt.webp') : null;
+  if (rpgBoltImg) {
+    const lightImg = loader.getAlphaSprite('assets/effects/light.png');
+    const pulse = reducedMotion ? 1 : 0.94 + Math.sin(elapsed * 16 + (proj.id || 0)) * 0.08;
+    ctx.save();
+    ctx.translate(screenX, screenY);
+    ctx.rotate(ang);
+    if (lightImg) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.58;
+      ctx.drawImage(lightImg, -r * 2.2, -r * 2.2, r * 4.4, r * 4.4);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    const bw = r * 5.4 * pulse;
+    const bh = r * 3.8 * pulse;
+    ctx.drawImage(rpgBoltImg, -bw * 0.62, -bh * 0.5, bw, bh);
+    ctx.restore();
+    return;
+  }
   const spriteSrc = proj.sprite || (proj.fromPlayer ? 'assets/effects/star.png' : 'assets/vietnam/paper-lantern.svg');
   const isLuma = spriteSrc.endsWith('.png');
   const img = loader ? (isLuma ? loader.getAlphaSprite(spriteSrc) : loader.getImage(spriteSrc)) : null;
@@ -385,9 +444,16 @@ export function drawLootOrb(ctx, orb, screenX, screenY, opts = {}) {
   const sy = screenY + (reducedMotion ? 0 : Math.sin(elapsed * 3.8 + (orb.phase || 0)) * 5);
   const kind = orb.kind || orb.type || 'gold';
   const glowColor = orb.color || LOOT_COLORS[kind] || LOOT_COLORS.gold;
+  const itemSrc = RPG_LOOT_SPRITES[kind] || RPG_LOOT_SPRITES.gold;
+  const itemImg = loader ? loader.getImage(itemSrc) : null;
+  const r = orb.radius || 16;
+  drawGlow(ctx, loader, `loot_${kind}`, screenX, sy, r * 2.1, glowColor, 0.58);
+  if (itemImg) {
+    drawContain(ctx, itemImg, screenX - r * 1.15, sy + r * 1.15, r * 2.3, r * 2.3);
+    return;
+  }
   const starImg = loader ? loader.getAlphaSprite('assets/effects/star.png') : null;
   const lightImg = loader ? loader.getAlphaSprite('assets/effects/light.png') : null;
-  const r = orb.radius || 14;
   drawGlow(ctx, loader, `loot_${kind}`, screenX, sy, r * 2.2, glowColor, 0.72);
   ctx.save(); ctx.translate(screenX, sy); ctx.globalCompositeOperation = 'lighter';
   if (lightImg) { ctx.globalAlpha = 0.55; ctx.drawImage(lightImg, -r * 1.4, -r * 1.4, r * 2.8, r * 2.8); }

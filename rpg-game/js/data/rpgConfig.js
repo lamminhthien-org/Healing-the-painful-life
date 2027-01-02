@@ -26,6 +26,9 @@ export const RPG_CONSTANTS = {
 };
 
 export const PLAYER_ASSETS = {
+  rpgIdle: 'assets/rpg/characters/hero-idle.webp',
+  rpgAttack: 'assets/rpg/characters/hero-attack.webp',
+  rpgRain: 'assets/rpg/characters/hero-rain.webp',
   body: 'assets/characters/player-body.webp',
   bodyRain: 'assets/characters/player-body-rain.webp',
   legBack: 'assets/characters/player-leg-back.webp',
@@ -39,6 +42,27 @@ export const PLAYER_ASSETS = {
   altWalk2: 'assets/world/player-walk-2.png',
   altJump: 'assets/world/player-jump.png',
   altRest: 'assets/world/player-rest.png',
+};
+
+export const RPG_ITEM_ASSETS = {
+  hp: 'assets/rpg/items/potion-hp.webp',
+  mp: 'assets/rpg/items/potion-mp.webp',
+  gold: 'assets/rpg/items/gold-coin.webp',
+  sword: 'assets/rpg/items/sword-spirit.webp',
+};
+
+export const RPG_FX_ASSETS = {
+  slashArc: 'assets/rpg/fx/fx-slash-arc.webp',
+  starBolt: 'assets/rpg/fx/fx-star-bolt.webp',
+  tempestVortex: 'assets/rpg/fx/fx-tempest-vortex.webp',
+  sanctuarySeal: 'assets/rpg/fx/fx-sanctuary-seal.webp',
+};
+
+export const RPG_AUDIO_TRACKS = {
+  explore: 'assets/rpg/audio/rpg-explore.mp3',
+  battle: 'assets/rpg/audio/rpg-battle.mp3',
+  boss: 'assets/rpg/audio/rpg-boss.mp3',
+  victory: 'assets/rpg/audio/rpg-victory.mp3',
 };
 
 export const NPC_ASSETS = {
@@ -178,6 +202,7 @@ export const UPGRADES_DATA = [
   {
     id: 'blade',
     icon: '⚔️',
+    iconImg: 'assets/rpg/equipment/relic-blade.webp',
     maxLevel: 8,
     baseCost: 45,
     costScale: 1.55,
@@ -190,6 +215,7 @@ export const UPGRADES_DATA = [
   {
     id: 'spirit',
     icon: '✦',
+    iconImg: 'assets/rpg/equipment/relic-spirit.webp',
     maxLevel: 8,
     baseCost: 40,
     costScale: 1.5,
@@ -202,6 +228,7 @@ export const UPGRADES_DATA = [
   {
     id: 'vitality',
     icon: '♥',
+    iconImg: 'assets/rpg/equipment/relic-vitality.webp',
     maxLevel: 8,
     baseCost: 45,
     costScale: 1.52,
@@ -214,6 +241,7 @@ export const UPGRADES_DATA = [
   {
     id: 'boots',
     icon: '🍃',
+    iconImg: 'assets/rpg/equipment/relic-boots.webp',
     maxLevel: 6,
     baseCost: 50,
     costScale: 1.6,

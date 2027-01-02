@@ -182,7 +182,7 @@ export function createRpgHud(rootEl, actions = {}) {
           </div>
         </div>
         <div class="rpg-gold-chip" title="Gold">
-          <span class="rpg-gold-dot" aria-hidden="true"></span>
+          <img class="rpg-gold-icon" src="./assets/rpg/items/gold-coin.webp" alt="" width="16" height="16" />
           <span data-el="gold">0</span>
         </div>
       </div>
@@ -388,6 +388,7 @@ export function createRpgHud(rootEl, actions = {}) {
     let modalType = null;
     if (effectiveModal) modalType = effectiveModal;
     else if (mode === 'title') modalType = 'title';
+    else if (mode === 'paused') modalType = 'pause';
     else if (mode === 'victory') modalType = 'victory';
     else if (mode === 'defeat') modalType = 'defeat';
 
@@ -524,14 +525,20 @@ export function createRpgHud(rootEl, actions = {}) {
           ? up.cost(rank)
           : Math.round((up.baseCost ?? up.cost ?? 40) * Math.pow(up.costScale || 1.45, rank));
         const canBuy = !isMax && gold >= cost;
+        const iconHtml = up.iconImg
+          ? `<img class="rpg-upgrade-icon" src="./${escapeHtml(up.iconImg)}" alt="" width="44" height="44" />`
+          : '';
         return `
           <div class="rpg-upgrade-card">
-            <div>
-              <div class="rpg-upgrade-top">
-                <span class="rpg-upgrade-name">${escapeHtml(pickText(up.name, lang) || up.id)}</span>
-                <span class="rpg-upgrade-rank">${rank}/${maxRank}</span>
+            <div class="rpg-upgrade-row">
+              ${iconHtml}
+              <div class="rpg-upgrade-info">
+                <div class="rpg-upgrade-top">
+                  <span class="rpg-upgrade-name">${escapeHtml(pickText(up.name, lang) || up.id)}</span>
+                  <span class="rpg-upgrade-rank">${rank}/${maxRank}</span>
+                </div>
+                <p class="rpg-upgrade-desc">${escapeHtml(pickText(up.desc || up.description, lang))}</p>
               </div>
-              <p class="rpg-upgrade-desc">${escapeHtml(pickText(up.desc || up.description, lang))}</p>
             </div>
             <div class="rpg-upgrade-foot">
               <span class="rpg-upgrade-cost">${isMax ? escapeHtml(t.maxed) : `${cost} G`}</span>
@@ -710,6 +717,14 @@ export function createRpgHud(rootEl, actions = {}) {
       case 'nextStage': actions.onNextStage?.(); break;
       case 'retryStage': actions.onRetryStage?.(); break;
       case 'resume':
+        localMapOpen = false;
+        if (lastSnapshot?.activeModal) {
+          actions.onCloseModal?.();
+        } else if (lastSnapshot?.mode === 'paused') {
+          actions.onTogglePause?.();
+        }
+        if (lastSnapshot) update(lastSnapshot);
+        break;
       case 'closeModal':
         localMapOpen = false;
         actions.onCloseModal?.();

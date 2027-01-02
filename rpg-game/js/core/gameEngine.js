@@ -181,6 +181,7 @@ export function createGameEngine(canvas, onHudUpdate) {
       fx.spawnRing({ x, y: 8, radiusFrom: 12, radiusTo: 66, widthFrom: 8, widthTo: 1.5, lifeMs: 420, ramp: 'jade' });
     });
     showBanner(`${t('wave')} ${index + 1} / ${totalWaves}`, 1.9, 'wave');
+    audio.setMusicTrack?.('assets/rpg/audio/rpg-battle.mp3', 1400, true);
     audio.playTransitionBreeze();
   }
 
@@ -192,6 +193,7 @@ export function createGameEngine(canvas, onHudUpdate) {
     fx.spawnSparks({ x: bossX, y: 90, count: 26, angleDeg: 90, spreadDeg: 180, speed: 280, lifeMs: 650, ramp: 'gold' });
     showBanner(localized(boss.introLine) || t('bossIncoming'), 3.0, 'boss');
     addScreenShake(9);
+    audio.setMusicTrack?.('assets/rpg/audio/rpg-boss.mp3', 1200, true);
     audio.playBossRoar();
     pushHud(true);
   }
@@ -272,7 +274,9 @@ export function createGameEngine(canvas, onHudUpdate) {
       player.mp = player.maxMp;
       enemies.forEach((e) => { if (!e.dead) e.dead = true; });
       projectiles = projectiles.filter((p) => p.fromPlayer);
-      triggerHitStop(0.095); addScreenShake(12); audio.playVictory(); saveProgress();
+      triggerHitStop(0.095); addScreenShake(12);
+      audio.setMusicTrack?.('assets/rpg/audio/rpg-victory.mp3', 420, false);
+      audio.playVictory(); saveProgress();
       showBanner(stageIndex >= BIOME_ORDER.length - 1 ? t('campaignComplete') : t('victoryTitle'), 3.8, 'victory');
       scheduleEvent(1.45, () => { if (mode === 'playing') { mode = 'victory'; pushHud(true); } });
     } else {
@@ -537,14 +541,16 @@ export function createGameEngine(canvas, onHudUpdate) {
     rafId = window.requestAnimationFrame(frame);
     const rawDt = lastFrameTime ? Math.min(MAX_DT, (now - lastFrameTime) / 1000) : FIXED_STEP;
     lastFrameTime = now;
-    presentationTime += rawDt;
-    fx.update(rawDt);
-    screenShake = Math.max(0, screenShake - rawDt * 24);
-    ultimateDimTimer = Math.max(0, ultimateDimTimer - rawDt);
-    if (banner && (banner.timer -= rawDt) <= 0) { banner = null; pushHud(true); }
+    if (mode !== 'paused') {
+      presentationTime += rawDt;
+      fx.update(rawDt);
+      screenShake = Math.max(0, screenShake - rawDt * 24);
+      ultimateDimTimer = Math.max(0, ultimateDimTimer - rawDt);
+      if (banner && (banner.timer -= rawDt) <= 0) { banner = null; pushHud(true); }
 
-    if (hitStopTimer > 0) hitStopTimer = Math.max(0, hitStopTimer - rawDt);
-    else { accumulator += rawDt; while (accumulator >= FIXED_STEP) { fixedTick(FIXED_STEP); accumulator -= FIXED_STEP; } }
+      if (hitStopTimer > 0) hitStopTimer = Math.max(0, hitStopTimer - rawDt);
+      else { accumulator += rawDt; while (accumulator >= FIXED_STEP) { fixedTick(FIXED_STEP); accumulator -= FIXED_STEP; } }
+    }
 
     const targetCam = mode === 'title' ? 240 + Math.sin(presentationTime * 0.14) * 160
       : clamp(player.x + player.facing * 90 - viewWidth * 0.42, 0, Math.max(0, WORLD_W - viewWidth));

@@ -165,20 +165,27 @@ export function createRpgAudio() {
     return { audio: next, src: nextSrc };
   }
 
+  function setMusicTrack(nextSrc, fadeMs = 1500, loop = true) {
+    const m = swapLoop(musicAudio, musicSrc, nextSrc || '', musicVolume, fadeMs);
+    musicAudio = m.audio;
+    musicSrc = m.src;
+    if (musicAudio) musicAudio.loop = Boolean(loop);
+  }
+
   function playStageAudio(stage) {
     if (!stage) return;
     const probe = stage.musicSrc || stage.ambienceSrc || stage.weatherSrc;
     if (probe) assetPrefix = inferAssetPrefix(probe);
 
-    const m = swapLoop(musicAudio, musicSrc, stage.musicSrc || '', musicVolume, 2200);
+    const m = swapLoop(musicAudio, musicSrc, 'assets/rpg/audio/rpg-explore.mp3', musicVolume, 1800);
     musicAudio = m.audio;
     musicSrc = m.src;
 
-    const a = swapLoop(ambAudio, ambSrc, stage.ambienceSrc || '', musicVolume * 0.52, 2200);
+    const a = swapLoop(ambAudio, ambSrc, stage.ambienceSrc || '', musicVolume * 0.42, 2200);
     ambAudio = a.audio;
     ambSrc = a.src;
 
-    const w = swapLoop(weatherAudio, weatherSrc, stage.weatherSrc || '', musicVolume * 0.42, 2200);
+    const w = swapLoop(weatherAudio, weatherSrc, stage.weatherSrc || '', musicVolume * 0.34, 2200);
     weatherAudio = w.audio;
     weatherSrc = w.src;
   }
@@ -499,6 +506,7 @@ export function createRpgAudio() {
     setMusicVolume,
     setSfxVolume,
     getVolumes: () => ({ music: musicVolume, sfx: sfxVolume }),
+    setMusicTrack,
     playStageAudio,
     playStep,
     playJump,
