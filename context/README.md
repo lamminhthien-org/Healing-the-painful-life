@@ -66,6 +66,7 @@ This directory stores all working notes, refined plans, graphics asset provenanc
 - [77-cute-characters-and-ledge-fix.md](./77-cute-characters-and-ledge-fix.md) — Replaced legacy flat horizontal floating ledges with painted rounded terrain mounds, and introduced cute watercolor chibi character sprites for Milo (player) and 3 distinct roadside NPCs (resting bunny, fox guide with nón lá & lantern, cat lookout).
 - [78-nearby-town-and-forest-groves.md](./78-nearby-town-and-forest-groves.md) — Added nearby small-town houses, bakery cottages, windmills, and glowing heritage shophouses along the ground plane (`townStreet.js`), plus intertwined forest grove clusters with scenic vista clearings (`forestGroves.js`) so distant backdrops stay visible.
 - [78-readme-screenshots-refresh.md](./78-readme-screenshots-refresh.md) — Captured 15 refreshed screenshots across all 11 biomes, 3 times of day, and 4 weather states (desktop `1280×720` + mobile `390×844`) and updated `README.md`.
+- [83-repo-rename-peaceful-walk.md](./83-repo-rename-peaceful-walk.md) — Renamed GitHub repository from `Healing-the-painful-life` to `peaceful-walk`, updated `origin` remote, GitHub homepage URL, and `README.md` live demo link.
 - [biomes/autumn.md](./biomes/autumn.md) — Asset provenance & palette notes for the Autumn Forest biome (`autumn`).
 - [biomes/desert.md](./biomes/desert.md) — Asset provenance & palette notes for the Warm Desert biome (`desert`).
 - [biomes/snow.md](./biomes/snow.md) — Asset provenance & palette notes for the Snow Peak biome (`snow`).

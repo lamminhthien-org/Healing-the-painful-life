@@ -2,7 +2,7 @@
 
 A gentle, zero-goal 2D side-scrolling world designed as a quiet breathing space to slow down, wander, and let heavy thoughts drift away.
 
-**[Open the Live Demo →](https://lamminhthien-org.github.io/Healing-the-painful-life/)**
+**[Open the Live Demo →](https://lamminhthien-org.github.io/peaceful-walk/)**
 
 ---
 
