@@ -284,11 +284,14 @@ function drawNpcs(ctx, params) {
     anchorX,
     vw,
     baseGroundY,
+    biome,
     theme,
     time,
     elapsed = 0,
     isNight,
     playerAssets,
+    getBlockHeightAt,
+    getSlopeAngleDeg,
     cache,
   } = params;
 
@@ -297,10 +300,11 @@ function drawNpcs(ctx, params) {
     guide: playerAssets.npcGuide || playerAssets.idle,
     outlook: playerAssets.npcOutlook || playerAssets.idle,
   };
-  const npcBoxByType = {
-    rest: { w: 72, h: 78 },
-    guide: { w: 92, h: 96 },
-    outlook: { w: 84, h: 90 },
+  // Per-NPC box size, bottom sink (to seat 3/4-view paws firmly inside shadow), and foot center X offset
+  const npcMetaByType = {
+    rest: { w: 72, h: 78, sinkY: 8, footOffsetX: -0.04, shadowRx: 25 },
+    guide: { w: 92, h: 96, sinkY: 7, footOffsetX: -0.08, shadowRx: 22 },
+    outlook: { w: 84, h: 90, sinkY: 7, footOffsetX: -0.09, shadowRx: 24 },
   };
   const todNpcFilter =
     isNight
@@ -314,11 +318,20 @@ function drawNpcs(ctx, params) {
     const dx = wrappedDelta(npc.x, camX, worldWidth);
     const sx = anchorX + dx;
     if (sx < -90 || sx > vw + 90) continue;
-    const bottomY = baseGroundY - npc.baseY + 2;
-    const box = npcBoxByType[npc.type] || { w: 84, h: 90 };
-    drawShadowEllipse(ctx, sx, bottomY - 1, box.w * 0.34, 6, theme.ao, 0.78);
+    const liveY = typeof getBlockHeightAt === 'function' ? getBlockHeightAt(npc.x, biome) : npc.baseY;
+    const slopeRad = typeof getSlopeAngleDeg === 'function' ? (getSlopeAngleDeg(npc.x, biome) * Math.PI) / 180 : 0;
+    const meta = npcMetaByType[npc.type] || { w: 84, h: 90, sinkY: 7, footOffsetX: 0, shadowRx: 24 };
+    const facing = npc.facing || 1;
+    const bottomY = baseGroundY - liveY + 3;
+    const footScreenX = sx + facing * meta.footOffsetX * meta.w;
 
-    const npcGlow = ctx.createRadialGradient(sx, bottomY - box.h * 0.45, 6, sx, bottomY - box.h * 0.45, 52);
+    ctx.save();
+    ctx.translate(footScreenX, bottomY + 1);
+    ctx.rotate(slopeRad * 0.75);
+    drawShadowEllipse(ctx, 0, 0, meta.shadowRx, 6.5, theme.ao, 0.84);
+    ctx.restore();
+
+    const npcGlow = ctx.createRadialGradient(sx, bottomY - meta.h * 0.45, 6, sx, bottomY - meta.h * 0.45, 52);
     npcGlow.addColorStop(
       0,
       npc.type === 'rest'
@@ -330,24 +343,25 @@ function drawNpcs(ctx, params) {
     npcGlow.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = npcGlow;
     ctx.beginPath();
-    ctx.arc(sx, bottomY - box.h * 0.45, 52, 0, Math.PI * 2);
+    ctx.arc(sx, bottomY - meta.h * 0.45, 52, 0, Math.PI * 2);
     ctx.fill();
 
     const npcSrc = npcSrcByType[npc.type] || playerAssets.idle;
     const npcImg = (todNpcFilter ? cache.getTintedStrip(npcSrc, todNpcFilter, 0) : null) || cache.getImage(npcSrc);
-    const breathe = 1 + Math.sin(elapsed * 2.1 + i * 1.7) * 0.018;
-    const facing = npc.facing || 1;
+    const breathe = 1 + Math.sin(elapsed * 2.1 + i * 1.7) * 0.015;
     ctx.save();
     ctx.translate(sx, bottomY);
+    ctx.rotate(slopeRad * 0.3);
     ctx.scale(facing, breathe);
     if (npcImg) {
       ctx.globalAlpha = isNight ? 0.88 : 0.98;
-      drawSpriteContain(ctx, npcImg, -box.w * 0.5, 2, box.w, box.h);
+      // Anchor feet/paws snugly inside the contact shadow ellipse
+      drawSpriteContain(ctx, npcImg, -meta.w * 0.5, meta.sinkY, meta.w, meta.h);
     }
     if (npc.type === 'guide') {
       const pulse = 0.24 + 0.1 * Math.sin(elapsed * 3.1 + i);
-      const lx = box.w * 0.34;
-      const ly = -box.h * 0.34;
+      const lx = meta.w * 0.34;
+      const ly = -meta.h * 0.34;
       const lantern = ctx.createRadialGradient(lx, ly, 2, lx, ly, isNight ? 44 : 26);
       lantern.addColorStop(0, `rgba(255,222,140,${isNight ? (pulse + 0.24).toFixed(3) : pulse.toFixed(3)})`);
       lantern.addColorStop(1, 'rgba(255,200,110,0)');
@@ -483,37 +497,100 @@ function drawPlayer(ctx, params) {
   const py = baseGroundY - player.y;
   const isWalking = player.sprite === 'walk-1' || player.sprite === 'walk-2';
   const isJumping = player.sprite === 'jump';
-  const walkBob = isWalking ? Math.abs(Math.sin(elapsed * 9.5)) * 6 : 0;
-  const walkTilt = isWalking ? Math.sin(elapsed * 9.5) * 0.055 : 0;
-  const idleBreathe = !isWalking && !isJumping ? Math.sin(elapsed * 2.4) * 0.016 : 0;
-  const jumpTilt = isJumping ? 0.065 : 0;
-  const spriteH = player.resting ? 92 : 108;
-  const spriteW = player.resting ? 84 : 84;
-
-  ctx.save();
-  ctx.translate(anchorX, py - walkBob);
-  ctx.rotate((player.slopeDeg * Math.PI) / 180 + (player.facing || 1) * (walkTilt + jumpTilt));
-  ctx.scale(player.scaleX * player.facing, player.scaleY + idleBreathe);
-
-  // Soft warm/moonlight rim halo behind hero (zero drop-shadow texture cost!)
-  const pGlow = ctx.createRadialGradient(0, -54, 8, 0, -54, 62);
-  pGlow.addColorStop(0, theme.heroGlow);
-  pGlow.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = pGlow;
-  ctx.beginPath();
-  ctx.arc(0, -54, 62, 0, Math.PI * 2);
-  ctx.fill();
-
-  const pSrc = playerAssets[player.sprite] || playerAssets.idle;
   const pFilter =
     isNight
       ? 'brightness(0.76) saturate(0.86)'
       : time === 'sunset'
         ? 'sepia(0.18) brightness(0.92) saturate(1.04)'
         : '';
-  const pImg = (pFilter ? cache.getTintedStrip(pSrc, pFilter, 0) : null) || cache.getImage(pSrc);
-  if (pImg) {
-    drawSpriteContain(ctx, pImg, -spriteW * 0.5, 2, spriteW, spriteH);
+
+  const getCharImg = (src) =>
+    src ? (pFilter ? cache.getTintedStrip(src, pFilter, 0) : null) || cache.getImage(src) : null;
+
+  ctx.save();
+  ctx.translate(anchorX, py);
+  ctx.rotate((player.slopeDeg * Math.PI) / 180);
+  ctx.scale(player.scaleX * player.facing, player.scaleY);
+
+  // Soft warm/moonlight rim halo behind hero (zero drop-shadow texture cost!)
+  const pGlow = ctx.createRadialGradient(0, -52, 8, 0, -52, 62);
+  pGlow.addColorStop(0, theme.heroGlow);
+  pGlow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = pGlow;
+  ctx.beginPath();
+  ctx.arc(0, -52, 62, 0, Math.PI * 2);
+  ctx.fill();
+
+  const bodyImg = !player.resting ? getCharImg(playerAssets.body) : null;
+  const legBackImg = !player.resting ? getCharImg(playerAssets.legBack) : null;
+  const legFrontImg = !player.resting ? getCharImg(playerAssets.legFront) : null;
+
+  if (bodyImg && legBackImg && legFrontImg) {
+    // Articulated watercolor rig: 169x320 source mapped to 57x108 grounded tightly in the shadow
+    const scale = 108 / 320;
+    const drawW = 169 * scale;
+    const drawH = 108;
+    const leftX = -drawW * 0.5;
+    const groundBottomY = 4; // sinks sole snugly into contact shadow ellipse
+    const topY = groundBottomY - drawH;
+
+    const cycle = elapsed * 10.5;
+    const backSwing = isWalking ? Math.sin(cycle) * 0.44 : isJumping ? -0.36 : 0;
+    const frontSwing = isWalking ? -Math.sin(cycle) * 0.44 : isJumping ? 0.34 : 0;
+    const backLift = isWalking ? Math.max(0, Math.cos(cycle)) * 3.0 : isJumping ? 4.5 : 0;
+    const frontLift = isWalking ? Math.max(0, -Math.cos(cycle)) * 3.0 : isJumping ? 5.5 : 0;
+
+    // Gentle body bounce ONLY compresses downward slightly on step contact — never floats!
+    const torsoBobY = isWalking
+      ? (1 - Math.abs(Math.sin(cycle))) * 2.4
+      : isJumping
+        ? -2.0
+        : Math.sin(elapsed * 2.4) * 1.1;
+    const torsoTilt = isWalking
+      ? 0.045 + Math.sin(cycle * 2) * 0.015
+      : isJumping
+        ? 0.07
+        : Math.sin(elapsed * 1.7) * 0.012;
+
+    const hipTopY = topY + 0.8156 * drawH;
+    const pivotOffsetY = 5.5;
+
+    const drawLeg = (img, hipNormX, wPx, hPx, swing, liftY) => {
+      const hipX = leftX + hipNormX * drawW;
+      const lw = wPx * scale;
+      const lh = hPx * scale;
+      ctx.save();
+      ctx.translate(hipX, hipTopY + pivotOffsetY - liftY);
+      ctx.rotate(swing);
+      ctx.drawImage(img, -lw * 0.5, -pivotOffsetY, lw, lh);
+      ctx.restore();
+    };
+
+    // Draw both swinging watercolor boots BEHIND the tunic hem so thigh stubs stay seamlessly tucked
+    drawLeg(legBackImg, 0.4349, 40, 56, backSwing, backLift);
+    drawLeg(legFrontImg, 0.6479, 43, 52, frontSwing, frontLift);
+
+    // Draw upper body pivoting softly near waist
+    ctx.save();
+    ctx.translate(0, torsoBobY);
+    ctx.translate(0, -24);
+    ctx.rotate(torsoTilt);
+    ctx.translate(0, 24);
+    ctx.drawImage(bodyImg, leftX, topY, drawW, drawH);
+    ctx.restore();
+  } else {
+    // Dedicated seated rest pose or fallback
+    const pSrc = playerAssets[player.sprite] || playerAssets.idle;
+    const pImg = getCharImg(pSrc);
+    const spriteH = player.resting ? 92 : 108;
+    const spriteW = 84;
+    const breathe = player.resting ? 1 + Math.sin(elapsed * 2.0) * 0.015 : 1;
+    ctx.save();
+    ctx.scale(1, breathe);
+    if (pImg) {
+      drawSpriteContain(ctx, pImg, -spriteW * 0.5, 6, spriteW, spriteH);
+    }
+    ctx.restore();
   }
 
   // Restore horizontal flip before upright overlays (z / emotion FX)

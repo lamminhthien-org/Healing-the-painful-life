@@ -33,3 +33,41 @@
 - `npm run build` succeeded (`dist/bundle/index-dpkFY_6t.js`, `dist/bundle/index-D9mySlBG.css`).
 - Inspected all 5 WebP cutouts visually via `read_file` to verify clean alpha transparency, no white halos, and preserved cream/white details.
 - File lengths: `gameLoopHelpers.js` (50), `assetCache.js` (198), `props.js` (150), `worldEntities.js` (546), `renderer.js` (563).
+
+## 2027-01-02 09:47 — Grounding & Articulated Walk Cycle Fix
+
+### Feedback
+User reported Milo appeared to float/hover and lacked walking animation.
+
+### Root Cause
+1. `drawPlayer` subtracted `walkBob` (up to `6px`) from `py` continuously while walking, lifting the boots above the ground shadow.
+2. Cropped WebP padding (`3px` bottom) combined with `bottomY = 2` left a small gap between the boot soles and the contact shadow.
+3. Because `walk-1`, `walk-2`, and `jump` generation hit image-gen quota, Milo rendered a single static `player-idle.webp` image with no moving legs.
+
+### Changes
+1. Sliced the real watercolor `player-idle.webp` into 3 transparent WebP layers (`slice_milo.swift` + `clean_whiskers.swift`):
+   - `player-body.webp` (169×320, 17,352 bytes) — head, sprout, cape, scarf, tunic, satchel with cape corners preserved.
+   - `player-leg-back.webp` (40×56, 1,194 bytes) — real watercolor back boot with clean ankle-aligned thigh stub tucked behind the tunic.
+   - `player-leg-front.webp` (43×52, 1,170 bytes) — real watercolor front boot with clean ankle-aligned thigh stub.
+2. Updated `PLAYER_ASSETS` (`gameLoopHelpers.js`) and `drawPlayer` (`worldEntities.js`) to render an articulated 2-leg walk cycle:
+   - Boots swing in opposite phase (`±0.44 rad`) with gentle lift only on the swinging foot; stance foot stays grounded.
+   - Torso compresses subtly on step contact instead of lifting above the shadow, with gentle forward walk lean and breathing when idle.
+   - Boot soles anchored at `groundBottomY = 4` (and `6` for seated rest, `5` for NPCs) so every character sits snugly inside its contact shadow.
+
+## 2027-01-02 09:49 — NPC Grounding & Shadow Alignment Fix
+
+### Feedback
+User noticed some NPCs' feet still appeared slightly off the ground.
+
+### Root Cause
+- Pixel inspection of the bottom rows showed 3/4-view asymmetry and rounded paw/seat bottoms:
+  - `npc-rest.webp`: bottom contact center at `0.46` of width, `3px` bottom padding.
+  - `npc-guide.webp`: bottom contact center at `0.42` of width (shifted left because the lantern extends right), `4px` bottom padding, back paw sits higher than front paw.
+  - `npc-outlook.webp`: bottom contact center at `0.40` of width (spyglass extends right), `3px` bottom padding, back paw sits higher than front paw.
+- `drawNpcs` centered the shadow at `sx` (`0.50`) and did not sample live terrain height/slope (`getBlockHeightAt`, `getSlopeAngleDeg`).
+
+### Fix
+- Passed `biome`, `getBlockHeightAt`, and `getSlopeAngleDeg` into `drawNpcs` (`renderer.js` -> `worldEntities.js`).
+- Added per-NPC grounding metadata (`sinkY: 7–8`, `footOffsetX`, `shadowRx`) so shadows sit directly beneath each NPC's actual paws/feet, rotate along the slope, and both front/back paws rest firmly on the terrain.
+
+

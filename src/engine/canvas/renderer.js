@@ -485,11 +485,14 @@ function createCanvasRenderer(canvas, config) {
       anchorX,
       vw,
       baseGroundY,
+      biome,
       theme,
       time,
       elapsed,
       isNight,
       playerAssets,
+      getBlockHeightAt,
+      getSlopeAngleDeg,
       cache,
     });
 
