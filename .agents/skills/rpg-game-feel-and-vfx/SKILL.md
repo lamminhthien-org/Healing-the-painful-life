@@ -50,8 +50,18 @@ Every active skill must read as **3 distinct phases** rather than a single sprit
   1. `wander`: Roam small radius around `homeX` for `2–3s`, pause `1–2s`, flip X facing direction.
   2. `alert`: Player enters aggro range → pop `!` icon overhead, play short alert ping, perform 1 small hop before chasing.
   3. `chase`: Move toward player with gentle **separation force** so creeps never stack onto the exact same coordinate.
-  4. `telegraph` & `attack`: Halt `0.35–0.5s` to wind up (squash back, pulsing red outline/glow, ground telegraph) → strike or shoot → brief recovery cooldown.
+  4. `telegraph` & `attack`: Halt `0.35–0.5s` to wind up (squash back, subtle warm-amber rim/glow, ground telegraph) → strike or shoot → brief recovery cooldown.
   5. `hurt` & `death`: Knockback + 2–3 frame pure-white silhouette flash on hit; on defeat trigger multi-layer burst + rising smoke + bouncing loot orbs instead of disappearing abruptly.
+
+### Enemy Readability & Inked Watercolor Contrast (`rpg-game/js/world/enemyVisuals.js`)
+- **Always-Visible Overhead HP Bars:** Render an overhead HP bar on every live enemy **and** boss even at 100% HP (`hp > 0 && maxHp > 0`), framed with dark ink, a delayed cream-gold damage trail (`_hpTrail`), top sheen, and a `50%` Phase-2 notch tick on bosses. Position `!` alert badges and stagger stars cleanly **above** the HP bar so they never overlap.
+- **Hand-Inked Dark Contours (No Loud Red Wash):** Separate watercolor enemies from matching backgrounds using an **LRU-cached padded offscreen sprite** (`drawOutlinedContain`) with a thin dark-charcoal contour (`#1d1418`, `~2.0px` creeps / `~2.6px` bosses) and a gentle value adjustment (`contrast(1.15) saturate(1.02) brightness(0.86)`).
+  - **Avoid** thick solid-red outlines, heavy red glow blobs, or neon saturation boosts on idle/normal enemies — they wash out the hand-painted art.
+  - Reserve a **subtle warm-amber inner rim & low-alpha glow** strictly for `windup`/`telegraph` states, and a **soft magenta rim** for Boss Phase 2.
+  - Ground every enemy with a subtle dark contact ring (`rgba(20,12,16,0.5)` + muted `rgba(186,72,74,0.44)` hairline); keep the heroine and peaceful NPCs **un-outlined** for instant figure-ground clarity.
+  - Keep biome `tint`/`filter` values in `enemiesData.js` harmonious and low-saturation (e.g. cool smoky indigo `saturate(0.68)` rather than harsh neon magenta) so enemies never clash with the scenery.
+- **Subtle Combat Backdrop Separation:** Apply a light cool-dark atmospheric veil (`0.06` when creeps are alive, `0.14` during bosses) in `worldRenderer.js` so actors, outlines, and additive FX pop without darkening the scenery harshly.
+- **Asset Path Hygiene:** Always reference full `assets/...` relative paths in `rpg-game/js/data/` (`worldStages.js`, `enemiesData.js`), including `leafEffect` entries like `assets/effects/butterfly.svg` (never bare filenames).
 
 ## 4. Boss Presence & Combat Rhythm
 
@@ -76,4 +86,4 @@ Before finishing changes:
 - Keep every file focused and under the `850`-line soft ceiling (`1,000` hard limit).
 - Run `node --check` on every changed `.js` file under `rpg-game/`.
 - Run `npm run build` and verify zero build errors.
-- Capture and inspect mid-action frames in headless Chrome (`1280×720` and `390×844`) verifying zero console errors, zero `404`s, visible white-core additive VFX, living creeps, telegraphs, and boss bar fill.
+- Capture and inspect mid-action frames in headless Chrome (`1280×720` and `390×844`) verifying zero console errors, zero `404`s, visible white-core additive VFX, living creeps, clean dark-ink outlines (no red glow wash over watercolor sprites), always-visible non-overlapping overhead HP bars, telegraphs, and boss bar fill.
